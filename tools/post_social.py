@@ -522,8 +522,12 @@ FOLLOW = "👍 Follow the page for daily Beaches bus updates 🚌"
 
 def explain(err):
     """Turn a Facebook error into a plain reason, so the alert says what to fix."""
-    if '"code":190' in err or '"code":200' in err or "OAuthException" in err:
-        return "TOKEN DEAD: replace the FB_PAGE_TOKEN secret. " + err
+    m = re.search(r"\{.*\}", err or "", re.S)
+    if m:
+        try:
+            return diagnose(400, m.group(0))[1]
+        except Exception:
+            pass
     return err
 
 
@@ -575,12 +579,114 @@ def publish(kind="summary", dry=False):
         return False
 
 
+TOKEN_CHECK_MIN = 30   # minutes between read-only token checks
+
+
+def diagnose(status, body):
+    """Plain-English reason for a failed Facebook call. Returns (state, reason).
+    state: dead = replace the token, perms = token lacks a permission, wrong = not this Page's token,
+    limited = rate limited (wait), blocked = Page/app restricted by Meta, down = Facebook problem."""
+    try:
+        e = json.loads(body).get("error", {})
+    except (ValueError, AttributeError):
+        e = {}
+    code, sub, msg = e.get("code"), e.get("error_subcode"), (e.get("message") or body or "")[:200]
+    if code == 190:
+        why = {458: "app removed from your account", 459: "account checkpoint, log in to Facebook",
+               460: "password changed", 463: "token expired", 464: "account unconfirmed",
+               467: "token invalidated"}.get(sub, "token expired or revoked")
+        return "dead", f"TOKEN DEAD ({why}): make a new Page token and replace the FB_PAGE_TOKEN secret. {msg}"
+    if code in (102, 2500) or "access token" in msg.lower() and "invalid" in msg.lower():
+        return "dead", f"TOKEN DEAD (invalid token): replace the FB_PAGE_TOKEN secret. {msg}"
+    if code == 200 and "on behalf of user" in msg:
+        return "dead", f"TOKEN DEAD (app access removed or lapsed for your account): make a new Page token. {msg}"
+    if code in (10, 200, 3) or (code and 200 <= code <= 299):
+        return "perms", f"MISSING PERMISSION: regenerate the token with pages_manage_posts, pages_read_engagement, pages_show_list. {msg}"
+    if code in (4, 17, 32, 613, 80001):
+        return "limited", f"RATE LIMITED by Facebook: no action needed, it retries. {msg}"
+    if code == 368:
+        return "blocked", f"BLOCKED: Facebook has restricted the Page or posting; check Page Quality in Meta Business Suite. {msg}"
+    if code in (1, 2) or status >= 500:
+        return "down", f"FACEBOOK ERROR (temporary, their end): it retries. {msg}"
+    return "dead" if status in (400, 401, 403) else "down", f"UNKNOWN ERROR {status}: {msg}"
+
+
+def token_check(fb, now):
+    """Read-only check that the Page token still works (never posts). Runs at most every TOKEN_CHECK_MIN.
+    Writes fb['token'] = {state, checked, since, reason, expires} into posted.json.
+    When the token goes from broken to working, today's failed post tries are cleared so they retry."""
+    tk = fb.setdefault("token", {})
+    try:
+        if tk.get("checked") and (now - dt.datetime.fromisoformat(tk["checked"])).total_seconds() < TOKEN_CHECK_MIN * 60:
+            return False
+    except (ValueError, TypeError):
+        pass
+    page, token = (os.environ.get("FB_PAGE_ID", "").strip() or PAGE_ID), os.environ.get("FB_PAGE_TOKEN", "").strip()
+    expires = None
+    if not token:
+        state, reason = "missing", "NO TOKEN: the FB_PAGE_TOKEN secret is empty or not passed to the workflow."
+    else:
+        try:
+            r = requests.get(f"{FB_API}/me", params={"fields": "id,name", "access_token": token}, timeout=30)
+            if r.status_code >= 400:
+                state, reason = diagnose(r.status_code, r.text)
+            else:
+                me = r.json()
+                if str(me.get("id")) != str(page):
+                    state = "wrong"
+                    reason = (f"WRONG TOKEN: it belongs to '{me.get('name')}' ({me.get('id')}), not the Bus Watch Page. "
+                              "Pick the Page (not User) token in Graph API Explorer.")
+                else:
+                    state, reason = "ok", f"OK: Page token for {me.get('name')}"
+                    try:   # best effort: expiry date. Needs no extra permission; ignored if Facebook refuses.
+                        d = requests.get(f"{FB_API}/debug_token", params={"input_token": token, "access_token": token},
+                                         timeout=30).json().get("data", {})
+                        exp = d.get("expires_at") or d.get("data_access_expires_at")
+                        if d.get("expires_at") == 0:
+                            expires = "never"
+                        elif exp:
+                            expires = dt.datetime.fromtimestamp(exp, SYD).isoformat(timespec="minutes")
+                        if d.get("is_valid") is False:
+                            state, reason = "dead", "TOKEN DEAD (Facebook says invalid): replace the FB_PAGE_TOKEN secret."
+                        missing = {"pages_manage_posts", "pages_read_engagement"} - set(d.get("scopes") or [])
+                        if d.get("scopes") and missing:
+                            state = "perms"
+                            reason = f"MISSING PERMISSION: {', '.join(sorted(missing))}. Regenerate the token with them."
+                    except (requests.RequestException, ValueError, TypeError, OSError):
+                        pass
+        except requests.RequestException as e:
+            state, reason = "down", f"COULD NOT REACH FACEBOOK ({e.__class__.__name__}): it retries."
+    reason = re.sub(r"access_token=[^&\s\"]+", "access_token=***", reason)
+    was = tk.get("state")
+    if state in ("down", "limited") and was:
+        # Not the token's fault; keep the last real verdict, just note the hiccup.
+        tk.update(checked=now.isoformat(timespec="minutes"), hiccup=reason)
+        return True
+    if state != was:
+        tk["since"] = now.isoformat(timespec="minutes")
+    tk.update(state=state, checked=now.isoformat(timespec="minutes"), reason=reason)
+    tk.pop("hiccup", None)
+    if expires:
+        tk["expires"] = expires
+        try:
+            if expires != "never" and (dt.datetime.fromisoformat(expires) - now).days < 7:
+                tk["warning"] = f"Token expires {expires}: make a long-lived Page token before then."
+            else:
+                tk.pop("warning", None)
+        except ValueError:
+            pass
+    if state == "ok" and was and was != "ok":
+        today = now.date().isoformat()
+        for k in [k for k in fb if k.endswith("_tries")]:
+            fb[k].pop(today, None)
+        fb["last_error"] = fb.get("last_error", "") and f"(cleared {tk['since']}: token working again) " + fb["last_error"][:120]
+    return True
+
+
 def auto():
     """Called every few minutes. Daily summary after POST_AT; week in review on Mondays after WEEKLY_AT.
     Each posts once, retrying a failed post up to MAX_TRIES times."""
     now = dt.datetime.now(SYD)
-    if not configured():
-        return
     try:
         with open(STATE) as fh:
             state = json.load(fh)
@@ -596,7 +702,9 @@ def auto():
     post_at = SUNDAY_POST_AT if now.weekday() == 6 else POST_AT
     if (now.hour, now.minute) >= post_at and now.hour < POST_UNTIL:
         due.append("summary")
-    changed = False
+    changed = token_check(fb, now)
+    if not configured():
+        due = []   # no token: record it in posted.json, don't try to post
     for kind in due:
         tries = fb.get(f"{kind}_tries", {}).get(today, 0)
         if fb.get(kind) == today or tries >= MAX_TRIES:
@@ -611,6 +719,9 @@ def auto():
         else:
             fb[f"{kind}_tries"] = {today: tries + 1}
             fb["last_error"] = f"{now.isoformat(timespec='minutes')} {kind}: {explain(LAST_ERROR) if LAST_ERROR else 'no figures yet'}"
+            if LAST_ERROR and "TOKEN DEAD" in fb["last_error"]:
+                fb.setdefault("token", {}).update(state="dead", since=now.isoformat(timespec="minutes"),
+                                                  reason=explain(LAST_ERROR), checked=now.isoformat(timespec="minutes"))
         changed = True
     if changed:
         os.makedirs(OUT_DIR, exist_ok=True)
