@@ -34,7 +34,8 @@ SYD = ZoneInfo("Australia/Sydney")
 FB_API = "https://graph.facebook.com/v26.0"
 PAGE_ID = "1455302057670675"   # Northern Beaches Bus Watch (public)
 POST_AT = (17, 30)       # 5:30 pm, mid evening peak while commuters are on the bus home
-WEEKLY_AT = (8, 0)       # Mondays 8:00 am: week in review (Monday to Sunday just gone)
+SUNDAY_POST_AT = (18, 0)  # Sundays 6:00 pm (Sunday FB evening peak 6-7 pm)
+WEEKLY_AT = (9, 0)       # Mondays 9:00 am (Monday FB peak 9-10 am): week in review (Monday to Sunday just gone)
 STORY_AT, STORY_UNTIL = (7, 0), 10   # morning story: yesterday's result, 7-10 am
 POST_UNTIL, WEEKLY_UNTIL = 21, 12   # if the tracker was down, skip the post rather than send it late at night
 MAX_TRIES = 3
@@ -592,7 +593,8 @@ def auto():
         due.append("weekly")
     if (now.hour, now.minute) >= STORY_AT and now.hour < STORY_UNTIL:
         due.append("story")
-    if (now.hour, now.minute) >= POST_AT and now.hour < POST_UNTIL:
+    post_at = SUNDAY_POST_AT if now.weekday() == 6 else POST_AT
+    if (now.hour, now.minute) >= post_at and now.hour < POST_UNTIL:
         due.append("summary")
     changed = False
     for kind in due:
