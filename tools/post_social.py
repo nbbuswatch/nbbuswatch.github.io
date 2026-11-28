@@ -277,12 +277,21 @@ def weekly_figures():
     mood = tone(w, end, (WEEK_VERY_BAD_LINES, WEEK_BAD_LINES, WEEK_LATE_LINES))
     bd = (f"📆 Worst day: {dt.date.fromisoformat(bad_day['date']).strftime('%A')} "
           f"({n(bad_day['cancelled'])} cancelled, {pct(n(bad_day['cancelled']), n(bad_day['scheduled']))})") if bad_day and n(bad_day["cancelled"]) else ""
+    wkend = {d for d in week if dt.date.fromisoformat(d).weekday() >= 5}
+    prev_we = {(dt.date.fromisoformat(d) - dt.timedelta(weeks=i)).isoformat() for d in wkend for i in range(1, 9)}
+    we, pwe = period(daily, routes, wkend), period(daily, routes, prev_we)
+    weekend = ""
+    if we["sched"]:
+        weekend = f"Weekend: {we['cxl']:,} cancelled ({pct(we['cxl'], we['sched'])})"
+        if pwe["sched"]:
+            weekend += f" vs {100 * pwe['cxl'] / pwe['sched']:.1f}% on other weekends"
     text = "\n".join(
         [f"🗓️ Northern Beaches buses – week in review 🚍 {when}{partial}", ""]
         + ([mood, ""] if mood else [])
         + [f"🚌 Last week: {w['cxl']:,} cancelled ({pct(w['cxl'], w['sched'])}){on}"]
         + ([change] if change else [])
         + ([bd] if bd else [])
+        + (["🏖️ " + weekend] if weekend else [])
         + ([f"🚩 Worst routes: " + ", ".join(f"{rt} ({c})" for rt, c, _ in worst)] if worst else [])
         + ["",
            "ℹ️ Keolis Region 8 only. School & charter services excluded.",
@@ -297,7 +306,29 @@ def weekly_figures():
         chart.append((dt.date.fromisoformat(d).strftime("%a"), n(r["cancelled"]) if sc else None,
                       n(r["cancelled"]) / sc if sc else 0))
     return {"when": when + partial, "total": w, "worst": worst, "bad_day": bd, "change": change, "text": text,
-            "score": rating(w)[0], "days": chart}
+            "score": rating(w)[0], "days": chart, "weekend": weekend}
+
+
+def like_for_like(day, daily, routes):
+    """Compare a day with similar days: weekends vs previous same weekend days (up to 8), weekdays vs the
+    last 4 weeks of weekdays. Returns (label, text, colour) or None if there's nothing to compare with yet."""
+    if day.weekday() >= 5:
+        pool = {(day - dt.timedelta(weeks=i)).isoformat() for i in range(1, 9)}
+        label = "VS OTHER " + day.strftime("%A").upper() + "S"
+    else:
+        pool = {(day - dt.timedelta(days=i)).isoformat() for i in range(1, 29)
+                if (day - dt.timedelta(days=i)).weekday() < 5}
+        label = "VS USUAL WEEKDAY"
+    d, p = period(daily, routes, {day.isoformat()}), period(daily, routes, pool)
+    if not d["sched"] or not p["sched"]:
+        return None
+    now_f, avg_f = 100 * d["cxl"] / d["sched"], 100 * p["cxl"] / p["sched"]
+    avg = f"avg {avg_f:.1f}%"
+    if now_f - avg_f > 0.3:
+        return label, f"Worse \u25b2 ({avg})", "#d62d20"
+    if now_f - avg_f < -0.3:
+        return label, f"Better \u25bc ({avg})", "#2e9e3e"
+    return label, f"About usual ({avg})", "#0f2747"
 
 
 def card_data(day=None):
@@ -320,7 +351,7 @@ def card_data(day=None):
             "worst": d["worst"], "wk_cxl": w["cxl"], "wk_pct": pct(w["cxl"], w["sched"]),
             "wk_f": w["cxl"] / w["sched"] if w["sched"] else 0,
             "wk_on": pct(w["on"], w["obs"]) if w["obs"] >= 300 else "", "wk_on_f": w["on"] / w["obs"] if w["obs"] >= 300 else 0,
-            "score": score, "rating": name, "rcol": col}
+            "score": score, "rating": name, "rcol": col, "vs": like_for_like(today, daily, routes)}
 
 
 def draw_weekly_new(f, path):
@@ -328,7 +359,7 @@ def draw_weekly_new(f, path):
     strip = lambda s: re.sub(r"^[^\w(]+", "", s) if s else ""
     W = {"when": f["when"], "total": t, "score": f["score"], "worst": f["worst"], "pct": pct(t["cxl"], t["sched"]),
          "on": pct(t["on"], t["obs"]) if t["obs"] >= 300 else "", "bad_day": strip(f["bad_day"]), "change": strip(f["change"]),
-         "days": f.get("days")}
+         "days": f.get("days"), "weekend": f.get("weekend")}
     card_styles.draw_weekly(W, path, dt.datetime.now(SYD).date())
 
 
@@ -454,9 +485,6 @@ def post_story(image_path):
     return True
 
 
-NAVY_STORY = "#0f2747"
-
-
 def story_figures():
     yday = (dt.datetime.now(SYD).date() - dt.timedelta(days=1))
     D = card_data(yday.isoformat())
@@ -467,11 +495,6 @@ def story_figures():
     if row and n(row.get("longest_gap_min")) >= 30 and row.get("longest_gap_route"):
         g = n(row["longest_gap_min"])
         D["gap"] = (f"{g // 60}h {g % 60:02d}m" if g >= 60 else f"{g} min") + " \u00b7 " + row["longest_gap_route"].split(" to ")[0]
-    P = card_data((yday - dt.timedelta(days=1)).isoformat())
-    if P["sched"] and D["sched"]:
-        diff = 100 * (D["cxl_f"] - P["cxl_f"]) if "cxl_f" in D else 0
-        D["vs"] = (("Worse \u25b2", "#d62d20") if diff > 0.2 else ("Better \u25bc", "#2e9e3e") if diff < -0.2
-                   else ("About the same", NAVY_STORY))
     return D
 
 

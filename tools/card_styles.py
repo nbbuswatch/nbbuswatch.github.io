@@ -330,13 +330,17 @@ def L_ticket(D, t):
     rows = [("DATE", D["when"]), ("CHECKED AT", D["at"]), ("SERVICE", D["rating"].upper()),
             ("TRIPS CANCELLED", f"{D['cxl']:,}  ({D['cxl_pct']})"), ("ON TIME", on), ("WORST ROUTE", f"{wr}  ({wn})"),
             ("LAST 7 DAYS", f"{D['wk_cxl']:,} cancelled ({D['wk_pct']})")]
-    y = y0 + 160
+    vs = D.get("vs")
+    if vs:
+        rows.insert(5, (vs[0], vs[1]))
+    step = 72 if len(rows) <= 7 else 64
+    y = y0 + 160 if len(rows) <= 7 else y0 + 150
     for lab, val in rows:
         dr.text((x0 + 60, y), lab, font=F(24, "Bold"), fill=t["muted"])
-        col = D["rcol"] if lab == "SERVICE" else NAVY
+        col = D["rcol"] if lab == "SERVICE" else vs[2] if vs and lab == vs[0] else NAVY
         dr.text((x1 - 60, y - 6), val, font=fit(dr, val, "ExtraBold", 36, 560), fill=col, anchor="ra")
-        y += 72
-        dr.line((x0 + 60, y - 22, x1 - 60, y - 22), fill=mix(t["paper"], "#000000", .08), width=2)
+        y += step
+        dr.line((x0 + 60, y - 20, x1 - 60, y - 20), fill=mix(t["paper"], "#000000", .08), width=2)
     # perforation + notches
     py = 760
     for x in range(x0 + 30, x1 - 20, 28):
@@ -683,6 +687,9 @@ def draw_weekly(W, path, date):
     line = " · ".join(x for x in (W["bad_day"], W["change"]) if x)
     if line:
         dr.text((70, y), line, font=fit(dr, line, "SemiBold", 28, 940), fill=NAVY)
+        y += 44
+    if W.get("weekend"):
+        dr.text((70, y), W["weekend"], font=fit(dr, W["weekend"], "SemiBold", 28, 940), fill=NAVY)
     dr.text((540, 1040), FOOT + " · " + SITE, font=fit(dr, FOOT + " · " + SITE, "SemiBold", 22, 980), fill=k["acc"], anchor="mm")
     im.convert("RGB").save(path, "PNG", optimize=True)
 
@@ -709,7 +716,7 @@ def draw_story(D, path):
             ("TRIPS CANCELLED", f"{D['cxl']:,}  ({D['cxl_pct']})", NAVY),
             ("ON TIME", on, NAVY)]
     if D.get("vs"):
-        rows.append(("VS DAY BEFORE", D["vs"][0], D["vs"][1]))
+        rows.append(D["vs"])
     if D["am"][1] or D["pm"][1]:
         rows += [("MORNING PEAK", f"{D['am'][1]} cancelled ({D['am'][0]})", NAVY),
                  ("EVENING PEAK", f"{D['pm'][1]} cancelled ({D['pm'][0]})", NAVY)]
