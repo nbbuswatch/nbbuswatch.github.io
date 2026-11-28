@@ -7,6 +7,13 @@
   "story_tries": {
    "2026-11-29": 3
   },
-  "last_error": "2026-11-29T07:13+11:00 story: TOKEN DEAD: replace the FB_PAGE_TOKEN secret. {\"error\":{\"message\":\"Cannot call API for app 1170406702250502 on behalf of user 122106529485554685\",\"type\":\"OAuthException\",\"code\":200,\"fbtrace_id\":\"AmM3szgtQbtqHXOemT2hRkG\"}}"
+  "last_error": "2026-11-29T07:13+11:00 story: TOKEN DEAD: replace the FB_PAGE_TOKEN secret. {\"error\":{\"message\":\"Cannot call API for app 1170406702250502 on behalf of user 122106529485554685\",\"type\":\"OAuthException\",\"code\":200,\"fbtrace_id\":\"AmM3szgtQbtqHXOemT2hRkG\"}}",
+  "token": {
+   "since": "2026-11-29T10:27+11:00",
+   "state": "ok",
+   "checked": "2026-11-29T10:27+11:00",
+   "reason": "OK: Page token for Northern Beaches Bus Watch",
+   "expires": "never"
+  }
  }
 }
