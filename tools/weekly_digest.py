@@ -33,9 +33,10 @@ def change(now, before):
 
 
 def facebook(since):
-    page, token = os.environ.get("FB_PAGE_ID"), os.environ.get("FB_PAGE_TOKEN")
+    page = os.environ.get("FB_PAGE_ID", "").strip() or "1455302057670675"   # Bus Watch Page (public id)
+    token = os.environ.get("FB_PAGE_TOKEN", "").strip()
     if not (page and token):
-        return {"error": "FB_PAGE_ID / FB_PAGE_TOKEN secrets not available"}
+        return {"error": "FB_PAGE_TOKEN secret not available"}
     out = {}
     r = requests.get(f"{FB}/{page}", params={"fields": "followers_count,fan_count", "access_token": token}, timeout=30).json()
     out["followers"] = r.get("followers_count", r.get("fan_count"))
