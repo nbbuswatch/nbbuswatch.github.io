@@ -94,6 +94,14 @@ def bus():
         return None, []
 
 
+def network_changes(since):
+    try:
+        log = json.load(open(os.path.join(ROOT, "data", "history", "network_changes.json")))
+    except Exception:
+        return None
+    return [c for c in log if c.get("date", "") >= since.strftime("%Y-%m-%d")]
+
+
 def main(dry=False):
     now = datetime.now(SYD)
     end = now.replace(hour=0, minute=0, second=0, microsecond=0)
@@ -154,6 +162,17 @@ def main(dry=False):
               f"{t['cancelled']:,} of {t['scheduled']:,} trips cancelled ({t['cancel_pct']}%), {t['late_pct']}% left late"]
         if worst:
             L.append("Worst routes: " + ", ".join(f"{w['route']} ({w['cancel_pct']}%)" for w in worst))
+    nc = network_changes(start)
+    L += ["", "NETWORK CHANGES (TfNSW routes, operators, depots)"]
+    if nc is None:
+        L.append("Change log not started yet.")
+    elif not nc:
+        L.append("No changes spotted this week.")
+    else:
+        L += [f"- {c['date'][8:]}/{c['date'][5:7]}: {c['text']}" for c in nc[:25]]
+        if len(nc) > 25:
+            L.append(f"...and {len(nc) - 25} more")
+        L.append("Routes and operators update on the site automatically; depot changes are worth a sanity check.")
     L += ["", f"Site: {SITE}"]
     body = "\n".join(L)
 

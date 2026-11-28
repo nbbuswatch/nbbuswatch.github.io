@@ -574,6 +574,60 @@ DEPOTS = {"V": ("Brookvale", -33.766419, 151.269782), "F": ("Mona Vale", -33.674
 DEPOT_DAYS = 21                           # how many days of evidence to weigh
 DEPOT_MEMORY = os.path.join(HIST, "depot_memory.json")      # every bus ever placed: depot, how sure, date. Never pruned
 ROUTE_DEPOTS = os.path.join(HIST, "route_depots.json")      # route -> date -> depot counts, from buses we're sure of
+NET_SNAPSHOT = os.path.join(HIST, "network_snapshot.json")  # yesterday's routes per operator, to spot TfNSW changes
+NET_CHANGES = os.path.join(HIST, "network_changes.json")    # log of spotted changes (routes, operators, depots), 120 days
+
+
+def log_change(key, kind, text):
+    """Add a spotted change to the log once (same key isn't repeated within 30 days)."""
+    log = read_json(NET_CHANGES, [])
+    today = iso(now_syd().date())
+    if any(c.get("key") == key and c.get("date", "") > iso(now_syd().date() - dt.timedelta(days=30)) for c in log):
+        return
+    log.append({"date": today, "kind": kind, "key": key, "text": text})
+    keep = iso(now_syd().date() - dt.timedelta(days=120))
+    write_json(NET_CHANGES, [c for c in log if c.get("date", "") >= keep])
+    print("network change:", text)
+
+
+def check_network(regions):
+    """Once a day, compare TfNSW's timetables with yesterday's: routes added to or dropped from Keolis Region 8,
+    CDC routes starting or stopping through the Beaches, and a dropped Keolis route turning up under another operator.
+    The tracker already follows the timetables automatically; this just records what changed so it gets noticed."""
+    home, cross = regions.get(HOME_CODE) or {}, regions.get(CROSS_CODE) or {}
+    if home.get("missing") or not home.get("routes"):
+        return   # timetable download failed: say nothing rather than report every route as gone
+    today = iso(now_syd().date())
+    snap = read_json(NET_SNAPSHOT, {})
+    if snap.get("date") == today:
+        return
+    school = set(home.get("school_routes", []))
+    names = lambda reg, ids: {reg["routes"].get(r, r) for r in ids}
+    r8 = sorted(names(home, [r for r in home["routes"] if r not in school]))
+    cdc = sorted(names(cross, cross.get("nb_routes", []))) if cross.get("routes") and not cross.get("missing") else None
+    agencies = {code: sorted(set((reg.get("agencies") or {}).values())) for code, reg in regions.items() if reg.get("agencies")}
+    new = {"date": today, "r8": r8, "cdc_nb": cdc, "agencies": agencies}
+    old_r8 = set(snap.get("r8") or [])
+    if old_r8 and len(r8) >= 0.5 * len(old_r8):   # guard against a half-downloaded timetable
+        added, gone = set(r8) - old_r8, old_r8 - set(r8)
+        for r in sorted(added):
+            log_change(f"r8+{r}", "route", f"Route {r} added to Keolis Region 8 timetables")
+        for r in sorted(gone):
+            where = [reg.get("name") or code for code, reg in regions.items()
+                     if code != HOME_CODE and r in set((reg.get("routes") or {}).values())]
+            log_change(f"r8-{r}", "operator" if where else "route",
+                       f"Route {r} no longer in Keolis Region 8 timetables" + (f"; now listed under {', '.join(where[:3])}" if where else ""))
+    if cdc is not None and snap.get("cdc_nb") is not None:
+        for r in sorted(set(cdc) - set(snap["cdc_nb"])):
+            log_change(f"cdc+{r}", "route", f"CDC route {r} now runs through the Northern Beaches (tracked automatically)")
+        for r in sorted(set(snap["cdc_nb"]) - set(cdc)):
+            log_change(f"cdc-{r}", "route", f"CDC route {r} no longer runs through the Northern Beaches")
+    for code, names_now in agencies.items():
+        before = (snap.get("agencies") or {}).get(code)
+        if before and before != names_now and code in DETAILED:
+            log_change(f"ag-{code}-{'|'.join(names_now)}", "operator",
+                       f"Operator for {code} changed in TfNSW data: {', '.join(before)} -> {', '.join(names_now)}")
+    write_json(NET_SNAPSHOT, new)
 DEPOT_SEEN = set()                        # (fleet number, depot code) seen parked at / leaving a depot this run
 VIDS = {}                                 # fleet number -> feed vehicle id, from buses on Keolis / CDC trips
 OFFTRIP = {}                              # fleet number -> [vehicle id, lat, lon, unix time] for buses reporting no passenger trip
@@ -751,6 +805,9 @@ def write_depots(today, trips):
     # -2 worked out on an earlier day (memory, never forgotten) · -1 likely, from the routes it runs today
     memory = read_json(DEPOT_MEMORY, {})
     for bus, (name, lvl) in out.items():
+        m = memory.get(bus)
+        if m and m.get("lvl", -1) >= 0 and lvl >= 0 and m["d"] != name:
+            log_change(f"bus-{bus}-{name}", "depot", f"Bus {bus} now looks to run from {name} (was {m['d']})")
         memory[bus] = {"d": name, "lvl": lvl, "on": today}
     routes_today = defaultdict(Counter)                  # bus -> routes it ran today
     for bus, ts in per_bus.items():
@@ -766,6 +823,15 @@ def write_depots(today, trips):
         rd[r] = {d: v for d, v in rd[r].items() if d > cutoff}
         if not rd[r]:
             del rd[r]
+    week = iso(now_syd().date() - dt.timedelta(days=7))
+    for r, days in rd.items():   # a route whose depot has switched: last 7 days vs the 2 weeks before
+        recent, earlier = Counter(), Counter()
+        for d, v in days.items():
+            (recent if d > week else earlier).update(v)
+        if sum(recent.values()) >= 5 and sum(earlier.values()) >= 5:
+            a, b = recent.most_common(1)[0], earlier.most_common(1)[0]
+            if a[0] != b[0] and a[1] / sum(recent.values()) >= 0.7:
+                log_change(f"route-{r}-{a[0]}", "depot", f"Route {r} now mostly run from {a[0]} depot (was {b[0]})")
     route_share = {}
     for r, days in rd.items():
         c = Counter()
@@ -776,15 +842,19 @@ def write_depots(today, trips):
         if bus in out:
             continue
         m = memory.get(bus)
-        if m and m.get("lvl", -1) >= 0:                  # placed with real evidence on an earlier day
-            out[bus] = [m["d"], -2, m["on"]]
-            continue
         guess = Counter()
         for r, n in routes_today.get(bus, {}).items():
             for d, share in route_share.get(r, {}).items():
                 guess[d] += share * n
         if bus in leaning:
             guess[leaning[bus][0]] += 2 * leaning[bus][1]
+        if m and m.get("lvl", -1) >= 0:                  # placed with real evidence on an earlier day
+            stale = m.get("on", "") < iso(now_syd().date() - dt.timedelta(days=60))
+            total = sum(guess.values())
+            if not (stale and total >= 3 and guess.most_common(1)[0][0] != m["d"]
+                    and guess.most_common(1)[0][1] / total >= 0.8):
+                out[bus] = [m["d"], -2, m["on"]]         # memory wins unless it's old and today clearly disagrees
+                continue
         if guess:
             out[bus] = [guess.most_common(1)[0][0], -1]
             memory[bus] = {"d": out[bus][0], "lvl": -1, "on": today}
@@ -1500,6 +1570,10 @@ def main():
     regions = load_regions(hdr)
     home = regions[HOME_CODE]
     cross = regions.get(CROSS_CODE) if regions.get(CROSS_CODE, {}).get("trips") else None
+    try:   # change log is an extra; never let it break tracking
+        check_network(regions)
+    except Exception as exc:
+        print("network check skipped:", exc)
     prefix_to_code, school_routes = {}, set()
     for code, reg in regions.items():
         for aid in reg.get("agencies", {}):
