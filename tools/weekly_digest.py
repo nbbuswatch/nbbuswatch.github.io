@@ -42,9 +42,13 @@ def facebook(since):
     out["followers"] = r.get("followers_count", r.get("fan_count"))
     if "error" in r:
         out["error"] = r["error"].get("message", "")
-    r = requests.get(f"{FB}/{page}/posts", timeout=30, params={
-        "since": int(since.timestamp()), "limit": 50, "access_token": token,
-        "fields": "message,created_time,permalink_url,shares,reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0)"}).json()
+    # photo posts don't always show under /posts, so try the other Page feeds too
+    for edge in ("published_posts", "posts", "feed"):
+        r = requests.get(f"{FB}/{page}/{edge}", timeout=30, params={
+            "since": int(since.timestamp()), "limit": 50, "access_token": token,
+            "fields": "message,created_time,permalink_url,shares,reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0)"}).json()
+        if r.get("data"):
+            break
     posts = []
     for p in r.get("data", []):
         react = p.get("reactions", {}).get("summary", {}).get("total_count", 0)
