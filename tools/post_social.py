@@ -289,8 +289,15 @@ def weekly_figures():
            f"👉 Full figures: {SITE}",
            f"📲 Free app: {INSTALL}",
            FOLLOW])
+    by_day = {r["date"]: r for r in daily if r["date"] in week}
+    chart = []
+    for d in reversed(week):
+        r = by_day.get(d)
+        sc = n(r["scheduled"]) if r else 0
+        chart.append((dt.date.fromisoformat(d).strftime("%a"), n(r["cancelled"]) if sc else None,
+                      n(r["cancelled"]) / sc if sc else 0))
     return {"when": when + partial, "total": w, "worst": worst, "bad_day": bd, "change": change, "text": text,
-            "score": rating(w)[0]}
+            "score": rating(w)[0], "days": chart}
 
 
 def card_data(day=None):
@@ -320,7 +327,8 @@ def draw_weekly_new(f, path):
     t = f["total"]
     strip = lambda s: re.sub(r"^[^\w(]+", "", s) if s else ""
     W = {"when": f["when"], "total": t, "score": f["score"], "worst": f["worst"], "pct": pct(t["cxl"], t["sched"]),
-         "on": pct(t["on"], t["obs"]) if t["obs"] >= 300 else "", "bad_day": strip(f["bad_day"]), "change": strip(f["change"])}
+         "on": pct(t["on"], t["obs"]) if t["obs"] >= 300 else "", "bad_day": strip(f["bad_day"]), "change": strip(f["change"]),
+         "days": f.get("days")}
     card_styles.draw_weekly(W, path, dt.datetime.now(SYD).date())
 
 

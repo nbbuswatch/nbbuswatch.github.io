@@ -590,7 +590,12 @@ def _remember(name):
         pass
 
 
+DAILY = 1   # POOL index of the fixed daily look: Ticket · Opal blue (set to None to go back to random)
+
+
 def draw_daily(D, path, date=None, index=None):
+    if index is None and DAILY is not None:
+        index = DAILY
     name, fn, theme = POOL[index] if index is not None else pick()
     fn(D, theme).convert("RGB").save(path, "PNG", optimize=True)
     if index is None:
@@ -615,42 +620,70 @@ def colours_for(date=None):
     return "#1f5fbf", "#4f9be8", t["bg"], "#e8604c"
 
 
+WK = dict(bg="#eef7f6", h1="#0b5d66", h2="#14a3a3", acc="#0e7c86", hot="#ef6a4c", muted="#5f7380")
+
+
+def _band(f):
+    """Rating colour for a cancellation fraction (1/3/6/10% bands)."""
+    for i, lim in enumerate((.01, .03, .06, .10)):
+        if f < lim:
+            return RATINGS[i][1]
+    return RATINGS[4][1]
+
+
 def draw_weekly(W, path, date):
-    h1, h2, bg, hot = colours_for(date)
-    h1, h2 = (rgb(h1) if isinstance(h1, str) else h1), (rgb(h2) if isinstance(h2, str) else h2)
-    im = Image.new("RGBA", (1080, 1080), bg)
-    vgrad(im, (0, 0, 1080, 330), h1, h2)
+    """Monday week in review: teal 'report card' with a 7-day bar chart. Deliberately unlike the daily ticket."""
+    t, k = W["total"], WK
+    im = Image.new("RGBA", (1080, 1080), k["bg"])
+    vgrad(im, (0, 0, 1080, 300), k["h1"], k["h2"])
     dr = ImageDraw.Draw(im)
-    dr.polygon([(x, 300 + 22 * math.sin(x / 1080 * 3 * math.pi)) for x in range(0, 1081, 10)] + [(1080, 1080), (0, 1080)], fill=bg)
-    dr.text((70, 62), "Week in review", font=F(58, "ExtraBold"), fill="white")
-    dr.text((70, 140), "Keolis Northern Beaches buses", font=F(32, "SemiBold"), fill="white")
-    dr.text((70, 184), W["when"], font=F(28, "Medium"), fill="white")
-    card(im, (790, 50, 1030, 240), 30, alpha=45)
-    dial(im, 910, 158, 82, W["score"], "Last week")
-    t = W["total"]
-    dr = card(im, (60, 330, 1020, 560))
-    dr.text((100, 360), "CANCELLED LAST WEEK", font=F(26, "Bold"), fill=GREY)
-    dr.text((95, 392), f"{t['cxl']:,}", font=fit(dr, f"{t['cxl']:,}", "Black", 120, 520), fill=hot)
-    dr.text((100, 515), f"{W['pct']} of {t['sched']:,} trips", font=F(30, "SemiBold"), fill=GREY)
-    if W["on"]:
-        dr.text((980, 400), W["on"], font=F(80, "Black"), fill=NAVY, anchor="ra")
-        dr.text((980, 500), "on time", font=F(30, "SemiBold"), fill=GREY, anchor="ra")
-    y = 588
+    for i in range(6):   # soft swell lines in the header
+        yy = 60 + i * 42
+        dr.line([(x, yy + 10 * math.sin(x / 140 + i)) for x in range(0, 1081, 12)], fill=mix(k["h2"], "#ffffff", .18), width=3)
+    dr.rounded_rectangle((70, 52, 330, 96), 22, fill="white")
+    dr.text((200, 74), "WEEK IN REVIEW", font=F(24, "Black"), fill=k["acc"], anchor="mm")
+    dr.text((70, 118), W["when"], font=fit(dr, W["when"], "Black", 64, 640), fill="white")
+    dr.text((72, 206), "Keolis Northern Beaches buses", font=F(30, "SemiBold"), fill="white")
+    card(im, (800, 46, 1020, 236), 30, alpha=45)
+    dial(im, 910, 152, 78, W["score"], "Last week")
+    # three stat tiles
+    tiles = [("CANCELLED", f"{t['cxl']:,}", k["hot"]), ("OF ALL TRIPS", W["pct"], NAVY), ("ON TIME", W["on"] or "–", NAVY)]
+    for i, (lab, val, col) in enumerate(tiles):
+        x0 = 60 + i * 325
+        dr = card(im, (x0, 260, x0 + 305, 410), 26, alpha=40)
+        dr.text((x0 + 152, 296), lab, font=F(22, "Bold"), fill=k["muted"], anchor="mm")
+        dr.text((x0 + 152, 360), val, font=fit(dr, val, "Black", 64, 260), fill=col, anchor="mm")
+    # 7 day chart
+    dr = card(im, (60, 440, 1020, 760), 28, alpha=40)
+    dr.text((95, 470), "Cancelled each day", font=F(28, "ExtraBold"), fill=NAVY)
+    days = W.get("days") or []
+    top = max([c for _, c, _ in days if c is not None] or [1]) or 1
+    bw, gap, base, hmax = 96, 34, 700, 150
+    for i, (lab, c, f) in enumerate(days):
+        x = 110 + i * (bw + gap)
+        if c is None:
+            dr.text((x + bw / 2, base - 20), "–", font=F(30, "Bold"), fill=k["muted"], anchor="mm")
+        else:
+            h = max(int(hmax * c / top), 10)
+            dr.rounded_rectangle((x, base - h, x + bw, base), 16, fill=_band(f))
+            dr.text((x + bw / 2, base - h - 22), str(c), font=F(26, "ExtraBold"), fill=NAVY, anchor="mm")
+        dr.text((x + bw / 2, base + 30), lab, font=F(24, "Bold"), fill=k["muted"], anchor="mm")
+    # bottom: worst routes + trend
+    y = 790
+    if W["worst"]:
+        dr.text((70, y), "Most cancelled routes", font=F(26, "ExtraBold"), fill=k["muted"])
+        x = 70
+        for rt, c, sc in W["worst"]:
+            txt = f"{rt}  ·  {c}"
+            w = dr.textlength(txt, font=F(30, "ExtraBold")) + 56
+            dr.rounded_rectangle((x, y + 42, x + w, y + 102), 30, fill=k["acc"])
+            dr.text((x + w / 2, y + 72), txt, font=F(30, "ExtraBold"), fill="white", anchor="mm")
+            x += w + 18
+        y += 122
     line = " · ".join(x for x in (W["bad_day"], W["change"]) if x)
     if line:
-        dr.text((70, y), line, font=fit(dr, line, "SemiBold", 32, 940), fill=NAVY)
-        y += 52
-    if W["worst"]:
-        dr.text((70, y), "Most cancelled routes", font=F(30, "ExtraBold"), fill=GREY)
-        y += 46
-        top = max(c for _, c, _ in W["worst"])
-        for rt, c, sc in W["worst"]:
-            dr = card(im, (60, y, 1020, y + 76), 22, alpha=35)
-            dr.text((95, y + 38), rt, font=fit(dr, rt, "Black", 42, 170), fill=NAVY, anchor="lm")
-            bar(dr, 290, y + 26, 450, 24, c / top, hot, mix(hot, "#ffffff", .85))
-            dr.text((990, y + 38), f"{c} ({100 * c / sc:.1f}%)", font=F(30, "ExtraBold"), fill=NAVY, anchor="rm")
-            y += 88
-    footer(dr, 975, "#7c8a9a")
+        dr.text((70, y), line, font=fit(dr, line, "SemiBold", 28, 940), fill=NAVY)
+    dr.text((540, 1040), FOOT + " · " + SITE, font=fit(dr, FOOT + " · " + SITE, "SemiBold", 22, 980), fill=k["acc"], anchor="mm")
     im.convert("RGB").save(path, "PNG", optimize=True)
 
 
