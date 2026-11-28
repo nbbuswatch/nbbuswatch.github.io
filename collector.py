@@ -572,6 +572,8 @@ DEPOT_MANUAL = os.path.join(DATA, "depots_manual.json")     # hand-confirmed dep
 DEPOTS = {"V": ("Brookvale", -33.766419, 151.269782), "F": ("Mona Vale", -33.67454, 151.30756),
           "N": ("North Sydney", -33.82891, 151.21856)}
 DEPOT_DAYS = 21                           # how many days of evidence to weigh
+DEPOT_MEMORY = os.path.join(HIST, "depot_memory.json")      # every bus ever placed: depot, how sure, date. Never pruned
+ROUTE_DEPOTS = os.path.join(HIST, "route_depots.json")      # route -> date -> depot counts, from buses we're sure of
 DEPOT_SEEN = set()                        # (fleet number, depot code) seen parked at / leaving a depot this run
 VIDS = {}                                 # fleet number -> feed vehicle id, from buses on Keolis / CDC trips
 OFFTRIP = {}                              # fleet number -> [vehicle id, lat, lon, unix time] for buses reporting no passenger trip
@@ -717,7 +719,7 @@ def write_depots(today, trips):
         if bus in votes or bus in per_bus:
             votes.setdefault(bus, {}).setdefault(today, {})[code + "!"] = 1
     cutoff = iso(now_syd().date() - dt.timedelta(days=DEPOT_DAYS))
-    out = {}
+    out, leaning = {}, {}
     for bus in list(votes):
         votes[bus] = {d: v for d, v in votes[bus].items() if d > cutoff}
         if not votes[bus]:
@@ -738,10 +740,59 @@ def write_depots(today, trips):
             out[bus] = [DEPOTS[best][0], 1]            # seen at that depot
         elif total >= 2 and top / total >= 0.6:
             out[bus] = [DEPOTS[best][0], 0]            # best guess from where it starts and finishes
+        elif total >= 1:
+            leaning[bus] = (DEPOTS[best][0], top / total)  # some evidence, not enough to call it yet
     for bus, name in read_json(DEPOT_MANUAL, {}).items():
         if not str(bus).startswith("_") and isinstance(name, str) and name.strip():
             out[str(bus)] = [name.strip(), 2]          # confirmed by hand
+
+    # Rolling memory so every bus gets an answer, best evidence first:
+    #  2 confirmed by hand · 1 seen at depot · 0 start/finish pattern (last 3 weeks)
+    # -2 worked out on an earlier day (memory, never forgotten) · -1 likely, from the routes it runs today
+    memory = read_json(DEPOT_MEMORY, {})
+    for bus, (name, lvl) in out.items():
+        memory[bus] = {"d": name, "lvl": lvl, "on": today}
+    routes_today = defaultdict(Counter)                  # bus -> routes it ran today
+    for bus, ts in per_bus.items():
+        for tid, _ in ts:
+            routes_today[bus][pats[tix[tid]][0]] += 1
+    rd = read_json(ROUTE_DEPOTS, {})
+    for bus, rs in routes_today.items():                 # learn which depot runs each route, from sure buses only
+        if bus in out and out[bus][1] >= 0:
+            for r in rs:
+                day = rd.setdefault(r, {}).setdefault(today, {})
+                day[out[bus][0]] = day.get(out[bus][0], 0) + 1
+    for r in list(rd):
+        rd[r] = {d: v for d, v in rd[r].items() if d > cutoff}
+        if not rd[r]:
+            del rd[r]
+    route_share = {}
+    for r, days in rd.items():
+        c = Counter()
+        for v in days.values():
+            c.update(v)
+        route_share[r] = {k: n / sum(c.values()) for k, n in c.items()}
+    for bus in set(per_bus) | set(memory) | set(leaning):
+        if bus in out:
+            continue
+        m = memory.get(bus)
+        if m and m.get("lvl", -1) >= 0:                  # placed with real evidence on an earlier day
+            out[bus] = [m["d"], -2, m["on"]]
+            continue
+        guess = Counter()
+        for r, n in routes_today.get(bus, {}).items():
+            for d, share in route_share.get(r, {}).items():
+                guess[d] += share * n
+        if bus in leaning:
+            guess[leaning[bus][0]] += 2 * leaning[bus][1]
+        if guess:
+            out[bus] = [guess.most_common(1)[0][0], -1]
+            memory[bus] = {"d": out[bus][0], "lvl": -1, "on": today}
+        elif m:                                          # only ever a route guess, and nothing new today
+            out[bus] = [m["d"], -2, m["on"]]
     write_json(DEPOT_VOTES, votes)
+    write_json(DEPOT_MEMORY, memory)
+    write_json(ROUTE_DEPOTS, rd)
     write_json(DEPOT_FILE, {"updated": now_syd().isoformat(timespec="seconds"), "buses": out})
 
 

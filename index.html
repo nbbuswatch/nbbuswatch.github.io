@@ -1012,8 +1012,12 @@ function myBus() {
 const BUS = {q: "", map: null, layer: null, idx: null, idxFor: null};
 // DEP: fleet number -> [depot, 0 best guess | 1 seen at the depot | 2 confirmed]
 const depotOf = b => DEP && DEP.buses ? DEP.buses[b] : null;
-const depotLine = b => { const d = depotOf(b); if (!d) return `<div class="meta">🏠 Depot: not worked out yet</div>`;
-  return `<div class="meta">🏠 <b>${esc(d[0])} depot</b>${d[1] === 2 ? "" : d[1] === 1 ? " · seen at the depot" : " · best guess from where it starts and finishes its day"}</div>`; };
+const isCdc = b => F && F.trips && Object.entries(F.trips).some(([t, x]) => x === b && String(t).startsWith("c:"));
+const depotLine = b => { const d = depotOf(b);
+  if (!d) return `<div class="meta">🏠 Depot: ${isCdc(b) ? "CDC bus (only Keolis depots are tracked)" : "not worked out yet"}</div>`;
+  const how = {2: "", 1: " · seen at the depot", 0: " · best guess from where it starts and finishes its day",
+    "-1": " · likely, from the routes it's running", "-2": ` · worked out ${d[2] ? "on " + esc(new Date(d[2] + "T12:00").toLocaleDateString("en-AU", {day: "numeric", month: "short"})) : "earlier"}`}[d[1]] || "";
+  return `<div class="meta">🏠 <b>${esc(d[0])} depot</b>${how}</div>`; };
 const fleetOf = tid => F && F.date === (L && L.date) && F.trips ? F.trips[tid] : null;
 const fleetTag = tid => { const b = fleetOf(tid), d = b && depotOf(b); return b ? `<a class="fleet" href="#bus=${esc(b)}" data-bus="${esc(b)}" title="Look up bus ${esc(b)}${d ? " (" + esc(d[0]) + " depot)" : ""}">🚌 ${esc(b)}</a>` : ""; };
 function tripIndex() {   // trip id -> [route, start, headsign, first stop]
