@@ -687,6 +687,59 @@ def draw_weekly(W, path, date):
     im.convert("RGB").save(path, "PNG", optimize=True)
 
 
+def draw_story(D, path):
+    """Morning story, 1080x1920: yesterday's full result as a tall Opal blue ticket (matches the daily post)."""
+    t = TICKET[0]
+    W, H = 1080, 1920
+    im = Image.new("RGBA", (W, H), t["bg"])
+    dr = ImageDraw.Draw(im)
+    for y in range(0, W + H, 60):
+        dr.line((0, y, y, 0), fill=mix(t["bg"], "#ffffff", .35), width=14)
+    dr.text((540, 130), "Good morning, Beaches ☀", font=F(60, "Black"), fill=NAVY, anchor="mm")
+    dr.text((540, 200), "Here's how the buses went " + D["short_day"], font=fit(dr, "x" * 40, "SemiBold", 34, 940), fill=t["foot"], anchor="mm")
+    x0, y0, x1, y1 = 70, 260, 1010, 1700
+    card(im, (x0, y0, x1, y1), 36, t["paper"], 22, 10, 60)
+    dr = ImageDraw.Draw(im)
+    dr.rounded_rectangle((x0, y0, x1, y0 + 120), 36, fill=t["acc"])
+    dr.rectangle((x0, y0 + 60, x1, y0 + 120), fill=t["acc"])
+    bus(dr, x0 + 45, y0 + 38, 30, "white", t["acc"], "white", None)
+    dr.text((x0 + 130, y0 + 60), "YESTERDAY'S TICKET", font=F(38, "Black"), fill="white", anchor="lm")
+    on = f"{D['on_pct']:.0f}%" if D.get("on_pct") is not None else "–"
+    rows = [("SERVICE", D["rating"].upper(), D["rcol"]),
+            ("TRIPS CANCELLED", f"{D['cxl']:,}  ({D['cxl_pct']})", NAVY),
+            ("ON TIME", on, NAVY)]
+    if D.get("vs"):
+        rows.append(("VS DAY BEFORE", D["vs"][0], D["vs"][1]))
+    if D["am"][1] or D["pm"][1]:
+        rows += [("MORNING PEAK", f"{D['am'][1]} cancelled ({D['am'][0]})", NAVY),
+                 ("EVENING PEAK", f"{D['pm'][1]} cancelled ({D['pm'][0]})", NAVY)]
+    if D.get("gap"):
+        rows.append(("LONGEST WAIT", D["gap"], NAVY))
+    if D.get("worst"):
+        rows.append(("WORST ROUTE", f"{D['worst'][0]}  ({D['worst'][1]} cancelled)", NAVY))
+    rows.append(("LAST 7 DAYS", f"{D['wk_cxl']:,} cancelled ({D['wk_pct']})", NAVY))
+    y = y0 + 165
+    for lab, val, col in rows:
+        dr.text((x0 + 55, y + 4), lab, font=F(26, "Bold"), fill=t["muted"])
+        dr.text((x1 - 55, y - 4), val, font=fit(dr, val, "ExtraBold", 40, 520), fill=col, anchor="ra")
+        y += 84
+        dr.line((x0 + 55, y - 26, x1 - 55, y - 26), fill=mix(t["paper"], "#000000", .08), width=2)
+    py = max(y + 10, 1230)
+    for x in range(x0 + 30, x1 - 20, 28):
+        dr.line((x, py, x + 14, py), fill=t["muted"], width=3)
+    dr.ellipse((x0 - 30, py - 30, x0 + 30, py + 30), fill=t["bg"])
+    dr.ellipse((x1 - 30, py - 30, x1 + 30, py + 30), fill=t["bg"])
+    cy = py + 250
+    dial(im, 540, cy, 175, D["score"], "", ring=t["paper"], show_name=False)
+    dr = ImageDraw.Draw(im)
+    dr.text((540, cy + 62), "YESTERDAY'S SERVICE", font=F(26, "Bold"), fill=t["muted"], anchor="mm")
+    dr.text((540, cy + 118), D["rating"].upper(), font=F(64, "Black"), fill=D["rcol"], anchor="mm")
+    dr.rounded_rectangle((150, 1760, 930, 1850), 45, fill=t["acc"])
+    dr.text((540, 1805), "Live all day: " + SITE, font=F(38, "ExtraBold"), fill="white", anchor="mm")
+    dr.text((540, 1890), FOOT, font=F(24, "SemiBold"), fill=t["foot"], anchor="mm")
+    im.convert("RGB").save(path, "PNG", optimize=True)
+
+
 if __name__ == "__main__":
     import sys
     sys.path.insert(0, HERE)

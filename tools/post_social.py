@@ -454,12 +454,24 @@ def post_story(image_path):
     return True
 
 
+NAVY_STORY = "#0f2747"
+
+
 def story_figures():
     yday = (dt.datetime.now(SYD).date() - dt.timedelta(days=1))
     D = card_data(yday.isoformat())
     if not D["sched"]:
         sys.exit("No figures for yesterday; no story.")
     D["short_day"] = yday.strftime("on %A %-d %b")
+    row = next((r for r in rows("history/r8_daily.csv") if r["date"] == yday.isoformat()), None)
+    if row and n(row.get("longest_gap_min")) >= 30 and row.get("longest_gap_route"):
+        g = n(row["longest_gap_min"])
+        D["gap"] = (f"{g // 60}h {g % 60:02d}m" if g >= 60 else f"{g} min") + " \u00b7 " + row["longest_gap_route"].split(" to ")[0]
+    P = card_data((yday - dt.timedelta(days=1)).isoformat())
+    if P["sched"] and D["sched"]:
+        diff = 100 * (D["cxl_f"] - P["cxl_f"]) if "cxl_f" in D else 0
+        D["vs"] = (("Worse \u25b2", "#d62d20") if diff > 0.2 else ("Better \u25bc", "#2e9e3e") if diff < -0.2
+                   else ("About the same", NAVY_STORY))
     return D
 
 
@@ -510,7 +522,7 @@ def publish(kind="summary", dry=False):
     os.makedirs(OUT_DIR, exist_ok=True)
     img = os.path.join(OUT_DIR, f"{kind}.png")
     if kind == "story":   # morning story: image only, no caption
-        draw_story(story_figures(), img)
+        card_styles.draw_story(story_figures(), img)
         print("Story image:", img)
         if dry:
             return True
