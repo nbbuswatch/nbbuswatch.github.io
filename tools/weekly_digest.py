@@ -127,6 +127,8 @@ def main(dry=False):
     if fb and fb.get("followers") is not None:
         L.append(f"Followers: {fb['followers']:,}{change(fb['followers'], prev.get('followers'))}")
         posts = sorted(fb.get("posts", []), key=lambda p: -p["score"])
+        if not posts and fb.get("error"):
+            L.append("Post likes/comments: not available yet (token needs the pages_read_user_content permission)")
         if posts:
             L.append(f"Posts: {len(posts)} | likes {sum(p['react'] for p in posts)} | comments {sum(p['comm'] for p in posts)} | shares {sum(p['share'] for p in posts)}")
             b = posts[0]
