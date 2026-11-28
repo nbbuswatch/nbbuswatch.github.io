@@ -38,7 +38,8 @@ jobs:
           git config user.name tracker-bot
           git config user.email actions@users.noreply.github.com
           publish() {
-            git add -A data
+            python tools/build_route_pages.py || echo "route pages reported a problem"
+            git add -A data route sitemap.xml robots.txt
             if ! git diff --cached --quiet; then
               git commit -q -m "update data"
               git pull -q --rebase -X theirs || true
