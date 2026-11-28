@@ -3,6 +3,10 @@
   "summary": "2026-11-27",
   "summary_tries": {
    "2026-11-28": 3
-  }
+  },
+  "story_tries": {
+   "2026-11-29": 1
+  },
+  "last_error": "2026-11-29T07:04+11:00 story: TOKEN DEAD: replace the FB_PAGE_TOKEN secret. {\"error\":{\"message\":\"Cannot call API for app 1170406702250502 on behalf of user 122106529485554685\",\"type\":\"OAuthException\",\"code\":200,\"fbtrace_id\":\"AcXC4AmWRB-hMDad4uo1bcE\"}}"
  }
 }
