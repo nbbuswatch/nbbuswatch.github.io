@@ -47,6 +47,7 @@ def facebook(since):
         r = requests.get(f"{FB}/{page}/{edge}", timeout=30, params={
             "since": int(since.timestamp()), "limit": 50, "access_token": token,
             "fields": "message,created_time,permalink_url,shares,reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0)"}).json()
+        print(f"fb {edge}: {len(r.get('data', []))} posts", (r.get("error") or {}).get("message", ""))
         if r.get("data"):
             break
     posts = []
