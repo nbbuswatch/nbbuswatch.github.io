@@ -136,6 +136,32 @@ def main():
     with open(os.path.join(ROOT, "robots.txt"), "w") as f:
         f.write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
     print(f"built {len(ids)} route pages")
+    indexnow(urls)
+
+
+INDEXNOW_KEY = "10c246a82f97f3498e34c14724a3873c"
+
+
+def indexnow(urls):
+    """Tell Bing, DuckDuckGo, Yandex etc. about the pages, once a day (IndexNow; free, no account)."""
+    mark = os.path.join(ROOT, "data", "social", "indexnow_last.txt")
+    today = date.today().isoformat()
+    try:
+        if open(mark).read().strip() == today:
+            return
+    except OSError:
+        pass
+    try:
+        import requests
+        r = requests.post("https://api.indexnow.org/indexnow", timeout=20, json={
+            "host": "nbbuswatch.github.io", "key": INDEXNOW_KEY,
+            "keyLocation": f"{SITE}/{INDEXNOW_KEY}.txt", "urlList": urls})
+        print("indexnow:", r.status_code)
+        if r.status_code in (200, 202):
+            with open(mark, "w") as f:
+                f.write(today)
+    except Exception as e:
+        print("indexnow failed:", e)
 
 
 if __name__ == "__main__":
