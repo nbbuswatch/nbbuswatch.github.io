@@ -763,6 +763,16 @@ function showTab(name) {
   if (S) render();
   if (name === "school") schoolInit();
   if (name === "near") nearInit();
+  countTab(name);
+}
+// Count tab opens in GoatCounter as "tab-<name>" events (no cookies). The default tab on a plain page load isn't counted.
+let lastTab = null;
+function countTab(name) {
+  if (name === lastTab) return;
+  const first = lastTab === null; lastTab = name;
+  if (first && !location.hash) return;
+  const go = () => window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path: "tab-" + name, title: "Tab: " + name, event: true });
+  if (window.goatcounter && window.goatcounter.count) go(); else setTimeout(go, 3000);
 }
 function tabsInit() {
   document.querySelector(".tabs").onclick = e => { const bt = e.target.closest("button"), t = bt && bt.dataset.tab; if (t) { history.replaceState(null, "", "#" + t); showTab(t); window.scrollTo(0, 0); } };
