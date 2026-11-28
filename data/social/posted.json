@@ -5,8 +5,8 @@
    "2026-11-28": 3
   },
   "story_tries": {
-   "2026-11-29": 2
+   "2026-11-29": 3
   },
-  "last_error": "2026-11-29T07:08+11:00 story: TOKEN DEAD: replace the FB_PAGE_TOKEN secret. {\"error\":{\"message\":\"Cannot call API for app 1170406702250502 on behalf of user 122106529485554685\",\"type\":\"OAuthException\",\"code\":200,\"fbtrace_id\":\"A2lDYC3FzvAyU4w0s3LhzqF\"}}"
+  "last_error": "2026-11-29T07:13+11:00 story: TOKEN DEAD: replace the FB_PAGE_TOKEN secret. {\"error\":{\"message\":\"Cannot call API for app 1170406702250502 on behalf of user 122106529485554685\",\"type\":\"OAuthException\",\"code\":200,\"fbtrace_id\":\"AmM3szgtQbtqHXOemT2hRkG\"}}"
  }
 }
