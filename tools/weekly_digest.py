@@ -35,10 +35,12 @@ def change(now, before):
 def facebook(since):
     page, token = os.environ.get("FB_PAGE_ID"), os.environ.get("FB_PAGE_TOKEN")
     if not (page and token):
-        return None
+        return {"error": "FB_PAGE_ID / FB_PAGE_TOKEN secrets not available"}
     out = {}
     r = requests.get(f"{FB}/{page}", params={"fields": "followers_count,fan_count", "access_token": token}, timeout=30).json()
-    out["followers"] = r.get("followers_count")
+    out["followers"] = r.get("followers_count", r.get("fan_count"))
+    if "error" in r:
+        out["error"] = r["error"].get("message", "")
     r = requests.get(f"{FB}/{page}/posts", timeout=30, params={
         "since": int(since.timestamp()), "limit": 50, "access_token": token,
         "fields": "message,created_time,permalink_url,shares,reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0)"}).json()
@@ -50,7 +52,7 @@ def facebook(since):
         posts.append({"text": (p.get("message") or "").split("\n")[0][:70], "url": p.get("permalink_url", ""),
                       "react": react, "comm": comm, "share": share, "score": react + 2 * comm + 3 * share})
     out["posts"] = posts
-    if "error" in r:
+    if "error" in r and "error" not in out:
         out["error"] = r["error"].get("message", "")
     return out
 
@@ -92,8 +94,17 @@ def main(dry=False):
     start = end - timedelta(days=7)
     try:
         prev = json.load(open(STATE))
+        # only compare against a run from roughly a week ago, not a test run minutes earlier
+        if now.timestamp() - prev.get("at", 0) < 6 * 86400:
+            prev = prev.get("prev", {})
+            if now.timestamp() - prev.get("at", 0) < 6 * 86400:
+                prev = {}
     except Exception:
         prev = {}
+    try:
+        saved = json.load(open(STATE))
+    except Exception:
+        saved = {}
     fb, gc = None, {}
     try:
         fb = facebook(start)
@@ -124,7 +135,7 @@ def main(dry=False):
     if gc.get("week") is not None:
         L.append(f"Visits this week: {gc['week']:,}{change(gc['week'], prev.get('week'))}")
     if gc.get("total") is not None:
-        L.append(f"All-time visits: {gc['total']:,}" + (f" ({gc['total'] - prev['total']:,} this week)" if prev.get("total") and gc.get("week") is None else ""))
+        L.append(f"All-time visits: {gc['total']:,}" + (f" ({gc['total'] - prev['total']:,} this week)" if prev.get("total") is not None and gc.get("week") is None else ""))
     if gc.get("pages"):
         L.append("Top pages: " + ", ".join(f"{p} ({c})" for p, c in gc["pages"]))
     if gc.get("refs"):
@@ -138,7 +149,12 @@ def main(dry=False):
     L += ["", f"Site: {SITE}"]
     body = "\n".join(L)
 
-    state = {"followers": fb.get("followers") if fb else None, "week": gc.get("week"), "total": gc.get("total")}
+    state = {"at": now.timestamp(), "followers": fb.get("followers") if fb else None, "week": gc.get("week"), "total": gc.get("total")}
+    # keep the last week-old snapshot so extra test runs don't wipe the comparison
+    if saved and now.timestamp() - saved.get("at", 0) < 6 * 86400:
+        state["prev"] = saved.get("prev", {})
+    else:
+        state["prev"] = {k: v for k, v in saved.items() if k != "prev"}
     with open(STATE, "w") as f:
         json.dump(state, f)
     if dry:
