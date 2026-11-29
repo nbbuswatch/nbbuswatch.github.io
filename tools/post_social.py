@@ -792,11 +792,22 @@ def auto():
     if (now.hour, now.minute) >= post_at and now.hour < POST_UNTIL:
         due.append("summary")
     changed = token_check(fb, now)
+    run_now = os.path.join(OUT_DIR, "run_now.txt")   # one-off test: file holds summary / weekly / story
+    forced = set()
+    if os.path.exists(run_now):
+        try:
+            with open(run_now) as fh:
+                forced = {k for k in fh.read().split() if k in ("summary", "weekly", "story")}
+            os.remove(run_now)
+        except OSError:
+            pass
+        due = list(forced)
+        changed = True
     if not configured():
         due = []   # no token: record it in posted.json, don't try to post
     for kind in due:
         tries = fb.get(f"{kind}_tries", {}).get(today, 0)
-        if fb.get(kind) == today or tries >= MAX_TRIES:
+        if kind not in forced and (fb.get(kind) == today or tries >= MAX_TRIES):
             continue
         try:
             ok = publish(kind)
@@ -807,6 +818,8 @@ def auto():
             fb[kind] = today
             if IG_RESULT:
                 state.setdefault("instagram", {})[kind] = f"{now.isoformat(timespec='minutes')} {IG_RESULT}"
+            if kind in forced:
+                fb[f"{kind}_test"] = f"{now.isoformat(timespec='minutes')} posted on request"
         else:
             fb[f"{kind}_tries"] = {today: tries + 1}
             fb["last_error"] = f"{now.isoformat(timespec='minutes')} {kind}: {explain(LAST_ERROR) if LAST_ERROR else 'no figures yet'}"
