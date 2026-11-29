@@ -760,7 +760,7 @@ function showTab(name) {
   const bm = /^bus=(\d+)$/.exec(name || "");
   if (bm) { name = "near"; setTimeout(() => { $("busQ").value = bm[1]; if (L) busLookup(bm[1], false); else BUS.q = bm[1]; }, 0); }
   const names = ["mybus", "near", "school", "stats", "report", "about"];
-  if (!names.includes(name)) name = "mybus";
+  if (!names.includes(name)) name = "near";
   document.querySelectorAll("section[data-tab]").forEach(sec => sec.hidden = sec.dataset.tab !== name);
   document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
   if (S) render();
