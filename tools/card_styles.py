@@ -732,9 +732,19 @@ def _ffmpeg():
     return imageio_ffmpeg.get_ffmpeg_exe()
 
 
+MUSIC = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "reel_music.m4a")
+
+
+def _music_input():
+    """ffmpeg input for the Reel's audio: our own backing track (looped), or silence if it's missing."""
+    if os.path.exists(MUSIC):
+        return ["-stream_loop", "-1", "-i", MUSIC]
+    return ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]
+
+
 def weekly_reel(W, out_mp4, seconds=12, fps=24):
     """Monday Reel, 1080x1920: the weekly card animates in (bars rise, dial sweeps), then holds.
-    Silent track; Instagram music is attached at publish time. Returns the path, or None if it can't be made."""
+    Has our own backing track (assets/reel_music.m4a); Instagram music replaces it when found. Returns the path, or None if it can't be made."""
     import subprocess, tempfile
     exe = _ffmpeg()
     if not exe:
@@ -763,7 +773,7 @@ def weekly_reel(W, out_mp4, seconds=12, fps=24):
             fr.convert("RGB").save(os.path.join(tmp, f"f{i:03d}.png"))
         hold = max(1, seconds - anim / fps)
         cmd = [exe, "-y", "-loglevel", "error", "-framerate", str(fps), "-i", os.path.join(tmp, "f%03d.png"),
-               "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo",
+               *_music_input(),
                "-vf", f"tpad=stop_mode=clone:stop_duration={hold:.2f},format=yuv420p",
                "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-b:a", "128k",
                "-shortest", "-movflags", "+faststart", out_mp4]
@@ -776,7 +786,7 @@ def weekly_reel(W, out_mp4, seconds=12, fps=24):
 
 def daily_reel(D, out_mp4, seconds=10, fps=24):
     """Daily Reel, 1080x1920: cancelled count ticks up, then each fact slides in, then holds.
-    Silent track; Instagram music is attached at publish time. Returns the path, or None if it can't be made."""
+    Has our own backing track (assets/reel_music.m4a); Instagram music replaces it when found. Returns the path, or None if it can't be made."""
     import subprocess, tempfile
     exe = _ffmpeg()
     if not exe:
@@ -840,7 +850,7 @@ def daily_reel(D, out_mp4, seconds=10, fps=24):
             fr.convert("RGB").save(os.path.join(tmp, f"f{i:03d}.png"))
         hold = max(1, seconds - total_anim / fps)
         cmd = [exe, "-y", "-loglevel", "error", "-framerate", str(fps), "-i", os.path.join(tmp, "f%03d.png"),
-               "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo",
+               *_music_input(),
                "-vf", f"tpad=stop_mode=clone:stop_duration={hold:.2f},format=yuv420p",
                "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-b:a", "128k",
                "-shortest", "-movflags", "+faststart", out_mp4]

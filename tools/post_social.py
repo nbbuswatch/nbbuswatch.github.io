@@ -752,20 +752,22 @@ REEL_MOODS = ["upbeat", "feel good", "summer", "chill", "sunny", "happy"]   # mu
 
 
 def pick_music(ig, token, week):
-    """An Instagram-licensed track for the Reel (Audio API). Returns (audio_id, title) or (None, reason)."""
-    mood = REEL_MOODS[week % len(REEL_MOODS)]
-    try:
-        r = requests.get(f"{FB_API}/ig_audio", params={"audio_type": "music", "user_id": ig, "search_query": mood,
-                                                      "access_token": token}, timeout=30)
-        items = r.json().get("data") or [] if r.status_code < 400 else []
-        if r.status_code >= 400:
-            return None, "music search refused: " + diagnose(r.status_code, r.text)[1][:150]
-        for it in items:
-            if it.get("id"):
-                return str(it["id"]), (it.get("title") or it.get("name") or mood)[:60]
-        return None, f"no music found for '{mood}'"
-    except (requests.RequestException, ValueError) as exc:
-        return None, f"music search failed: {type(exc).__name__}"
+    """An Instagram-licensed track for the Reel (Audio API). Tries every mood, starting with this week's.
+    Returns (audio_id, title) or (None, reason); with None the Reel keeps our own backing track."""
+    start = week % len(REEL_MOODS)
+    last = "no music found"
+    for mood in REEL_MOODS[start:] + REEL_MOODS[:start]:
+        try:
+            r = requests.get(f"{FB_API}/ig_audio", params={"audio_type": "music", "user_id": ig, "search_query": mood,
+                                                          "access_token": token}, timeout=30)
+            if r.status_code >= 400:
+                return None, "music search refused: " + diagnose(r.status_code, r.text)[1][:150]
+            for it in r.json().get("data") or []:
+                if it.get("id"):
+                    return str(it["id"]), (it.get("title") or it.get("name") or mood)[:60]
+        except (requests.RequestException, ValueError) as exc:
+            last = f"music search failed: {type(exc).__name__}"
+    return None, last + " (any mood)"
 
 
 def post_instagram_reel(W, caption, make=None, label="weekly"):
@@ -792,7 +794,7 @@ def post_instagram_reel(W, caption, make=None, label="weekly"):
         r = requests.post(f"{FB_API}/{ig}/media", data=data, timeout=60)
         if r.status_code >= 400 and audio_id:   # music refused: still post the Reel, silent
             data.pop("audio_configuration", None)
-            music = "none (track refused: " + diagnose(r.status_code, r.text)[1][:80] + ")"
+            music = "own track (IG track refused: " + diagnose(r.status_code, r.text)[1][:80] + ")"
             r = requests.post(f"{FB_API}/{ig}/media", data=data, timeout=60)
         if r.status_code >= 400:
             IG_RESULT = "reel failed: " + diagnose(r.status_code, r.text)[1]
@@ -819,7 +821,7 @@ def post_instagram_reel(W, caption, make=None, label="weekly"):
         if r.status_code >= 400:
             IG_RESULT = "reel failed: " + diagnose(r.status_code, r.text)[1]
             return False
-        IG_RESULT = f"ok (reel, music: {music if audio_id else 'none, ' + str(music)})"
+        IG_RESULT = f"ok (reel, music: {music if audio_id else 'own track, ' + str(music)})"
         print(f"Instagram: {label} Reel posted", IG_RESULT)
         return True
     except (requests.RequestException, ValueError, KeyError, OSError) as exc:
