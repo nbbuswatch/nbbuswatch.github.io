@@ -633,6 +633,60 @@ VIDS = {}                                 # fleet number -> feed vehicle id, fro
 OFFTRIP = {}                              # fleet number -> [vehicle id, lat, lon, unix time] for buses reporting no passenger trip
 LASTPOS_MINUTES = 30                      # keep showing a bus's last known position for this long
 VEHICLES = {}   # (service date, trip id as used on the site) -> [fleet number, lat, lon, unix time], filled by read_occupancy
+VEHMODEL = {}   # fleet number -> TfNSW vehicle details (make~chassis~body maker~body, air-con...), from buses on our trips
+VEHICLE_FILE = os.path.join(DATA, "vehicles.json")          # fleet number -> bus details for "Find a bus". Never pruned
+
+
+def _varint(b, i):
+    n = shift = 0
+    while True:
+        c = b[i]; i += 1
+        n |= (c & 0x7F) << shift
+        if c < 0x80:
+            return n, i
+        shift += 7
+
+
+def _fields(b):
+    """Yield (field number, wire type, value) from raw protobuf bytes."""
+    i = 0
+    while i < len(b):
+        key, i = _varint(b, i)
+        f, w = key >> 3, key & 7
+        if w == 0:
+            v, i = _varint(b, i)
+        elif w == 2:
+            ln, i = _varint(b, i)
+            v, i = b[i:i + ln], i + ln
+        elif w == 1:
+            v, i = b[i:i + 8], i + 8
+        elif w == 5:
+            v, i = b[i:i + 4], i + 4
+        else:
+            return
+        yield f, w, v
+
+
+def tfnsw_vehicle(vd):
+    """TfNSW's extension 1007 on VehicleDescriptor: air_conditioned=1, wheelchair_accessible=2, vehicle_model=3
+    ("Volvo~B7RLE~Volgren~CR221"), special_vehicle_attributes=5. Read from the raw bytes, so no extra proto needed."""
+    try:
+        for f, w, v in _fields(vd.SerializeToString()):
+            if f == 1007 and w == 2:
+                out = {}
+                for g, gw, gv in _fields(v):
+                    if g == 1 and gw == 0:
+                        out["ac"] = int(gv)
+                    elif g == 2 and gw == 0:
+                        out["wc"] = int(gv)
+                    elif g == 3 and gw == 2:
+                        out["m"] = gv.decode("utf-8", "replace").strip()
+                    elif g == 5 and gw == 0 and gv:
+                        out["sp"] = int(gv)
+                return out
+    except Exception:
+        pass
+    return {}
 
 
 def read_occupancy(hdr, home, cross=None):
@@ -670,6 +724,10 @@ def read_occupancy(hdr, home, cross=None):
         label = (v.vehicle.label or "").strip()
         if label and (v.vehicle.id or "").strip():
             VIDS[label] = v.vehicle.id.strip()
+        if label:
+            desc = tfnsw_vehicle(v.vehicle)
+            if desc:
+                VEHMODEL[label] = dict(desc, op="c" if pre else "k")
         if label and v.HasField("position"):
             VEHICLES[(d, pre + tid)] = [label, round(v.position.latitude, 5), round(v.position.longitude, 5), int(v.timestamp or 0)]
         if not pre and v.HasField("occupancy_status"):
@@ -710,6 +768,16 @@ def write_fleet(today):
     last.update(now)
     save_state(today, state)
     write_json(FLEET_FILE, {"date": today, "updated": now_syd().isoformat(timespec="seconds"), "now": now, "trips": trips})
+    if VEHMODEL:   # bus make / model / type for "Find a bus": kept for every bus ever seen
+        known = read_json(VEHICLE_FILE, {}).get("buses", {})
+        changed = False
+        for label, desc in VEHMODEL.items():
+            rec = dict(desc, on=today)
+            if {k: v for k, v in known.get(label, {}).items() if k != "on"} != desc or known.get(label, {}).get("on") != today:
+                known[label] = rec
+                changed = True
+        if changed:
+            write_json(VEHICLE_FILE, {"updated": now_syd().isoformat(timespec="seconds"), "buses": known})
     try:   # depots are an extra on top of the bus finder
         write_depots(today, trips)
     except Exception as exc:
