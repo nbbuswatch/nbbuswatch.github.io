@@ -169,6 +169,11 @@ body.is-home .status-row,body.is-home .allroutes,body.is-home #history-note{disp
 .hmgrid a{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 12px;background:var(--surface-1);border:1px solid var(--border);border-radius:14px;text-decoration:none;color:var(--text-primary);font-size:14px;font-weight:600}
 .hmgrid svg{flex:none;stroke:var(--series-1)}
 h1.tohome{cursor:pointer}
+.seg button,.btn{min-height:40px}
+body[data-op=c] .opk{display:none!important}
+body:not([data-op=c]) .opc{display:none!important}
+.opseg button{font-size:14px!important;font-weight:700}
+section[data-tab=stats] h2.rowh{display:none}
 .hmalert[hidden],.hmnet[hidden],.hmsave[hidden]{display:none!important}
 </style>
 </head>
@@ -279,25 +284,26 @@ h1.tohome{cursor:pointer}
   </section>
 
   <section data-tab="stats" hidden>
-  <p class="note" style="margin:0 0 10px;border-style:solid"><b>Headline figures are Keolis Downer Northern Beaches (Sydney bus Region 8) only.</b> CDC NSW routes that also run through the Northern Beaches (Region 14, mainly the Forest district) are tracked separately, and are marked "(CDC)" in My bus.</p>
+  <div class="seg opseg" id="opSeg" style="margin:0 0 6px"></div>
+  <p class="sub" id="opNote" style="margin:0 2px 10px"></p>
   <div id="history-note" class="note" hidden></div>
 
-  <h2 class="rowh">Keolis · Region 8</h2>
-  <div class="tiles" id="tiles" style="margin-top:6px"></div>
-  <div id="cdcRow" hidden>
+  <h2 class="rowh opk">Keolis · Region 8</h2>
+  <div class="tiles opk" id="tiles" style="margin-top:6px"></div>
+  <div id="cdcRow" class="opc" hidden>
     <h2 class="rowh">CDC · Region 14 routes through the Northern Beaches</h2>
     <div class="tiles" id="cdcTiles" style="margin-top:6px"></div>
   </div>
   <p class="sub" style="margin:8px 2px 0">All figures exclude school services. Charter work isn't in the public timetable, so it's never counted. <span id="schoolNote"></span></p>
 
-  <div class="card">
+  <div class="card opk">
     <h2>Worst routes (last 30 days)</h2>
     <div class="seg" id="leagueSeg"></div>
     <p class="lede" id="leagueLede"></p>
     <table><thead><tr><th>Route</th><th></th><th class="r">Cancelled</th><th class="r">Late</th></tr></thead><tbody id="league"></tbody></table>
     <p class="sub" style="margin:8px 0 0">Tap a route number for its own page. <a href="route/">See every route, including ones with fewer trips →</a></p>
   </div>
-  <div class="card" id="cdcCard" hidden>
+  <div class="card opc" id="cdcCard" hidden>
     <h2>CDC NSW (Region 14) routes through the Northern Beaches</h2>
     <p class="lede">Counted separately from Keolis. Routes: <span id="cdcRoutes"></span>.</p>
     <div id="cdcNote" class="note" hidden></div>
@@ -308,7 +314,7 @@ h1.tohome{cursor:pointer}
     <table><thead><tr><th>Route</th><th></th><th class="r">Cancelled</th><th class="r">Late</th></tr></thead><tbody id="cdcLeague"></tbody></table>
   </div>
   <!-- Share -->
-  <div class="card">
+  <div class="card opk">
     <h2>Share these numbers</h2>
     <p class="lede">Make an image and a short post for Facebook, X or a community group.</p>
     <div class="seg" id="shareSeg"></div>
@@ -321,7 +327,7 @@ h1.tohome{cursor:pointer}
   </div>
 
   <!-- Today -->
-  <div class="card">
+  <div class="card opk">
     <h2>Longest waits caused by cancellations today</h2>
     <p class="lede">The time between the bus before and the bus after a cancelled service, measured at the start of the route.</p>
     <table><thead><tr><th>Route</th><th>Towards</th><th>Gap</th><th class="r">Wait</th><th class="r">Usual</th></tr></thead><tbody id="gaps"></tbody></table>
@@ -329,14 +335,14 @@ h1.tohome{cursor:pointer}
   </div>
 
   <div class="grid2">
-    <div class="card" style="margin-top:14px">
+    <div class="card opk" style="margin-top:14px">
       <h2>Today's cancelled Keolis (Region 8) trips</h2>
       <p class="lede">Most cancelled routes today: <span id="todayRoutes"></span></p>
       <details id="todayDet"><summary id="todaySum">Show every cancelled trip</summary>
       <div class="scroll"><table><thead><tr><th>Time</th><th>Route</th><th>To</th></tr></thead><tbody id="today"></tbody></table></div></details>
       <div id="todayEmpty" class="empty" hidden>No cancellations logged yet today.</div>
     </div>
-    <div class="card" style="margin-top:14px">
+    <div class="card opk" style="margin-top:14px">
       <h2>Latest-running trips today</h2>
       <p class="lede">How far behind timetable each bus got at any point on its route.</p>
       <div class="scroll"><table><thead><tr><th>Time</th><th>Route</th><th>To</th><th class="r">Late</th></tr></thead><tbody id="lateTrips"></tbody></table></div>
@@ -345,7 +351,7 @@ h1.tohome{cursor:pointer}
   </div>
 
   <!-- History -->
-  <div class="card">
+  <div class="card opk">
     <h2>Day by day</h2>
     <div class="seg" id="metricSeg"></div>
     <div class="seg" id="range" style="margin-top:-4px"></div>
@@ -353,7 +359,7 @@ h1.tohome{cursor:pointer}
     <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
   </div>
 
-  <div class="card">
+  <div class="card opk">
     <h2>Peak hour vs off peak</h2>
     <p class="lede">Peaks are trips starting 6–9am and 4–7pm.</p>
     <div class="seg" id="peakSeg"></div>
@@ -362,7 +368,7 @@ h1.tohome{cursor:pointer}
   </div>
 
   <!-- Routes -->
-  <div class="card">
+  <div class="card opk">
     <h2>Look up your route</h2>
     <select id="routeSel" aria-label="Choose a route"></select>
     <div id="routeOut"></div>
@@ -390,17 +396,17 @@ h1.tohome{cursor:pointer}
   </div>
 
   <div class="grid2">
-    <div class="card" style="margin-top:14px">
+    <div class="card opk" style="margin-top:14px">
       <h2>Cancellations by start hour</h2>
       <div class="chart" id="hours"><div class="tip" id="tip2"></div></div>
     </div>
-    <div class="card" style="margin-top:14px">
+    <div class="card opk" style="margin-top:14px">
       <h2>Average cancellations by weekday</h2>
       <table><tbody id="wd"></tbody></table>
     </div>
   </div>
 
-  <div class="card">
+  <div class="card opk">
     <h2>Totals</h2>
     <table><thead><tr><th></th><th class="r">7 days</th><th class="r">30 days</th><th class="r">All</th></tr></thead><tbody id="totals"></tbody></table>
     <div class="sub" id="since" style="margin-top:6px"></div>
@@ -497,7 +503,8 @@ h1.tohome{cursor:pointer}
 </div>
 <script>
 let S, L, R, G, O, TT, TS, CD = null, E = [], BOT = null, F = null, DEP = null, VEH = null;
-let state = {off: 60, metric: "rate", range: 30, peak: "30", reg: "d30", share: "today", route: null, league: "cxl"};
+let rangeInit = false;
+let state = {op: "k", off: 60, metric: "rate", range: 30, peak: "30", reg: "d30", share: "today", route: null, league: "cxl"};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const rslug = r => String(r).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -522,6 +529,7 @@ async function load() {
   DEP = await j("data/depots.json").catch(() => null);
   VEH = await j("data/vehicles.json").catch(() => null);
   if (BUS.q) busLookup(BUS.q, false);
+  if (!rangeInit) { rangeInit = true; if ((S.days_tracked || 0) < 8) state.range = 7; }
   if (BOT === null) BOT = ((await j("data/telegram.json").catch(() => ({}))) || {}).bot || "";
   render();
 }
@@ -601,6 +609,12 @@ function render() {
   $("live").innerHTML = `<span class="dot" style="background:var(${fresh ? "--good" : "--critical"})"></span>${fresh ? "Live" : "Delayed"}`;
   $("upd").textContent = `Updated ${upd.toLocaleTimeString("en-AU", {hour: "numeric", minute: "2-digit", timeZone: "Australia/Sydney"})} (${mins} min ago)${L.status !== "ok" ? " · " + L.status : ""}`;
   try { renderDial(); } catch (e) { $("dial").hidden = true; }
+  const hasCdc = !!(CD && CD.today && CD.today.scheduled);
+  if (!hasCdc) state.op = "k";
+  $("opSeg").hidden = !hasCdc;
+  if (hasCdc) seg($("opSeg"), [["k", "Keolis · Region 8"], ["c", "CDC · Region 14"]], state.op, v => { state.op = v; render(); });
+  document.body.dataset.op = state.op;
+  $("opNote").textContent = state.op === "c" ? "CDC NSW – the Forest district routes that also run through the Beaches." : "Keolis Downer Northern Beaches – the main Beaches operator. Most routes on this site." + (hasCdc ? " Switch to CDC for the Forest routes." : "");
   const days = S.days_tracked || 1;
   $("history-note").hidden = days >= 7;
   $("history-note").textContent = `Building history: ${days} day${days === 1 ? "" : "s"} tracked so far. Weekly and monthly figures become meaningful after the first week.${days <= 1 ? " Today's figures started part-way through the first day." : ""}`;
@@ -666,7 +680,7 @@ function render() {
   if (NR.pos && !document.querySelector('section[data-tab="near"]').hidden) nearRender();
   hourChart();
   const names7 = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], wv = S.by_weekday_avg, wmx = Math.max(1, ...wv.map(v => v || 0));
-  $("wd").innerHTML = wv.map((v, i) => `<tr><td style="width:50px">${names7[i]}</td><td><span class="bar" style="width:${v == null ? 0 : Math.max(3, v / wmx * 100)}%"></span></td><td class="r" style="width:60px">${v == null ? "–" : v.toFixed(1)}</td></tr>`).join("");
+  $("wd").innerHTML = wv.map((v, i) => `<tr><td style="width:50px">${names7[i]}</td><td><span class="bar" style="width:${v == null ? 0 : Math.max(3, v / wmx * 100)}%"></span></td><td class="r" style="width:60px">${v == null ? "–" : (Math.round(v * 10) % 10 === 0 ? Math.round(v) : v.toFixed(1))}</td></tr>`).join("");
 
   const TT = S.totals, row = (l, f) => `<tr><td>${l}</td>${["7", "30", "all"].map(k => `<td class="r">${f(TT[k])}</td>`).join("")}</tr>`;
   $("totals").innerHTML = row("Scheduled trips", t => nf(t.scheduled)) + row("Cancelled", t => `<b>${nf(t.cancelled)}</b>`) + row("Cancellation rate", t => pc(t.cancel_pct)) + row("On time at first stop", t => pc(t.ontime_pct)) + row("Left first stop 5+ min late", t => pc(t.late_pct)) + row("5+ min late somewhere en route", t => pc(t.anywhere_late_pct));
@@ -1064,7 +1078,7 @@ function homeView() {
     mb = null; hmS.picking = false; homeView();
   };
   $("hmAlert").hidden = !(isSaved && !hmS.picking);
-  $("hmAlert").textContent = `Alerts and the full ${hmS.route} timetable →`;
+  $("hmAlert").textContent = BOT ? `Alerts and the full ${hmS.route} timetable →` : `Full ${hmS.route} timetable today →`;
 
   if (!runs) { $("hmBody").innerHTML = `<p class="empty">No ${esc(hmS.route)} buses run today. It may only run on weekdays or in peak hours. Pick another route above.</p>`; return; }
   const cset = new Set((L.trips || []).map(t => t.trip_id)), act = L.active || {}, now = nowMin();
