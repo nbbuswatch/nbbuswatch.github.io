@@ -1,12 +1,12 @@
 {
- "updated": "2026-11-30T03:36:24+11:00",
+ "updated": "2026-11-30T03:41:01+11:00",
  "status": "ok",
  "date": "2026-11-30",
  "count_due": 0,
- "count_ahead": 4,
+ "count_ahead": 16,
  "scheduled": 3453,
- "count": 4,
- "cancel_pct": 0.1,
+ "count": 16,
+ "cancel_pct": 0.5,
  "observed": 9,
  "late": 0,
  "late_pct": 0.0,
@@ -16,11 +16,11 @@
  "anywhere_late_pct": 0.0,
  "am": {
   "scheduled": 800,
-  "cancelled": 2
+  "cancelled": 9
  },
  "pm": {
   "scheduled": 765,
-  "cancelled": 0
+  "cancelled": 1
  },
  "gaps": [
   {
@@ -33,6 +33,87 @@
    "cancelled_in_row": 1
   },
   {
+   "route": "177",
+   "headsign": "Warringah Mall",
+   "from": "08:50",
+   "to": "10:22",
+   "gap_min": 92,
+   "normal_min": 60,
+   "cancelled_in_row": 1
+  },
+  {
+   "route": "180",
+   "headsign": "Collaroy Plateau",
+   "from": "06:02",
+   "to": "07:02",
+   "gap_min": 60,
+   "normal_min": 20.0,
+   "cancelled_in_row": 1
+  },
+  {
+   "route": "179",
+   "headsign": "War Veterans Hm",
+   "from": "07:42",
+   "to": "08:40",
+   "gap_min": 58,
+   "normal_min": 30,
+   "cancelled_in_row": 1
+  },
+  {
+   "route": "171X",
+   "headsign": "Balgowlah",
+   "from": "17:14",
+   "to": "17:55",
+   "gap_min": 41,
+   "normal_min": 22.5,
+   "cancelled_in_row": 1
+  },
+  {
+   "route": "179",
+   "headsign": "Warringah Mall",
+   "from": "07:05",
+   "to": "07:43",
+   "gap_min": 38,
+   "normal_min": 30.0,
+   "cancelled_in_row": 1
+  },
+  {
+   "route": "166",
+   "headsign": "Frenchs Forest",
+   "from": "08:10",
+   "to": "08:30",
+   "gap_min": 20,
+   "normal_min": 20.0,
+   "cancelled_in_row": 1
+  },
+  {
+   "route": "144",
+   "headsign": "Manly",
+   "from": "14:04",
+   "to": "14:24",
+   "gap_min": 20,
+   "normal_min": 10.0,
+   "cancelled_in_row": 1
+  },
+  {
+   "route": "144",
+   "headsign": "Manly",
+   "from": "15:09",
+   "to": "15:29",
+   "gap_min": 20,
+   "normal_min": 10.0,
+   "cancelled_in_row": 1
+  },
+  {
+   "route": "180X",
+   "headsign": "City Wynyard",
+   "from": "06:46",
+   "to": "07:06",
+   "gap_min": 20,
+   "normal_min": 10,
+   "cancelled_in_row": 1
+  },
+  {
    "route": "144",
    "headsign": "Chatswood",
    "from": "13:30",
@@ -42,20 +123,11 @@
    "cancelled_in_row": 1
   },
   {
-   "route": "177X",
-   "headsign": "City Wynyard",
-   "from": "07:30",
-   "to": "07:50",
-   "gap_min": 20,
-   "normal_min": 10,
-   "cancelled_in_row": 1
-  },
-  {
    "route": "144",
-   "headsign": "Manly",
-   "from": "14:33",
-   "to": "14:52",
-   "gap_min": 19,
+   "headsign": "Chatswood",
+   "from": "14:00",
+   "to": "14:20",
+   "gap_min": 20,
    "normal_min": 10.0,
    "cancelled_in_row": 1
   }
@@ -70,11 +142,60 @@
  },
  "trips": [
   {
+   "start_time": "06:27",
+   "route": "180",
+   "headsign": "Collaroy Plateau",
+   "trip_id": "2261595",
+   "from": "Warringah Mall, Green St"
+  },
+  {
+   "start_time": "06:56",
+   "route": "180X",
+   "headsign": "City Wynyard",
+   "trip_id": "2379183",
+   "from": "Hall Ave before Heather St"
+  },
+  {
+   "start_time": "07:21",
+   "route": "166",
+   "headsign": "Manly",
+   "trip_id": "2626871",
+   "from": "Forestway Shopping Centre, Forest Way"
+  },
+  {
+   "start_time": "07:23",
+   "route": "179",
+   "headsign": "Warringah Mall",
+   "trip_id": "2626926",
+   "from": "RSL ANZAC Village, Lakeshore Dr"
+  },
+  {
    "start_time": "07:40",
    "route": "177X",
    "headsign": "City Wynyard",
    "trip_id": "2700027",
    "from": "Sturdee Pde after Pittwater Rd"
+  },
+  {
+   "start_time": "08:07",
+   "route": "179",
+   "headsign": "War Veterans Hm",
+   "trip_id": "2261741",
+   "from": "Warringah Mall, Green St"
+  },
+  {
+   "start_time": "08:18",
+   "route": "114",
+   "headsign": "Balmoral Beach",
+   "trip_id": "2392940",
+   "from": "Royal North Shore Hospital, Reserve Rd"
+  },
+  {
+   "start_time": "08:20",
+   "route": "166",
+   "headsign": "Frenchs Forest",
+   "trip_id": "1890826",
+   "from": "Manly Wharf, West Esplanade, Stand A"
   },
   {
    "start_time": "08:50",
@@ -84,6 +205,13 @@
    "from": "Wynyard Station, Carrington St, Stand A"
   },
   {
+   "start_time": "09:20",
+   "route": "177",
+   "headsign": "Warringah Mall",
+   "trip_id": "2700037",
+   "from": "Dee Why Grand Shopping Centre, Pacific Pde"
+  },
+  {
    "start_time": "13:40",
    "route": "144",
    "headsign": "Chatswood",
@@ -91,11 +219,39 @@
    "from": "Manly Wharf, Belgrave St, Stand G"
   },
   {
+   "start_time": "14:10",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2714694",
+   "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
+   "start_time": "14:14",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2378556",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
    "start_time": "14:43",
    "route": "144",
    "headsign": "Manly",
    "trip_id": "2378053",
    "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
+   "start_time": "15:19",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2378634",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
+   "start_time": "17:34",
+   "route": "171X",
+   "headsign": "Balgowlah",
+   "trip_id": "2580203",
+   "from": "Wynyard Station, Carrington St, Stand A"
   }
  ],
  "active": {
