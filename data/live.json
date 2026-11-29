@@ -1,17 +1,17 @@
 {
- "updated": "2026-11-30T03:54:53+11:00",
+ "updated": "2026-11-30T03:59:30+11:00",
  "status": "ok",
  "date": "2026-11-30",
  "count_due": 0,
- "count_ahead": 55,
+ "count_ahead": 60,
  "scheduled": 3453,
- "count": 55,
- "cancel_pct": 1.6,
- "observed": 15,
+ "count": 60,
+ "cancel_pct": 1.7,
+ "observed": 19,
  "late": 0,
  "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 15,
+ "ontime": 19,
  "ontime_pct": 100.0,
  "anywhere_late_pct": 0.0,
  "am": {
@@ -20,7 +20,7 @@
  },
  "pm": {
   "scheduled": 765,
-  "cancelled": 7
+  "cancelled": 10
  },
  "gaps": [
   {
@@ -408,6 +408,13 @@
    "from": "Dee Why Shops, Pittwater Rd"
   },
   {
+   "start_time": "14:56",
+   "route": "230",
+   "headsign": "Mosman Bay Wharf",
+   "trip_id": "2424416",
+   "from": "Milsons Point Wharf, Alfred St Sth"
+  },
+  {
    "start_time": "14:57",
    "route": "180",
    "headsign": "Warringah Mall",
@@ -464,6 +471,13 @@
    "from": "Chatswood Station, Stand A"
   },
   {
+   "start_time": "15:40",
+   "route": "230",
+   "headsign": "Milsons Point",
+   "trip_id": "2421430",
+   "from": "Mosman Bay Wharf, Avenue Rd"
+  },
+  {
    "start_time": "15:45",
    "route": "154X",
    "headsign": "Dee Why",
@@ -492,6 +506,13 @@
    "from": "Dee Why Shops, Pittwater Rd"
   },
   {
+   "start_time": "16:35",
+   "route": "154X",
+   "headsign": "Dee Why",
+   "trip_id": "2424435",
+   "from": "Milsons Point Wharf, Alfred St Sth"
+  },
+  {
    "start_time": "16:42",
    "route": "160X",
    "headsign": "Chatswood",
@@ -504,6 +525,13 @@
    "headsign": "Dee Why",
    "trip_id": "2580177",
    "from": "Wynyard Station, Carrington St, Stand D"
+  },
+  {
+   "start_time": "17:01",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2088760",
+   "from": "Dee Why Shops, Pittwater Rd"
   },
   {
    "start_time": "17:20",
@@ -525,6 +553,13 @@
    "headsign": "Balgowlah",
    "trip_id": "2580203",
    "from": "Wynyard Station, Carrington St, Stand A"
+  },
+  {
+   "start_time": "17:50",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2089702",
+   "from": "Chatswood Station, Stand A"
   }
  ],
  "active": {
@@ -568,6 +603,11 @@
    0,
    null
   ],
+  "2374637": [
+   0,
+   0,
+   null
+  ],
   "2375925": [
    0,
    0,
@@ -583,6 +623,11 @@
    0,
    null
   ],
+  "2377010": [
+   0,
+   0,
+   null
+  ],
   "2377566": [
    0,
    0,
@@ -593,12 +638,27 @@
    0,
    null
   ],
+  "2420888": [
+   0,
+   0,
+   null
+  ],
+  "2424315": [
+   0,
+   0,
+   null
+  ],
   "2714032": [
    0,
    0,
    null
   ],
   "2714658": [
+   0,
+   0,
+   null
+  ],
+  "c:2720734": [
    0,
    0,
    null
