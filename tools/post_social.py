@@ -480,6 +480,13 @@ def post_story(image_path):
     if r.status_code < 400:
         global LAST_PHOTO
         LAST_PHOTO = r.json().get("id")
+        try:   # data/social/ig_only.txt holding today's date: skip the Facebook story, Instagram only (one-off tests)
+            with open(os.path.join(OUT_DIR, "ig_only.txt")) as fh:
+                if fh.read().strip() == dt.datetime.now(SYD).date().isoformat():
+                    print("Facebook story skipped (ig_only today)")
+                    return True
+        except OSError:
+            pass
         r = requests.post(f"{FB_API}/{page}/photo_stories",
                           data={"photo_id": r.json().get("id", ""), "access_token": token}, timeout=60)
     if r.status_code >= 400:
