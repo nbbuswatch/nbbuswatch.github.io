@@ -1093,7 +1093,15 @@ def home_day(home, date, cxl_rows, state):
     school_names = {routes.get(rid, rid) for rid in home.get("school_routes", [])}
     cxl_today = [r for r in cxl_all if r["route"] not in school_names]
     school_cxl = [r for r in cxl_all if r["route"] in school_names]
-    cancelled = {r["trip_id"] for r in cxl_today}
+    # Only count trips due to have left by now. The feed cancels some trips hours ahead; counting them
+    # (and the rest of the day's timetable) early made today's figures look odd before buses had run.
+    now = now_syd()
+    now_m = now.hour * 60 + now.minute + 1440 * (now.date() - dt.date.fromisoformat(date)).days
+    is_due = lambda m: m is None or m <= now_m
+    sched_all = sched
+    sched = [t for t in sched if is_due(t[3])]
+    cxl_due = [r for r in cxl_today if is_due(hhmm_to_min(r["start_time"]))]
+    cancelled = {r["trip_id"] for r in cxl_due}
     home_state = state["regions"].get(HOME_CODE, {})
     anywhere = {t: d for t, d in home_state.get("delay", {}).items() if t not in cancelled and d <= MAX_PLAUSIBLE_DELAY}
     delays = {t: d for t, d in home_state.get("start", {}).items() if t not in cancelled and d <= MAX_PLAUSIBLE_DELAY}
@@ -1103,15 +1111,15 @@ def home_day(home, date, cxl_rows, state):
 
     am_s = [t for t in sched if is_peak(t[3], AM_PEAK)]
     pm_s = [t for t in sched if is_peak(t[3], PM_PEAK)]
-    am_c = sum(1 for r in cxl_today if is_peak(hhmm_to_min(r["start_time"]), AM_PEAK))
-    pm_c = sum(1 for r in cxl_today if is_peak(hhmm_to_min(r["start_time"]), PM_PEAK))
-    gaps = find_gaps(sched, cancelled, routes)
+    am_c = sum(1 for r in cxl_due if is_peak(hhmm_to_min(r["start_time"]), AM_PEAK))
+    pm_c = sum(1 for r in cxl_due if is_peak(hhmm_to_min(r["start_time"]), PM_PEAK))
+    gaps = find_gaps(sched_all, cancelled, routes)   # full timetable so the next bus after a gap is known
     longest = next((g for g in gaps if g["gap_min"]), None)
 
     # per route
     r_sched = Counter(routes.get(t[1], t[1]) for t in sched)
-    r_cxl = Counter(r["route"] for r in cxl_today)
-    trip_route = {t[0]: routes.get(t[1], t[1]) for t in sched}
+    r_cxl = Counter(r["route"] for r in cxl_due)
+    trip_route = {t[0]: routes.get(t[1], t[1]) for t in sched_all}
     for tid, (rid, *_rest) in home["trips"].items():
         trip_route.setdefault(tid, routes.get(rid, rid))
     r_obs, r_late, r_on = Counter(), Counter(), Counter()
@@ -1152,9 +1160,8 @@ def home_day(home, date, cxl_rows, state):
              "am_observed": am_o, "am_late": am_l, "pm_observed": pm_o, "pm_late": pm_l, "late_minutes": late_minutes,
              "ontime": sum(1 for d in delays.values() if EARLY_SECONDS <= d <= LATE_SECONDS),
              "anywhere_observed": len(anywhere), "anywhere_late": sum(1 for d in anywhere.values() if d > LATE_SECONDS)}
+    daily["_cxl_all"] = len(cxl_today)
     # Last 60 minutes, for the live status dial on the site.
-    now = now_syd()
-    now_m = now.hour * 60 + now.minute + 1440 * (now.date() - dt.date.fromisoformat(date)).days
     in_hour = lambda m: m is not None and now_m - 60 < m <= now_m
     h_sched = {t[0] for t in sched if in_hour(t[3])}
     h_cxl = sum(1 for r in cxl_today if in_hour(hhmm_to_min(r["start_time"])))
@@ -1547,11 +1554,18 @@ def cross_day(cross, date, cxl_rows, state, start_stamp):
         cutoff = hhmm_to_min(start_stamp[11:16]) or 0
     sched = [t for t in sched if t[3] is None or t[3] >= cutoff]
     sched_ids = {t[0] for t in sched}
-    cxl = [r for r in cxl_rows if r["service_date"] == date and not r.get("reinstated") and r["trip_id"] in sched_ids]
+    cxl_all = [r for r in cxl_rows if r["service_date"] == date and not r.get("reinstated") and r["trip_id"] in sched_ids]
+    now = now_syd()   # only count trips due to have left by now (same rule as Keolis)
+    now_m = now.hour * 60 + now.minute + 1440 * (now.date() - dt.date.fromisoformat(date)).days
+    is_due = lambda m: m is None or m <= now_m
+    sched_all = sched
+    sched = [t for t in sched if is_due(t[3])]
+    cxl = [r for r in cxl_all if is_due(hhmm_to_min(r["start_time"]))]
     cancelled = {r["trip_id"] for r in cxl}
     st = state["regions"].get(CROSS_CODE, {})
-    delays = {t: d for t, d in st.get("start", {}).items() if t in sched_ids and t not in cancelled and d <= MAX_PLAUSIBLE_DELAY}
-    gaps = find_gaps(sched, cancelled, routes)
+    due_ids = {t[0] for t in sched}
+    delays = {t: d for t, d in st.get("start", {}).items() if t in due_ids and t not in cancelled and d <= MAX_PLAUSIBLE_DELAY}
+    gaps = find_gaps(sched_all, cancelled, routes)
     longest = next((g for g in gaps if g["gap_min"]), None)
     daily = {"date": date, "scheduled": len(sched), "cancelled": len(cancelled), "observed": len(delays),
              "late": sum(1 for d in delays.values() if d > LATE_SECONDS),
@@ -1568,7 +1582,7 @@ def cross_day(cross, date, cxl_rows, state, start_stamp):
         r_on[rn] += EARLY_SECONDS <= d <= LATE_SECONDS
     route_rows = [{"date": date, "route": rn, "scheduled": r_sched[rn], "cancelled": r_cxl[rn], "observed": r_obs[rn],
                    "late": r_late[rn], "ontime": r_on[rn]} for rn in sorted(r_sched)]
-    return daily, route_rows, gaps[:10], cxl
+    return daily, route_rows, gaps[:10], cxl_all
 
 
 def build_cross_outputs(cross, today, today_detail):
@@ -1618,11 +1632,10 @@ def run_cross(cross, seen, today, stamp, dates):
         upsert_csv(CDC_DAILY, CDC_DAILY_FIELDS, [daily], ["date"])
         upsert_csv(CDC_ROUTES, CDC_ROUTES_FIELDS, route_rows, ["date", "route"])
         if date == iso(today):
-            now_m = now_syd().hour * 60 + now_syd().minute
-            due = sum(1 for r in cxl if (hhmm_to_min(r["start_time"]) or 0) <= now_m)
+            due = daily["cancelled"]
             detail = {**daily, "cancel_pct": pct(daily["cancelled"], daily["scheduled"]),
                       "ontime_pct": pct(daily["ontime"], daily["observed"]), "late_pct": pct(daily["late"], daily["observed"]),
-                      "due": due, "ahead": daily["cancelled"] - due, "gaps": gaps,
+                      "due": due, "ahead": max(len(cxl) - due, 0), "gaps": gaps,
                       "trips": [{"start_time": r["start_time"], "route": r["route"], "headsign": r["headsign"], "trip_id": r["trip_id"],
                                  "from": ((cross["trips"].get(r["trip_id"]) or [])[4:5] or [""])[0]}
                                 for r in sorted(cxl, key=lambda r: r["start_time"] or "99")]}
@@ -1707,21 +1720,21 @@ def main():
         state = touched.get(date) or load_state(date)
         daily, route_rows, gaps, late_trips, cxl_today, school_cxl = home_day(home, date, cxl_rows, state)
         hour = daily.pop("_hour", None)
+        cxl_all_n = daily.pop("_cxl_all", daily["cancelled"])
         upsert_csv(R8_DAILY, R8_DAILY_FIELDS, [daily], ["date"],
                    keep_max=())
         upsert_csv(R8_ROUTES, R8_ROUTES_FIELDS, route_rows, ["date", "route"])
         reg_rows = region_rows(regions, date, state)
         for r in reg_rows:   # Keolis: use the permanent log, which drops trips that ran after all
-            if r["code"] == HOME_CODE:
-                r["cancelled"] = daily["cancelled"]
+            if r["code"] == HOME_CODE:   # whole-day basis, same as the other regions in this table
+                r["cancelled"] = cxl_all_n
         upsert_csv(REGIONS_DAILY, REGIONS_FIELDS, [r for r in reg_rows if r["code"] != HOME_CODE], ["date", "code"],
                    keep_max=("cancelled",))
         upsert_csv(REGIONS_DAILY, REGIONS_FIELDS, [r for r in reg_rows if r["code"] == HOME_CODE], ["date", "code"])
         if date == iso(today):
-            now_m = now_syd().hour * 60 + now_syd().minute
-            due = sum(1 for r in cxl_today if (hhmm_to_min(r["start_time"]) or 0) <= now_m)
+            due = daily["cancelled"]
             live_extra = {
-                "count_due": due, "count_ahead": daily["cancelled"] - due,
+                "count_due": due, "count_ahead": max(cxl_all_n - due, 0),
                 "scheduled": daily["scheduled"], "count": daily["cancelled"],
                 "cancel_pct": pct(daily["cancelled"], daily["scheduled"]),
                 "observed": daily["observed"], "late": daily["late"], "late_pct": pct(daily["late"], daily["observed"]),
