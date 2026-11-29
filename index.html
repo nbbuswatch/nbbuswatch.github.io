@@ -129,13 +129,55 @@ section[hidden]{display:none}
 .dial .dlab{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:4px;line-height:1.2}
 .dial .dsub{font-size:11px;color:var(--text-secondary);margin-top:4px;line-height:1.25}
 @media(max-width:480px){.dial{width:118px;padding:5px 6px 6px}}
+
+body.is-home .tabs,body.is-home .status-row,body.is-home .allroutes,body.is-home #history-note{display:none}
+.hm{padding:16px}
+.hmh{font-size:26px;font-weight:800;margin:0 0 12px;letter-spacing:-.02em;line-height:1.15}
+.hmtop{display:flex;align-items:center;margin-bottom:10px}
+.hmlab{font-size:13px;font-weight:700;color:var(--text-secondary);letter-spacing:.05em}
+.linkbtn{font:inherit;font-size:14px;font-weight:600;margin-left:auto;background:none;border:0;padding:8px 0;color:var(--series-1);text-decoration:underline;cursor:pointer}
+.hmyb{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.hmyb .rt{font-size:22px;font-weight:800;color:#fff;background:#1a5fb4;border-radius:12px;padding:8px 12px}
+.hmyb .to{font-size:18px;font-weight:700}
+.hmchips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.hmchips button,.hmchips select{font:inherit;font-size:15px;font-weight:700;min-height:44px;min-width:56px;padding:0 14px;border-radius:12px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);cursor:pointer}
+.hmchips button[aria-pressed=true]{background:#1a5fb4;border-color:#1a5fb4;color:#fff}
+.hmchips select{font-weight:600;color:var(--text-secondary);border-style:dashed}
+.hmdirs{display:flex;gap:8px;margin:0 0 6px}
+.hmdirs button{font:inherit;flex:1;font-size:14px;font-weight:600;min-height:44px;border-radius:99px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);cursor:pointer;padding:0 8px}
+.hmdirs button[aria-pressed=true]{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+.hmdirs select{font:inherit;width:100%;min-height:44px;border-radius:12px;padding:0 10px}
+.hmrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.hmrow .tm{width:62px;font-size:20px;font-weight:800;flex:none}
+.hmrow .tm.x{text-decoration:line-through;color:var(--text-secondary)}
+.hmrow .mid{flex:1;min-width:0}
+.hmrow .hmn{font-size:13px;color:var(--text-secondary);margin-top:3px}
+.hmrow .mins{font-size:14px;font-weight:700;color:var(--text-secondary);white-space:nowrap}
+.pb{display:inline-block;font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px}
+.pb.ok{color:#1d6b32;background:#e6f4ea}.pb.bad{color:#a3201b;background:#fde8e7}.pb.late{color:#8a4a00;background:#fff1dc}.pb.sch{color:var(--text-secondary);background:var(--grid)}
+.hmhero{border-radius:14px;padding:14px;margin:4px 0 6px;background:#e6f4ea;color:#1d4d2a}
+.hmhero.late{background:#fff1dc;color:#5c3a00}.hmhero.sch{background:var(--grid);color:var(--text-primary)}
+.hmhero .lb{font-size:14px;font-weight:600}.hmhero .big{font-size:40px;font-weight:800;line-height:1.05;letter-spacing:-.02em}
+.hmhero .st{font-size:16px;font-weight:700;margin-left:8px}.hmhero .sm{font-size:14px;margin-top:2px}
+.hmsave{width:100%;min-height:48px;font-size:16px!important;font-weight:700;margin-top:12px;border-radius:14px!important}
+.hmalert{display:block;margin-top:12px;font-size:14px;font-weight:600}
+.hmnet{display:flex;align-items:center;gap:8px;font-size:14px;margin:12px 4px}
+.hmnet .d{width:10px;height:10px;border-radius:99px;flex:none}
+.hmnet a{margin-left:auto;font-weight:600}
+.hmmore{font-size:13px;font-weight:700;color:var(--text-secondary);letter-spacing:.05em;margin:14px 4px 8px}
+.hmgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hmgrid a{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 12px;background:var(--surface-1);border:1px solid var(--border);border-radius:14px;text-decoration:none;color:var(--text-primary);font-size:14px;font-weight:600}
+.hmgrid svg{flex:none;stroke:var(--series-1)}
+h1.tohome{cursor:pointer}
+.hmalert[hidden],.hmnet[hidden],.hmsave[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="viz-root">
-  <h1><img src="icons/icon-192.png" alt="">Northern Beaches Bus Watch</h1>
+  <h1 class="tohome" onclick="history.replaceState(null,'','#home');showTab('home');window.scrollTo(0,0)"><img src="icons/icon-192.png" alt="">Northern Beaches Bus Watch</h1>
   <p class="lede lede-top">Independent tracking of cancelled and late buses on the Northern Beaches and Lower North Shore, using Transport for NSW's own live data.</p>
 <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="home"><span class="ti" aria-hidden="true">🏠</span><span class="tl">Home</span></button>
     <button role="tab" data-tab="near"><span class="ti" aria-hidden="true">📍</span><span class="tl">Near me</span></button>
     <button role="tab" data-tab="mybus"><span class="ti" aria-hidden="true">🚌</span><span class="tl">My bus</span></button>
     <button role="tab" data-tab="school"><span class="ti" aria-hidden="true">🎒</span><span class="tl">School</span></button>
@@ -152,6 +194,23 @@ section[hidden]{display:none}
   <p class="allroutes"><a class="btn primary" href="route/">📋 Cancellations for every route →</a></p>
   <div id="installBar" hidden style="margin:8px 0 0"><button class="btn primary" id="installBtn" type="button">📲 Install app</button>
   <p class="sub" id="installHelp" hidden style="margin-top:6px"></p> <a class="sub" href="install/">How to install</a></div>
+  <section data-tab="home" hidden>
+  <div class="card hm" id="hmBox">
+    <div id="hmHead"></div>
+    <div id="hmPick"></div>
+    <div id="hmBody"><p class="empty">Loading today's buses…</p></div>
+    <button class="btn primary hmsave" id="hmSave" type="button" hidden>Save as my bus</button>
+    <a class="hmalert" id="hmAlert" href="#mybus" hidden>Alerts and the full timetable →</a>
+  </div>
+  <div class="hmnet" id="hmNet" hidden></div>
+  <div class="hmmore">MORE</div>
+  <div class="hmgrid">
+    <a href="#near"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Buses near me</a>
+    <a href="#stats"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats &amp; worst routes</a>
+    <a href="#school"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-5 9 5-9 5-9-5z"/><path d="M7 11v5c3 2 7 2 10 0v-5"/></svg>School buses</a>
+    <a href="#report"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>Report a bus</a>
+  </div>
+  </section>
   <section data-tab="mybus" hidden>
   <div class="note" id="todayStrip" style="border-style:solid">Loading today's figures…</div>
 
@@ -541,6 +600,7 @@ function renderDial() {
     ? `<div class="lvl" style="color:${lvl[0] === "Fair" ? "#9a7a00" : lvl[1]}">${lvl[0]}</div><div class="act">${lvl[2]}</div><div class="dsub">${basis}: ${reason}</div>`
     : `<div class="lvl" style="color:var(--text-secondary)">No rating</div>`);
   $("dialWhy").textContent = " · " + why;
+  renderDial.net = lvl ? {name: lvl[0], col: lvl[1], reason} : null;
 }
 
 function render() {
@@ -609,6 +669,7 @@ function render() {
   officialSection();
   cdcSection();
   myBus();
+  try { homeView(); } catch (e) { console.error(e); }
   if (NR.pos && !document.querySelector('section[data-tab="near"]').hidden) nearRender();
   hourChart();
   const names7 = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], wv = S.by_weekday_avg, wmx = Math.max(1, ...wv.map(v => v || 0));
@@ -768,8 +829,9 @@ function showTab(name) {
   const rm = /^route=([^&]+)$/.exec(name || "");
   if (rm) { name = "mybus"; MBR = decodeURIComponent(rm[1]).toUpperCase(); }
   if (bm) { name = "near"; setTimeout(() => { $("busQ").value = bm[1]; if (L) busLookup(bm[1], false); else BUS.q = bm[1]; }, 0); }
-  const names = ["mybus", "near", "school", "stats", "report", "about"];
-  if (!names.includes(name)) name = "near";
+  const names = ["home", "mybus", "near", "school", "stats", "report", "about"];
+  if (!names.includes(name)) name = "home";
+  document.body.classList.toggle("is-home", name === "home");
   document.querySelectorAll("section[data-tab]").forEach(sec => sec.hidden = sec.dataset.tab !== name);
   document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
   if (S) render();
@@ -789,7 +851,7 @@ function countTab(name) {
 function tabsInit() {
   document.querySelector(".tabs").onclick = e => { const bt = e.target.closest("button"), t = bt && bt.dataset.tab; if (t) { history.replaceState(null, "", "#" + t); showTab(t); window.scrollTo(0, 0); } };
   addEventListener("hashchange", () => showTab(location.hash.slice(1)));
-  document.querySelectorAll('a[href="#stats"],a[href="#report"],a[href="#about"],a[href="#mybus"],a[href="#near"],a[href="#school"]').forEach(a => a.onclick = e => { e.preventDefault(); history.replaceState(null, "", a.getAttribute("href")); showTab(a.getAttribute("href").slice(1)); window.scrollTo(0, 0); });
+  document.querySelectorAll('a[href="#home"],a[href="#stats"],a[href="#report"],a[href="#about"],a[href="#mybus"],a[href="#near"],a[href="#school"]').forEach(a => a.onclick = e => { e.preventDefault(); history.replaceState(null, "", a.getAttribute("href")); showTab(a.getAttribute("href").slice(1)); window.scrollTo(0, 0); });
   showTab(location.hash.slice(1));
 }
 
@@ -961,6 +1023,79 @@ let mb = null;
 function nowMin() { const p = new Date().toLocaleTimeString("en-GB", {timeZone: "Australia/Sydney", hour: "2-digit", minute: "2-digit", hour12: false}).split(":"); let m = +p[0] * 60 + +p[1]; if (m < 240) m += 1440; return m; }
 const hm = t => { const [h, m] = (t || "").split(":"); return h === undefined || m === undefined ? null : +h * 60 + +m; };
 const fmtT = t => { const m = hm(t); return m == null ? t : `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
+// ---- Home: "Is my bus running?" ----
+let hmS = null;
+const hhmm = m => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+function hmSaved() { try { return JSON.parse(localStorage.getItem("nbbus.mybus") || "null"); } catch (e) { return null; } }
+function homeView() {
+  if (!$("hmBox")) return;
+  const net = renderDial.net;
+  $("hmNet").hidden = !net;
+  if (net) $("hmNet").innerHTML = `<span class="d" style="background:${net.col}"></span><span>Network right now: <b>${esc(net.name.toLowerCase())}</b> · ${esc(net.reason)}</span><a href="#stats">Details</a>`;
+  if (!TT || !TT.routes) { $("hmBody").innerHTML = `<p class="empty">Loading today's buses…</p>`; return; }
+  const saved = hmSaved(), all = Object.keys(TT.routes).sort((a, b) => a.localeCompare(b, "en", {numeric: true}));
+  if (!hmS) hmS = saved && saved.route ? {route: saved.route, dir: saved.dir || "", picking: false} : {route: all.includes("B1") ? "B1" : all[0], dir: "", picking: false};
+  const trips = TT.routes[hmS.route] || [], runs = trips.length > 0;
+  const cnt = {}; trips.forEach(t => cnt[t[2]] = (cnt[t[2]] || 0) + 1);
+  const dirs = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b));
+  if (runs && !dirs.includes(hmS.dir)) hmS.dir = dirs[0];
+  const isSaved = !!(saved && saved.route === hmS.route && (saved.dir || "") === hmS.dir);
+  const picking = !isSaved || hmS.picking || !runs;
+
+  $("hmHead").innerHTML = isSaved && !hmS.picking
+    ? `<div class="hmtop"><span class="hmlab">YOUR BUS</span><button type="button" class="linkbtn" id="hmChange">Change</button></div>
+       <div class="hmyb"><span class="rt">${esc(hmS.route)}</span><span class="to">To ${esc(hmS.dir)}</span></div>`
+    : `<h2 class="hmh">Is my bus running?</h2>`;
+  if ($("hmChange")) $("hmChange").onclick = () => { hmS.picking = true; homeView(); };
+
+  if (picking) {
+    const pop = [...new Set([saved && saved.route, "B1", "199", "160X", "144", "100", hmS.route].filter(r => r && (TT.routes[r] || r === hmS.route)))];
+    const chips = pop.slice(0, 6); if (!chips.includes(hmS.route)) chips[chips.length - 1] = hmS.route;
+    const dirUI = !runs ? "" : dirs.length <= 2
+      ? `<div class="hmdirs">${dirs.map(d => `<button type="button" data-d="${esc(d)}" aria-pressed="${d === hmS.dir}">To ${esc(d)}</button>`).join("")}</div>`
+      : `<div class="hmdirs"><select id="hmDirSel" aria-label="Direction">${dirs.map(d => `<option value="${esc(d)}" ${d === hmS.dir ? "selected" : ""}>To ${esc(d)}</option>`).join("")}</select></div>`;
+    $("hmPick").innerHTML = `<div class="hmlab" style="margin-bottom:6px">YOUR ROUTE</div>
+      <div class="hmchips">${chips.map(r => `<button type="button" data-r="${esc(r)}" aria-pressed="${r === hmS.route}">${esc(r)}</button>`).join("")}
+      <select id="hmMore" aria-label="More routes"><option value="">More…</option>${all.map(r => `<option>${esc(r)}</option>`).join("")}</select></div>${dirUI}`;
+    $("hmPick").querySelectorAll("[data-r]").forEach(b => b.onclick = () => { hmS.route = b.dataset.r; hmS.dir = ""; homeView(); });
+    $("hmPick").querySelectorAll("[data-d]").forEach(b => b.onclick = () => { hmS.dir = b.dataset.d; homeView(); });
+    $("hmMore").onchange = e => { if (e.target.value) { hmS.route = e.target.value; hmS.dir = ""; homeView(); } };
+    if ($("hmDirSel")) $("hmDirSel").onchange = e => { hmS.dir = e.target.value; homeView(); };
+  } else $("hmPick").innerHTML = "";
+
+  $("hmSave").hidden = !runs || (isSaved && !hmS.picking);
+  $("hmSave").textContent = isSaved ? "Keep as my bus" : "Save as my bus";
+  $("hmSave").onclick = () => {
+    try { localStorage.setItem("nbbus.mybus", JSON.stringify({route: hmS.route, dir: hmS.dir, time: saved && saved.route === hmS.route ? saved.time || "" : ""})); } catch (e) { $("hmSave").textContent = "Couldn't save on this device"; return; }
+    mb = null; hmS.picking = false; homeView();
+  };
+  $("hmAlert").hidden = !(isSaved && !hmS.picking);
+  $("hmAlert").textContent = `Alerts and the full ${hmS.route} timetable →`;
+
+  if (!runs) { $("hmBody").innerHTML = `<p class="empty">No ${esc(hmS.route)} buses run today. It may only run on weekdays or in peak hours. Pick another route above.</p>`; return; }
+  const cset = new Set((L.trips || []).map(t => t.trip_id)), act = L.active || {}, now = nowMin();
+  const list = trips.filter(t => t[2] === hmS.dir).sort((a, b) => hm(a[1]) - hm(b[1]));
+  const info = t => {
+    const m = hm(t[1]), a = act[t[0]], from = t[3] ? t[3].split(",")[0].trim() : "";
+    if (cset.has(t[0])) { const nx = list.find(u => hm(u[1]) > m && !cset.has(u[0])); return {t, m, k: "bad", txt: "Cancelled", exp: null, note: nx ? `Next bus ${fmtT(nx[1])} – ${hm(nx[1]) - m} min gap` : "No later bus today"}; }
+    if (a && a[0] != null) { const d = a[0], exp = m + Math.max(d, 0); return d > 5 ? {t, m, k: "late", txt: `${d} min late`, exp, note: `Expected ${hhmm(exp)}`} : {t, m, k: "ok", txt: "On time", exp: m, note: from ? `Leaves ${from}` : ""}; }
+    return {t, m, k: "sch", txt: "Scheduled", exp: m, note: from ? `Leaves ${from}` : ""};
+  };
+  const up = list.map(info).filter(x => (x.exp == null ? x.m : x.exp) >= now - 1).slice(0, 4);
+  if (!up.length) { $("hmBody").innerHTML = `<p class="empty">No more ${esc(hmS.route)} buses to ${esc(hmS.dir)} today.</p>`; return; }
+  const minsTo = x => { const d = x.exp - now; return d <= 0 ? "Due" : d < 60 ? `${d} min` : ""; };
+  let html = "", rows = up.slice(0, 3);
+  if (isSaved && !hmS.picking) {
+    const h = up.find(x => x.k !== "bad");
+    if (h) {
+      html += `<div class="hmhero ${h.k}"><div class="lb">Next bus</div><div><span class="big">${minsTo(h) || fmtT(h.t[1])}</span><span class="st">${h.txt}</span></div>
+        <div class="sm">${h.k === "late" ? `Due ${fmtT(h.t[1])}, now expected ${hhmm(h.exp)}` : `Leaves ${fmtT(h.t[1])}${h.t[3] ? " from " + esc(h.t[3].split(",")[0].trim()) : ""}`}</div></div>`;
+      rows = up.filter(x => x !== h).slice(0, 2);
+    }
+  }
+  html += rows.map(x => `<div class="hmrow"><div class="tm ${x.k === "bad" ? "x" : ""}">${fmtT(x.t[1])}</div><div class="mid"><span class="pb ${x.k}">${x.txt}</span>${x.note ? `<div class="hmn">${esc(x.note)}</div>` : ""}</div><div class="mins">${x.k === "bad" ? "" : minsTo(x)}</div></div>`).join("");
+  $("hmBody").innerHTML = html;
+}
 function myBus() {
   tgCard();
   const cx = L.trips || [], sumEl = $("todayStrip");
