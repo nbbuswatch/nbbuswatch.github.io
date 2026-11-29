@@ -39,6 +39,7 @@ WEEKLY_AT = (9, 0)       # Mondays 9:00 am (Monday FB peak 9-10 am): week in rev
 STORY_AT, STORY_UNTIL = (7, 0), 10   # morning story: yesterday's result, 7-10 am
 POST_UNTIL, WEEKLY_UNTIL = 21, 12   # if the tracker was down, skip the post rather than send it late at night
 MAX_TRIES = 3
+DATA_START = dt.date(2026, 11, 27)   # first full day of tracking (26 Nov was only part-tracked); weekly review ignores earlier days
 LAST_PHOTO = None   # id of the photo just uploaded to Facebook; Instagram re-uses its image
 IG_RESULT = ""      # what happened on Instagram in this run, saved in posted.json
 LAST_ERROR = ""   # why the last Facebook post failed (token removed), saved in posted.json
@@ -230,6 +231,7 @@ def figures():
     show_month = m["days"] > w["days"]   # hide 30 days until there's more than a week of data
     text = "\n".join(
         [f"🚍 Northern Beaches buses – {when}, as at {at} 🌊", ""]
+        + ([heads_up, ""] if heads_up else [])
         + ([mood, ""] if mood else [])
         + [f"🚌 Today: {d['cxl']} cancelled ({pct(d['cxl'], d['sched'])}){ontime(d, 100)}",
            f"📅 Last 7 days: {w['cxl']:,} cancelled ({pct(w['cxl'], w['sched'])}){ontime(w, 300)}"]
@@ -253,8 +255,9 @@ def weekly_figures():
     """Monday morning week in review: Monday to Sunday just gone, compared with the week before."""
     today = dt.datetime.now(SYD).date()
     end = today - dt.timedelta(days=today.weekday() + 1)          # last Sunday
-    week = [(end - dt.timedelta(days=i)).isoformat() for i in range(7)]
-    prev = {(end - dt.timedelta(days=i)).isoformat() for i in range(7, 14)}
+    week_all = [(end - dt.timedelta(days=i)).isoformat() for i in range(7)]
+    week = [d for d in week_all if d >= DATA_START.isoformat()]
+    prev = {d for d in ((end - dt.timedelta(days=i)).isoformat() for i in range(7, 14)) if d >= DATA_START.isoformat()}
     daily = rows("history/r8_daily.csv")
     routes = rows("history/r8_routes_daily.csv")
     w, p = period(daily, routes, set(week)), period(daily, routes, prev)
@@ -269,7 +272,9 @@ def weekly_figures():
                    key=lambda x: (-x[1], -x[1] / x[2]))[:3]
     days = {r["date"]: r for r in daily if r["date"] in week and n(r["scheduled"])}
     bad_day = max(days.values(), key=lambda r: n(r["cancelled"]) / n(r["scheduled"]), default=None)
-    first = dt.date.fromisoformat(w["first"] or week[-1])
+    first = dt.date.fromisoformat(w["first"] or week_all[-1])
+    heads_up = (f"📊 Heads up: we've only been collecting data since Fri {DATA_START.strftime('%-d %b')}, so this review "
+                f"covers {w['days']} days. Full weeks from next Monday.") if week_all[-1] < DATA_START.isoformat() <= week_all[0] else ""
     when = f"{first.strftime('%-d %b')} – {end.strftime('%-d %b')}"
     partial = f" ({w['days']} days tracked)" if w["days"] < 7 else ""
     change = ""
@@ -290,6 +295,7 @@ def weekly_figures():
             weekend += f" vs {100 * pwe['cxl'] / pwe['sched']:.1f}% on other weekends"
     text = "\n".join(
         [f"🗓️ Northern Beaches buses – week in review 🚍 {when}{partial}", ""]
+        + ([heads_up, ""] if heads_up else [])
         + ([mood, ""] if mood else [])
         + [f"🚌 Last week: {w['cxl']:,} cancelled ({pct(w['cxl'], w['sched'])}){on}"]
         + ([change] if change else [])
@@ -303,7 +309,7 @@ def weekly_figures():
            FOLLOW])
     by_day = {r["date"]: r for r in daily if r["date"] in week}
     chart = []
-    for d in reversed(week):
+    for d in reversed(week_all):
         r = by_day.get(d)
         sc = n(r["scheduled"]) if r else 0
         chart.append((dt.date.fromisoformat(d).strftime("%a"), n(r["cancelled"]) if sc else None,
