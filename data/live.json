@@ -1,17 +1,17 @@
 {
- "updated": "2026-11-30T03:50:16+11:00",
+ "updated": "2026-11-30T03:54:53+11:00",
  "status": "ok",
  "date": "2026-11-30",
  "count_due": 0,
- "count_ahead": 42,
+ "count_ahead": 55,
  "scheduled": 3453,
- "count": 42,
- "cancel_pct": 1.2,
- "observed": 14,
+ "count": 55,
+ "cancel_pct": 1.6,
+ "observed": 15,
  "late": 0,
  "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 14,
+ "ontime": 15,
  "ontime_pct": 100.0,
  "anywhere_late_pct": 0.0,
  "am": {
@@ -20,7 +20,7 @@
  },
  "pm": {
   "scheduled": 765,
-  "cancelled": 2
+  "cancelled": 7
  },
  "gaps": [
   {
@@ -78,6 +78,15 @@
    "cancelled_in_row": 1
   },
   {
+   "route": "280",
+   "headsign": "Warringah Mall",
+   "from": "15:14",
+   "to": "15:56",
+   "gap_min": 42,
+   "normal_min": 21.0,
+   "cancelled_in_row": 1
+  },
+  {
    "route": "171X",
    "headsign": "Balgowlah",
    "from": "17:14",
@@ -120,15 +129,6 @@
    "to": "07:43",
    "gap_min": 38,
    "normal_min": 30.0,
-   "cancelled_in_row": 1
-  },
-  {
-   "route": "173X",
-   "headsign": "City Wynyard",
-   "from": "06:45",
-   "to": "07:15",
-   "gap_min": 30,
-   "normal_min": 20,
    "cancelled_in_row": 1
   }
  ],
@@ -387,11 +387,32 @@
    "from": "Ocean Pl at Ocean Rd"
   },
   {
+   "start_time": "14:38",
+   "route": "280",
+   "headsign": "Chatswood",
+   "trip_id": "2590186",
+   "from": "Warringah Mall, Green St"
+  },
+  {
    "start_time": "14:43",
    "route": "144",
    "headsign": "Manly",
    "trip_id": "2378053",
    "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
+   "start_time": "14:53",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2089829",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "14:57",
+   "route": "180",
+   "headsign": "Warringah Mall",
+   "trip_id": "2257836",
+   "from": "Hall Ave before Heather St"
   },
   {
    "start_time": "14:59",
@@ -408,11 +429,46 @@
    "from": "Chatswood Station, Victoria Ave, Stand F"
   },
   {
+   "start_time": "15:04",
+   "route": "230",
+   "headsign": "Milsons Point",
+   "trip_id": "2421279",
+   "from": "Spit Junction, Military Rd"
+  },
+  {
    "start_time": "15:19",
    "route": "144",
    "headsign": "Manly",
    "trip_id": "2378634",
    "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
+   "start_time": "15:22",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2089289",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "15:35",
+   "route": "280",
+   "headsign": "Warringah Mall",
+   "trip_id": "2590157",
+   "from": "Chatswood Station, Stand C"
+  },
+  {
+   "start_time": "15:40",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2088769",
+   "from": "Chatswood Station, Stand A"
+  },
+  {
+   "start_time": "15:45",
+   "route": "154X",
+   "headsign": "Dee Why",
+   "trip_id": "2424386",
+   "from": "Milsons Point Wharf, Alfred St Sth"
   },
   {
    "start_time": "15:47",
@@ -422,11 +478,46 @@
    "from": "Royal North Shore Hospital, Reserve Rd"
   },
   {
+   "start_time": "16:10",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2089269",
+   "from": "Chatswood Station, Stand A"
+  },
+  {
+   "start_time": "16:34",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2089846",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "16:42",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2089751",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
    "start_time": "16:50",
    "route": "177X",
    "headsign": "Dee Why",
    "trip_id": "2580177",
    "from": "Wynyard Station, Carrington St, Stand D"
+  },
+  {
+   "start_time": "17:20",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2089359",
+   "from": "Chatswood Station, Stand A"
+  },
+  {
+   "start_time": "17:30",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2089046",
+   "from": "Chatswood Station, Stand A"
   },
   {
    "start_time": "17:34",
@@ -458,6 +549,11 @@
    null
   ],
   "2088134": [
+   0,
+   0,
+   1
+  ],
+  "2088143": [
    0,
    0,
    null
