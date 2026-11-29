@@ -39,6 +39,8 @@ WEEKLY_AT = (9, 0)       # Mondays 9:00 am (Monday FB peak 9-10 am): week in rev
 STORY_AT, STORY_UNTIL = (7, 0), 10   # morning story: yesterday's result, 7-10 am
 POST_UNTIL, WEEKLY_UNTIL = 21, 12   # if the tracker was down, skip the post rather than send it late at night
 MAX_TRIES = 3
+LAST_PHOTO = None   # id of the photo just uploaded to Facebook; Instagram re-uses its image
+IG_RESULT = ""      # what happened on Instagram in this run, saved in posted.json
 LAST_ERROR = ""   # why the last Facebook post failed (token removed), saved in posted.json
 
 
@@ -476,6 +478,8 @@ def post_story(image_path):
         r = requests.post(f"{FB_API}/{page}/photos", data={"published": "false", "access_token": token},
                           files={"source": ("story.png", fh, "image/png")}, timeout=60)
     if r.status_code < 400:
+        global LAST_PHOTO
+        LAST_PHOTO = r.json().get("id")
         r = requests.post(f"{FB_API}/{page}/photo_stories",
                           data={"photo_id": r.json().get("id", ""), "access_token": token}, timeout=60)
     if r.status_code >= 400:
@@ -509,6 +513,8 @@ def post_facebook(text, image_path):
         LAST_ERROR = re.sub(r"access_token=[^&\s]+", "access_token=***", r.text[:300])
         print("Facebook error:", LAST_ERROR)
         return False
+    global LAST_PHOTO
+    LAST_PHOTO = r.json().get("id")
     print("Facebook: posted")
     return True
 
@@ -545,8 +551,76 @@ def with_hashtags(text, kind, score):
     return f"{text}\n\n{HASHTAGS.get(kind, HASHTAGS['summary'])}"
 
 
+def ig_caption(text):
+    """Instagram doesn't make links clickable in captions: point to the link in bio instead."""
+    out = []
+    for line in (text or "").splitlines():
+        if "http" in line:
+            if "Full figures" in line:
+                out.append("👉 Full figures: link in bio")
+            continue
+        out.append(line)
+    return "\n".join(out).strip()[:2200]
+
+
+def post_instagram(kind, caption=""):
+    """Cross-post the image just put on Facebook to the linked Instagram business account.
+    Uses Facebook's copy of the image (a public JPEG), so nothing else needs hosting.
+    Never affects the Facebook result; the outcome goes in IG_RESULT."""
+    global IG_RESULT
+    page, token = (os.environ.get("FB_PAGE_ID", "").strip() or PAGE_ID), os.environ.get("FB_PAGE_TOKEN", "").strip()
+    if not LAST_PHOTO:
+        IG_RESULT = "skipped: no Facebook photo to copy"
+        return False
+    try:
+        r = requests.get(f"{FB_API}/{page}", params={"fields": "instagram_business_account", "access_token": token}, timeout=30)
+        ig = (r.json().get("instagram_business_account") or {}).get("id") if r.status_code < 400 else None
+        if not ig:
+            IG_RESULT = ("not linked: no Instagram business account on the Page yet" if r.status_code < 400
+                         else "can't see Instagram: " + diagnose(r.status_code, r.text)[1])
+            print("Instagram:", IG_RESULT)
+            return False
+        imgs = requests.get(f"{FB_API}/{LAST_PHOTO}", params={"fields": "images", "access_token": token}, timeout=30).json().get("images") or []
+        if not imgs:
+            IG_RESULT = "skipped: couldn't get the image back from Facebook"
+            return False
+        url = max(imgs, key=lambda i: i.get("width", 0))["source"]
+        data = {"image_url": url, "access_token": token}
+        if kind == "story":
+            data["media_type"] = "STORIES"
+        else:
+            data["caption"] = ig_caption(caption)
+        r = requests.post(f"{FB_API}/{ig}/media", data=data, timeout=60)
+        if r.status_code >= 400:
+            IG_RESULT = "failed: " + diagnose(r.status_code, r.text)[1]
+            print("Instagram:", IG_RESULT)
+            return False
+        cid = r.json().get("id")
+        import time
+        for _ in range(12):   # wait for Instagram to fetch the image (usually a few seconds)
+            st = requests.get(f"{FB_API}/{cid}", params={"fields": "status_code", "access_token": token}, timeout=30).json().get("status_code")
+            if st == "FINISHED":
+                break
+            if st in ("ERROR", "EXPIRED"):
+                IG_RESULT = f"failed: Instagram couldn't process the image ({st})"
+                return False
+            time.sleep(5)
+        r = requests.post(f"{FB_API}/{ig}/media_publish", data={"creation_id": cid, "access_token": token}, timeout=60)
+        if r.status_code >= 400:
+            IG_RESULT = "failed: " + diagnose(r.status_code, r.text)[1]
+            print("Instagram:", IG_RESULT)
+            return False
+        IG_RESULT = "ok"
+        print("Instagram: posted", kind)
+        return True
+    except (requests.RequestException, ValueError, KeyError) as exc:
+        IG_RESULT = f"failed: {type(exc).__name__}"
+        return False
+
+
 def publish(kind="summary", dry=False):
-    global LAST_ERROR
+    global LAST_ERROR, IG_RESULT, LAST_PHOTO
+    IG_RESULT, LAST_PHOTO = "", None
     os.makedirs(OUT_DIR, exist_ok=True)
     img = os.path.join(OUT_DIR, f"{kind}.png")
     if kind == "story":   # morning story: image only, no caption
@@ -555,7 +629,10 @@ def publish(kind="summary", dry=False):
         if dry:
             return True
         try:
-            return post_story(img)
+            ok = post_story(img)
+            if ok:
+                post_instagram("story")
+            return ok
         except Exception as exc:
             global LAST_ERROR
             LAST_ERROR = f"{type(exc).__name__}: {str(exc)[:200]}"
@@ -572,7 +649,10 @@ def publish(kind="summary", dry=False):
     if dry:
         return True
     try:
-        return post_facebook(f["text"], img)
+        ok = post_facebook(f["text"], img)
+        if ok:
+            post_instagram(kind, f["text"])
+        return ok
     except Exception as exc:
         LAST_ERROR = f"{type(exc).__name__}: {str(exc)[:200]}"
         print("Facebook failed:", LAST_ERROR)
@@ -716,6 +796,8 @@ def auto():
             ok = False
         if ok:
             fb[kind] = today
+            if IG_RESULT:
+                state.setdefault("instagram", {})[kind] = f"{now.isoformat(timespec='minutes')} {IG_RESULT}"
         else:
             fb[f"{kind}_tries"] = {today: tries + 1}
             fb["last_error"] = f"{now.isoformat(timespec='minutes')} {kind}: {explain(LAST_ERROR) if LAST_ERROR else 'no figures yet'}"
