@@ -816,11 +816,11 @@ function officialSection() {
 
 
 // ---------- tabs
-let MBR = null;
+let MBR = null, HMR = null;
 function showTab(name) {
   const bm = /^bus=(\d+)$/.exec(name || "");
   const rm = /^route=([^&]+)$/.exec(name || "");
-  if (rm) { name = "mybus"; MBR = decodeURIComponent(rm[1]).toUpperCase(); }
+  if (rm) { name = "home"; HMR = decodeURIComponent(rm[1]).toUpperCase(); }
   if (bm) { name = "near"; setTimeout(() => { $("busQ").value = bm[1]; if (L) busLookup(bm[1], false); else BUS.q = bm[1]; }, 0); }
   const names = ["home", "mybus", "near", "school", "stats", "report", "about"];
   if (!names.includes(name)) name = "home";
@@ -1027,6 +1027,7 @@ function homeView() {
   if (net) $("hmNet").innerHTML = `<span class="d" style="background:${net.col}"></span><span>Network right now: <b>${esc(net.name.toLowerCase())}</b> · ${esc(net.reason)}</span><a href="#stats">Details</a>`;
   if (!TT || !TT.routes) { $("hmBody").innerHTML = `<p class="empty">Loading today's buses…</p>`; return; }
   const saved = hmSaved(), all = Object.keys(TT.routes).sort((a, b) => a.localeCompare(b, "en", {numeric: true}));
+  if (HMR) { hmS = {route: HMR, dir: "", picking: !(saved && saved.route === HMR)}; HMR = null; }
   if (!hmS) hmS = saved && saved.route ? {route: saved.route, dir: saved.dir || "", picking: false} : {route: all.includes("B1") ? "B1" : all[0], dir: "", picking: false};
   const trips = TT.routes[hmS.route] || [], runs = trips.length > 0;
   const cnt = {}; trips.forEach(t => cnt[t[2]] = (cnt[t[2]] || 0) + 1);
