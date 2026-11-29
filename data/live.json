@@ -1,22 +1,22 @@
 {
- "updated": "2026-11-30T04:18:00+11:00",
+ "updated": "2026-11-30T04:22:37+11:00",
  "status": "ok",
  "date": "2026-11-30",
  "count_due": 0,
- "count_ahead": 60,
+ "count_ahead": 62,
  "scheduled": 3453,
- "count": 60,
- "cancel_pct": 1.7,
- "observed": 32,
+ "count": 62,
+ "cancel_pct": 1.8,
+ "observed": 38,
  "late": 0,
  "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 32,
+ "ontime": 38,
  "ontime_pct": 100.0,
  "anywhere_late_pct": 0.0,
  "am": {
   "scheduled": 800,
-  "cancelled": 28
+  "cancelled": 30
  },
  "pm": {
   "scheduled": 765,
@@ -134,10 +134,10 @@
  ],
  "late_trips": [],
  "last_hour": {
-  "scheduled": 3,
+  "scheduled": 4,
   "cancelled": 0,
-  "observed": 3,
-  "ontime": 3,
+  "observed": 4,
+  "ontime": 4,
   "late": 0
  },
  "trips": [
@@ -147,6 +147,13 @@
    "headsign": "Collaroy Plateau",
    "trip_id": "2261595",
    "from": "Warringah Mall, Green St"
+  },
+  {
+   "start_time": "06:40",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2550411",
+   "from": "Manly Wharf, Belgrave St, Stand G"
   },
   {
    "start_time": "06:56",
@@ -238,6 +245,13 @@
    "headsign": "City Wynyard",
    "trip_id": "2700027",
    "from": "Sturdee Pde after Pittwater Rd"
+  },
+  {
+   "start_time": "07:42",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2378998",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
   },
   {
    "start_time": "07:50",
@@ -563,6 +577,16 @@
   }
  ],
  "active": {
+  "1890166": [
+   0,
+   0,
+   null
+  ],
+  "1890543": [
+   0,
+   0,
+   null
+  ],
   "2087635": [
    0,
    0,
@@ -586,7 +610,7 @@
   "2087950": [
    0,
    0,
-   null
+   1
   ],
   "2088134": [
    0,
@@ -599,6 +623,11 @@
    null
   ],
   "2088156": [
+   0,
+   0,
+   null
+  ],
+  "2088357": [
    0,
    0,
    null
@@ -644,6 +673,11 @@
    null
   ],
   "2374804": [
+   0,
+   0,
+   null
+  ],
+  "2375070": [
    0,
    0,
    null
@@ -708,6 +742,11 @@
    0,
    null
   ],
+  "2589966": [
+   0,
+   0,
+   null
+  ],
   "2590152": [
    0,
    0,
@@ -715,10 +754,15 @@
   ],
   "2714032": [
    0,
+   2,
+   1
+  ],
+  "2714658": [
+   0,
    0,
    null
   ],
-  "2714658": [
+  "2714698": [
    0,
    0,
    null
@@ -734,6 +778,11 @@
    null
   ],
   "c:2720734": [
+   0,
+   0,
+   null
+  ],
+  "c:2721035": [
    0,
    0,
    null
