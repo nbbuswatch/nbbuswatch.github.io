@@ -15,6 +15,11 @@
    "reason": "OK: Page token for Northern Beaches Bus Watch",
    "expires": "never",
    "instagram": "not linked (or token lacks instagram_basic)"
-  }
+  },
+  "story": "2026-11-29",
+  "story_test": "2026-11-29T11:46+11:00 posted on request"
+ },
+ "instagram": {
+  "story": "2026-11-29T11:46+11:00 not linked: no Instagram business account on the Page yet"
  }
 }
