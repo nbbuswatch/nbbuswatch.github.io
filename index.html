@@ -93,6 +93,8 @@ a{color:var(--series-1)}
 .steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .topnav{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 a.btn{text-decoration:none;display:inline-block}
+a.rl{color:inherit;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+.allroutes{margin:10px 0 0}
 .tabs{position:sticky;top:0;z-index:5;display:flex;gap:4px;margin:10px -16px 12px;padding:6px 10px;background:var(--surface-1);border-top:1px solid var(--border);border-bottom:3px solid #d93636;box-shadow:0 2px 8px rgba(0,0,0,.08);overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{font:inherit;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px 6px;border:0;border-radius:12px;background:transparent;color:var(--text-primary);cursor:pointer;white-space:nowrap}
@@ -148,6 +150,7 @@ section[hidden]{display:none}
       <div class="sub"><span id="live" class="pill">Loading…</span> <span id="upd"></span><span id="dialWhy"></span></div>
     </div>
   </div>
+  <p class="allroutes"><a class="btn primary" href="route/">📋 Cancellations for every route →</a></p>
   <div id="installBar" hidden style="margin:8px 0 0"><button class="btn primary" id="installBtn" type="button">📲 Install app</button>
   <p class="sub" id="installHelp" hidden style="margin-top:6px"></p> <a class="sub" href="install/">How to install</a></div>
   <section data-tab="mybus" hidden>
@@ -241,6 +244,7 @@ section[hidden]{display:none}
     <div class="seg" id="leagueSeg"></div>
     <p class="lede" id="leagueLede"></p>
     <table><thead><tr><th>Route</th><th></th><th class="r">Cancelled</th><th class="r">Late</th></tr></thead><tbody id="league"></tbody></table>
+    <p class="sub" style="margin:8px 0 0">Tap a route number for its own page. <a href="route/">See every route, including ones with fewer trips →</a></p>
   </div>
   <div class="card" id="cdcCard" hidden>
     <h2>CDC NSW (Region 14) routes through the Northern Beaches</h2>
@@ -444,6 +448,8 @@ let S, L, R, G, O, TT, TS, CD = null, E = [], BOT = null, F = null, DEP = null, 
 let state = {off: 60, metric: "rate", range: 30, peak: "30", reg: "d30", share: "today", route: null, league: "cxl"};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rslug = r => String(r).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const rl = r => (typeof R === "object" && R && R[r]) ? `<a class="rl" href="route/${rslug(r)}/">${esc(r)}</a>` : esc(r);
 const pc = v => v == null ? "–" : v.toFixed(1) + "%";
 const pct = (a, b) => b ? 100 * a / b : null;
 const nf = n => (n ?? 0).toLocaleString("en-AU");
@@ -553,12 +559,12 @@ function render() {
     ["Trips cancelled today", nf(L.count), (L.count_due != null ? `${nf(L.count_due)} so far, ${nf(L.count_ahead)} announced for later · ` : "") + (L.scheduled ? `${pc(L.cancel_pct)} of today's ${nf(L.scheduled)} trips` : "") + (peakS ? ` · ${nf(peakC)} in peak hours` : "")],
     ["Buses on time", pc(L.ontime_pct), L.observed ? `${pc(L.late_pct)} left 5+ min late${officialOtr() ? ` · TfNSW's official 12-month figure: ${officialOtr()}%` : ""}` : "No departures tracked yet"],
     ["Last 7 days", S.totals["7"] ? pc(S.totals["7"].cancel_pct) : "–", S.totals["7"] ? `${nf(S.totals["7"].cancelled)} of ${nf(S.totals["7"].scheduled)} trips cancelled` : ""],
-    ["Longest wait caused", g0 ? g0.gap_min + " min" : "–", g0 ? `Route ${esc(g0.route)}, ${g0.from}–${g0.to}` : "No gaps yet today"],
+    ["Longest wait caused", g0 ? g0.gap_min + " min" : "–", g0 ? `Route ${rl(g0.route)}, ${g0.from}–${g0.to}` : "No gaps yet today"],
   ].map(([l, n, s]) => `<div class="tile"><div class="l">${l}</div><div class="n">${n}</div><div class="s">${s}</div></div>`).join("");
 
   // gaps
   const gaps = (L.gaps || []).slice(0, 10);
-  $("gaps").innerHTML = gaps.map(g => `<tr><td><b>${esc(g.route)}</b></td><td>${esc(g.headsign)}</td><td>${g.from}–${esc(g.to)}${g.cancelled_in_row > 1 ? ` <span class="sub">(${g.cancelled_in_row} in a row)</span>` : ""}</td><td class="r ${g.gap_min && g.normal_min && g.gap_min >= 2 * g.normal_min ? "warn" : ""}">${g.gap_min ? g.gap_min + " min" : "last bus"}</td><td class="r">${g.normal_min ? Math.round(g.normal_min) + " min" : "–"}</td></tr>`).join("");
+  $("gaps").innerHTML = gaps.map(g => `<tr><td><b>${rl(g.route)}</b></td><td>${esc(g.headsign)}</td><td>${g.from}–${esc(g.to)}${g.cancelled_in_row > 1 ? ` <span class="sub">(${g.cancelled_in_row} in a row)</span>` : ""}</td><td class="r ${g.gap_min && g.normal_min && g.gap_min >= 2 * g.normal_min ? "warn" : ""}">${g.gap_min ? g.gap_min + " min" : "last bus"}</td><td class="r">${g.normal_min ? Math.round(g.normal_min) + " min" : "–"}</td></tr>`).join("");
   $("gapsEmpty").hidden = gaps.length > 0;
 
   const sc = L.school_cancelled || [];
@@ -568,7 +574,7 @@ function render() {
   $("todayRoutes").innerHTML = topRoutes(tripsAll);
   $("todaySum").textContent = `Show all ${tripsAll.length} cancelled trips`;
   $("todayEmpty").hidden = (L.trips || []).length > 0;
-  $("lateTrips").innerHTML = (L.late_trips || []).map(t => `<tr><td>${esc(t.start_time)}</td><td><b>${esc(t.route)}</b></td><td>${esc(t.headsign)}</td><td class="r">${t.late_min} min</td></tr>`).join("");
+  $("lateTrips").innerHTML = (L.late_trips || []).map(t => `<tr><td>${esc(t.start_time)}</td><td><b>${rl(t.route)}</b></td><td>${esc(t.headsign)}</td><td class="r">${t.late_min} min</td></tr>`).join("");
   $("lateEmpty").hidden = (L.late_trips || []).length > 0;
 
   seg($("shareSeg"), [["today", "Today"], ["7", "Last 7 days"], ["30", "Last 30 days"]], state.share, v => { state.share = v; render(); });
@@ -593,7 +599,7 @@ function render() {
   seg($("leagueSeg"), [["cxl", "By cancellations"], ["late", "By lateness"]], state.league, v => { state.league = v; render(); });
   const byLate = state.league === "late", LG = (byLate ? S.league_late : S.league) || [];
   $("leagueLede").textContent = byLate ? "Routes with at least 30 tracked trips, ranked by share leaving their first stop 5+ minutes late." : "Routes with at least 50 scheduled trips, ranked by share of trips cancelled.";
-  $("league").innerHTML = LG.length ? LG.slice(0, 10).map(r => `<tr><td><b>${esc(r.route)}</b></td><td class="sub">${byLate ? `${nf(r.late)} of ${nf(r.observed)} late` : `${nf(r.cancelled)} of ${nf(r.scheduled)} cancelled`}</td><td class="r">${byLate ? pc(r.cancel_pct) : `<b>${pc(r.cancel_pct)}</b>`}</td><td class="r">${byLate ? `<b>${pc(r.late_pct)}</b>` : pc(r.late_pct)}</td></tr>`).join("") : `<tr><td class="empty">Not enough data yet</td></tr>`;
+  $("league").innerHTML = LG.length ? LG.slice(0, 10).map(r => `<tr><td><b>${rl(r.route)}</b></td><td class="sub">${byLate ? `${nf(r.late)} of ${nf(r.observed)} late` : `${nf(r.cancelled)} of ${nf(r.scheduled)} cancelled`}</td><td class="r">${byLate ? pc(r.cancel_pct) : `<b>${pc(r.cancel_pct)}</b>`}</td><td class="r">${byLate ? `<b>${pc(r.late_pct)}</b>` : pc(r.late_pct)}</td></tr>`).join("") : `<tr><td class="empty">Not enough data yet</td></tr>`;
 
   seg($("regSeg"), [["today", "Today"], ["d7", "7 days"], ["d30", "30 days"]], state.reg, v => { state.reg = v; render(); });
   const regs = (G[state.reg] || []), rmx = Math.max(1, ...regs.map(r => r.cancel_pct || 0));
@@ -681,7 +687,7 @@ function routeDetail() {
 
 function cancelRows(trips) {
   const nowM = nowMin() % 1440, isDue = t => hm(t.start_time) != null && hm(t.start_time) <= nowM;
-  const tRow = t => `<tr><td>${esc(t.start_time)}</td><td><b>${esc(t.route)}</b></td><td>${esc(t.headsign)}${t.from ? `<div class="sub">from ${esc(t.from)}</div>` : ""}</td></tr>`;
+  const tRow = t => `<tr><td>${esc(t.start_time)}</td><td><b>${rl(t.route)}</b></td><td>${esc(t.headsign)}${t.from ? `<div class="sub">from ${esc(t.from)}</div>` : ""}</td></tr>`;
   const dueT = trips.filter(isDue), aheadT = trips.filter(t => !isDue(t));
   return (dueT.length ? `<tr><th colspan="3">Already due (${dueT.length})</th></tr>` + dueT.map(tRow).join("") : "")
     + (aheadT.length ? `<tr><th colspan="3">Announced for later today (${aheadT.length})</th></tr>` + aheadT.map(tRow).join("") : "");
@@ -709,7 +715,7 @@ function cdcSection() {
   $("cdcSum").textContent = `Show all ${tr.length} cancelled CDC trips`;
   $("cdcToday").innerHTML = cancelRows(tr);
   const lg = CD.league || [];
-  $("cdcLeague").innerHTML = lg.length ? lg.map(r => `<tr><td><b>${esc(r.route)}</b></td><td class="sub">${nf(r.cancelled)} of ${nf(r.scheduled)} cancelled</td><td class="r"><b>${pc(r.cancel_pct)}</b></td><td class="r">${pc(r.late_pct)}</td></tr>`).join("") : `<tr><td class="empty">Not enough data yet</td></tr>`;
+  $("cdcLeague").innerHTML = lg.length ? lg.map(r => `<tr><td><b>${rl(r.route)}</b></td><td class="sub">${nf(r.cancelled)} of ${nf(r.scheduled)} cancelled</td><td class="r"><b>${pc(r.cancel_pct)}</b></td><td class="r">${pc(r.late_pct)}</td></tr>`).join("") : `<tr><td class="empty">Not enough data yet</td></tr>`;
 }
 
 function officialOtr() {
