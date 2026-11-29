@@ -637,6 +637,12 @@ def _band(f):
 
 def draw_weekly(W, path, date):
     """Monday week in review: teal 'report card' with a 7-day bar chart. Deliberately unlike the daily ticket."""
+    weekly_image(W).convert("RGB").save(path, "PNG", optimize=True)
+
+
+def weekly_image(W, a=1.0):
+    """The weekly card. a = animation progress 0..1 (bars grow, dial sweeps, numbers count up); 1 = finished."""
+    e = 1 - (1 - max(0.0, min(1.0, a))) ** 3
     t, k = W["total"], WK
     im = Image.new("RGBA", (1080, 1080), k["bg"])
     vgrad(im, (0, 0, 1080, 300), k["h1"], k["h2"])
@@ -649,7 +655,11 @@ def draw_weekly(W, path, date):
     dr.text((70, 118), W["when"], font=fit(dr, W["when"], "Black", 64, 640), fill="white")
     dr.text((72, 206), "Keolis Northern Beaches buses", font=F(30, "SemiBold"), fill="white")
     card(im, (800, 46, 1020, 236), 30, alpha=45)
-    dial(im, 910, 152, 78, W["score"], "Last week")
+    dial(im, 910, 152, 78, W["score"] * e, "Last week", show_name=False)
+    dr = ImageDraw.Draw(im)
+    nm, nc = RATINGS[min(int(W["score"]), 4)]   # label always shows the real rating while the needle sweeps
+    dr.text((910, 182), "LAST WEEK", font=F(22, "SemiBold"), fill=GREY, anchor="mm")
+    dr.text((910, 214), nm.upper(), font=fit(dr, nm.upper(), "ExtraBold", 30, 186), fill=nc, anchor="mm")
     # three stat tiles
     tiles = [("CANCELLED", f"{t['cxl']:,}", k["hot"]), ("OF ALL TRIPS", W["pct"], NAVY), ("ON TIME", W["on"] or "–", NAVY)]
     for i, (lab, val, col) in enumerate(tiles):
@@ -668,9 +678,9 @@ def draw_weekly(W, path, date):
         if c is None:
             dr.text((x + bw / 2, base - 20), "–", font=F(30, "Bold"), fill=k["muted"], anchor="mm")
         else:
-            h = max(int(hmax * c / top), 10)
+            h = max(int(hmax * c / top * e), 10)
             dr.rounded_rectangle((x, base - h, x + bw, base), 16, fill=_band(f))
-            dr.text((x + bw / 2, base - h - 22), str(c), font=F(26, "ExtraBold"), fill=NAVY, anchor="mm")
+            dr.text((x + bw / 2, base - h - 22), str(round(c * e)), font=F(26, "ExtraBold"), fill=NAVY, anchor="mm")
         dr.text((x + bw / 2, base + 30), lab, font=F(24, "Bold"), fill=k["muted"], anchor="mm")
     # bottom: worst routes + trend
     y = 790
@@ -691,7 +701,66 @@ def draw_weekly(W, path, date):
     if W.get("weekend"):
         dr.text((70, y), W["weekend"], font=fit(dr, W["weekend"], "SemiBold", 28, 940), fill=NAVY)
     dr.text((540, 1040), FOOT + " · " + SITE, font=fit(dr, FOOT + " · " + SITE, "SemiBold", 22, 980), fill=k["acc"], anchor="mm")
-    im.convert("RGB").save(path, "PNG", optimize=True)
+    return im
+
+
+def _ffmpeg():
+    import shutil
+    exe = shutil.which("ffmpeg")
+    if exe:
+        return exe
+    try:
+        import imageio_ffmpeg
+    except ImportError:
+        import subprocess, sys
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "imageio-ffmpeg"], check=False)
+        try:
+            import imageio_ffmpeg
+        except ImportError:
+            return None
+    return imageio_ffmpeg.get_ffmpeg_exe()
+
+
+def weekly_reel(W, out_mp4, seconds=12, fps=24):
+    """Monday Reel, 1080x1920: the weekly card animates in (bars rise, dial sweeps), then holds.
+    Silent track; Instagram music is attached at publish time. Returns the path, or None if it can't be made."""
+    import subprocess, tempfile
+    exe = _ffmpeg()
+    if not exe:
+        return None
+    k, Wd, Hd = WK, 1080, 1920
+    anim = int(fps * 2.5)
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Image.new("RGBA", (Wd, Hd), k["bg"])
+        vgrad(base, (0, 0, Wd, 380), k["h1"], k["h2"])
+        bd = ImageDraw.Draw(base)
+        bd.text((540, 150), "How did the Beaches", font=F(66, "Black"), fill="white", anchor="mm")
+        bd.text((540, 235), "buses go last week?", font=F(66, "Black"), fill="white", anchor="mm")
+        bd.text((540, 320), "Northern Beaches Bus Watch", font=F(32, "SemiBold"), fill=mix(k["h2"], "#ffffff", .7), anchor="mm")
+        bd.rounded_rectangle((150, 1560, 930, 1660), 50, fill=k["acc"])
+        bd.text((540, 1610), "Live all day: " + SITE, font=fit(bd, "Live all day: " + SITE, "ExtraBold", 40, 720), fill="white", anchor="mm")
+        bd.text((540, 1730), "Follow for daily bus updates", font=F(40, "Bold"), fill=NAVY, anchor="mm")
+        bd.text((540, 1800), "Official TfNSW data · Keolis Region 8", font=F(28, "SemiBold"), fill=k["muted"], anchor="mm")
+        for i in range(anim + 1):
+            a = i / anim
+            fr = base.copy()
+            card_img = weekly_image(W, a)
+            fade = min(1.0, a * 3)
+            if fade < 1:
+                card_img.putalpha(card_img.getchannel("A").point(lambda v: int(v * fade)))
+            fr.alpha_composite(card_img, (0, 420 + int(40 * (1 - fade))))
+            fr.convert("RGB").save(os.path.join(tmp, f"f{i:03d}.png"))
+        hold = max(1, seconds - anim / fps)
+        cmd = [exe, "-y", "-loglevel", "error", "-framerate", str(fps), "-i", os.path.join(tmp, "f%03d.png"),
+               "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo",
+               "-vf", f"tpad=stop_mode=clone:stop_duration={hold:.2f},format=yuv420p",
+               "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-b:a", "128k",
+               "-shortest", "-movflags", "+faststart", out_mp4]
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        if r.returncode != 0 or not os.path.exists(out_mp4):
+            print("reel not made:", (r.stderr or "")[-300:])
+            return None
+    return out_mp4
 
 
 def draw_story(D, path):

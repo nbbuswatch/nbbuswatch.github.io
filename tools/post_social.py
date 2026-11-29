@@ -364,6 +364,7 @@ def draw_weekly_new(f, path):
          "on": pct(t["on"], t["obs"]) if t["obs"] >= 300 else "", "bad_day": strip(f["bad_day"]), "change": strip(f["change"]),
          "days": f.get("days"), "weekend": f.get("weekend")}
     card_styles.draw_weekly(W, path, dt.datetime.now(SYD).date())
+    return W
 
 
 def draw_weekly(f, path):
@@ -625,6 +626,84 @@ def post_instagram(kind, caption=""):
         return False
 
 
+REEL_MOODS = ["upbeat", "feel good", "summer", "chill", "sunny", "happy"]   # music search, rotates weekly
+
+
+def pick_music(ig, token, week):
+    """An Instagram-licensed track for the Reel (Audio API). Returns (audio_id, title) or (None, reason)."""
+    mood = REEL_MOODS[week % len(REEL_MOODS)]
+    try:
+        r = requests.get(f"{FB_API}/ig_audio", params={"audio_type": "music", "user_id": ig, "search_query": mood,
+                                                      "access_token": token}, timeout=30)
+        items = r.json().get("data") or [] if r.status_code < 400 else []
+        if r.status_code >= 400:
+            return None, "music search refused: " + diagnose(r.status_code, r.text)[1][:150]
+        for it in items:
+            if it.get("id"):
+                return str(it["id"]), (it.get("title") or it.get("name") or mood)[:60]
+        return None, f"no music found for '{mood}'"
+    except (requests.RequestException, ValueError) as exc:
+        return None, f"music search failed: {type(exc).__name__}"
+
+
+def post_instagram_reel(W, caption):
+    """Monday weekly as an Instagram Reel: animated card + Instagram-licensed music. Uploads the video straight to
+    Instagram (resumable upload), so nothing needs hosting. Returns True if published."""
+    global IG_RESULT
+    page, token = (os.environ.get("FB_PAGE_ID", "").strip() or PAGE_ID), os.environ.get("FB_PAGE_TOKEN", "").strip()
+    try:
+        r = requests.get(f"{FB_API}/{page}", params={"fields": "instagram_business_account", "access_token": token}, timeout=30)
+        ig = (r.json().get("instagram_business_account") or {}).get("id") if r.status_code < 400 else None
+        if not ig:
+            IG_RESULT = "reel skipped: Instagram not linked"
+            return False
+        mp4 = card_styles.weekly_reel(W, os.path.join(OUT_DIR, "weekly_reel.mp4"))
+        if not mp4:
+            IG_RESULT = "reel skipped: video couldn't be made"
+            return False
+        audio_id, music = pick_music(ig, token, dt.datetime.now(SYD).isocalendar()[1])
+        data = {"media_type": "REELS", "upload_type": "resumable", "caption": ig_caption(caption),
+                "share_to_feed": "true", "access_token": token}
+        if audio_id:
+            data["audio_configuration"] = json.dumps({"audio_id": audio_id, "audio_volume": 80, "video_volume": 0})
+        r = requests.post(f"{FB_API}/{ig}/media", data=data, timeout=60)
+        if r.status_code >= 400 and audio_id:   # music refused: still post the Reel, silent
+            data.pop("audio_configuration", None)
+            music = "none (track refused: " + diagnose(r.status_code, r.text)[1][:80] + ")"
+            r = requests.post(f"{FB_API}/{ig}/media", data=data, timeout=60)
+        if r.status_code >= 400:
+            IG_RESULT = "reel failed: " + diagnose(r.status_code, r.text)[1]
+            return False
+        cid = r.json().get("id")
+        size = os.path.getsize(mp4)
+        with open(mp4, "rb") as fh:
+            u = requests.post(f"https://rupload.facebook.com/ig-api-upload/{FB_API.rsplit('/', 1)[-1]}/{cid}",
+                              headers={"Authorization": f"OAuth {token}", "offset": "0", "file_size": str(size)},
+                              data=fh.read(), timeout=180)
+        if u.status_code >= 400:
+            IG_RESULT = "reel upload failed: " + diagnose(u.status_code, u.text)[1]
+            return False
+        import time
+        for _ in range(36):   # video processing usually takes 10-60 s
+            st = requests.get(f"{FB_API}/{cid}", params={"fields": "status_code,status", "access_token": token}, timeout=30).json()
+            if st.get("status_code") == "FINISHED":
+                break
+            if st.get("status_code") in ("ERROR", "EXPIRED"):
+                IG_RESULT = f"reel failed: Instagram couldn't process the video ({st.get('status', '')[:120]})"
+                return False
+            time.sleep(5)
+        r = requests.post(f"{FB_API}/{ig}/media_publish", data={"creation_id": cid, "access_token": token}, timeout=60)
+        if r.status_code >= 400:
+            IG_RESULT = "reel failed: " + diagnose(r.status_code, r.text)[1]
+            return False
+        IG_RESULT = f"ok (reel, music: {music if audio_id else 'none, ' + str(music)})"
+        print("Instagram: weekly Reel posted", IG_RESULT)
+        return True
+    except (requests.RequestException, ValueError, KeyError, OSError) as exc:
+        IG_RESULT = f"reel failed: {type(exc).__name__}"
+        return False
+
+
 def publish(kind="summary", dry=False):
     global LAST_ERROR, IG_RESULT, LAST_PHOTO
     IG_RESULT, LAST_PHOTO = "", None
@@ -645,9 +724,10 @@ def publish(kind="summary", dry=False):
             LAST_ERROR = f"{type(exc).__name__}: {str(exc)[:200]}"
             print("Facebook story failed:", LAST_ERROR)
             return False
+    W = None
     if kind == "weekly":   # Monday morning week in review
         f = weekly_figures()
-        draw_weekly_new(f, img)
+        W = draw_weekly_new(f, img)
     else:
         f = figures()
         print("Image style:", card_styles.draw_daily(card_data(), img, dt.datetime.now(SYD).date()))
@@ -658,7 +738,11 @@ def publish(kind="summary", dry=False):
     try:
         ok = post_facebook(f["text"], img)
         if ok:
-            post_instagram(kind, f["text"])
+            if not (kind == "weekly" and W and post_instagram_reel(W, f["text"])):
+                note = IG_RESULT
+                post_instagram(kind, f["text"])   # daily post, or the Reel didn't work: plain photo instead
+                if note:
+                    IG_RESULT = f"{IG_RESULT} (after {note})"
         return ok
     except Exception as exc:
         LAST_ERROR = f"{type(exc).__name__}: {str(exc)[:200]}"
