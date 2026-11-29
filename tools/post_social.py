@@ -752,22 +752,34 @@ REEL_MOODS = ["upbeat", "feel good", "summer", "chill", "sunny", "happy"]   # mu
 
 
 def pick_music(ig, token, week):
-    """An Instagram-licensed track for the Reel (Audio API). Tries every mood, starting with this week's.
-    Returns (audio_id, title) or (None, reason); with None the Reel keeps our own backing track."""
-    start = week % len(REEL_MOODS)
-    last = "no music found"
-    for mood in REEL_MOODS[start:] + REEL_MOODS[:start]:
+    """An Instagram-licensed track for the Reel (Audio API). Tries this week's mood, then other moods, then
+    trending (no search). Returns (audio_id, title) or (None, reason incl. a snippet of what came back)."""
+    moods = REEL_MOODS[week % len(REEL_MOODS):] + REEL_MOODS[:week % len(REEL_MOODS)] + [None]
+    last = ""
+    for mood in moods:
+        params = {"audio_type": "music", "user_id": ig, "access_token": token}
+        if mood:
+            params["search_query"] = mood
         try:
-            r = requests.get(f"{FB_API}/ig_audio", params={"audio_type": "music", "user_id": ig, "search_query": mood,
-                                                          "access_token": token}, timeout=30)
-            if r.status_code >= 400:
-                return None, "music search refused: " + diagnose(r.status_code, r.text)[1][:150]
-            for it in r.json().get("data") or []:
-                if it.get("id"):
-                    return str(it["id"]), (it.get("title") or it.get("name") or mood)[:60]
-        except (requests.RequestException, ValueError) as exc:
+            r = requests.get(f"{FB_API}/ig_audio", params=params, timeout=30)
+        except requests.RequestException as exc:
             last = f"music search failed: {type(exc).__name__}"
-    return None, last + " (any mood)"
+            continue
+        if r.status_code >= 400:
+            return None, "music search refused: " + diagnose(r.status_code, r.text)[1][:150]
+        try:
+            body = r.json()
+        except ValueError:
+            body = {}
+        items = body.get("data") or body.get("audio") or body.get("results") or []
+        if isinstance(items, dict):
+            items = items.get("data") or list(items.values())
+        for it in items if isinstance(items, list) else []:
+            aid = it.get("id") or it.get("audio_id") or it.get("audio_asset_id") if isinstance(it, dict) else None
+            if aid:
+                return str(aid), (it.get("title") or it.get("name") or mood or "trending")[:60]
+        last = f"no music found (last reply: {re.sub(r'access_token=[^&\\s]+', '', r.text)[:160]})"
+    return None, last
 
 
 def post_instagram_reel(W, caption, make=None, label="weekly"):
