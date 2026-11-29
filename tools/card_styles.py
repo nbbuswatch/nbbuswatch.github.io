@@ -774,6 +774,83 @@ def weekly_reel(W, out_mp4, seconds=12, fps=24):
     return out_mp4
 
 
+def daily_reel(D, out_mp4, seconds=10, fps=24):
+    """Daily Reel, 1080x1920: cancelled count ticks up, then each fact slides in, then holds.
+    Silent track; Instagram music is attached at publish time. Returns the path, or None if it can't be made."""
+    import subprocess, tempfile
+    exe = _ffmpeg()
+    if not exe:
+        return None
+    t = TICKET[0]
+    Wd, Hd = 1080, 1920
+    base = Image.new("RGBA", (Wd, Hd), t["bg"])
+    bd = ImageDraw.Draw(base)
+    for y in range(0, Wd + Hd, 60):
+        bd.line((0, y, y, 0), fill=mix(t["bg"], "#ffffff", .35), width=14)
+    bd.text((540, 150), "How are the Beaches", font=F(70, "Black"), fill=NAVY, anchor="mm")
+    bd.text((540, 240), "buses going today?", font=F(70, "Black"), fill=NAVY, anchor="mm")
+    sub = f"{D['when']} · as at {D['at']}"
+    bd.text((540, 320), sub, font=fit(bd, sub, "SemiBold", 36, 940), fill=t["foot"], anchor="mm")
+    x0, x1 = 70, 1010
+    card(base, (x0, 380, x1, 1640), 36, t["paper"], 22, 10, 60)
+    bd = ImageDraw.Draw(base)
+    bd.rounded_rectangle((150, 1700, 930, 1790), 45, fill=t["acc"])
+    bd.text((540, 1745), "Live times: " + SITE, font=fit(bd, "Live times: " + SITE, "ExtraBold", 38, 740), fill="white", anchor="mm")
+    bd.text((540, 1850), "Follow for daily Beaches bus updates", font=F(32, "Bold"), fill=NAVY, anchor="mm")
+
+    rows = [("SERVICE TODAY", D["rating"].upper(), D["rcol"])]
+    if D.get("gap"):
+        rows.append(("LONGEST WAIT", D["gap"], NAVY))
+    if D.get("worst"):
+        rows.append(("WORST ROUTE", f"{D['worst'][0]}  ({D['worst'][1]} cancelled)", NAVY))
+    if D["pm"][1] or D["am"][1]:
+        rows.append(("CANCELLED IN PEAK HOURS", f"Morning {D['am'][1]}  ·  Evening {D['pm'][1]}", NAVY))
+    rows.append(("LAST 7 DAYS", f"{D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)", NAVY))
+
+    count_f = int(fps * 1.4)          # number ticks up
+    row_f = int(fps * 0.45)           # each fact slides in
+    total_anim = count_f + row_f * len(rows) + 2
+    with tempfile.TemporaryDirectory() as tmp:
+        for i in range(total_anim):
+            fr = base.copy()
+            dr = ImageDraw.Draw(fr)
+            a = min(1.0, i / count_f)
+            ease = 1 - (1 - a) ** 3
+            shown = round(D["cxl"] * ease)
+            dr.text((540, 470), "TRIPS CANCELLED SO FAR", font=F(34, "Bold"), fill=t["muted"], anchor="mm")
+            dr.text((540, 640), f"{shown:,}", font=F(230, "Black"), fill=D["rcol"] if a >= 1 else NAVY, anchor="mm")
+            if a >= 1:
+                dr.text((540, 800), f"about {D['cxl_pct']} trips", font=F(54, "ExtraBold"), fill=NAVY, anchor="mm")
+            dr.line((x0 + 55, 870, x1 - 55, 870), fill=mix(t["paper"], "#000000", .1), width=3)
+            y = 920
+            for k, (lab, val, col) in enumerate(rows):
+                p = (i - count_f - k * row_f) / row_f
+                if p <= 0:
+                    break
+                p = min(1.0, p)
+                e = 1 - (1 - p) ** 3
+                layer = Image.new("RGBA", (Wd, 140), (0, 0, 0, 0))
+                ld = ImageDraw.Draw(layer)
+                ld.text((x0 + 55, 10), lab, font=F(28, "Bold"), fill=t["muted"])
+                ld.text((x0 + 55, 50), val, font=fit(ld, val, "ExtraBold", 50, x1 - x0 - 110), fill=col)
+                if p < 1:
+                    layer.putalpha(layer.getchannel("A").point(lambda v, e=e: int(v * e)))
+                fr.alpha_composite(layer, (int(-80 * (1 - e)), y))
+                y += 150
+            fr.convert("RGB").save(os.path.join(tmp, f"f{i:03d}.png"))
+        hold = max(1, seconds - total_anim / fps)
+        cmd = [exe, "-y", "-loglevel", "error", "-framerate", str(fps), "-i", os.path.join(tmp, "f%03d.png"),
+               "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo",
+               "-vf", f"tpad=stop_mode=clone:stop_duration={hold:.2f},format=yuv420p",
+               "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-b:a", "128k",
+               "-shortest", "-movflags", "+faststart", out_mp4]
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        if r.returncode != 0 or not os.path.exists(out_mp4):
+            print("reel not made:", (r.stderr or "")[-300:])
+            return None
+    return out_mp4
+
+
 def draw_story(D, path):
     """Morning story, 1080x1920: yesterday's full result as a tall Opal blue ticket (matches the daily post)."""
     t = TICKET[0]

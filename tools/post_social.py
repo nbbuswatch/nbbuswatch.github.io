@@ -591,6 +591,16 @@ def daily_text():
     return text, lvl >= 3
 
 
+def reel_gap():
+    """Longest wait today as short text for the daily Reel, e.g. '60 min · 180 to Collaroy Plateau'."""
+    try:
+        gaps = [g for g in (load_json(os.path.join(DATA, "live.json")).get("gaps") or []) if g.get("gap_min")]
+    except (OSError, ValueError):
+        return ""
+    g = max(gaps, key=lambda g: g["gap_min"], default=None)
+    return f"{g['gap_min']} min · {g['route']} to {g['headsign']}" if g and g["gap_min"] >= 30 else ""
+
+
 def load_json(path):
     with open(path) as fh:
         return json.load(fh)
@@ -758,7 +768,7 @@ def pick_music(ig, token, week):
         return None, f"music search failed: {type(exc).__name__}"
 
 
-def post_instagram_reel(W, caption):
+def post_instagram_reel(W, caption, make=None, label="weekly"):
     """Monday weekly as an Instagram Reel: animated card + Instagram-licensed music. Uploads the video straight to
     Instagram (resumable upload), so nothing needs hosting. Returns True if published."""
     global IG_RESULT
@@ -769,11 +779,12 @@ def post_instagram_reel(W, caption):
         if not ig:
             IG_RESULT = "reel skipped: Instagram not linked"
             return False
-        mp4 = card_styles.weekly_reel(W, os.path.join(OUT_DIR, "weekly_reel.mp4"))
+        mp4 = (make or (lambda out: card_styles.weekly_reel(W, out)))(os.path.join(OUT_DIR, f"{label}_reel.mp4"))
         if not mp4:
             IG_RESULT = "reel skipped: video couldn't be made"
             return False
-        audio_id, music = pick_music(ig, token, dt.datetime.now(SYD).isocalendar()[1])
+        now_ = dt.datetime.now(SYD)
+        audio_id, music = pick_music(ig, token, now_.isocalendar()[1] if label == "weekly" else now_.toordinal())
         data = {"media_type": "REELS", "upload_type": "resumable", "caption": ig_caption(caption),
                 "share_to_feed": "true", "access_token": token}
         if audio_id:
@@ -809,7 +820,7 @@ def post_instagram_reel(W, caption):
             IG_RESULT = "reel failed: " + diagnose(r.status_code, r.text)[1]
             return False
         IG_RESULT = f"ok (reel, music: {music if audio_id else 'none, ' + str(music)})"
-        print("Instagram: weekly Reel posted", IG_RESULT)
+        print(f"Instagram: {label} Reel posted", IG_RESULT)
         return True
     except (requests.RequestException, ValueError, KeyError, OSError) as exc:
         IG_RESULT = f"reel failed: {type(exc).__name__}"
@@ -846,7 +857,9 @@ def publish(kind="summary", dry=False):
         f = figures()
         ig_text = f["text"]   # Instagram keeps the full figures as the caption under the card
         f["text"], with_card = daily_text()
-        print("Image style:", card_styles.draw_daily(card_data(), img, dt.datetime.now(SYD).date()))
+        D = card_data()
+        print("Image style:", card_styles.draw_daily(D, img, dt.datetime.now(SYD).date()))
+        D["gap"] = reel_gap()
     f["text"] = with_hashtags(f["text"], kind, f.get("score", 0))
     ig_text = with_hashtags(ig_text, kind, f.get("score", 0))
     print(f["text"], "\n--- with card" if with_card else "\n--- text only")
@@ -857,11 +870,13 @@ def publish(kind="summary", dry=False):
             ok = post_facebook(f["text"], img)
         else:
             ok = post_facebook_text(f["text"])
-            if ok and not (kind == "weekly" and W):
-                upload_hidden_photo(img)   # Instagram needs an image
+
         f["text"] = ig_text
         if ok:
-            if not (kind == "weekly" and W and post_instagram_reel(W, f["text"])):
+            reel_ok = (post_instagram_reel(W, f["text"]) if kind == "weekly" and W else
+                       post_instagram_reel(None, f["text"], lambda out: card_styles.daily_reel(D, out), "daily")
+                       if kind == "summary" else False)
+            if not reel_ok:
                 note = IG_RESULT
                 if not LAST_PHOTO:
                     upload_hidden_photo(img)
