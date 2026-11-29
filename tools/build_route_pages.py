@@ -49,7 +49,8 @@ main{max-width:720px;margin:0 auto;padding:16px}a{color:var(--a)}h1{font-size:26
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:15px}
 td,th{padding:8px 10px;border-bottom:1px solid var(--b);text-align:left}th{font-size:13px;color:var(--t2)}
 .btn{display:block;text-align:center;background:var(--a);color:#fff;text-decoration:none;font-weight:700;padding:12px;border-radius:12px;margin:16px 0}
-.chips a{display:inline-block;margin:4px;padding:6px 12px;border:1px solid var(--b);border-radius:20px;background:var(--card);text-decoration:none}"""
+.chips a{display:inline-block;margin:4px;padding:6px 12px;border:1px solid var(--b);border-radius:20px;background:var(--card);text-decoration:none}
+.homebar{display:flex;align-items:center;gap:10px;margin:0 0 8px}.homebtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:99px;background:var(--a);color:#fff!important;font-weight:700;text-decoration:none;font-size:15px}"""
 
 GC = ('<script data-goatcounter="https://nbbuswatch.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>')
 
@@ -81,6 +82,7 @@ def route_page(rid, r, since, updated):
     ld = json.dumps({"@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc, "url": url,
                      "dateModified": updated})
     return head(title, desc, url) + f"""
+<div class="homebar"><a class="homebtn" href="/">🏠 Home</a></div>
 <p class="sub"><a href="/">Northern Beaches Bus Watch</a> › <a href="/route/">Routes</a> › {html.escape(rid)}</p>
 <h1>Route {html.escape(rid)} cancellations and delays</h1>
 <p class="sub">Keolis Downer Northern Beaches (Region 8). Tracked since {since}. School services and charters excluded.</p>
@@ -123,6 +125,7 @@ def main():
     idx = head("Northern Beaches bus routes: cancellations by route | Bus Watch",
                f"Cancellations and delays for every Keolis Northern Beaches bus route (B1, 199, 100 and more), tracked since {since}.",
                f"{SITE}/route/") + f"""
+<div class="homebar"><a class="homebtn" href="/">🏠 Home</a></div>
 <p class="sub"><a href="/">Northern Beaches Bus Watch</a> › Routes</p><h1>Cancellations by route</h1>
 <p class="sub">Keolis Downer Northern Beaches (Region 8), tracked since {since}. School services and charters excluded.</p>
 <div class="chips">{chips}</div><h2>Most cancelled routes</h2>
