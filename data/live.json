@@ -1,28 +1,65 @@
 {
- "updated": "2026-11-30T03:31:48+11:00",
+ "updated": "2026-11-30T03:36:24+11:00",
  "status": "ok",
  "date": "2026-11-30",
  "count_due": 0,
- "count_ahead": 0,
+ "count_ahead": 4,
  "scheduled": 3453,
- "count": 0,
- "cancel_pct": 0.0,
- "observed": 6,
+ "count": 4,
+ "cancel_pct": 0.1,
+ "observed": 9,
  "late": 0,
  "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 6,
+ "ontime": 9,
  "ontime_pct": 100.0,
  "anywhere_late_pct": 0.0,
  "am": {
   "scheduled": 800,
-  "cancelled": 0
+  "cancelled": 2
  },
  "pm": {
   "scheduled": 765,
   "cancelled": 0
  },
- "gaps": [],
+ "gaps": [
+  {
+   "route": "172X",
+   "headsign": "Warringah Mall",
+   "from": "08:10",
+   "to": "09:50",
+   "gap_min": 100,
+   "normal_min": 28.0,
+   "cancelled_in_row": 1
+  },
+  {
+   "route": "144",
+   "headsign": "Chatswood",
+   "from": "13:30",
+   "to": "13:50",
+   "gap_min": 20,
+   "normal_min": 10.0,
+   "cancelled_in_row": 1
+  },
+  {
+   "route": "177X",
+   "headsign": "City Wynyard",
+   "from": "07:30",
+   "to": "07:50",
+   "gap_min": 20,
+   "normal_min": 10,
+   "cancelled_in_row": 1
+  },
+  {
+   "route": "144",
+   "headsign": "Manly",
+   "from": "14:33",
+   "to": "14:52",
+   "gap_min": 19,
+   "normal_min": 10.0,
+   "cancelled_in_row": 1
+  }
+ ],
  "late_trips": [],
  "last_hour": {
   "scheduled": 0,
@@ -31,8 +68,42 @@
   "ontime": 0,
   "late": 0
  },
- "trips": [],
+ "trips": [
+  {
+   "start_time": "07:40",
+   "route": "177X",
+   "headsign": "City Wynyard",
+   "trip_id": "2700027",
+   "from": "Sturdee Pde after Pittwater Rd"
+  },
+  {
+   "start_time": "08:50",
+   "route": "172X",
+   "headsign": "Warringah Mall",
+   "trip_id": "2376132",
+   "from": "Wynyard Station, Carrington St, Stand A"
+  },
+  {
+   "start_time": "13:40",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2714654",
+   "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
+   "start_time": "14:43",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2378053",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
+  }
+ ],
  "active": {
+  "2087635": [
+   0,
+   0,
+   null
+  ],
   "2087725": [
    0,
    0,
@@ -49,6 +120,16 @@
    null
   ],
   "2376084": [
+   0,
+   0,
+   null
+  ],
+  "2376104": [
+   0,
+   0,
+   null
+  ],
+  "2377566": [
    0,
    0,
    null
