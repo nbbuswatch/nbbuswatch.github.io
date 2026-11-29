@@ -240,7 +240,6 @@ def figures():
     show_month = m["days"] > w["days"]   # hide 30 days until there's more than a week of data
     text = "\n".join(
         [f"🚍 Northern Beaches buses – {when}, as at {at} 🌊", ""]
-        + ([heads_up, ""] if heads_up else [])
         + ([mood, ""] if mood else [])
         + [f"🚌 Today: {d['cxl']} cancelled (about {one_in(d['cxl'], d['sched'])} trips){ontime(d, 100)}",
            f"📅 Last 7 days: {w['cxl']:,} cancelled (about {one_in(w['cxl'], w['sched'])} trips){ontime(w, 300)}"]
@@ -301,7 +300,7 @@ def weekly_figures():
     if we["sched"]:
         weekend = f"Weekend: {we['cxl']:,} cancelled (about {one_in(we['cxl'], we['sched'])} trips)"
         if pwe["sched"]:
-            weekend += f" vs {100 * pwe['cxl'] / pwe['sched']:.1f}% on other weekends"
+            weekend += f", vs about {one_in(pwe['cxl'], pwe['sched'])} on other weekends"
     text = "\n".join(
         [f"🗓️ Northern Beaches buses – week in review 🚍 {when}{partial}", ""]
         + ([heads_up, ""] if heads_up else [])
@@ -526,6 +525,104 @@ def story_figures():
     return D
 
 
+def fmt_time(hhmm):
+    h, m = map(int, hhmm.split(":")[:2])
+    h %= 24
+    return f"{h % 12 or 12}:{m:02d}{'am' if h < 12 else 'pm'}"
+
+
+def worst_since(daily, today):
+    """'Thu 27 Nov' = last day that was as bad as today; '' if that was yesterday; 'start' if never."""
+    rate = lambda r: n(r["cancelled"]) / n(r["scheduled"]) if n(r["scheduled"]) else 0
+    rows_ = sorted((r for r in daily if DATA_START.isoformat() <= r["date"] <= today.isoformat() and n(r["scheduled"])),
+                   key=lambda r: r["date"])
+    if not rows_ or rows_[-1]["date"] != today.isoformat():
+        return ""
+    t = rate(rows_[-1])
+    for r in reversed(rows_[:-1]):
+        if rate(r) >= t:
+            d = dt.date.fromisoformat(r["date"])
+            return "" if d == today - dt.timedelta(days=1) else d.strftime("%a %-d %b")
+    return "start" if len(rows_) > 2 else ""
+
+
+def daily_text():
+    """Text-led daily post (text posts get far more reach than photo cards on the Page).
+    Leads with the interesting bit (biggest wait, worst route), short one-liner on quiet days.
+    Returns (text, big) where big=True means a bad day that's worth a card image as well."""
+    f = figures()
+    now = dt.datetime.now(SYD)
+    today = now.date()
+    daily = rows("history/r8_daily.csv")
+    routes = rows("history/r8_routes_daily.csv")
+    d = period(daily, routes, {today.isoformat()})
+    w = period(daily, routes, {(today - dt.timedelta(days=i)).isoformat() for i in range(7)})
+    lvl = int(rating(d)[0])
+    when, at = today.strftime("%A %-d %B"), f["at"]
+    today_line = f"{d['cxl']:,} cancelled so far (about {one_in(d['cxl'], d['sched'])} trips)"
+    tail = ["", f"👉 Live times and every route: {SITE}", FOLLOW]
+    if lvl == 0:   # quiet day: keep it short so bad days stand out
+        text = "\n".join([f"✅ A quiet one on the Beaches buses today ({when}, as at {at}): {today_line}."] + tail)
+        return text, False
+    try:
+        gaps = [g for g in (load_json(os.path.join(DATA, "live.json")).get("gaps") or []) if g.get("gap_min")]
+    except (OSError, ValueError):
+        gaps = []
+    g = max(gaps, key=lambda g: g["gap_min"], default=None)
+    rt = Counter({r["route"]: n(r["cancelled"]) for r in routes if r["date"] == today.isoformat()}).most_common(1)
+    lead = []
+    if g and g["gap_min"] >= 30:
+        usual = f", when it's normally every {round(g['normal_min'])} min" if g.get("normal_min") else ""
+        lead.append(f"⏳ Longest wait today: {g['gap_min']} min for a {g['route']} to {g['headsign']} "
+                    f"({fmt_time(g['from'])} to {fmt_time(g['to'])}){usual}.")
+    if rt and rt[0][1] >= 3:
+        lead.append(f"🚩 Worst route: {rt[0][0]}, with {rt[0][1]} trips cancelled.")
+    since = worst_since(daily, today) if lvl >= 2 else ""
+    head = f"🚍 Northern Beaches buses, {when} (as at {at}): {today_line}"
+    if since == "start":
+        head += f". The worst day since we started tracking on {DATA_START.strftime('%-d %b')}."
+    elif since:
+        head += f". The worst day since {since}."
+    else:
+        head += "."
+    mood = tone(d, today)
+    week = f"📅 Last 7 days: {w['cxl']:,} cancelled (about {one_in(w['cxl'], w['sched'])} trips)."
+    text = "\n".join(([mood, ""] if mood else []) + [head, ""] + lead + ([""] if lead else []) + [week] + tail)
+    return text, lvl >= 3
+
+
+def load_json(path):
+    with open(path) as fh:
+        return json.load(fh)
+
+
+def post_facebook_text(text):
+    """Plain text post on the Page (no image)."""
+    page, token = (os.environ.get("FB_PAGE_ID", "").strip() or PAGE_ID), os.environ.get("FB_PAGE_TOKEN", "").strip()
+    r = requests.post(f"{FB_API}/{page}/feed", data={"message": text, "access_token": token}, timeout=60)
+    if r.status_code >= 400:
+        global LAST_ERROR
+        LAST_ERROR = re.sub(r"access_token=[^&\s]+", "access_token=***", r.text[:300])
+        print("Facebook error:", LAST_ERROR)
+        return False
+    print("Facebook: posted (text)")
+    return True
+
+
+def upload_hidden_photo(image_path):
+    """Put the card on Facebook unpublished, only so Instagram (which needs an image) can copy it."""
+    global LAST_PHOTO
+    page, token = (os.environ.get("FB_PAGE_ID", "").strip() or PAGE_ID), os.environ.get("FB_PAGE_TOKEN", "").strip()
+    try:
+        with open(image_path, "rb") as fh:
+            r = requests.post(f"{FB_API}/{page}/photos", data={"published": "false", "access_token": token},
+                              files={"source": ("card.png", fh, "image/png")}, timeout=60)
+        LAST_PHOTO = r.json().get("id") if r.status_code < 400 else None
+    except (requests.RequestException, ValueError):
+        LAST_PHOTO = None
+    return bool(LAST_PHOTO)
+
+
 def post_facebook(text, image_path):
     page, token = (os.environ.get("FB_PAGE_ID", "").strip() or PAGE_ID), os.environ.get("FB_PAGE_TOKEN", "").strip()
     with open(image_path, "rb") as fh:
@@ -740,21 +837,34 @@ def publish(kind="summary", dry=False):
             print("Facebook story failed:", LAST_ERROR)
             return False
     W = None
+    with_card = False   # Facebook: text-only post unless it's a really bad day (text posts get far more reach)
     if kind == "weekly":   # Monday morning week in review
         f = weekly_figures()
         W = draw_weekly_new(f, img)
+        ig_text = f["text"]
     else:
         f = figures()
+        ig_text = f["text"]   # Instagram keeps the full figures as the caption under the card
+        f["text"], with_card = daily_text()
         print("Image style:", card_styles.draw_daily(card_data(), img, dt.datetime.now(SYD).date()))
     f["text"] = with_hashtags(f["text"], kind, f.get("score", 0))
-    print(f["text"])
+    ig_text = with_hashtags(ig_text, kind, f.get("score", 0))
+    print(f["text"], "\n--- with card" if with_card else "\n--- text only")
     if dry:
         return True
     try:
-        ok = post_facebook(f["text"], img)
+        if with_card:
+            ok = post_facebook(f["text"], img)
+        else:
+            ok = post_facebook_text(f["text"])
+            if ok and not (kind == "weekly" and W):
+                upload_hidden_photo(img)   # Instagram needs an image
+        f["text"] = ig_text
         if ok:
             if not (kind == "weekly" and W and post_instagram_reel(W, f["text"])):
                 note = IG_RESULT
+                if not LAST_PHOTO:
+                    upload_hidden_photo(img)
                 post_instagram(kind, f["text"])   # daily post, or the Reel didn't work: plain photo instead
                 if note:
                     IG_RESULT = f"{IG_RESULT} (after {note})"
