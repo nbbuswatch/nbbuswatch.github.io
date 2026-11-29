@@ -1024,14 +1024,18 @@ function busKind(m) {
   const s = String(m || "");
   if (/BYD|Yutong|BZL|\bE12\b|electric|\beBus|e-?Citaro|Foton|Higer|Zhongtong|King ?Long|Element/i.test(s)) return ["Electric", "⚡"];
   if (/hybrid|B5LH|B5RLEH/i.test(s)) return ["Hybrid", "🔋"];
-  if (/B8L\b|B9TL|B10TL|B5TL|Enviro ?500|E500|double|\bDD\b/i.test(s)) return ["Double-decker", "🚌"];
+  if (/MAN~A95|\bA95\b|B8L\b|B9TL|B10TL|B5TL|Enviro ?500|E500|double|\bDD\b/i.test(s)) return ["Double-decker", "🚌"];
   if (/B12BLEA|B7LA|B8RLEA|B9SA|O530G|Citaro ?G|artic|\bBLEA\b/i.test(s)) return ["Artic (bendy)", "🚌"];
   return s ? ["Rigid", "🚌"] : null;
 }
 const vehLine = b => { const v = VEH && VEH.buses ? VEH.buses[b] : null;
   if (!v || !v.m) return "";
-  const [make, chassis, bodyMk, body] = v.m.split("~").map(x => (x || "").trim()), k = busKind(v.m);
-  const model = [[make, chassis].filter(Boolean).join(" "), [bodyMk, body].filter(Boolean).join(" ")].filter(Boolean).join(" · body: ");
+  const tidy = x => (x || "").replace(/PANTOGRAPH/i, "").replace(/ELEMENT ?2/i, "Element 2").replace(/ECORANGE/i, "EcoRange")
+    .replace(/EVO ?2$/i, " Evo II").replace(/OPTIMUS/i, "Optimus").trim();
+  const [make, chassis, bodyMk, body] = v.m.split("~").map(tidy), k = busKind(v.m);
+  const bodyTxt = body && body !== chassis ? [bodyMk, body].filter(Boolean).join(" ") : "";
+  const model = [[make, chassis].filter(Boolean).join(" "), bodyTxt].filter(Boolean).join(" · body: ")
+    + (/PANTOGRAPH/i.test(v.m) ? " · charges by pantograph" : "");
   const extras = [v.ac ? "❄️ Air-con" : "", v.wc === 1 ? "♿ Wheelchair accessible" : ""].filter(Boolean).join(" · ");
   return `<div class="meta">${k ? k[1] + " <b>" + esc(k[0]) + "</b> · " : ""}${esc(model)}${extras ? "<br>" + extras : ""}</div>`; };
 const fleetOf = tid => F && F.date === (L && L.date) && F.trips ? F.trips[tid] : null;
