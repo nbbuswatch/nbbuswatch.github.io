@@ -61,6 +61,15 @@ def pct(a, b):
     return f"{100 * a / b:.1f}%" if b else "–"
 
 
+def one_in(a, b):
+    """Cancellation rate in plain words: '1 in 22'. Used instead of % for cancellations."""
+    if not b:
+        return "–"
+    if not a:
+        return "none"
+    return f"1 in {max(1, round(b / a)):,}"
+
+
 def period(daily, route_rows, dates):
     days = [r for r in daily if r["date"] in dates and n(r["scheduled"])]
     sched = sum(n(r["scheduled"]) for r in days)
@@ -233,9 +242,9 @@ def figures():
         [f"🚍 Northern Beaches buses – {when}, as at {at} 🌊", ""]
         + ([heads_up, ""] if heads_up else [])
         + ([mood, ""] if mood else [])
-        + [f"🚌 Today: {d['cxl']} cancelled ({pct(d['cxl'], d['sched'])}){ontime(d, 100)}",
-           f"📅 Last 7 days: {w['cxl']:,} cancelled ({pct(w['cxl'], w['sched'])}){ontime(w, 300)}"]
-        + ([f"🗓️ Last 30 days: {m['cxl']:,} cancelled ({pct(m['cxl'], m['sched'])}){ontime(m, 300)}"] if show_month else [])
+        + [f"🚌 Today: {d['cxl']} cancelled (about {one_in(d['cxl'], d['sched'])} trips){ontime(d, 100)}",
+           f"📅 Last 7 days: {w['cxl']:,} cancelled (about {one_in(w['cxl'], w['sched'])} trips){ontime(w, 300)}"]
+        + ([f"🗓️ Last 30 days: {m['cxl']:,} cancelled (about {one_in(m['cxl'], m['sched'])} trips){ontime(m, 300)}"] if show_month else [])
         + ([f"🚩 Worst route this week: {w['worst'][0]} ({w['worst'][1]})"] if w["worst"] else [])
         + ["",
            "ℹ️ Keolis Region 8 only. School & charter services excluded.",
@@ -284,20 +293,20 @@ def weekly_figures():
     on = f", {pct(w['on'], w['obs'])} on time" if w["obs"] >= 300 else ""
     mood = tone(w, end, (WEEK_VERY_BAD_LINES, WEEK_BAD_LINES, WEEK_LATE_LINES))
     bd = (f"📆 Worst day: {dt.date.fromisoformat(bad_day['date']).strftime('%A')} "
-          f"({n(bad_day['cancelled'])} cancelled, {pct(n(bad_day['cancelled']), n(bad_day['scheduled']))})") if bad_day and n(bad_day["cancelled"]) else ""
+          f"({n(bad_day['cancelled'])} cancelled, about {one_in(n(bad_day['cancelled']), n(bad_day['scheduled']))} trips)") if bad_day and n(bad_day["cancelled"]) else ""
     wkend = {d for d in week if dt.date.fromisoformat(d).weekday() >= 5}
     prev_we = {(dt.date.fromisoformat(d) - dt.timedelta(weeks=i)).isoformat() for d in wkend for i in range(1, 9)}
     we, pwe = period(daily, routes, wkend), period(daily, routes, prev_we)
     weekend = ""
     if we["sched"]:
-        weekend = f"Weekend: {we['cxl']:,} cancelled ({pct(we['cxl'], we['sched'])})"
+        weekend = f"Weekend: {we['cxl']:,} cancelled (about {one_in(we['cxl'], we['sched'])} trips)"
         if pwe["sched"]:
             weekend += f" vs {100 * pwe['cxl'] / pwe['sched']:.1f}% on other weekends"
     text = "\n".join(
         [f"🗓️ Northern Beaches buses – week in review 🚍 {when}{partial}", ""]
         + ([heads_up, ""] if heads_up else [])
         + ([mood, ""] if mood else [])
-        + [f"🚌 Last week: {w['cxl']:,} cancelled ({pct(w['cxl'], w['sched'])}){on}"]
+        + [f"🚌 Last week: {w['cxl']:,} cancelled (about {one_in(w['cxl'], w['sched'])} trips){on}"]
         + ([change] if change else [])
         + ([bd] if bd else [])
         + (["🏖️ " + weekend] if weekend else [])
@@ -352,12 +361,12 @@ def card_data(day=None):
     score = rating(d)[0] if d["sched"] else 0
     name, col = RATINGS[min(int(score), 4)]
     return {"when": today.strftime("%A %-d %B"), "at": grabbed_at(now) if not day else "5:30 pm",
-            "cxl": d["cxl"], "sched": d["sched"], "cxl_pct": pct(d["cxl"], d["sched"]),
+            "cxl": d["cxl"], "sched": d["sched"], "cxl_pct": one_in(d["cxl"], d["sched"]),
             "cxl_f": d["cxl"] / d["sched"] if d["sched"] else 0,
             "on_pct": 100 * d["on"] / d["obs"] if d["obs"] >= 100 else None, "obs": d["obs"],
-            "am": (pct(pk["am_cancelled"], pk["am_scheduled"]), pk["am_cancelled"]),
-            "pm": (pct(pk["pm_cancelled"], pk["pm_scheduled"]), pk["pm_cancelled"]),
-            "worst": d["worst"], "wk_cxl": w["cxl"], "wk_pct": pct(w["cxl"], w["sched"]),
+            "am": (one_in(pk["am_cancelled"], pk["am_scheduled"]), pk["am_cancelled"]),
+            "pm": (one_in(pk["pm_cancelled"], pk["pm_scheduled"]), pk["pm_cancelled"]),
+            "worst": d["worst"], "wk_cxl": w["cxl"], "wk_pct": one_in(w["cxl"], w["sched"]),
             "wk_f": w["cxl"] / w["sched"] if w["sched"] else 0,
             "wk_on": pct(w["on"], w["obs"]) if w["obs"] >= 300 else "", "wk_on_f": w["on"] / w["obs"] if w["obs"] >= 300 else 0,
             "score": score, "rating": name, "rcol": col, "vs": like_for_like(today, daily, routes)}
@@ -366,7 +375,7 @@ def card_data(day=None):
 def draw_weekly_new(f, path):
     t = f["total"]
     strip = lambda s: re.sub(r"^[^\w(]+", "", s) if s else ""
-    W = {"when": f["when"], "total": t, "score": f["score"], "worst": f["worst"], "pct": pct(t["cxl"], t["sched"]),
+    W = {"when": f["when"], "total": t, "score": f["score"], "worst": f["worst"], "pct": one_in(t["cxl"], t["sched"]),
          "on": pct(t["on"], t["obs"]) if t["obs"] >= 300 else "", "bad_day": strip(f["bad_day"]), "change": strip(f["change"]),
          "days": f.get("days"), "weekend": f.get("weekend")}
     card_styles.draw_weekly(W, path, dt.datetime.now(SYD).date())
@@ -386,7 +395,7 @@ def draw_weekly(f, path):
     d.text((92, 290), f"{t['cxl']:,}", font=font(96, True), fill="white")
     x = 110 + d.textlength(f"{t['cxl']:,}", font=font(96, True))
     d.text((x, 310), "cancelled", font=font(36), fill="white")
-    d.text((x, 355), f"{pct(t['cxl'], t['sched'])} of {t['sched']:,} trips", font=font(30), fill="#cfe0f5")
+    d.text((x, 355), f"{one_in(t['cxl'], t['sched'])} trips cancelled", font=font(30), fill="#cfe0f5")
     if t["obs"] >= 300:
         on = pct(t["on"], t["obs"])
         d.text((1000 - d.textlength(on, font=font(52, True)), 295), on, font=font(52, True), fill="white")
@@ -405,7 +414,7 @@ def draw_weekly(f, path):
             d.rounded_rectangle((60, y, 1020, y + 95), radius=20, fill="#16335c")
             d.text((90, y + 18), rt, font=font(48, True), fill="white")
             d.rounded_rectangle((300, y + 27, 300 + max(int(420 * c / top), 8), y + 68), radius=8, fill="#e8a33d")
-            lab = f"{c}  ({pct(c, sc)})"
+            lab = f"{c}  ({one_in(c, sc)})"
             d.text((1000 - d.textlength(lab, font=font(32, True)), y + 28), lab, font=font(32, True), fill="white")
             y += 108
     d.text((70, 970), "Keolis Region 8 only · School & charter excluded · Data: TfNSW", font=font(26), fill="#6f8fb8")
@@ -434,7 +443,7 @@ def draw_card(f, path):
         d.text((92, y + 75), f"{p['cxl']:,}", font=font(96, True), fill="white")
         x = 110 + d.textlength(f"{p['cxl']:,}", font=font(96, True))
         d.text((x, y + 95), "cancelled", font=font(36), fill="white")
-        d.text((x, y + 140), f"{pct(p['cxl'], p['sched'])} of {p['sched']:,} trips", font=font(30), fill="#cfe0f5")
+        d.text((x, y + 140), f"{one_in(p['cxl'], p['sched'])} trips cancelled", font=font(30), fill="#cfe0f5")
         if p["obs"] >= 100:
             on = f"{pct(p['on'], p['obs'])}"
             d.text((1000 - d.textlength(on, font=font(52, True)), y + 80), on, font=font(52, True), fill="white")

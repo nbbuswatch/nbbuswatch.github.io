@@ -158,7 +158,7 @@ def L_beach(D, t):
     dr = card(im, (60, 330, 1020, 620))
     dr.text((100, 365), "CANCELLED TODAY", font=F(26, "Bold"), fill=t["label"])
     dr.text((95, 400), f"{D['cxl']:,}", font=fit(dr, f"{D['cxl']:,}", "Black", 150, 560), fill=t["hero"])
-    dr.text((100, 565), f"{D['cxl_pct']} of {D['sched']:,} trips", font=F(32, "SemiBold"), fill=GREY)
+    dr.text((100, 565), f"{D['cxl_pct']} trips cancelled", font=F(32, "SemiBold"), fill=GREY)
     ring(dr, 860, 475, 100, D["on_pct"], t["ring"], mix(t["ring"], "#ffffff", .85), 26)
     dr.text((860, 462), f"{D['on_pct']:.0f}%" if D["on_pct"] is not None else "–", font=F(52, "ExtraBold"), fill=NAVY, anchor="mm")
     dr.text((860, 510), "on time", font=F(26, "SemiBold"), fill=GREY, anchor="mm")
@@ -172,7 +172,7 @@ def L_beach(D, t):
         dr.text((x + 28, 695), lab, font=F(26, "SemiBold"), fill=GREY)
         dr.text((x + 26, 735), big, font=fit(dr, big, "ExtraBold", 64, 250), fill=NAVY)
         dr.text((x + 28, 825), small, font=F(24), fill=LIGHT)
-    wk = f"Last 7 days: {D['wk_cxl']:,} cancelled ({D['wk_pct']})" + (f" · {D['wk_on']} on time" if D["wk_on"] else "")
+    wk = f"Last 7 days: {D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)" + (f" · {D['wk_on']} on time" if D["wk_on"] else "")
     dr.text((70, 912), wk, font=fit(dr, wk, "SemiBold", 28, 940), fill=t["label"])
     footer(dr, 970, "#7c8a9a")
     return im
@@ -256,9 +256,9 @@ def L_sky(D, t):
     dr.rounded_rectangle((70, 340, 160 + cw, 400), 30, fill="white")
     dr.ellipse((88, 354, 120, 386), fill=D["rcol"])
     dr.text((135, 370), f"Service: {D['rating']}", font=F(30, "ExtraBold"), fill=NAVY, anchor="lm")
-    cards = [("Cancelled today", f"{D['cxl']:,}", f"{D['cxl_pct']} of {D['sched']:,}", "#e8604c"),
+    cards = [("Cancelled today", f"{D['cxl']:,}", f"{D['cxl_pct']} trips", "#e8604c"),
              ("On time today", f"{D['on_pct']:.0f}%" if D["on_pct"] is not None else "–", f"of {D['obs']:,} tracked", "#2e9e3e"),
-             ("Last 7 days", f"{D['wk_cxl']:,}", f"cancelled ({D['wk_pct']})", t["bus"]),
+             ("Last 7 days", f"{D['wk_cxl']:,}", f"cancelled (about {D['wk_pct']} trips)", t["bus"]),
              ("Worst route", D["worst"][0] if D["worst"] else "–", f"{D['worst'][1]} cancelled today" if D["worst"] else "none today", "#e07b00")]
     for i, (lab, big, small, col) in enumerate(cards):
         x, y = 60 + (i % 2) * 490, 520 + (i // 2) * 210
@@ -288,7 +288,7 @@ def L_bigdial(D, t):
     dr = ImageDraw.Draw(im)
     dr.text((540, 470), "TODAY'S SERVICE", font=F(26, "Bold"), fill=GREY, anchor="mm")
     dr.text((540, 518), D["rating"].upper(), font=fit(dr, D["rating"].upper(), "Black", 56, 640), fill=D["rcol"], anchor="mm")
-    chips = [(f"{D['cxl']:,}", "cancelled", D["cxl_pct"] + " of trips"),
+    chips = [(f"{D['cxl']:,}", "cancelled", D["cxl_pct"] + " trips"),
              (f"{D['on_pct']:.0f}%" if D["on_pct"] is not None else "–", "on time", f"{D['obs']:,} tracked"),
              (D["worst"][0] if D["worst"] else "–", "worst route", f"{D['worst'][1]} cancelled" if D["worst"] else "none")]
     for i, (big, lab, small) in enumerate(chips):
@@ -298,7 +298,7 @@ def L_bigdial(D, t):
         dr.text((x + 150, 740), lab, font=F(30, "Bold"), fill=NAVY, anchor="mm")
         dr.text((x + 150, 782), small, font=F(24), fill=LIGHT, anchor="mm")
     dr.rounded_rectangle((60, 850, 1020, 920), 35, fill=t["acc"])
-    wk = f"Last 7 days: {D['wk_cxl']:,} cancelled ({D['wk_pct']})" + (f" · {D['wk_on']} on time" if D["wk_on"] else "")
+    wk = f"Last 7 days: {D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)" + (f" · {D['wk_on']} on time" if D["wk_on"] else "")
     dr.text((540, 885), wk, font=fit(dr, wk, "Bold", 30, 900), fill="white", anchor="mm")
     footer(dr, 960, "#6b7a8c", NAVY)
     return im
@@ -328,8 +328,8 @@ def L_ticket(D, t):
     dr.text((x0 + 130, y0 + 60), "BUS WATCH DAILY TICKET", font=F(36, "Black"), fill="white", anchor="lm")
     dr.text((x1 - 40, y0 + 60), "No. " + D["when"].split()[1].zfill(2), font=F(26, "Bold"), fill="white", anchor="rm")
     rows = [("DATE", D["when"]), ("CHECKED AT", D["at"]), ("SERVICE", D["rating"].upper()),
-            ("TRIPS CANCELLED", f"{D['cxl']:,}  ({D['cxl_pct']})"), ("ON TIME", on), ("WORST ROUTE", f"{wr}  ({wn})"),
-            ("LAST 7 DAYS", f"{D['wk_cxl']:,} cancelled ({D['wk_pct']})")]
+            ("TRIPS CANCELLED", f"{D['cxl']:,}  ({D['cxl_pct']} trips)"), ("ON TIME", on), ("WORST ROUTE", f"{wr}  ({wn})"),
+            ("LAST 7 DAYS", f"{D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)")]
     vs = D.get("vs")
     if vs:
         rows.insert(5, (vs[0], vs[1]))
@@ -380,9 +380,9 @@ def L_paper(D, t):
     dr.line((60, 480, 1020, 480), fill=NAVY, width=2)
     # left column: by the numbers
     dr.text((60, 505), "BY THE NUMBERS", font=F(24, "ExtraBold"), fill=t["acc"])
-    items = [(D["cxl_pct"], "of scheduled trips cancelled"), (on, "of tracked buses on time"),
-             (D["am"][0], "cancelled in the morning peak"), (D["pm"][0], "cancelled in the evening peak"),
-             (f"{D['wk_cxl']:,}", f"cancelled over the last 7 days ({D['wk_pct']})")]
+    items = [(D["cxl_pct"], "trips cancelled"), (on, "of tracked buses on time"),
+             (D["am"][0], "morning-peak trips cancelled"), (D["pm"][0], "evening-peak trips cancelled"),
+             (f"{D['wk_cxl']:,}", f"cancelled over the last 7 days (about {D['wk_pct']} trips)")]
     y = 550
     for big, txt in items:
         dr.text((60, y), big, font=FS(46), fill=NAVY)
@@ -416,17 +416,28 @@ def L_poster(D, t):
     num = f"{D['cxl']:,}"
     dr.text((60, 640), num, font=fitf(dr, num, FA, 470, 960), fill=t["ink"], anchor="ls")
     dr.text((70, 650), "BUS TRIPS CANCELLED", font=FA(92), fill=t["hot"])
-    pills = [f"{D['cxl_pct']} of trips", f"{on} on time", f"Worst: {wr}"]
+    pills = [f"{D['cxl_pct']} trips cancelled", f"{on} on time", f"Worst: {wr}"]
     x = 70
     for ptxt in pills:
         w_ = dr.textlength(ptxt, font=F(32, "ExtraBold")) + 60
         dr.rounded_rectangle((x, 800, x + w_, 870), 35, fill=t["ink"])
         dr.text((x + w_ / 2, 835), ptxt, font=F(32, "ExtraBold"), fill=t["bg"], anchor="mm")
         x += w_ + 20
-    wk = f"Last 7 days: {D['wk_cxl']:,} cancelled ({D['wk_pct']})"
+    wk = f"Last 7 days: {D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)"
     dr.text((70, 900), wk, font=F(30, "Bold"), fill=t["ink"])
     footer(dr, 965, mix(t["ink"], t["bg"], .3), t["ink"])
     return im
+
+
+def _pctv(v):
+    """Percent value from '1 in 22', 'none' or '4.6%' (for bar lengths)."""
+    v = (v or "").strip()
+    if v.startswith("1 in "):
+        return 100 / float(v[5:].replace(",", ""))
+    try:
+        return float(v.rstrip("%"))
+    except ValueError:
+        return 0
 
 
 def L_donut(D, t):
@@ -458,7 +469,7 @@ def L_donut(D, t):
     dr.text((100, 760), "Cancelled by time of day", font=F(30, "ExtraBold"), fill=NAVY)
     for i, (lab, (pv, n_)) in enumerate((("Morning peak", D["am"]), ("Evening peak", D["pm"]))):
         y = 815 + i * 56
-        frac = float(pv.rstrip("%")) / 10 if pv not in ("–", "") else 0
+        frac = _pctv(pv) / 10
         dr.text((100, y), lab, font=F(26, "SemiBold"), fill=GREY)
         bar(dr, 330, y + 4, 520, 26, frac, t["hot"], mix(t["hot"], "#ffffff", .85))
         dr.text((990, y), pv, font=F(28, "ExtraBold"), fill=NAVY, anchor="ra")
@@ -475,11 +486,11 @@ def L_route(D, t):
     dr.text((200, 58), "Today's bus run", font=F(54, "Black"), fill="white")
     sub = f"{D['when']} · as at {D['at']}"
     dr.text((200, 128), sub, font=fit(dr, sub, "SemiBold", 28, 570), fill="white")
-    stops = [("Morning peak", f"{D['am'][0]} cancelled", f"{D['am'][1]} trips cancelled"),
-             ("Evening peak", f"{D['pm'][0]} cancelled", f"{D['pm'][1]} trips cancelled"),
-             ("All day", f"{D['cxl']:,} cancelled", f"{D['cxl_pct']} of {D['sched']:,} · {on} on time"),
+    stops = [("Morning peak", f"{D['am'][0]} trips cancelled", f"{D['am'][1]} trip{'' if D['am'][1] == 1 else 's'} cancelled"),
+             ("Evening peak", f"{D['pm'][0]} trips cancelled", f"{D['pm'][1]} trip{'' if D['pm'][1] == 1 else 's'} cancelled"),
+             ("All day", f"{D['cxl']:,} cancelled", f"{D['cxl_pct']} trips · {on} on time"),
              ("Worst route", wr, wn),
-             ("Last 7 days", f"{D['wk_cxl']:,} cancelled", D["wk_pct"] + (f" · {D['wk_on']} on time" if D["wk_on"] else ""))]
+             ("Last 7 days", f"{D['wk_cxl']:,} cancelled", D["wk_pct"] + " trips" + (f" · {D['wk_on']} on time" if D["wk_on"] else ""))]
     lx = 130
     dr.line((lx, 230, lx, 940), fill=t["line"], width=18)
     y = 250
@@ -510,7 +521,7 @@ def L_bento(D, t):
     dr.text((95, 225), "Cancelled today", font=F(32, "Bold"), fill=NAVY)
     num = f"{D['cxl']:,}"
     dr.text((90, 270), num, font=fit(dr, num, "Black", 190, 480), fill=NAVY)
-    dr.text((95, 500), f"{D['cxl_pct']} of {D['sched']:,} trips", font=F(30, "SemiBold"), fill=NAVY)
+    dr.text((95, 500), f"{D['cxl_pct']} trips cancelled", font=F(30, "SemiBold"), fill=NAVY)
     # dial tile
     dr.rounded_rectangle((620, 190, 1020, 560), 36, fill=c[1])
     dial(im, 820, 400, 140, D["score"], "Today's service", ring=c[1])
@@ -522,7 +533,7 @@ def L_bento(D, t):
         dr.text((x0 + 32, y0 + 30), lab, font=F(30, "Bold"), fill=NAVY)
         dr.text((x0 + 28, y0 + 85), big, font=fit(dr, big, "Black", 96, x1 - x0 - 60), fill=NAVY)
     dr.rounded_rectangle((60, 840, 1020, 930), 36, fill=c[5])
-    wk = f"Last 7 days: {D['wk_cxl']:,} cancelled ({D['wk_pct']})" + (f" · {D['wk_on']} on time" if D["wk_on"] else "")
+    wk = f"Last 7 days: {D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)" + (f" · {D['wk_on']} on time" if D["wk_on"] else "")
     dr.text((540, 885), wk, font=fit(dr, wk, "ExtraBold", 32, 900), fill=NAVY, anchor="mm")
     footer(dr, 955, "#6b7a8c", NAVY)
     return im
@@ -661,7 +672,7 @@ def weekly_image(W, a=1.0):
     dr.text((910, 182), "LAST WEEK", font=F(22, "SemiBold"), fill=GREY, anchor="mm")
     dr.text((910, 214), nm.upper(), font=fit(dr, nm.upper(), "ExtraBold", 30, 186), fill=nc, anchor="mm")
     # three stat tiles
-    tiles = [("CANCELLED", f"{t['cxl']:,}", k["hot"]), ("OF ALL TRIPS", W["pct"], NAVY), ("ON TIME", W["on"] or "–", NAVY)]
+    tiles = [("CANCELLED", f"{t['cxl']:,}", k["hot"]), ("TRIPS CANCELLED", W["pct"], NAVY), ("ON TIME", W["on"] or "–", NAVY)]
     for i, (lab, val, col) in enumerate(tiles):
         x0 = 60 + i * 325
         dr = card(im, (x0, 260, x0 + 305, 410), 26, alpha=40)
@@ -782,18 +793,18 @@ def draw_story(D, path):
     dr.text((x0 + 130, y0 + 60), "YESTERDAY'S TICKET", font=F(38, "Black"), fill="white", anchor="lm")
     on = f"{D['on_pct']:.0f}%" if D.get("on_pct") is not None else "–"
     rows = [("SERVICE", D["rating"].upper(), D["rcol"]),
-            ("TRIPS CANCELLED", f"{D['cxl']:,}  ({D['cxl_pct']})", NAVY),
+            ("TRIPS CANCELLED", f"{D['cxl']:,}  ({D['cxl_pct']} trips)", NAVY),
             ("ON TIME", on, NAVY)]
     if D.get("vs"):
         rows.append(D["vs"])
     if D["am"][1] or D["pm"][1]:
-        rows += [("MORNING PEAK", f"{D['am'][1]} cancelled ({D['am'][0]})", NAVY),
-                 ("EVENING PEAK", f"{D['pm'][1]} cancelled ({D['pm'][0]})", NAVY)]
+        rows += [("MORNING PEAK", f"{D['am'][1]} cancelled ({D['am'][0]} trips)", NAVY),
+                 ("EVENING PEAK", f"{D['pm'][1]} cancelled ({D['pm'][0]} trips)", NAVY)]
     if D.get("gap"):
         rows.append(("LONGEST WAIT", D["gap"], NAVY))
     if D.get("worst"):
         rows.append(("WORST ROUTE", f"{D['worst'][0]}  ({D['worst'][1]} cancelled)", NAVY))
-    rows.append(("LAST 7 DAYS", f"{D['wk_cxl']:,} cancelled ({D['wk_pct']})", NAVY))
+    rows.append(("LAST 7 DAYS", f"{D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)", NAVY))
     y = y0 + 165
     for lab, val, col in rows:
         dr.text((x0 + 55, y + 4), lab, font=F(26, "Bold"), fill=t["muted"])
