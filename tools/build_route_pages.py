@@ -197,7 +197,7 @@ def route_page(rid, r, since, updated, now, today, t_sched, t_cx):
 <h2>Day by day</h2>
 <table><tr><th>Date</th><th>Due</th><th>Cancelled</th><th>Rate</th></tr>{days}</table>
 <p class="sub">Today only counts buses that were due to have left by the time the page was updated.
-*On time = left its first stop less than 5 minutes late, out of trips with live tracking.
+*On time = left its first stop no more than 59 seconds early or 5 minutes 59 seconds late (TfNSW definition), out of trips with live tracking.
 Figures are calculated from Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), checked about every 5 minutes. Independent, not affiliated
 with Keolis Downer or Transport for NSW. Page updated {now.strftime('%-d %b %Y, %-I:%M%p').replace('AM', 'am').replace('PM', 'pm')}.</p>
 </main><script type="application/ld+json">{ld}</script>{GC}</body></html>"""

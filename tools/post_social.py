@@ -340,7 +340,7 @@ def like_for_like(day, daily, routes):
     if not d["sched"] or not p["sched"]:
         return None
     now_f, avg_f = 100 * d["cxl"] / d["sched"], 100 * p["cxl"] / p["sched"]
-    avg = f"avg {avg_f:.1f}%"
+    avg = f"usually {one_in(p['cxl'], p['sched'])}"
     if now_f - avg_f > 0.3:
         return label, f"Worse \u25b2 ({avg})", "#d62d20"
     if now_f - avg_f < -0.3:

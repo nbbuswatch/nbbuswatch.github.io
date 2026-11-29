@@ -49,9 +49,9 @@ REGION_CODES = [f"GSBC{n:03d}" for n in range(1, 16)] + ["SBSC006"]
 HOME_MAX_AGE_DAYS = 3
 OTHER_MAX_AGE_DAYS = 7
 MAX_REGION_DOWNLOADS_PER_RUN = 3
-LATE_SECONDS = 300                        # "late" = more than 5 minutes behind
+LATE_SECONDS = 359                        # "late" = more than 5 min 59 s behind (TfNSW bus contract KPI definition)
 MAX_PLAUSIBLE_DELAY = 90 * 60             # readings beyond 90 min late are treated as feed glitches and ignored
-EARLY_SECONDS = -60                       # TfNSW on-time window: no more than 1 min early, 5 min late
+EARLY_SECONDS = -59                       # TfNSW on-time window: no more than 59 s early, 5 min 59 s late
 AM_PEAK = range(6, 9)                     # trips starting 06:00-08:59
 PM_PEAK = range(16, 19)                   # trips starting 16:00-18:59
 SCHEDULE_DAYS_BACK, SCHEDULE_DAYS_AHEAD = 2, 14
@@ -1064,6 +1064,13 @@ def find_gaps(sched, cancelled, routes):
                 prev_run = trips[i - 1][0] if i > 0 else None
                 next_run = trips[j][0] if j < len(trips) else None
                 n = j - i
+                # A cancelled trip next to a timetable break (e.g. last AM-peak-only trip before the PM run)
+                # doesn't create a real wait of hours: report it like "end of service" instead of a huge gap.
+                block = [t[0] for t in trips[max(i - 1, 0):j + 1]]
+                longest_sched = max((b - a for a, b in zip(block, block[1:])), default=0)
+                brk = bool(normal and longest_sched > max(3 * normal, 90))
+                if brk:
+                    next_run = None
                 if prev_run is not None and next_run is not None:
                     gap = next_run - prev_run
                     gaps.append({"route": routes.get(rid, rid), "headsign": hs, "from": min_to_hhmm(prev_run),
@@ -1071,7 +1078,7 @@ def find_gaps(sched, cancelled, routes):
                                  "cancelled_in_row": n})
                 elif prev_run is not None:
                     gaps.append({"route": routes.get(rid, rid), "headsign": hs, "from": min_to_hhmm(prev_run),
-                                 "to": "end of day", "gap_min": None, "normal_min": normal,
+                                 "to": "end of run" if brk else "end of day", "gap_min": None, "normal_min": normal,
                                  "cancelled_in_row": n})
                 i = j
             else:
@@ -1102,9 +1109,10 @@ def home_day(home, date, cxl_rows, state):
     sched = [t for t in sched if is_due(t[3])]
     cxl_due = [r for r in cxl_today if is_due(hhmm_to_min(r["start_time"]))]
     cancelled = {r["trip_id"] for r in cxl_due}
+    due_ids = {t[0] for t in sched}   # on-time/late only for trips due by now (the feed also predicts upcoming trips)
     home_state = state["regions"].get(HOME_CODE, {})
-    anywhere = {t: d for t, d in home_state.get("delay", {}).items() if t not in cancelled and d <= MAX_PLAUSIBLE_DELAY}
-    delays = {t: d for t, d in home_state.get("start", {}).items() if t not in cancelled and d <= MAX_PLAUSIBLE_DELAY}
+    anywhere = {t: d for t, d in home_state.get("delay", {}).items() if t not in cancelled and t in due_ids and d <= MAX_PLAUSIBLE_DELAY}
+    delays = {t: d for t, d in home_state.get("start", {}).items() if t not in cancelled and t in due_ids and d <= MAX_PLAUSIBLE_DELAY}
 
     def is_peak(m, rng):
         return m is not None and (m // 60) % 24 in rng

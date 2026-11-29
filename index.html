@@ -332,7 +332,7 @@ body:not([data-tab=home]) #installBar{display:none!important}
       <h2>Latest-running trips today</h2>
       <p class="lede">How far behind timetable each bus got at any point on its route.</p>
       <div class="scroll"><table><thead><tr><th>Time</th><th>Route</th><th>To</th><th class="r">Late</th></tr></thead><tbody id="lateTrips"></tbody></table></div>
-      <div id="lateEmpty" class="empty" hidden>No trips more than 5 minutes late yet today.</div>
+      <div id="lateEmpty" class="empty" hidden>No trips more than 5 minutes 59 seconds late yet today.</div>
     </div>
   </div>
   <div class="card">
@@ -354,7 +354,7 @@ body:not([data-tab=home]) #installBar{display:none!important}
     <h2>Peak hour vs off peak</h2>
     <p class="lede">Peaks are trips starting 6–9am and 4–7pm.</p>
     <div class="seg" id="peakSeg"></div>
-    <table><thead><tr><th></th><th class="r">Cancelled</th><th class="r">Left 5+ min late</th></tr></thead><tbody id="peak"></tbody></table>
+    <table><thead><tr><th></th><th class="r">Cancelled</th><th class="r">Left 6+ min late</th></tr></thead><tbody id="peak"></tbody></table>
     <div class="sub" id="avgLate" style="margin-top:6px"></div>
   </div>
   <div class="card opk">
@@ -374,7 +374,7 @@ body:not([data-tab=home]) #installBar{display:none!important}
   </div>
   <div class="card" id="officialCard" hidden>
     <h2>Official Transport for NSW figures</h2>
-    <p class="lede">On-time running is the share of trips leaving their first stop no more than 1 minute early or 5 minutes late, as published monthly by Transport for NSW.</p>
+    <p class="lede">On-time running is the share of trips leaving their first stop no more than 59 seconds early or 5 minutes 59 seconds late, as published monthly by Transport for NSW.</p>
     <div class="seg" id="offSeg"></div>
     <div class="legend"><span><span class="dot" style="background:var(--series-1)"></span>Northern Beaches</span><span><span class="dot" style="background:var(--muted)"></span>Average of other Sydney regions</span></div>
     <div class="chart" id="offChart"><div class="tip" id="tip4"></div></div>
@@ -464,8 +464,8 @@ body:not([data-tab=home]) #installBar{display:none!important}
         <li><b>Announced for later.</b> Keolis often marks trips as cancelled hours before they're due. Today's count includes these, shown separately from trips whose time has already passed. A trip that later runs after all is removed from the count.</li>
         <li><b>Glitch filter.</b> Readings showing a bus more than 90 minutes behind are almost always feed errors, so they're ignored.</li>
         <li><b>School services excluded.</b> School routes (numbered like 560n, or marked as school buses in the timetable) are left out of every figure, including the comparison with other regions. Any cancelled school service is listed separately under the headline figures. Charter work isn't in the public timetable, so it's never counted.</li>
-        <li><b>On time / late.</b> Measured when the bus leaves its first stop, the same point Transport for NSW uses for its official on-time running figures. On time means no more than 1 minute early or 5 minutes late. Late means more than 5 minutes late. This uses the live feed's latest reading for the first stop, checked every 5 minutes, so it's close to but not identical to the official figure.</li>
-        <li><b>Late anywhere on the route.</b> Shown separately: a bus that was 5+ minutes behind timetable at any stop we checked. This is much higher than the first-stop figure, because delays build up along a route, so don't compare it with official on-time running.</li>
+        <li><b>On time / late.</b> Measured when the bus leaves its first stop, the same point Transport for NSW uses for its official on-time running figures. On time means no more than 59 seconds early or 5 minutes 59 seconds late, the Transport for NSW contract definition. Late means 6+ minutes late. This uses the live feed's latest reading for the first stop, checked every 5 minutes, so it's close to but not identical to the official figure.</li>
+        <li><b>Late anywhere on the route.</b> Shown separately: a bus that was 6+ minutes behind timetable at any stop we checked. This is much higher than the first-stop figure, because delays build up along a route, so don't compare it with official on-time running.</li>
         <li><b>Longest waits.</b> The gap between the scheduled start of the bus before and the bus after a cancelled trip on the same route and direction.</li>
         <li><b>Privacy.</b> This site has no logins and no tracking cookies. Visits are counted with GoatCounter, which stores no personal data and doesn't follow you to other sites. In the School bus tab, a home address you type is looked up with OpenStreetMap's free address search and never stored. "Save as my bus" is stored only on your own phone. If Telegram alerts are switched on, they store only your chat number and chosen buses, encrypted, so the bot can message you; send /stop to delete them.</li>
         <li><b>Comparisons.</b> Every Sydney contract region is measured with exactly the same method. Operators may differ in how promptly they mark trips as cancelled in the live feed, so treat region comparisons alongside the official Transport for NSW figures.</li>
@@ -616,7 +616,7 @@ function render() {
   const peakS = (L.am?.scheduled || 0) + (L.pm?.scheduled || 0), peakC = (L.am?.cancelled || 0) + (L.pm?.cancelled || 0);
   $("tiles").innerHTML = [
     ["Cancelled today so far", nf(L.count), (L.scheduled ? `${oneIn(L.count, L.scheduled)} of the ${nf(L.scheduled)} trips due so far` : "No trips due yet") + (L.count_ahead ? ` · ${nf(L.count_ahead)} more already cancelled for later today` : "") + (peakC ? ` · ${nf(peakC)} in peak hours` : "")],
-    ["Buses on time", pc(L.ontime_pct), L.observed ? `${pc(L.late_pct)} left 5+ min late${officialOtr() ? ` · TfNSW's official 12-month figure: ${officialOtr()}%` : ""}` : "No departures tracked yet"],
+    ["Buses on time", pc(L.ontime_pct), L.observed ? `${pc(L.late_pct)} left 6+ min late${officialOtr() ? ` · TfNSW's official 12-month figure: ${officialOtr()}%` : ""}` : "No departures tracked yet"],
     ["Last 7 days", S.totals["7"] ? oneIn(S.totals["7"].cancelled, S.totals["7"].scheduled) : "–", S.totals["7"] ? `trips cancelled (${nf(S.totals["7"].cancelled)} of ${nf(S.totals["7"].scheduled)})` : ""],
     ["Longest wait caused", g0 ? g0.gap_min + " min" : "–", g0 ? `Route ${rl(g0.route)}, ${g0.from}–${g0.to}` : "No gaps yet today"],
   ].map(([l, n, s]) => `<div class="tile"><div class="l">${l}</div><div class="n">${n}</div><div class="s">${s}</div></div>`).join("");
@@ -657,7 +657,7 @@ function render() {
 
   seg($("leagueSeg"), [["cxl", "By cancellations"], ["late", "By lateness"]], state.league, v => { state.league = v; render(); });
   const byLate = state.league === "late", LG = (byLate ? S.league_late : S.league) || [];
-  $("leagueLede").textContent = byLate ? "Routes with at least 30 tracked trips, ranked by share leaving their first stop 5+ minutes late." : "Routes with at least 50 scheduled trips, ranked by share of trips cancelled.";
+  $("leagueLede").textContent = byLate ? "Routes with at least 30 tracked trips, ranked by share leaving their first stop 6+ minutes late." : "Routes with at least 50 scheduled trips, ranked by share of trips cancelled.";
   $("league").innerHTML = LG.length ? LG.slice(0, 10).map(r => `<tr><td><b>${rl(r.route)}</b></td><td class="sub">${byLate ? `${nf(r.late)} of ${nf(r.observed)} late` : `${nf(r.cancelled)} of ${nf(r.scheduled)} cancelled`}</td><td class="r">${byLate ? oneIn(r.cancelled, r.scheduled) : `<b>${oneIn(r.cancelled, r.scheduled)}</b>`}</td><td class="r">${byLate ? `<b>${pc(r.late_pct)}</b>` : pc(r.late_pct)}</td></tr>`).join("") : `<tr><td class="empty">Not enough data yet</td></tr>`;
 
   seg($("regSeg"), [["today", "Today"], ["d7", "7 days"], ["d30", "30 days"]], state.reg, v => { state.reg = v; render(); });
@@ -675,7 +675,7 @@ function render() {
   $("wd").innerHTML = wv.map((v, i) => `<tr><td style="width:50px">${names7[i]}</td><td><span class="bar" style="width:${v == null ? 0 : Math.max(3, v / wmx * 100)}%"></span></td><td class="r" style="width:60px">${v == null ? "–" : (Math.round(v * 10) % 10 === 0 ? Math.round(v) : v.toFixed(1))}</td></tr>`).join("");
 
   const TT = S.totals, row = (l, f) => `<tr><td>${l}</td>${["7", "30", "all"].map(k => `<td class="r">${f(TT[k])}</td>`).join("")}</tr>`;
-  $("totals").innerHTML = row("Scheduled trips", t => nf(t.scheduled)) + row("Cancelled", t => `<b>${nf(t.cancelled)}</b>`) + row("Cancelled", t => oneIn(t.cancelled, t.scheduled)) + row("On time at first stop", t => pc(t.ontime_pct)) + row("Left first stop 5+ min late", t => pc(t.late_pct)) + row("5+ min late somewhere en route", t => pc(t.anywhere_late_pct));
+  $("totals").innerHTML = row("Scheduled trips", t => nf(t.scheduled)) + row("Cancelled", t => `<b>${nf(t.cancelled)}</b>`) + row("Cancelled", t => oneIn(t.cancelled, t.scheduled)) + row("On time at first stop", t => pc(t.ontime_pct)) + row("Left first stop 6+ min late", t => pc(t.late_pct)) + row("6+ min late somewhere en route", t => pc(t.anywhere_late_pct));
   $("since").textContent = `Tracking since ${dfmt(S.first_date, {day: "numeric", month: "short", year: "numeric"})} (${days} day${days === 1 ? "" : "s"})`;
   $("mStart").textContent = dfmt(S.first_date, {day: "numeric", month: "long", year: "numeric"});
 
@@ -714,13 +714,13 @@ function dailyChart() {
   const M = {
     rate: [d => d && d.scheduled ? pct(d.cancelled, d.scheduled) : null, "%", "Share of scheduled trips cancelled"],
     count: [d => d ? d.cancelled : null, "", "Trips cancelled"],
-    late: [d => d && d.observed ? pct(d.late, d.observed) : null, "%", "Share of trips leaving their first stop 5+ min late"],
+    late: [d => d && d.observed ? pct(d.late, d.observed) : null, "%", "Share of trips leaving their first stop 6+ min late"],
     gap: [d => d ? d.longest_gap_min || null : null, "m", "Longest wait caused by a cancellation (minutes)"],
   }[state.metric];
   const vals = ds.map(d => M[0](byD[d]));
   $("chartLegend").innerHTML = `<span><span class="dot" style="background:var(--series-1)"></span>${M[2]}</span>` + (E.length ? `<span><span class="dot" style="background:var(--event)"></span>Marked day</span>` : "");
   bars($("chart"), $("tip"), ds.map(d => { const x = new Date(d + "T12:00:00"); return x.getDate() + "/" + (x.getMonth() + 1); }), vals,
-    i => { const d = byD[ds[i]]; return `<b>${dfmt(ds[i])}</b><br>` + (d ? `${nf(d.cancelled)} cancelled of ${nf(d.scheduled)} (${pc(pct(d.cancelled, d.scheduled))})<br>Left 5+ min late: ${pc(pct(d.late, d.observed))}${d.longest_gap_min ? `<br>Longest wait: ${d.longest_gap_min} min` : ""}` : "Not tracked") + (ev[ds[i]] ? `<br><i>${esc(ev[ds[i]])}</i>` : ""); },
+    i => { const d = byD[ds[i]]; return `<b>${dfmt(ds[i])}</b><br>` + (d ? `${nf(d.cancelled)} cancelled of ${nf(d.scheduled)} (${pc(pct(d.cancelled, d.scheduled))})<br>Left 6+ min late: ${pc(pct(d.late, d.observed))}${d.longest_gap_min ? `<br>Longest wait: ${d.longest_gap_min} min` : ""}` : "Not tracked") + (ev[ds[i]] ? `<br><i>${esc(ev[ds[i]])}</i>` : ""); },
     Math.ceil(state.range / 6), {unit: M[1] === "%" ? "%" : "", marks: ds.map(d => !!ev[d])});
 }
 
@@ -735,14 +735,14 @@ function routeDetail() {
   $("routeOut").innerHTML = `<div class="tiles" style="margin-top:10px">
     <div class="tile"><div class="l">Cancelled (30 days)</div><div class="n">${nf(t.cancelled)}</div><div class="s">of ${nf(t.scheduled)} scheduled</div></div>
     <div class="tile"><div class="l">Cancellation rate</div><div class="n">${oneIn(t.cancelled, t.scheduled)}</div><div class="s">trips cancelled · all time: ${oneIn(r.all.cancelled, r.all.scheduled)}</div></div>
-    <div class="tile"><div class="l">On time at first stop</div><div class="n">${pc(t.ontime_pct)}</div><div class="s">${pc(t.late_pct)} left 5+ min late</div></div>
+    <div class="tile"><div class="l">On time at first stop</div><div class="n">${pc(t.ontime_pct)}</div><div class="s">${pc(t.late_pct)} left 6+ min late</div></div>
     <div class="tile"><div class="l">Days tracked</div><div class="n">${r.daily.length}</div><div class="s">for route ${esc(state.route)}</div></div></div>
     <div class="chart" id="routeChart" style="margin-top:12px"><div class="tip" id="tip3"></div></div>
     <h2 style="margin-top:12px">Recent cancellations on route ${esc(state.route)}</h2>
     <div class="scroll" style="max-height:220px"><table><tbody>${r.recent.length ? r.recent.map(c => `<tr><td style="width:130px">${dfmt(c[0])}</td><td style="width:60px">${esc(c[1])}</td><td>${esc(c[2])}</td></tr>`).join("") : `<tr><td class="empty">None recorded</td></tr>`}</tbody></table></div>`;
   const dd = r.daily.slice(-30);
   bars($("routeChart"), $("tip3"), dd.map(d => { const x = new Date(d[0] + "T12:00:00"); return x.getDate() + "/" + (x.getMonth() + 1); }), dd.map(d => d[2]),
-    i => `<b>${dfmt(dd[i][0])}</b><br>${dd[i][2]} cancelled of ${dd[i][1]}<br>Left 5+ min late: ${dd[i][4]} of ${dd[i][3]}`, Math.max(1, Math.ceil(dd.length / 6)));
+    i => `<b>${dfmt(dd[i][0])}</b><br>${dd[i][2]} cancelled of ${dd[i][1]}<br>Left 6+ min late: ${dd[i][4]} of ${dd[i][3]}`, Math.max(1, Math.ceil(dd.length / 6)));
 }
 
 function cancelRows(trips) {
@@ -767,7 +767,7 @@ function cdcSection() {
   $("cdcNote").textContent = since ? `CDC tracking started ${since.toLocaleString("en-AU", {weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Australia/Sydney"})}. Trips before then aren't counted, and weekly figures become meaningful after the first week.` : "";
   $("cdcTiles").innerHTML = [
     ["Cancelled today so far", nf(t.cancelled), (t.scheduled ? `${oneIn(t.cancelled, t.scheduled)} of the ${nf(t.scheduled)} trips due so far` : "No trips due yet") + (t.ahead ? ` · ${nf(t.ahead)} more already cancelled for later today` : "")],
-    ["Buses on time", pc(t.ontime_pct), t.observed ? `${pc(t.late_pct)} left 5+ min late` : "No departures tracked yet"],
+    ["Buses on time", pc(t.ontime_pct), t.observed ? `${pc(t.late_pct)} left 6+ min late` : "No departures tracked yet"],
     ["Last 7 days", T7 ? oneIn(T7.cancelled, T7.scheduled) : "–", T7 ? `trips cancelled (${nf(T7.cancelled)} of ${nf(T7.scheduled)})` : ""],
     ["Longest wait caused", t.longest_gap_min ? t.longest_gap_min + " min" : "–", (t.gaps || []).find(g => g.gap_min) ? `Route ${esc(t.gaps.find(g => g.gap_min).route)}` : "No gaps yet today"],
   ].map(([l, n, x]) => `<div class="tile"><div class="l">${l}</div><div class="n">${n}</div><div class="s">${x}</div></div>`).join("");
@@ -1418,13 +1418,13 @@ function drawShare() {
   x.fillStyle = "#ffffff"; x.font = "700 230px system-ui, sans-serif"; x.fillText(nf(d.cancelled), 70, 440);
   x.font = "500 48px system-ui, sans-serif"; x.fillText("services cancelled", 80, 510);
   x.fillStyle = "#cfe0f5"; x.font = "40px system-ui, sans-serif";
-  const lines = [d.scheduled ? `${oneIn(d.cancelled, d.scheduled)} of ${nf(d.scheduled)} trips cancelled` : "", d.late != null ? `${pc(d.late)} left their first stop 5+ minutes late` : "", d.extra].filter(Boolean);
+  const lines = [d.scheduled ? `${oneIn(d.cancelled, d.scheduled)} of ${nf(d.scheduled)} trips cancelled` : "", d.late != null ? `${pc(d.late)} left their first stop 6+ minutes late` : "", d.extra].filter(Boolean);
   lines.forEach((l, i) => x.fillText(l, 80, 620 + i * 70));
   x.fillStyle = "#6f8fb8"; x.font = "30px system-ui, sans-serif";
   x.font = "28px system-ui, sans-serif";
   x.fillText("Keolis Northern Beaches (Region 8) only · Data: Transport for NSW", 80, 950);
   x.fillText(location.host + location.pathname.replace(/index\.html$/, ""), 80, 995, 920);
-  $("shareText").value = `Northern Beaches buses, ${d.title.toLowerCase()} (${d.when}): ${nf(d.cancelled)} Keolis services cancelled${d.scheduled ? ` (${oneIn(d.cancelled, d.scheduled)} of ${nf(d.scheduled)} trips${state.share === "today" ? " due so far" : ""})` : ""}${d.late != null ? `, and ${pc(d.late)} of buses left their first stop 5+ minutes late` : ""}.${d.extra ? " " + d.extra + "." : ""} Data from Transport for NSW: ${location.href.split("?")[0]}`;
+  $("shareText").value = `Northern Beaches buses, ${d.title.toLowerCase()} (${d.when}): ${nf(d.cancelled)} Keolis services cancelled${d.scheduled ? ` (${oneIn(d.cancelled, d.scheduled)} of ${nf(d.scheduled)} trips${state.share === "today" ? " due so far" : ""})` : ""}${d.late != null ? `, and ${pc(d.late)} of buses left their first stop 6+ minutes late` : ""}.${d.extra ? " " + d.extra + "." : ""} Data from Transport for NSW: ${location.href.split("?")[0]}`;
   $("shareOut").hidden = false;
 }
 $("makeShare").onclick = drawShare;
