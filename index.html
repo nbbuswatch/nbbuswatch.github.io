@@ -762,8 +762,11 @@ function officialSection() {
 
 
 // ---------- tabs
+let MBR = null;
 function showTab(name) {
   const bm = /^bus=(\d+)$/.exec(name || "");
+  const rm = /^route=([^&]+)$/.exec(name || "");
+  if (rm) { name = "mybus"; MBR = decodeURIComponent(rm[1]).toUpperCase(); }
   if (bm) { name = "near"; setTimeout(() => { $("busQ").value = bm[1]; if (L) busLookup(bm[1], false); else BUS.q = bm[1]; }, 0); }
   const names = ["mybus", "near", "school", "stats", "report", "about"];
   if (!names.includes(name)) name = "near";
@@ -965,6 +968,9 @@ function myBus() {
   sumEl.querySelector("a").onclick = e => { e.preventDefault(); history.replaceState(null, "", "#stats"); showTab("stats"); window.scrollTo(0, 0); };
   if (!TT || !TT.routes) { $("mbList").innerHTML = `<p class="empty">Today's timetable is loading. Check back in a few minutes.</p>`; return; }
   const routes = Object.keys(TT.routes).sort((a, b) => a.localeCompare(b, "en", {numeric: true}));
+  let mbMiss = null;
+  if (MBR && !TT.routes[MBR]) { mbMiss = MBR; MBR = null; }
+  if (MBR && TT.routes[MBR]) { const t = nowMin() % 1440; mb = {route: MBR, dir: "", time: `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`}; MBR = null; }
   if (!mb) {
     let saved = null; try { saved = JSON.parse(localStorage.getItem("nbbus.mybus") || "null"); } catch (e) {}
     const t = nowMin() % 1440;
@@ -1006,6 +1012,7 @@ function myBus() {
     const r = rel(t), al = alertLink(mb.route, t[1], t[2]);
     return `<div class="trip"><div class="t ${past ? "past" : ""}">${fmtT(t[1])}</div><div>${fleetTag(t[0])}${badges}<div class="meta">To ${esc(t[2])}${t[3] ? ` · from ${esc(t[3])}` : ""}</div>${extra ? `<div class="meta"><b>${extra}</b></div>` : ""}${r ? `<div class="meta">${r}</div>` : ""}${al ? `<div class="meta"><a href="${al}" target="_blank" rel="noopener">🔔 Alert me if this bus is cancelled</a></div>` : ""}</div></div>`;
   }).join("") : `<p class="empty">No ${esc(mb.route)} buses in this direction around that time today.</p>`;
+  if (mbMiss) $("mbList").insertAdjacentHTML("afterbegin", `<div class="note">No ${esc(mbMiss)} buses run today. It may only run on weekdays or in peak hours. <a href="route/${rslug(mbMiss)}/">Back to the ${esc(mbMiss)} page</a></div>`);
 
   // best bets
   const near = list.filter(t => Math.abs(hm(t[1]) - centre) <= 60).map(t => ({t, s: slot(t)})).filter(x => x.s && x.s[0] >= 5);

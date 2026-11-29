@@ -4,7 +4,9 @@ Plain HTML with the figures baked in, so Google can read them and people searchi
 "B1 bus cancelled" land on the right page. Figures refresh live from data/routes.json in the browser.
 Run: python tools/build_route_pages.py   (the collect workflow runs it every cycle)
 """
-import html, json, os, re
+import html
+import json, os, re
+from urllib.parse import quote
 from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -86,7 +88,7 @@ def route_page(rid, r, since, updated):
 <div class="box"><div class="big" id="cx">{a['cancelled']}</div><div class="lbl">trips cancelled</div></div>
 <div class="box"><div class="big" id="cp">{a['cancel_pct']}%</div><div class="lbl">of {a['scheduled']} scheduled</div></div>
 <div class="box"><div class="big" id="ot">{ontime}</div><div class="lbl">left on time*</div></div></div>
-<a class="btn" href="/">See live buses &amp; today's cancellations →</a>
+<a class="btn" href="/#route={quote(rid)}">See today's {html.escape(rid)} buses &amp; cancellations →</a>
 <h2>Latest cancelled {html.escape(rid)} trips</h2>
 <table><tr><th>Date</th><th>Due to leave</th><th>Towards</th></tr>{recent}</table>
 <h2>Day by day</h2>
