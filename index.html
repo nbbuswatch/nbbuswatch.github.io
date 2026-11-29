@@ -174,6 +174,10 @@ body[data-op=c] .opk{display:none!important}
 body:not([data-op=c]) .opc{display:none!important}
 .opseg button{font-size:14px!important;font-weight:700}
 section[data-tab=stats] h2.rowh{display:none}
+.morestats{margin:14px 0}.morestats>summary{cursor:pointer;font-weight:700;font-size:15px;padding:14px 16px;border:1px solid var(--border);border-radius:14px;background:var(--surface-1);list-style-position:inside}
+.morestats[open]>summary{margin-bottom:12px}
+body:not([data-tab=stats]) .status-row,body:not([data-tab=stats]) .allroutes{display:none!important}
+body:not([data-tab=home]) #installBar{display:none!important}
 .hmalert[hidden],.hmnet[hidden],.hmsave[hidden]{display:none!important}
 </style>
 </head>
@@ -184,7 +188,6 @@ section[data-tab=stats] h2.rowh{display:none}
 <nav class="tabs" role="tablist">
     <button role="tab" data-tab="home"><span class="ti" aria-hidden="true">🏠</span><span class="tl">Home</span></button>
     <button role="tab" data-tab="near"><span class="ti" aria-hidden="true">📍</span><span class="tl">Near me</span></button>
-    <button role="tab" data-tab="mybus"><span class="ti" aria-hidden="true">🚌</span><span class="tl">My bus</span></button>
     <button role="tab" data-tab="school"><span class="ti" aria-hidden="true">🎒</span><span class="tl">School</span></button>
     <button role="tab" data-tab="stats"><span class="ti" aria-hidden="true">📊</span><span class="tl">Stats</span></button>
     <button role="tab" data-tab="report"><span class="ti" aria-hidden="true">📝</span><span class="tl">Report</span></button>
@@ -214,7 +217,7 @@ section[data-tab=stats] h2.rowh{display:none}
 
   <div class="mbgrid"><div>
   <div class="card">
-    <h2>Is my bus running?</h2>
+    <h2>Today's buses</h2>
     <p class="lede">Choose your route, direction and roughly when you travel. Times shown are when each bus leaves the start of its route.</p>
     <div class="form">
       <label>Route<select id="mbRoute"></select></label>
@@ -287,7 +290,6 @@ section[data-tab=stats] h2.rowh{display:none}
   <div class="seg opseg" id="opSeg" style="margin:0 0 6px"></div>
   <p class="sub" id="opNote" style="margin:0 2px 10px"></p>
   <div id="history-note" class="note" hidden></div>
-
   <h2 class="rowh opk">Keolis · Region 8</h2>
   <div class="tiles opk" id="tiles" style="margin-top:6px"></div>
   <div id="cdcRow" class="opc" hidden>
@@ -295,7 +297,6 @@ section[data-tab=stats] h2.rowh{display:none}
     <div class="tiles" id="cdcTiles" style="margin-top:6px"></div>
   </div>
   <p class="sub" style="margin:8px 2px 0">All figures exclude school services. Charter work isn't in the public timetable, so it's never counted. <span id="schoolNote"></span></p>
-
   <div class="card opk">
     <h2>Worst routes (last 30 days)</h2>
     <div class="seg" id="leagueSeg"></div>
@@ -313,27 +314,12 @@ section[data-tab=stats] h2.rowh{display:none}
     <h2 style="margin-top:12px">Worst CDC routes (last 30 days)</h2>
     <table><thead><tr><th>Route</th><th></th><th class="r">Cancelled</th><th class="r">Late</th></tr></thead><tbody id="cdcLeague"></tbody></table>
   </div>
-  <!-- Share -->
-  <div class="card opk">
-    <h2>Share these numbers</h2>
-    <p class="lede">Make an image and a short post for Facebook, X or a community group.</p>
-    <div class="seg" id="shareSeg"></div>
-    <button class="btn primary" id="makeShare">Create image</button>
-    <div class="share-out" id="shareOut" hidden>
-      <canvas id="shareCanvas" width="1080" height="1080"></canvas>
-      <div style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap"><button class="btn" id="dlShare">Download image</button><button class="btn" id="copyShare">Copy text</button></div>
-      <textarea id="shareText" readonly></textarea>
-    </div>
-  </div>
-
-  <!-- Today -->
   <div class="card opk">
     <h2>Longest waits caused by cancellations today</h2>
     <p class="lede">The time between the bus before and the bus after a cancelled service, measured at the start of the route.</p>
     <table><thead><tr><th>Route</th><th>Towards</th><th>Gap</th><th class="r">Wait</th><th class="r">Usual</th></tr></thead><tbody id="gaps"></tbody></table>
     <div id="gapsEmpty" class="empty" hidden>No gaps caused by cancellations yet today.</div>
   </div>
-
   <div class="grid2">
     <div class="card opk" style="margin-top:14px">
       <h2>Today's cancelled Keolis (Region 8) trips</h2>
@@ -349,32 +335,6 @@ section[data-tab=stats] h2.rowh{display:none}
       <div id="lateEmpty" class="empty" hidden>No trips more than 5 minutes late yet today.</div>
     </div>
   </div>
-
-  <!-- History -->
-  <div class="card opk">
-    <h2>Day by day</h2>
-    <div class="seg" id="metricSeg"></div>
-    <div class="seg" id="range" style="margin-top:-4px"></div>
-    <div class="legend" id="chartLegend"></div>
-    <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
-  </div>
-
-  <div class="card opk">
-    <h2>Peak hour vs off peak</h2>
-    <p class="lede">Peaks are trips starting 6–9am and 4–7pm.</p>
-    <div class="seg" id="peakSeg"></div>
-    <table><thead><tr><th></th><th class="r">Cancelled</th><th class="r">Left 5+ min late</th></tr></thead><tbody id="peak"></tbody></table>
-    <div class="sub" id="avgLate" style="margin-top:6px"></div>
-  </div>
-
-  <!-- Routes -->
-  <div class="card opk">
-    <h2>Look up your route</h2>
-    <select id="routeSel" aria-label="Choose a route"></select>
-    <div id="routeOut"></div>
-  </div>
-
-  <!-- Compare -->
   <div class="card">
     <h2>How the Northern Beaches compares</h2>
     <p class="lede">Every Sydney bus contract region, measured the same way. Ranked by share of trips cancelled.</p>
@@ -382,7 +342,36 @@ section[data-tab=stats] h2.rowh{display:none}
     <table><thead><tr><th>Operator</th><th>Cancelled</th><th class="r">Rate</th><th class="r">Late start</th></tr></thead><tbody id="regions"></tbody></table>
     <div id="regEmpty" class="empty" hidden>Other regions' timetables are still loading (this takes about an hour after setup).</div>
   </div>
-
+  <details class="morestats opk" id="moreStats"><summary>More stats: day by day, peak hours, look up a route, official figures, totals</summary>
+  <div class="card opk">
+    <h2>Day by day</h2>
+    <div class="seg" id="metricSeg"></div>
+    <div class="seg" id="range" style="margin-top:-4px"></div>
+    <div class="legend" id="chartLegend"></div>
+    <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
+  </div>
+  <div class="card opk">
+    <h2>Peak hour vs off peak</h2>
+    <p class="lede">Peaks are trips starting 6–9am and 4–7pm.</p>
+    <div class="seg" id="peakSeg"></div>
+    <table><thead><tr><th></th><th class="r">Cancelled</th><th class="r">Left 5+ min late</th></tr></thead><tbody id="peak"></tbody></table>
+    <div class="sub" id="avgLate" style="margin-top:6px"></div>
+  </div>
+  <div class="card opk">
+    <h2>Look up your route</h2>
+    <select id="routeSel" aria-label="Choose a route"></select>
+    <div id="routeOut"></div>
+  </div>
+  <div class="grid2">
+    <div class="card opk" style="margin-top:14px">
+      <h2>Cancellations by start hour</h2>
+      <div class="chart" id="hours"><div class="tip" id="tip2"></div></div>
+    </div>
+    <div class="card opk" style="margin-top:14px">
+      <h2>Average cancellations by weekday</h2>
+      <table><tbody id="wd"></tbody></table>
+    </div>
+  </div>
   <div class="card" id="officialCard" hidden>
     <h2>Official Transport for NSW figures</h2>
     <p class="lede">On-time running is the share of trips leaving their first stop no more than 1 minute early or 5 minutes late, as published monthly by Transport for NSW.</p>
@@ -394,23 +383,23 @@ section[data-tab=stats] h2.rowh{display:none}
     <p class="sub" id="offCancel" style="margin-top:8px"></p>
     <p class="sub" id="offSrc"></p>
   </div>
-
-  <div class="grid2">
-    <div class="card opk" style="margin-top:14px">
-      <h2>Cancellations by start hour</h2>
-      <div class="chart" id="hours"><div class="tip" id="tip2"></div></div>
-    </div>
-    <div class="card opk" style="margin-top:14px">
-      <h2>Average cancellations by weekday</h2>
-      <table><tbody id="wd"></tbody></table>
-    </div>
-  </div>
-
   <div class="card opk">
     <h2>Totals</h2>
     <table><thead><tr><th></th><th class="r">7 days</th><th class="r">30 days</th><th class="r">All</th></tr></thead><tbody id="totals"></tbody></table>
     <div class="sub" id="since" style="margin-top:6px"></div>
   </div>
+  <div class="card opk">
+    <h2>Share these numbers</h2>
+    <p class="lede">Make an image and a short post for Facebook, X or a community group.</p>
+    <div class="seg" id="shareSeg"></div>
+    <button class="btn primary" id="makeShare">Create image</button>
+    <div class="share-out" id="shareOut" hidden>
+      <canvas id="shareCanvas" width="1080" height="1080"></canvas>
+      <div style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap"><button class="btn" id="dlShare">Download image</button><button class="btn" id="copyShare">Copy text</button></div>
+      <textarea id="shareText" readonly></textarea>
+    </div>
+  </div>
+  </details>
   </section>
   <section data-tab="report" hidden>
   <!-- Report -->
@@ -534,6 +523,7 @@ async function load() {
   render();
 }
 
+document.addEventListener("toggle", e => { if (e.target.id === "moreStats" && e.target.open && S) render(); }, true);
 function seg(el, opts, cur, cb) {
   el.innerHTML = opts.map(([v, l]) => `<button aria-pressed="${String(v) === String(cur)}" data-v="${v}">${l}</button>`).join("");
   el.onclick = e => { const v = e.target.dataset.v; if (v !== undefined) cb(v); };
@@ -839,6 +829,7 @@ function showTab(name) {
   const names = ["home", "mybus", "near", "school", "stats", "report", "about"];
   if (!names.includes(name)) name = "home";
   document.body.classList.toggle("is-home", name === "home");
+  document.body.dataset.tab = name;
   document.querySelectorAll("section[data-tab]").forEach(sec => sec.hidden = sec.dataset.tab !== name);
   document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
   if (S) render();
@@ -1077,8 +1068,9 @@ function homeView() {
     try { localStorage.setItem("nbbus.mybus", JSON.stringify({route: hmS.route, dir: hmS.dir, time: saved && saved.route === hmS.route ? saved.time || "" : ""})); } catch (e) { $("hmSave").textContent = "Couldn't save on this device"; return; }
     mb = null; hmS.picking = false; homeView();
   };
-  $("hmAlert").hidden = !(isSaved && !hmS.picking);
-  $("hmAlert").textContent = BOT ? `Alerts and the full ${hmS.route} timetable →` : `Full ${hmS.route} timetable today →`;
+  $("hmAlert").hidden = !runs;
+  $("hmAlert").onclick = e => { e.preventDefault(); mb = {route: hmS.route, dir: hmS.dir, time: ""}; history.replaceState(null, "", "#mybus"); showTab("mybus"); window.scrollTo(0, 0); };
+  $("hmAlert").textContent = `See all of today's ${hmS.route} buses →`;
 
   if (!runs) { $("hmBody").innerHTML = `<p class="empty">No ${esc(hmS.route)} buses run today. It may only run on weekdays or in peak hours. Pick another route above.</p>`; return; }
   const cset = new Set((L.trips || []).map(t => t.trip_id)), act = L.active || {}, now = nowMin();
