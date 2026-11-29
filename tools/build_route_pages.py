@@ -5,9 +5,10 @@ Plain HTML with the figures baked in, so Google can read them and people searchi
 Run: python tools/build_route_pages.py   (the collect workflow runs it every cycle)
 """
 import html
+import csv
 import json, os, re
 from urllib.parse import quote
-from datetime import date
+from datetime import date, datetime, timedelta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://nbbuswatch.github.io"
@@ -39,13 +40,64 @@ def sort_key(r):
     return (m.group(1), int(m.group(2)), m.group(3)) if m else (r, 0, "")
 
 
+MIN_TRIPS = 50          # below this, warn that figures are early and jumpy
+PART_DAYS = {"2026-11-26": "part day"}
+
+
+def trip_dt(d, t):
+    """Service date + GTFS time (may be past 24:00) -> naive Sydney datetime."""
+    h, m = map(int, t.split(":")[:2])
+    y, mo, dd = map(int, d.split("-"))
+    return datetime(y, mo, dd) + timedelta(hours=h, minutes=m)
+
+
+def one_in(sched, cxl):
+    """Plain-English rate: 'about 1 in 7 trips'."""
+    if not sched:
+        return "no trips yet"
+    if not cxl:
+        return "none cancelled"
+    n = max(1, round(sched / cxl))
+    return "every trip" if n == 1 else f"about 1 in {n} trips"
+
+
+def one_in_short(sched, cxl):
+    if not sched or not cxl:
+        return "–" if not sched else "none"
+    n = max(1, round(sched / cxl))
+    return f"1 in {n}"
+
+
+def load_today(now):
+    """Today's timetable and cancellations, so today only counts buses due to have left already."""
+    tt = {}
+    try:
+        tt = load("data/timetable_today.json")
+    except OSError:
+        pass
+    today = tt.get("date") or now.date().isoformat()
+    sched = {}
+    for rn, trips in (tt.get("routes") or {}).items():
+        sched[rn] = [t[1] for t in trips]
+    cx = []
+    try:
+        with open(os.path.join(ROOT, "data", "cancellations.csv")) as f:
+            for r in csv.DictReader(f):
+                if r.get("school") or r.get("reinstated"):
+                    continue
+                cx.append(r)
+    except OSError:
+        pass
+    return today, sched, cx
+
+
 CSS = """:root{color-scheme:light dark;--bg:#f6f6f4;--card:#fff;--t:#191919;--t2:#666;--b:#e2e2e2;--a:#1a5fb4}
 @media (prefers-color-scheme:dark){:root{--bg:#111;--card:#191919;--t:#efefef;--t2:#9c9c9c;--b:#2e2e2e;--a:#78aeed}}
 body{margin:0;background:var(--bg);color:var(--t);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 main{max-width:720px;margin:0 auto;padding:16px}a{color:var(--a)}h1{font-size:26px;line-height:1.2;margin:8px 0}
 .sub{color:var(--t2);font-size:14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
 .box{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:12px;text-align:center}
-.big{font-size:26px;font-weight:800}.lbl{font-size:13px;color:var(--t2)}
+.big{font-size:26px;font-weight:800;line-height:1.15}.lbl{font-size:13px;color:var(--t2)}\n@media (max-width:420px){.grid{grid-template-columns:1fr 1fr}.grid .box:first-child{grid-column:1/-1}.big{font-size:22px}}\nhtml,body{overflow-x:hidden}h1,h2,p{overflow-wrap:anywhere}td,th{white-space:nowrap}td:last-child,th:last-child{white-space:normal}h2{font-size:20px;margin:20px 0 8px}\n.note{background:var(--card);border:1px solid var(--b);border-left:4px solid #e5a50a;border-radius:10px;padding:10px 12px;font-size:14px;margin:12px 0}\n.up td{color:var(--t2)}
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:15px}
 td,th{padding:8px 10px;border-bottom:1px solid var(--b);text-align:left}th{font-size:13px;color:var(--t2)}
 .btn{display:block;text-align:center;background:var(--a);color:#fff;text-decoration:none;font-weight:700;padding:12px;border-radius:12px;margin:16px 0}
@@ -66,42 +118,89 @@ def head(title, desc, url):
 <style>{CSS}</style></head><body><main>"""
 
 
-def route_page(rid, r, since, updated):
-    a, d30 = r["all"], r.get("d30", r["all"])
+def adjusted(rid, r, now, today, t_sched, t_cx):
+    """Route figures with today's not-yet-due trips taken out.
+
+    The feed lists the whole day's timetable and cancels some trips hours ahead, so counting them
+    early made the page say buses were 'cancelled' before they were due. Here today only counts
+    buses due to have left by now; later cancellations are listed separately as 'cancelled ahead'.
+    """
+    a = dict(r["all"])
+    daily = [list(x) for x in r.get("daily", [])]
+    mine = [c for c in t_cx if c["route"] == rid]
+    upcoming = sorted(([c["service_date"], c["start_time"], c["headsign"]] for c in mine
+                       if trip_dt(c["service_date"], c["start_time"]) > now), key=lambda x: trip_dt(x[0], x[1]))
+    if today in t_sched or any(x[0] == today for x in daily):
+        due = [t for t in t_sched.get(rid, []) if trip_dt(today, t) <= now]
+        cx_due = sum(1 for c in mine if c["service_date"] == today and trip_dt(today, c["start_time"]) <= now)
+        for x in daily:
+            if x[0] == today:
+                a["scheduled"] += len(due) - x[1]
+                a["cancelled"] += cx_due - x[2]
+                x[1], x[2] = len(due), cx_due
+        if daily and daily[-1][0] == today and daily[-1][1] == 0:
+            daily.pop()  # nothing due yet today: no row
+    a["scheduled"], a["cancelled"] = max(a["scheduled"], 0), max(a["cancelled"], 0)
+    missed = [x for x in r.get("recent", []) if trip_dt(x[0], x[1]) <= now]
+    return a, daily, upcoming, missed
+
+
+def route_page(rid, r, since, updated, now, today, t_sched, t_cx):
+    a, daily, upcoming, missed = adjusted(rid, r, now, today, t_sched, t_cx)
+    d30 = r.get("d30", r["all"])
     url = f"{SITE}/route/{slug(rid)}/"
+    rate = one_in(a["scheduled"], a["cancelled"])
     title = f"Route {rid} bus cancellations & delays today | Northern Beaches Bus Watch"
-    desc = (f"Is the {rid} bus cancelled? {a['cancelled']} of {a['scheduled']} Keolis route {rid} trips "
-            f"cancelled ({a['cancel_pct']}%) since {since}. Live, independent tracking from Transport for NSW data.")
+    desc = (f"Is the {rid} bus cancelled? {a['cancelled']} of {a['scheduled']} Keolis route {rid} trips cancelled "
+            f"({rate}) since {since}. Live, independent tracking from Transport for NSW data.")
     days = "".join(
-        f"<tr><td>{nice_date(dd)}{' (so far)' if dd == updated[:10] else ''}</td><td>{s}</td><td>{c}</td><td>{round(100*c/s,1) if s else 0}%</td></tr>"
-        for dd, s, c, *_ in reversed(r.get("daily", [])[-14:]))
+        f"<tr><td>{'Today so far' if dd == today else nice_date(dd)[:-5]}"
+        f"{' <span class=lbl>(' + PART_DAYS[dd] + ')</span>' if dd in PART_DAYS else ''}</td>"
+        f"<td>{s}</td><td>{c}</td><td>{one_in_short(s, c)}</td></tr>"
+        for dd, s, c, *_ in reversed(daily[-14:])) or '<tr><td colspan="4">No trips due yet.</td></tr>'
+
+    def when(d, t):
+        p = int(t.split(":")[0]) // 24
+        dd = nice_date(d, p)
+        if d == today and not p:
+            dd = "Today"
+        return dd
+
+    ahead = "".join(f"<tr><td>{when(d, t)}</td><td>{nice_time(t)}</td><td>{html.escape(to)}</td></tr>"
+                    for d, t, to in upcoming[:10])
+    ahead_block = (f"""<h2>Already cancelled – still to come</h2>
+<p class="sub">Transport for NSW has cancelled these {html.escape(rid)} trips in advance. Don't wait for them.</p>
+<table class="up"><tr><th>Date</th><th>Was due to leave</th><th>Towards</th></tr>{ahead}</table>""" if ahead else "")
     recent = "".join(
-        f"<tr><td>{nice_date(dd, int(t.split(':')[0]) // 24)}</td><td>{nice_time(t)}</td><td>{html.escape(to)}</td></tr>"
-        for dd, t, to in r.get("recent", [])[:10]) or '<tr><td colspan="3">No cancellations recorded yet.</td></tr>'
+        f"<tr><td>{when(dd, t)}</td><td>{nice_time(t)}</td><td>{html.escape(to)}</td></tr>"
+        for dd, t, to in missed[:10]) or '<tr><td colspan="3">No cancellations recorded yet.</td></tr>'
     ontime = f"{d30['ontime_pct']}%" if d30.get("observed") else "n/a"
+    early = (f'<div class="note"><b>Early days:</b> only {a["scheduled"]} {html.escape(rid)} trips tracked so far, '
+             f'so one cancellation moves these figures a lot. They\'ll settle as more days come in.</div>'
+             if a["scheduled"] < MIN_TRIPS else "")
     ld = json.dumps({"@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc, "url": url,
                      "dateModified": updated})
     return head(title, desc, url) + f"""
 <div class="homebar"><a class="homebtn" href="/">🏠 Home</a></div>
 <p class="sub"><a href="/">Northern Beaches Bus Watch</a> › <a href="/route/">Routes</a> › {html.escape(rid)}</p>
 <h1>Route {html.escape(rid)} cancellations and delays</h1>
-<p class="sub">Keolis Downer Northern Beaches (Region 8). Tracked since {since}. School services and charters excluded.</p>
-<div class="grid" id="stats" data-route="{html.escape(rid)}">
-<div class="box"><div class="big" id="cx">{a['cancelled']}</div><div class="lbl">trips cancelled</div></div>
-<div class="box"><div class="big" id="cp">{a['cancel_pct']}%</div><div class="lbl">of {a['scheduled']} scheduled</div></div>
-<div class="box"><div class="big" id="ot">{ontime}</div><div class="lbl">left on time*</div></div></div>
+<p class="sub">Keolis Downer Northern Beaches (Region 8). Counting trips due to have left since {since} (first full day 27 Nov). School services and charters excluded.</p>
+<div class="grid">
+<div class="box"><div class="big">{a['cancelled']:,} cancelled</div><div class="lbl">out of {a['scheduled']:,} trips since {since}</div></div>
+<div class="box"><div class="big">{rate.replace('about ', '').replace(' trips', '')}</div><div class="lbl">{'trips cancelled' if a['cancelled'] and a['scheduled'] else 'cancellation rate'}</div></div>
+<div class="box"><div class="big">{ontime}</div><div class="lbl">left on time*</div></div></div>{early}
 <a class="btn" href="/#route={quote(rid)}">Is the {html.escape(rid)} running now? Live times →</a>
-<h2>Latest cancelled {html.escape(rid)} trips</h2>
-<table><tr><th>Date</th><th>Due to leave</th><th>Towards</th></tr>{recent}</table>
+{ahead_block}
+<h2>Recently cancelled {html.escape(rid)} trips</h2>
+<p class="sub">Trips that were due to run but didn't.</p>
+<table><tr><th>Date</th><th>Was due to leave</th><th>Towards</th></tr>{recent}</table>
 <h2>Day by day</h2>
-<table><tr><th>Date</th><th>Scheduled</th><th>Cancelled</th><th>Rate</th></tr>{days}</table>
-<p class="sub">*On time = left its first stop less than 5 minutes late, out of trips with live tracking.
+<table><tr><th>Date</th><th>Due</th><th>Cancelled</th><th>Rate</th></tr>{days}</table>
+<p class="sub">Today only counts buses that were due to have left by the time the page was updated.
+*On time = left its first stop less than 5 minutes late, out of trips with live tracking.
 Figures are calculated from Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), checked about every 5 minutes. Independent, not affiliated
-with Keolis Downer or Transport for NSW. Page updated {updated[:16].replace('T', ' ')}.</p>
-</main><script type="application/ld+json">{ld}</script>
-<script>fetch("/data/routes.json",{{cache:"no-store"}}).then(r=>r.json()).then(d=>{{const r=d[{json.dumps(rid)}];if(!r)return;
-const a=r.all,b=r.d30||a;document.getElementById("cx").textContent=a.cancelled;document.getElementById("cp").textContent=a.cancel_pct+"%";
-if(b.observed)document.getElementById("ot").textContent=b.ontime_pct+"%";}}).catch(()=>{{}});</script>{GC}</body></html>"""
+with Keolis Downer or Transport for NSW. Page updated {now.strftime('%-d %b %Y, %-I:%M%p').replace('AM', 'am').replace('PM', 'pm')}.</p>
+</main><script type="application/ld+json">{ld}</script>{GC}</body></html>"""
 
 
 def main():
@@ -109,28 +208,35 @@ def main():
     summ = load("data/summary.json")
     since = nice_date(summ.get("first_date", "2026-11-26"))
     updated = summ.get("updated", "")
+    try:
+        now = datetime.fromisoformat(updated).replace(tzinfo=None)
+    except ValueError:
+        now = datetime.now()
+    today, t_sched, t_cx = load_today(now)
     ids = sorted((k for k in routes if re.match(r"^[A-Z]*\d", k)), key=sort_key)
     urls = [f"{SITE}/", f"{SITE}/route/"]
+    adj = {}
     for rid in ids:
         p = os.path.join(OUT, slug(rid))
         os.makedirs(p, exist_ok=True)
-        page = route_page(rid, routes[rid], since, updated)
+        adj[rid] = adjusted(rid, routes[rid], now, today, t_sched, t_cx)[0]
+        page = route_page(rid, routes[rid], since, updated, now, today, t_sched, t_cx)
         with open(os.path.join(p, "index.html"), "w") as f:
             f.write(page)
         urls.append(f"{SITE}/route/{slug(rid)}/")
-    worst = sorted(ids, key=lambda k: -routes[k]["all"]["cancel_pct"])
+    worst = sorted(ids, key=lambda k: -(adj[k]["cancelled"] / adj[k]["scheduled"] if adj[k]["scheduled"] else 0))
     chips = "".join(f'<a href="/route/{slug(k)}/">{html.escape(k)}</a>' for k in ids)
-    rows = "".join(f'<tr><td><a href="/route/{slug(k)}/">{html.escape(k)}</a></td><td>{routes[k]["all"]["cancelled"]}</td>'
-                   f'<td>{routes[k]["all"]["cancel_pct"]}%</td></tr>' for k in worst if routes[k]["all"]["scheduled"] >= 20)
+    rows = "".join(f'<tr><td><a href="/route/{slug(k)}/">{html.escape(k)}</a></td><td>{adj[k]["cancelled"]:,} of {adj[k]["scheduled"]:,}</td>'
+                   f'<td>{one_in_short(adj[k]["scheduled"], adj[k]["cancelled"])}</td></tr>' for k in worst if adj[k]["scheduled"] >= MIN_TRIPS)
     idx = head("Northern Beaches bus routes: cancellations by route | Bus Watch",
                f"Cancellations and delays for every Keolis Northern Beaches bus route (B1, 199, 100 and more), tracked since {since}.",
                f"{SITE}/route/") + f"""
 <div class="homebar"><a class="homebtn" href="/">🏠 Home</a></div>
 <p class="sub"><a href="/">Northern Beaches Bus Watch</a> › Routes</p><h1>Cancellations by route</h1>
-<p class="sub">Keolis Downer Northern Beaches (Region 8), tracked since {since}. School services and charters excluded.</p>
+<p class="sub">Keolis Downer Northern Beaches (Region 8), trips due to have left since {since} (first full day 27 Nov). School services and charters excluded.</p>
 <div class="chips">{chips}</div><h2>Most cancelled routes</h2>
 <table><tr><th>Route</th><th>Cancelled</th><th>Rate</th></tr>{rows}</table>
-<p class="sub">Routes with at least 20 scheduled trips. Figures calculated from Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Independent; not affiliated with Keolis Downer or Transport for NSW.</p></main>{GC}</body></html>"""
+<p class="sub">Routes with at least {MIN_TRIPS} trips so far. Today only counts buses due to have left. Figures calculated from Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Independent; not affiliated with Keolis Downer or Transport for NSW.</p></main>{GC}</body></html>"""
     with open(os.path.join(OUT, "index.html"), "w") as f:
         f.write(idx)
     lastmod = updated[:10] or date.today().isoformat()
