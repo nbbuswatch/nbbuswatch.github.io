@@ -314,7 +314,7 @@ def weekly_figures():
            "ℹ️ Keolis Region 8 only. School & charter services excluded.",
            f"👉 Full figures: {SITE}",
            f"📲 Free app: {INSTALL}",
-           FOLLOW])
+           FOLLOW_WEEKLY])
     by_day = {r["date"]: r for r in daily if r["date"] in week}
     chart = []
     for d in reversed(week_all):
@@ -653,7 +653,8 @@ def configured():
     return bool((os.environ.get("FB_PAGE_ID", "").strip() or PAGE_ID) and os.environ.get("FB_PAGE_TOKEN", "").strip())
 
 
-FOLLOW = "👍 Follow the page for daily Beaches bus updates 🚌"
+FOLLOW = "👍 Follow so you don't miss tomorrow's bus numbers 🚌"
+FOLLOW_WEEKLY = "👍 Follow for the 5:30pm daily numbers and next Monday's week in review 🚌"
 
 
 def explain(err):
