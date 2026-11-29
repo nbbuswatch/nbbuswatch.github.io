@@ -11,10 +11,10 @@
   "token": {
    "since": "2026-11-29T10:27+11:00",
    "state": "ok",
-   "checked": "2026-11-29T12:00+11:00",
+   "checked": "2026-11-29T12:33+11:00",
    "reason": "OK: Page token for Northern Beaches Bus Watch",
    "expires": "never",
-   "instagram": "not linked (or token lacks instagram_basic)"
+   "instagram": "linked: @nbbuswatch"
   },
   "story": "2026-11-29",
   "story_test": "2026-11-29T11:46+11:00 posted on request"
