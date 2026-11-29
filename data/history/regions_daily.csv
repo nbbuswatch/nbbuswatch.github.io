@@ -135,7 +135,7 @@ date,code,name,scheduled,cancelled,observed,late,ontime
 2026-11-30,GSBC002,Transit Systems NSW SW,2356,0,0,0,0
 2026-11-30,GSBC003,Transit Systems NSW,2798,0,21,2,19
 2026-11-30,GSBC004,CDC NSW R4,3604,0,45,3,42
-2026-11-30,GSBC007,Busways North West,3000,0,39,2,37
+2026-11-30,GSBC007,Busways North West,3000,0,40,2,38
 2026-11-30,GSBC008,Keolis Downer Northern Beaches,3453,0,0,0,0
 2026-11-30,GSBC009,Transdev John Holland Buses,4713,8,128,3,125
 2026-11-30,GSBC010,U-Go Mobility,2627,0,17,1,16
