@@ -697,7 +697,7 @@ def token_check(fb, now):
     When the token goes from broken to working, today's failed post tries are cleared so they retry."""
     tk = fb.setdefault("token", {})
     try:
-        if tk.get("checked") and (now - dt.datetime.fromisoformat(tk["checked"])).total_seconds() < TOKEN_CHECK_MIN * 60:
+        if "instagram" in tk and tk.get("checked") and (now - dt.datetime.fromisoformat(tk["checked"])).total_seconds() < TOKEN_CHECK_MIN * 60:
             return False
     except (ValueError, TypeError):
         pass
@@ -718,6 +718,15 @@ def token_check(fb, now):
                               "Pick the Page (not User) token in Graph API Explorer.")
                 else:
                     state, reason = "ok", f"OK: Page token for {me.get('name')}"
+                    try:   # is an Instagram business account linked, and can this token see it?
+                        g = requests.get(f"{FB_API}/{page}", params={"fields": "instagram_business_account{id,username}",
+                                                                     "access_token": token}, timeout=30)
+                        acct = g.json().get("instagram_business_account") if g.status_code < 400 else None
+                        tk["instagram"] = (f"linked: @{acct.get('username')}" if acct else
+                                           "not linked (or token lacks instagram_basic)" if g.status_code < 400 else
+                                           "can't check: " + diagnose(g.status_code, g.text)[1][:150])
+                    except (requests.RequestException, ValueError):
+                        pass
                     try:   # best effort: expiry date. Needs no extra permission; ignored if Facebook refuses.
                         d = requests.get(f"{FB_API}/debug_token", params={"input_token": token, "access_token": token},
                                          timeout=30).json().get("data", {})
