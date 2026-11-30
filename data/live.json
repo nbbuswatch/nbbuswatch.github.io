@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-01T03:29:42+11:00",
+ "updated": "2026-12-01T03:34:19+11:00",
  "status": "ok",
  "date": "2026-12-01",
  "count_due": 0,
- "count_ahead": 15,
+ "count_ahead": 31,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -40,6 +40,20 @@
    "from": "Barrenjoey Rd opp Village Park"
   },
   {
+   "start_time": "06:05",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2088991",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "06:40",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2089598",
+   "from": "Chatswood Station, Stand A"
+  },
+  {
    "start_time": "06:50",
    "route": "B1",
    "headsign": "City Wynyard",
@@ -52,6 +66,34 @@
    "headsign": "Palm Beach",
    "trip_id": "2378733",
    "from": "Manly Wharf, West Esplanade, Stand B"
+  },
+  {
+   "start_time": "07:00",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2550280",
+   "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
+   "start_time": "07:02",
+   "route": "161",
+   "headsign": "Manly via North Head",
+   "trip_id": "2146919",
+   "from": "Manly Wharf, East Esplanade, Stand C"
+  },
+  {
+   "start_time": "07:05",
+   "route": "176X",
+   "headsign": "City Wynyard",
+   "trip_id": "2714352",
+   "from": "Howard Ave at Avon Rd"
+  },
+  {
+   "start_time": "07:16",
+   "route": "178",
+   "headsign": "Warringah Mall",
+   "trip_id": "2626898",
+   "from": "Maybrook Village, Maybrook Ave"
   },
   {
    "start_time": "07:18",
@@ -75,6 +117,13 @@
    "from": "Mona Vale B-Line, Barrenjoey Rd"
   },
   {
+   "start_time": "07:29",
+   "route": "166",
+   "headsign": "Manly",
+   "trip_id": "2626859",
+   "from": "Forestway Shopping Centre, Forest Way"
+  },
+  {
    "start_time": "07:33",
    "route": "100",
    "headsign": "Taronga Zoo via City QVB",
@@ -96,6 +145,13 @@
    "from": "Ocean Pl at Ocean Rd"
   },
   {
+   "start_time": "07:52",
+   "route": "178",
+   "headsign": "Cromer Hts",
+   "trip_id": "2088937",
+   "from": "Warringah Mall, Green St"
+  },
+  {
    "start_time": "07:54",
    "route": "100",
    "headsign": "Taronga Zoo via City QVB",
@@ -108,6 +164,13 @@
    "headsign": "City Wynyard",
    "trip_id": "2379158",
    "from": "Dee Why B-Line, Pittwater Rd"
+  },
+  {
+   "start_time": "08:12",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2379041",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
   },
   {
    "start_time": "08:16",
@@ -124,11 +187,60 @@
    "from": "Ocean Pl at Ocean Rd"
   },
   {
+   "start_time": "08:27",
+   "route": "162",
+   "headsign": "Manly",
+   "trip_id": "1973555",
+   "from": "Sydney Rd after Kempbridge Ave"
+  },
+  {
+   "start_time": "08:30",
+   "route": "166",
+   "headsign": "Frenchs Forest",
+   "trip_id": "1890293",
+   "from": "Manly Wharf, West Esplanade, Stand A"
+  },
+  {
    "start_time": "08:32",
    "route": "100",
    "headsign": "Taronga Zoo via City QVB",
    "trip_id": "2376110",
    "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "08:35",
+   "route": "178",
+   "headsign": "Warringah Mall",
+   "trip_id": "2626815",
+   "from": "Maybrook Village, Maybrook Ave"
+  },
+  {
+   "start_time": "09:00",
+   "route": "162",
+   "headsign": "Seaforth",
+   "trip_id": "1973447",
+   "from": "Manly Wharf, East Esplanade, Stand C"
+  },
+  {
+   "start_time": "09:17",
+   "route": "178",
+   "headsign": "Cromer Hts",
+   "trip_id": "2088913",
+   "from": "Warringah Mall, Green St"
+  },
+  {
+   "start_time": "09:27",
+   "route": "166",
+   "headsign": "Manly",
+   "trip_id": "2626909",
+   "from": "Forestway Shopping Centre, Forest Way"
+  },
+  {
+   "start_time": "09:52",
+   "route": "178",
+   "headsign": "Warringah Mall",
+   "trip_id": "2626781",
+   "from": "Maybrook Village, Maybrook Ave"
   },
   {
    "start_time": "14:12",
@@ -139,6 +251,11 @@
   }
  ],
  "active": {
+  "2087635": [
+   0,
+   0,
+   null
+  ],
   "2087725": [
    0,
    0,
@@ -150,6 +267,11 @@
    null
   ],
   "2375925": [
+   0,
+   0,
+   null
+  ],
+  "2376084": [
    0,
    0,
    null
