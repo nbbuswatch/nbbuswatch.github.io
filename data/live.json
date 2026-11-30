@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-01T03:38:57+11:00",
+ "updated": "2026-12-01T03:43:34+11:00",
  "status": "ok",
  "date": "2026-12-01",
  "count_due": 0,
- "count_ahead": 44,
+ "count_ahead": 63,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -138,6 +138,13 @@
    "from": "Manly Wharf, Belgrave St, Stand E"
   },
   {
+   "start_time": "07:24",
+   "route": "170X",
+   "headsign": "City Wynyard",
+   "trip_id": "2383464",
+   "from": "Manly Wharf, Belgrave St, Stand E"
+  },
+  {
    "start_time": "07:25",
    "route": "B1",
    "headsign": "City Wynyard",
@@ -159,6 +166,13 @@
    "from": "Forestway Shopping Centre, Forest Way"
   },
   {
+   "start_time": "07:30",
+   "route": "177X",
+   "headsign": "City Wynyard",
+   "trip_id": "2700012",
+   "from": "Sturdee Pde after Pittwater Rd"
+  },
+  {
    "start_time": "07:33",
    "route": "100",
    "headsign": "Taronga Zoo via City QVB",
@@ -166,11 +180,46 @@
    "from": "Spofforth St after Cabramatta Rd"
   },
   {
+   "start_time": "07:34",
+   "route": "168X",
+   "headsign": "City Wynyard",
+   "trip_id": "2374831",
+   "from": "Balgowlah Rd after Condamine St"
+  },
+  {
+   "start_time": "07:34",
+   "route": "172X",
+   "headsign": "City Wynyard",
+   "trip_id": "2374934",
+   "from": "Wakehurst Pkwy opp Seaforth Oval"
+  },
+  {
+   "start_time": "07:35",
+   "route": "150X",
+   "headsign": "Milsons Point",
+   "trip_id": "2421167",
+   "from": "Manly Wharf, Belgrave St, Stand E"
+  },
+  {
    "start_time": "07:46",
    "route": "100",
    "headsign": "Taronga Zoo via City QVB",
    "trip_id": "2374843",
    "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "07:46",
+   "route": "174X",
+   "headsign": "City Wynyard",
+   "trip_id": "2590189",
+   "from": "Warringah Rd after Pine Ave"
+  },
+  {
+   "start_time": "07:48",
+   "route": "154X",
+   "headsign": "Milsons Point",
+   "trip_id": "2421402",
+   "from": "Dee Why Shops, Pittwater Rd"
   },
   {
    "start_time": "07:49",
@@ -201,6 +250,13 @@
    "from": "Dee Why B-Line, Pittwater Rd"
   },
   {
+   "start_time": "07:55",
+   "route": "178",
+   "headsign": "Warringah Mall",
+   "trip_id": "2626921",
+   "from": "Maybrook Village, Maybrook Ave"
+  },
+  {
    "start_time": "08:10",
    "route": "249",
    "headsign": "City Wynyard",
@@ -227,6 +283,13 @@
    "headsign": "Manly",
    "trip_id": "2378620",
    "from": "Ocean Pl at Ocean Rd"
+  },
+  {
+   "start_time": "08:20",
+   "route": "173X",
+   "headsign": "Warringah Mall",
+   "trip_id": "2374854",
+   "from": "Wynyard Station, Carrington St, Stand A"
   },
   {
    "start_time": "08:27",
@@ -264,6 +327,13 @@
    "from": "Maybrook Village, Maybrook Ave"
   },
   {
+   "start_time": "08:37",
+   "route": "178",
+   "headsign": "Cromer Hts",
+   "trip_id": "2089550",
+   "from": "Warringah Mall, Green St"
+  },
+  {
    "start_time": "08:43",
    "route": "166",
    "headsign": "Manly",
@@ -271,11 +341,39 @@
    "from": "Forestway Shopping Centre, Forest Way"
   },
   {
+   "start_time": "08:43",
+   "route": "230",
+   "headsign": "Mosman Bay Wharf",
+   "trip_id": "2424417",
+   "from": "Milsons Point Wharf, Alfred St Sth"
+  },
+  {
+   "start_time": "08:52",
+   "route": "230",
+   "headsign": "Milsons Point",
+   "trip_id": "2421335",
+   "from": "Mosman High School, Military Rd"
+  },
+  {
    "start_time": "09:00",
    "route": "162",
    "headsign": "Seaforth",
    "trip_id": "1973447",
    "from": "Manly Wharf, East Esplanade, Stand C"
+  },
+  {
+   "start_time": "09:07",
+   "route": "166",
+   "headsign": "Manly",
+   "trip_id": "2626897",
+   "from": "Forestway Shopping Centre, Forest Way"
+  },
+  {
+   "start_time": "09:09",
+   "route": "178",
+   "headsign": "Warringah Mall",
+   "trip_id": "2626885",
+   "from": "Maybrook Village, Maybrook Ave"
   },
   {
    "start_time": "09:10",
@@ -290,6 +388,20 @@
    "headsign": "Cromer Hts",
    "trip_id": "2088913",
    "from": "Warringah Mall, Green St"
+  },
+  {
+   "start_time": "09:21",
+   "route": "155",
+   "headsign": "Bayview Gardens",
+   "trip_id": "2375712",
+   "from": "Forestway Shopping Centre, Forest Way"
+  },
+  {
+   "start_time": "09:25",
+   "route": "230",
+   "headsign": "Milsons Point",
+   "trip_id": "2421415",
+   "from": "Mosman Bay Wharf, Avenue Rd"
   },
   {
    "start_time": "09:27",
@@ -320,6 +432,13 @@
    "from": "Milsons Point Wharf, Alfred St Sth"
   },
   {
+   "start_time": "10:00",
+   "route": "166",
+   "headsign": "Frenchs Forest",
+   "trip_id": "1889930",
+   "from": "Manly Wharf, West Esplanade, Stand A"
+  },
+  {
    "start_time": "10:40",
    "route": "230",
    "headsign": "Milsons Point",
@@ -332,6 +451,20 @@
    "headsign": "Manly",
    "trip_id": "2626906",
    "from": "Forestway Shopping Centre, Forest Way"
+  },
+  {
+   "start_time": "10:52",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2089574",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "11:30",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2089631",
+   "from": "Chatswood Station, Stand A"
   },
   {
    "start_time": "14:12",
@@ -352,7 +485,17 @@
    0,
    null
   ],
+  "2087950": [
+   0,
+   0,
+   null
+  ],
   "2088134": [
+   0,
+   0,
+   null
+  ],
+  "2088156": [
    0,
    0,
    null
