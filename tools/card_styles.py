@@ -773,7 +773,7 @@ def weekly_reel(W, out_mp4, seconds=12, fps=24):
             fr.convert("RGB").save(os.path.join(tmp, f"f{i:03d}.png"))
         hold = max(1, seconds - anim / fps)
         cmd = [exe, "-y", "-loglevel", "error", "-framerate", str(fps), "-i", os.path.join(tmp, "f%03d.png"),
-               *_music_input(),
+               *_music_input(), "-af", f"afade=t=out:st={seconds - 1.2:.1f}:d=1.2",
                "-vf", f"tpad=stop_mode=clone:stop_duration={hold:.2f},format=yuv420p",
                "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-b:a", "128k",
                "-shortest", "-movflags", "+faststart", out_mp4]
@@ -850,7 +850,7 @@ def daily_reel(D, out_mp4, seconds=10, fps=24):
             fr.convert("RGB").save(os.path.join(tmp, f"f{i:03d}.png"))
         hold = max(1, seconds - total_anim / fps)
         cmd = [exe, "-y", "-loglevel", "error", "-framerate", str(fps), "-i", os.path.join(tmp, "f%03d.png"),
-               *_music_input(),
+               *_music_input(), "-af", f"afade=t=out:st={seconds - 1.2:.1f}:d=1.2",
                "-vf", f"tpad=stop_mode=clone:stop_duration={hold:.2f},format=yuv420p",
                "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-b:a", "128k",
                "-shortest", "-movflags", "+faststart", out_mp4]
