@@ -464,7 +464,7 @@ body:not([data-tab=home]) #installBar{display:none!important}
         <li><b>Announced for later.</b> Keolis often marks trips as cancelled hours before they're due. Today's count includes these, shown separately from trips whose time has already passed. A trip that later runs after all is removed from the count.</li>
         <li><b>Glitch filter.</b> Readings showing a bus more than 90 minutes behind are almost always feed errors, so they're ignored.</li>
         <li><b>School services excluded.</b> School routes (numbered like 560n, or marked as school buses in the timetable) are left out of every figure, including the comparison with other regions. Any cancelled school service is listed separately under the headline figures. Charter work isn't in the public timetable, so it's never counted.</li>
-        <li><b>On time / late.</b> Measured when the bus leaves its first stop, the same point Transport for NSW uses for its official on-time running figures. On time means no more than 59 seconds early or 5 minutes 59 seconds late, the Transport for NSW contract definition. Late means 6+ minutes late. This uses the live feed's latest reading for the first stop, checked every 5 minutes, so it's close to but not identical to the official figure.</li>
+        <li><b>On time / late.</b> Measured when the bus leaves its first stop, the same point Transport for NSW uses for its official on-time running figures. On time means no more than 59 seconds early or 5 minutes 59 seconds late, the Transport for NSW contract definition. Late means 6+ minutes late. The live feed from Transport for NSW doesn't report Northern Beaches buses running early, so early departures can't be tracked; if it ever does, live times will show "X min early". This uses the live feed's latest reading for the first stop, checked every 5 minutes, so it's close to but not identical to the official figure.</li>
         <li><b>Late anywhere on the route.</b> Shown separately: a bus that was 6+ minutes behind timetable at any stop we checked. This is much higher than the first-stop figure, because delays build up along a route, so don't compare it with official on-time running.</li>
         <li><b>Longest waits.</b> The gap between the scheduled start of the bus before and the bus after a cancelled trip on the same route and direction.</li>
         <li><b>Privacy.</b> This site has no logins and no tracking cookies. Visits are counted with GoatCounter, which stores no personal data and doesn't follow you to other sites. In the School bus tab, a home address you type is looked up with OpenStreetMap's free address search and never stored. "Save as my bus" is stored only on your own phone. If Telegram alerts are switched on, they store only your chat number and chosen buses, encrypted, so the bot can message you; send /stop to delete them.</li>
@@ -1081,7 +1081,7 @@ function homeView() {
   const info = t => {
     const m = hm(t[1]), a = act[t[0]], from = t[3] ? t[3].split(",")[0].trim() : "";
     if (cset.has(t[0])) { const nx = list.find(u => hm(u[1]) > m && !cset.has(u[0])); return {t, m, k: "bad", txt: "Cancelled", exp: null, note: nx ? `Next bus ${fmtT(nx[1])} – ${hm(nx[1]) - m} min gap` : "No later bus today"}; }
-    if (a && a[0] != null) { const d = a[0], exp = m + Math.max(d, 0); return d > 5 ? {t, m, k: "late", txt: `${d} min late`, exp, note: `Expected ${hhmm(exp)}`} : {t, m, k: "ok", txt: "On time", exp: m, note: from ? `Leaves ${from}` : ""}; }
+    if (a && a[0] != null) { const d = a[0], exp = m + Math.max(d, 0); return d > 5 ? {t, m, k: "late", txt: `${d} min late`, exp, note: `Expected ${hhmm(exp)}`} : d < -1 ? {t, m, k: "late", txt: `${-d} min early`, exp: m + d, note: `Running early – expected ${hhmm(m + d)}`} : {t, m, k: "ok", txt: "On time", exp: m, note: from ? `Leaves ${from}` : ""}; }
     return {t, m, k: "sch", txt: "Scheduled", exp: m, note: from ? `Leaves ${from}` : ""};
   };
   const up = list.map(info).filter(x => (x.exp == null ? x.m : x.exp) >= now - 1).slice(0, 4);
@@ -1312,7 +1312,7 @@ async function nearRender() {
       const a = x.a, live = a && (a[1] != null ? a[1] : a[0]);
       let badge;
       if (x.cx) badge = `<span class="badge bad">Cancelled</span>`;
-      else if (live != null) badge = live > 3 ? `<span class="badge warn">${live} min late</span>` : live < -1 ? `<span class="badge warn">${-live} min early</span>` : `<span class="badge ok">On time</span>`;
+      else if (live != null) badge = live > 5 ? `<span class="badge warn">${live} min late</span>` : live < -1 ? `<span class="badge warn">${-live} min early</span>` : `<span class="badge ok">On time</span>`;
       else badge = `<span class="badge">Scheduled</span>`;
       if (a && a[2] != null && a[2] >= 3) badge += `<span class="badge warn">${OCC[a[2]] || ""}</span>`;
       const exp = x.exp, mins = exp - now;
