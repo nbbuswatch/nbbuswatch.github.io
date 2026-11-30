@@ -136,10 +136,10 @@ date,code,name,scheduled,cancelled,observed,late,ontime
 2026-11-30,GSBC003,Transit Systems NSW,2798,13,2786,110,2676
 2026-11-30,GSBC004,CDC NSW R4,3604,27,3576,80,3496
 2026-11-30,GSBC007,Busways North West,3000,51,2944,128,2816
-2026-11-30,GSBC008,Keolis Downer Northern Beaches,3453,104,3298,147,3151
+2026-11-30,GSBC008,Keolis Downer Northern Beaches,3453,104,3300,147,3153
 2026-11-30,GSBC009,Transdev John Holland Buses,4713,53,4668,135,4533
 2026-11-30,GSBC010,U-Go Mobility,2627,30,2594,128,2466
-2026-11-30,GSBC014,CDC NSW R14,1403,6,1393,47,1346
+2026-11-30,GSBC014,CDC NSW R14,1403,6,1395,47,1348
 2026-11-30,agency:2447,Operator 2447,0,0,194,4,190
 2026-11-30,agency:2448,Operator 2448,0,41,868,34,834
 2026-11-30,agency:2449,Operator 2449,0,0,183,1,182
@@ -149,7 +149,7 @@ date,code,name,scheduled,cancelled,observed,late,ontime
 2026-11-30,agency:2456,Operator 2456,0,0,1061,31,1030
 2026-11-30,agency:2457,Operator 2457,0,0,52,0,52
 2026-11-30,agency:2458,Operator 2458,0,0,185,0,185
-2026-11-30,agency:2459,Operator 2459,0,58,5542,207,5335
+2026-11-30,agency:2459,Operator 2459,0,58,5542,208,5334
 2026-11-30,agency:2606,Operator 2606,0,1,1381,57,1324
 2026-11-30,agency:2607,Operator 2607,0,0,740,38,702
 2026-11-30,agency:3000,Operator 3000,0,4,1451,38,1413
@@ -165,19 +165,20 @@ date,code,name,scheduled,cancelled,observed,late,ontime
 2026-11-30,agency:7066,Operator 7066,0,0,9,0,9
 2026-11-30,agency:7071,Operator 7071,0,0,11,0,11
 2026-11-30,agency:7077,Operator 7077,0,0,10,0,10
-2026-12-01,GSBC001,Busways R1,3724,0,9,0,9
+2026-12-01,GSBC001,Busways R1,3724,0,12,0,12
 2026-12-01,GSBC002,Transit Systems NSW SW,2356,0,0,0,0
 2026-12-01,GSBC003,Transit Systems NSW,2798,0,3,0,3
-2026-12-01,GSBC004,CDC NSW R4,3607,0,10,0,10
-2026-12-01,GSBC007,Busways North West,3000,0,8,0,8
+2026-12-01,GSBC004,CDC NSW R4,3607,0,11,0,11
+2026-12-01,GSBC007,Busways North West,3000,0,11,0,11
 2026-12-01,GSBC008,Keolis Downer Northern Beaches,3453,0,0,0,0
-2026-12-01,GSBC009,Transdev John Holland Buses,4712,0,25,0,25
+2026-12-01,GSBC009,Transdev John Holland Buses,4712,0,32,0,32
 2026-12-01,GSBC010,U-Go Mobility,2627,0,6,0,6
 2026-12-01,GSBC014,CDC NSW R14,1403,0,0,0,0
-2026-12-01,agency:2459,Operator 2459,0,0,19,0,19
+2026-12-01,agency:2454,Operator 2454,0,0,1,0,1
+2026-12-01,agency:2459,Operator 2459,0,0,23,0,23
 2026-12-01,agency:3000,Operator 3000,0,0,1,0,1
 2026-12-01,agency:700015,Operator 700015,0,0,1,0,1
-2026-12-01,agency:7054,Operator 7054,0,0,2,0,2
-2026-12-01,agency:7057,Operator 7057,0,1,2,0,2
-2026-12-01,agency:7066,Operator 7066,0,0,1,0,1
+2026-12-01,agency:7054,Operator 7054,0,0,3,0,3
+2026-12-01,agency:7057,Operator 7057,0,1,3,0,3
+2026-12-01,agency:7066,Operator 7066,0,0,3,0,3
 2026-12-01,agency:7071,Operator 7071,0,0,4,0,4
