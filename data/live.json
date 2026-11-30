@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-01T03:48:12+11:00",
+ "updated": "2026-12-01T03:53:05+11:00",
  "status": "ok",
  "date": "2026-12-01",
  "count_due": 0,
- "count_ahead": 73,
+ "count_ahead": 74,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -136,6 +136,13 @@
    "headsign": "Milsons Point",
    "trip_id": "2421392",
    "from": "Manly Wharf, Belgrave St, Stand E"
+  },
+  {
+   "start_time": "07:23",
+   "route": "165X",
+   "headsign": "City Wynyard",
+   "trip_id": "2379164",
+   "from": "Carrington Pde after Gardere Ave"
   },
   {
    "start_time": "07:24",
@@ -555,6 +562,11 @@
    0,
    null
   ],
+  "2087946": [
+   0,
+   0,
+   null
+  ],
   "2087950": [
    0,
    0,
@@ -563,9 +575,19 @@
   "2088134": [
    0,
    0,
+   1
+  ],
+  "2088143": [
+   0,
+   0,
    null
   ],
   "2088156": [
+   0,
+   0,
+   null
+  ],
+  "2373735": [
    0,
    0,
    null
@@ -596,6 +618,11 @@
    null
   ],
   "2714032": [
+   0,
+   0,
+   null
+  ],
+  "2714658": [
    0,
    0,
    null
