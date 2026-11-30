@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-01T03:01:58+11:00",
+ "updated": "2026-12-01T03:06:36+11:00",
  "status": "ok",
  "date": "2026-12-01",
  "count_due": 0,
- "count_ahead": 0,
+ "count_ahead": 5,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -31,7 +31,49 @@
   "ontime": 0,
   "late": 0
  },
- "trips": [],
- "active": {},
+ "trips": [
+  {
+   "start_time": "07:33",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2375639",
+   "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "07:46",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2374843",
+   "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "07:54",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2580134",
+   "from": "Taronga Zoo, Bradleys Head Rd"
+  },
+  {
+   "start_time": "08:16",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2374171",
+   "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "08:32",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2376110",
+   "from": "Spofforth St after Cabramatta Rd"
+  }
+ ],
+ "active": {
+  "2375925": [
+   0,
+   0,
+   null
+  ]
+ },
  "school_cancelled": []
 }
