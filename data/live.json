@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-02T03:23:19+11:00",
+ "updated": "2026-12-02T03:27:56+11:00",
  "status": "ok",
  "date": "2026-12-02",
  "count_due": 0,
- "count_ahead": 35,
+ "count_ahead": 36,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -276,6 +276,13 @@
    "headsign": "City Wynyard",
    "trip_id": "2374341",
    "from": "Mona Vale B-Line, Barrenjoey Rd"
+  },
+  {
+   "start_time": "15:27",
+   "route": "B1",
+   "headsign": "City Wynyard",
+   "trip_id": "2379142",
+   "from": "Mona Vale B-Line, Barrenjoey Rd"
   }
  ],
  "active": {
@@ -290,6 +297,11 @@
    null
   ],
   "2375925": [
+   0,
+   0,
+   null
+  ],
+  "2420803": [
    0,
    0,
    null
