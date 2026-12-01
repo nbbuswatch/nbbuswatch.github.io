@@ -1,17 +1,17 @@
 {
- "updated": "2026-12-02T04:42:03+11:00",
+ "updated": "2026-12-02T04:46:40+11:00",
  "status": "ok",
  "date": "2026-12-02",
  "count_due": 0,
- "count_ahead": 50,
- "scheduled": 10,
+ "count_ahead": 56,
+ "scheduled": 11,
  "count": 0,
  "cancel_pct": 0.0,
- "observed": 10,
+ "observed": 11,
  "late": 0,
  "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 10,
+ "ontime": 11,
  "ontime_pct": 100.0,
  "anywhere_late_pct": 0.0,
  "am": {
@@ -25,10 +25,10 @@
  "gaps": [],
  "late_trips": [],
  "last_hour": {
-  "scheduled": 10,
+  "scheduled": 11,
   "cancelled": 0,
-  "observed": 10,
-  "ontime": 10,
+  "observed": 11,
+  "ontime": 11,
   "late": 0
  },
  "trips": [
@@ -68,6 +68,13 @@
    "from": "Barrenjoey Rd opp Village Park"
   },
   {
+   "start_time": "07:17",
+   "route": "165X",
+   "headsign": "City Wynyard",
+   "trip_id": "2378953",
+   "from": "Carrington Pde after Gardere Ave"
+  },
+  {
    "start_time": "07:18",
    "route": "B1",
    "headsign": "City Wynyard",
@@ -103,6 +110,13 @@
    "from": "Wakehurst Pkwy opp Seaforth Oval"
   },
   {
+   "start_time": "07:34",
+   "route": "165X",
+   "headsign": "City Wynyard",
+   "trip_id": "2379094",
+   "from": "Carrington Pde after Gardere Ave"
+  },
+  {
    "start_time": "07:35",
    "route": "181X",
    "headsign": "City Wynyard",
@@ -136,6 +150,13 @@
    "headsign": "Taronga Zoo via City QVB",
    "trip_id": "2580129",
    "from": "Taronga Zoo, Bradleys Head Rd"
+  },
+  {
+   "start_time": "07:45",
+   "route": "165X",
+   "headsign": "City Wynyard",
+   "trip_id": "2379216",
+   "from": "Carrington Pde after Gardere Ave"
   },
   {
    "start_time": "07:49",
@@ -271,6 +292,13 @@
    "from": "Wynyard Station, Carrington St, Stand A"
   },
   {
+   "start_time": "11:07",
+   "route": "166",
+   "headsign": "Manly",
+   "trip_id": "2626908",
+   "from": "Forestway Shopping Centre, Forest Way"
+  },
+  {
    "start_time": "13:04",
    "route": "B1",
    "headsign": "City Wynyard",
@@ -381,6 +409,20 @@
    "headsign": "Manly",
    "trip_id": "2378625",
    "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
+   "start_time": "16:42",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2089751",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "16:44",
+   "route": "B1",
+   "headsign": "Mona Vale",
+   "trip_id": "2415671",
+   "from": "Wynyard Station, Carrington St, Stand B"
   }
  ],
  "active": {
@@ -426,7 +468,7 @@
   ],
   "2087950": [
    0,
-   0,
+   1,
    1
   ],
   "2087963": [
@@ -465,6 +507,11 @@
    null
   ],
   "2089472": [
+   0,
+   0,
+   null
+  ],
+  "2089511": [
    0,
    0,
    null
@@ -649,6 +696,11 @@
    0,
    null
   ],
+  "2415759": [
+   0,
+   0,
+   null
+  ],
   "2420803": [
    0,
    2,
@@ -679,6 +731,11 @@
    0,
    null
   ],
+  "2589970": [
+   0,
+   0,
+   null
+  ],
   "2590066": [
    0,
    0,
@@ -690,6 +747,11 @@
    null
   ],
   "2626830": [
+   0,
+   0,
+   null
+  ],
+  "2626861": [
    0,
    0,
    null
@@ -717,9 +779,19 @@
   "2714658": [
    0,
    0,
-   null
+   1
   ],
   "2714698": [
+   0,
+   0,
+   null
+  ],
+  "c:2719494": [
+   0,
+   0,
+   null
+  ],
+  "c:2719686": [
    0,
    0,
    null
@@ -730,6 +802,11 @@
    null
   ],
   "c:2719920": [
+   0,
+   0,
+   null
+  ],
+  "c:2720332": [
    0,
    0,
    null
