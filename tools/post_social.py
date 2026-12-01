@@ -842,6 +842,43 @@ def post_instagram_reel(W, caption, make=None, label="weekly"):
         return False
 
 
+COPIES_DIR = os.path.join(OUT_DIR, "copies")   # copy of every post (text + image) for the owner to paste into groups
+COPIES_KEEP_DAYS = 30
+
+
+def save_copy(kind, fb_text, ig_text, img, with_card):
+    """After a successful post, keep exactly what went up: copies/log.json (newest first) + a dated image.
+    A Claude scheduled task reads this and emails / notifies the owner. Never affects the post itself."""
+    try:
+        import shutil
+        now = dt.datetime.now(SYD)
+        os.makedirs(COPIES_DIR, exist_ok=True)
+        name = f"{now.date().isoformat()}_{kind}.png"
+        if img and os.path.exists(img):
+            shutil.copyfile(img, os.path.join(COPIES_DIR, name))
+        else:
+            name = ""
+        path = os.path.join(COPIES_DIR, "log.json")
+        try:
+            with open(path) as fh:
+                log = json.load(fh)
+        except (OSError, ValueError):
+            log = []
+        log.insert(0, {"id": f"{now.date().isoformat()}_{kind}", "kind": kind,
+                       "posted_at": now.isoformat(timespec="minutes"),
+                       "facebook_text": fb_text or "", "facebook_has_image": bool(with_card),
+                       "instagram_caption": ig_text or "", "instagram": IG_RESULT, "image": name})
+        cutoff = (now.date() - dt.timedelta(days=COPIES_KEEP_DAYS)).isoformat()
+        log = [e for e in log if e["id"][:10] >= cutoff][:120]
+        with open(path, "w") as fh:
+            json.dump(log, fh, indent=1, ensure_ascii=False)
+        for f in os.listdir(COPIES_DIR):   # drop old images so the repo doesn't grow
+            if f.endswith(".png") and f[:10] < cutoff:
+                os.remove(os.path.join(COPIES_DIR, f))
+    except Exception as exc:
+        print("copy not saved:", type(exc).__name__, exc)
+
+
 def publish(kind="summary", dry=False):
     global LAST_ERROR, IG_RESULT, LAST_PHOTO
     IG_RESULT, LAST_PHOTO = "", None
@@ -856,6 +893,7 @@ def publish(kind="summary", dry=False):
             ok = post_story(img)
             if ok:
                 post_instagram("story")
+                save_copy("story", "", "", img, True)
             return ok
         except Exception as exc:
             global LAST_ERROR
@@ -886,6 +924,7 @@ def publish(kind="summary", dry=False):
         else:
             ok = post_facebook_text(f["text"])
 
+        fb_text = f["text"]
         f["text"] = ig_text
         if ok:
             reel_ok = (post_instagram_reel(W, f["text"]) if kind == "weekly" and W else
@@ -898,6 +937,7 @@ def publish(kind="summary", dry=False):
                 post_instagram(kind, f["text"])   # daily post, or the Reel didn't work: plain photo instead
                 if note:
                     IG_RESULT = f"{IG_RESULT} (after {note})"
+            save_copy(kind, fb_text, ig_text, img, with_card)
         return ok
     except Exception as exc:
         LAST_ERROR = f"{type(exc).__name__}: {str(exc)[:200]}"
