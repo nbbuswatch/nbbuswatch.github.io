@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-02T04:00:21+11:00",
+ "updated": "2026-12-02T04:05:00+11:00",
  "status": "ok",
  "date": "2026-12-02",
  "count_due": 0,
- "count_ahead": 38,
+ "count_ahead": 42,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -278,6 +278,34 @@
    "from": "Mona Vale B-Line, Barrenjoey Rd"
   },
   {
+   "start_time": "14:10",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2089309",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "14:31",
+   "route": "172X",
+   "headsign": "City Wynyard",
+   "trip_id": "2375707",
+   "from": "Sydney Rd after Kempbridge Ave"
+  },
+  {
+   "start_time": "14:59",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2378635",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
+   "start_time": "15:10",
+   "route": "172X",
+   "headsign": "Warringah Mall",
+   "trip_id": "2376772",
+   "from": "Wynyard Station, Carrington St, Stand A"
+  },
+  {
    "start_time": "15:27",
    "route": "B1",
    "headsign": "City Wynyard",
@@ -323,7 +351,7 @@
   "2088134": [
    0,
    0,
-   1
+   null
   ],
   "2088143": [
    0,
@@ -340,6 +368,11 @@
    0,
    null
   ],
+  "2374129": [
+   0,
+   0,
+   null
+  ],
   "2374637": [
    0,
    0,
@@ -348,7 +381,7 @@
   "2375925": [
    0,
    0,
-   null
+   1
   ],
   "2376084": [
    0,
@@ -370,6 +403,11 @@
    0,
    null
   ],
+  "2389320": [
+   0,
+   0,
+   null
+  ],
   "2420803": [
    0,
    0,
@@ -381,6 +419,11 @@
    null
   ],
   "2424315": [
+   0,
+   0,
+   null
+  ],
+  "2590152": [
    0,
    0,
    null
