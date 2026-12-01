@@ -613,3 +613,6 @@ service_date,trip_id,route,start_time,headsign,first_seen,school,reinstated
 2026-12-01,2377516,172X,17:58,City Wynyard,2026-12-01T12:48:03+11:00,,
 2026-12-01,2415698,B1,19:42,Mona Vale,2026-12-01T13:11:11+11:00,,
 2026-12-01,2376061,B1,18:39,City Wynyard,2026-12-01T13:11:11+11:00,,
+2026-12-01,2580133,100,15:16,Taronga Zoo via City QVB,2026-12-01T14:30:15+11:00,,
+2026-12-01,2580208,100,16:27,Taronga Zoo via City QVB,2026-12-01T14:30:15+11:00,,
+2026-12-01,2580205,100,17:53,Taronga Zoo via City QVB,2026-12-01T14:30:15+11:00,,
