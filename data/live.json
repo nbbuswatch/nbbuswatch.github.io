@@ -1,19 +1,19 @@
 {
- "updated": "2026-12-02T04:05:00+11:00",
+ "updated": "2026-12-02T04:09:38+11:00",
  "status": "ok",
  "date": "2026-12-02",
  "count_due": 0,
- "count_ahead": 42,
- "scheduled": 0,
+ "count_ahead": 48,
+ "scheduled": 1,
  "count": 0,
- "cancel_pct": null,
- "observed": 0,
+ "cancel_pct": 0.0,
+ "observed": 1,
  "late": 0,
- "late_pct": null,
+ "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 0,
- "ontime_pct": null,
- "anywhere_late_pct": null,
+ "ontime": 1,
+ "ontime_pct": 100.0,
+ "anywhere_late_pct": 0.0,
  "am": {
   "scheduled": 0,
   "cancelled": 0
@@ -25,10 +25,10 @@
  "gaps": [],
  "late_trips": [],
  "last_hour": {
-  "scheduled": 0,
+  "scheduled": 1,
   "cancelled": 0,
-  "observed": 0,
-  "ontime": 0,
+  "observed": 1,
+  "ontime": 1,
   "late": 0
  },
  "trips": [
@@ -278,6 +278,13 @@
    "from": "Mona Vale B-Line, Barrenjoey Rd"
   },
   {
+   "start_time": "13:46",
+   "route": "166",
+   "headsign": "Manly",
+   "trip_id": "2626821",
+   "from": "Forestway Shopping Centre, Forest Way"
+  },
+  {
    "start_time": "14:10",
    "route": "160X",
    "headsign": "Chatswood",
@@ -292,11 +299,32 @@
    "from": "Sydney Rd after Kempbridge Ave"
   },
   {
+   "start_time": "14:40",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2714622",
+   "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
+   "start_time": "14:40",
+   "route": "166",
+   "headsign": "Frenchs Forest",
+   "trip_id": "1890163",
+   "from": "Manly Wharf, West Esplanade, Stand A"
+  },
+  {
    "start_time": "14:59",
    "route": "144",
    "headsign": "Manly",
    "trip_id": "2378635",
    "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
+   "start_time": "15:04",
+   "route": "230",
+   "headsign": "Milsons Point",
+   "trip_id": "2421279",
+   "from": "Spit Junction, Military Rd"
   },
   {
    "start_time": "15:10",
@@ -320,6 +348,20 @@
    "from": "Mona Vale B-Line, Barrenjoey Rd"
   },
   {
+   "start_time": "15:45",
+   "route": "154X",
+   "headsign": "Dee Why",
+   "trip_id": "2424386",
+   "from": "Milsons Point Wharf, Alfred St Sth"
+  },
+  {
+   "start_time": "15:50",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2377985",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
    "start_time": "15:53",
    "route": "100",
    "headsign": "Taronga Zoo via City QVB",
@@ -336,7 +378,12 @@
   "2087725": [
    0,
    0,
-   1
+   null
+  ],
+  "2087838": [
+   0,
+   0,
+   null
   ],
   "2087946": [
    0,
@@ -351,7 +398,7 @@
   "2088134": [
    0,
    0,
-   null
+   1
   ],
   "2088143": [
    0,
@@ -373,6 +420,11 @@
    0,
    null
   ],
+  "2374461": [
+   0,
+   0,
+   null
+  ],
   "2374637": [
    0,
    0,
@@ -380,7 +432,7 @@
   ],
   "2375925": [
    0,
-   0,
+   3,
    1
   ],
   "2376084": [
@@ -393,12 +445,22 @@
    0,
    null
   ],
+  "2376820": [
+   0,
+   0,
+   null
+  ],
   "2377010": [
    0,
    0,
    null
   ],
   "2377566": [
+   0,
+   0,
+   null
+  ],
+  "2378393": [
    0,
    0,
    null
