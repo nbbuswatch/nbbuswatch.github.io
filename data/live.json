@@ -1,19 +1,19 @@
 {
- "updated": "2026-12-02T05:14:29+11:00",
+ "updated": "2026-12-02T05:19:07+11:00",
  "status": "ok",
  "date": "2026-12-02",
  "count_due": 0,
- "count_ahead": 58,
- "scheduled": 31,
+ "count_ahead": 62,
+ "scheduled": 33,
  "count": 0,
  "cancel_pct": 0.0,
- "observed": 31,
+ "observed": 33,
  "late": 0,
  "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 31,
+ "ontime": 33,
  "ontime_pct": 100.0,
- "anywhere_late_pct": 0.0,
+ "anywhere_late_pct": 6.1,
  "am": {
   "scheduled": 0,
   "cancelled": 0
@@ -23,12 +23,25 @@
   "cancelled": 0
  },
  "gaps": [],
- "late_trips": [],
+ "late_trips": [
+  {
+   "route": "BN1",
+   "headsign": "Mona Vale",
+   "start_time": "05:11",
+   "late_min": 7
+  },
+  {
+   "route": "172X",
+   "headsign": "City Wynyard",
+   "start_time": "05:11",
+   "late_min": 7
+  }
+ ],
  "last_hour": {
-  "scheduled": 28,
+  "scheduled": 30,
   "cancelled": 0,
-  "observed": 28,
-  "ontime": 28,
+  "observed": 30,
+  "ontime": 30,
   "late": 0
  },
  "trips": [
@@ -66,6 +79,20 @@
    "headsign": "Manly",
    "trip_id": "2207129",
    "from": "Barrenjoey Rd opp Village Park"
+  },
+  {
+   "start_time": "07:05",
+   "route": "176X",
+   "headsign": "City Wynyard",
+   "trip_id": "2714352",
+   "from": "Howard Ave at Avon Rd"
+  },
+  {
+   "start_time": "07:16",
+   "route": "180X",
+   "headsign": "City Wynyard",
+   "trip_id": "2379021",
+   "from": "Hall Ave before Heather St"
   },
   {
    "start_time": "07:17",
@@ -131,6 +158,13 @@
    "from": "Warringah Mall, Pittwater Rd, Stand B"
   },
   {
+   "start_time": "07:38",
+   "route": "170X",
+   "headsign": "City Wynyard",
+   "trip_id": "2383456",
+   "from": "Manly Wharf, Belgrave St, Stand E"
+  },
+  {
    "start_time": "07:40",
    "route": "154X",
    "headsign": "Milsons Point",
@@ -192,6 +226,13 @@
    "headsign": "City Wynyard",
    "trip_id": "2379063",
    "from": "Hall Ave before Heather St"
+  },
+  {
+   "start_time": "08:07",
+   "route": "150X",
+   "headsign": "Milsons Point",
+   "trip_id": "2421383",
+   "from": "Manly Wharf, Belgrave St, Stand E"
   },
   {
    "start_time": "08:20",
@@ -448,7 +489,7 @@
   "1890166": [
    0,
    0,
-   null
+   1
   ],
   "1890230": [
    0,
@@ -458,7 +499,7 @@
   "1890543": [
    0,
    0,
-   null
+   1
   ],
   "1950374": [
    0,
@@ -475,6 +516,11 @@
    0,
    null
   ],
+  "1973393": [
+   0,
+   0,
+   null
+  ],
   "1973507": [
    0,
    0,
@@ -483,7 +529,7 @@
   "2087635": [
    0,
    2,
-   1
+   null
   ],
   "2087725": [
    0,
@@ -498,7 +544,7 @@
   "2087946": [
    0,
    4,
-   1
+   null
   ],
   "2087950": [
    0,
@@ -526,13 +572,13 @@
    1
   ],
   "2088357": [
-   1,
+   0,
    1,
    null
   ],
   "2088359": [
    0,
-   1,
+   7,
    1
   ],
   "2088907": [
@@ -637,7 +683,7 @@
   ],
   "2373614": [
    0,
-   0,
+   1,
    1
   ],
   "2373735": [
@@ -650,10 +696,15 @@
    0,
    null
   ],
-  "2374088": [
+  "2374016": [
    0,
    0,
    null
+  ],
+  "2374088": [
+   0,
+   7,
+   1
   ],
   "2374129": [
    0,
@@ -661,6 +712,11 @@
    1
   ],
   "2374139": [
+   0,
+   0,
+   null
+  ],
+  "2374297": [
    0,
    0,
    null
@@ -702,7 +758,7 @@
   ],
   "2374804": [
    0,
-   0,
+   4,
    1
   ],
   "2375070": [
@@ -777,7 +833,7 @@
   ],
   "2376820": [
    0,
-   1,
+   2,
    1
   ],
   "2376847": [
@@ -806,8 +862,8 @@
    null
   ],
   "2377386": [
-   0,
-   0,
+   1,
+   1,
    null
   ],
   "2377566": [
@@ -855,7 +911,17 @@
    4,
    1
   ],
+  "2378455": [
+   0,
+   0,
+   null
+  ],
   "2378650": [
+   0,
+   0,
+   null
+  ],
+  "2378685": [
    0,
    0,
    null
@@ -875,7 +941,17 @@
    0,
    null
   ],
+  "2379002": [
+   0,
+   0,
+   null
+  ],
   "2379023": [
+   0,
+   0,
+   null
+  ],
+  "2379156": [
    0,
    0,
    null
@@ -890,9 +966,14 @@
    0,
    null
   ],
+  "2389242": [
+   0,
+   0,
+   null
+  ],
   "2389320": [
    0,
-   1,
+   2,
    1
   ],
   "2392723": [
@@ -913,7 +994,7 @@
   "2415586": [
    0,
    0,
-   null
+   1
   ],
   "2415633": [
    0,
@@ -926,6 +1007,11 @@
    null
   ],
   "2415745": [
+   0,
+   0,
+   null
+  ],
+  "2415748": [
    0,
    0,
    null
@@ -945,6 +1031,11 @@
    0,
    null
   ],
+  "2417334": [
+   0,
+   0,
+   null
+  ],
   "2417346": [
    0,
    0,
@@ -958,7 +1049,7 @@
   "2420888": [
    1,
    2,
-   1
+   null
   ],
   "2421001": [
    0,
@@ -971,6 +1062,11 @@
    null
   ],
   "2421216": [
+   0,
+   0,
+   null
+  ],
+  "2421418": [
    0,
    0,
    null
@@ -998,7 +1094,7 @@
   "2424315": [
    0,
    3,
-   1
+   null
   ],
   "2454773": [
    0,
@@ -1026,7 +1122,7 @@
    null
   ],
   "2589970": [
-   1,
+   0,
    1,
    null
   ],
@@ -1132,7 +1228,7 @@
   ],
   "2714658": [
    0,
-   5,
+   6,
    1
   ],
   "2714679": [
@@ -1143,7 +1239,7 @@
   "2714698": [
    0,
    0,
-   null
+   1
   ],
   "c:2719494": [
    0,
@@ -1161,6 +1257,11 @@
    null
   ],
   "c:2719686": [
+   0,
+   0,
+   null
+  ],
+  "c:2719707": [
    0,
    0,
    null
@@ -1191,6 +1292,11 @@
    null
   ],
   "c:2720081": [
+   0,
+   0,
+   null
+  ],
+  "c:2720111": [
    0,
    0,
    null
@@ -1236,6 +1342,11 @@
    null
   ],
   "c:2720602": [
+   0,
+   0,
+   null
+  ],
+  "c:2720662": [
    0,
    0,
    null
