@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-02T03:51:05+11:00",
+ "updated": "2026-12-02T03:55:42+11:00",
  "status": "ok",
  "date": "2026-12-02",
  "count_due": 0,
- "count_ahead": 37,
+ "count_ahead": 38,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -290,6 +290,13 @@
    "headsign": "City Wynyard",
    "trip_id": "2378369",
    "from": "Mona Vale B-Line, Barrenjoey Rd"
+  },
+  {
+   "start_time": "15:53",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2374387",
+   "from": "Neutral Bay Junction, Military Rd, Stand A"
   }
  ],
  "active": {
@@ -301,7 +308,7 @@
   "2087725": [
    0,
    0,
-   null
+   1
   ],
   "2087946": [
    0,
@@ -314,6 +321,11 @@
    null
   ],
   "2088134": [
+   0,
+   0,
+   1
+  ],
+  "2088143": [
    0,
    0,
    null
@@ -349,6 +361,11 @@
    null
   ],
   "2420803": [
+   0,
+   0,
+   null
+  ],
+  "2420888": [
    0,
    0,
    null
