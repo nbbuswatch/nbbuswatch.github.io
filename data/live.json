@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-02T03:09:26+11:00",
+ "updated": "2026-12-02T03:14:04+11:00",
  "status": "ok",
  "date": "2026-12-02",
  "count_due": 0,
- "count_ahead": 28,
+ "count_ahead": 35,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -75,6 +75,13 @@
    "from": "Mona Vale B-Line, Barrenjoey Rd"
   },
   {
+   "start_time": "07:23",
+   "route": "B1",
+   "headsign": "City Wynyard",
+   "trip_id": "2379059",
+   "from": "Mona Vale B-Line, Barrenjoey Rd"
+  },
+  {
    "start_time": "07:24",
    "route": "170X",
    "headsign": "City Wynyard",
@@ -96,6 +103,13 @@
    "from": "Wakehurst Pkwy opp Seaforth Oval"
   },
   {
+   "start_time": "07:35",
+   "route": "181X",
+   "headsign": "City Wynyard",
+   "trip_id": "2378975",
+   "from": "Narrabeen B-Line, Pittwater Rd"
+  },
+  {
    "start_time": "07:36",
    "route": "173X",
    "headsign": "City Wynyard",
@@ -110,6 +124,13 @@
    "from": "Dee Why Shops, Pittwater Rd"
   },
   {
+   "start_time": "07:40",
+   "route": "B1",
+   "headsign": "City Wynyard",
+   "trip_id": "2379051",
+   "from": "Mona Vale B-Line, Barrenjoey Rd"
+  },
+  {
    "start_time": "07:43",
    "route": "100",
    "headsign": "Taronga Zoo via City QVB",
@@ -117,11 +138,25 @@
    "from": "Taronga Zoo, Bradleys Head Rd"
   },
   {
+   "start_time": "07:49",
+   "route": "199",
+   "headsign": "Manly",
+   "trip_id": "2378197",
+   "from": "Ocean Pl at Ocean Rd"
+  },
+  {
    "start_time": "07:50",
    "route": "199",
    "headsign": "Palm Beach",
    "trip_id": "2378315",
    "from": "Manly Wharf, West Esplanade, Stand B"
+  },
+  {
+   "start_time": "07:55",
+   "route": "181X",
+   "headsign": "City Wynyard",
+   "trip_id": "2379158",
+   "from": "Dee Why B-Line, Pittwater Rd"
   },
   {
    "start_time": "08:00",
@@ -150,6 +185,13 @@
    "headsign": "Manly",
    "trip_id": "2378620",
    "from": "Ocean Pl at Ocean Rd"
+  },
+  {
+   "start_time": "08:37",
+   "route": "B1",
+   "headsign": "City Wynyard",
+   "trip_id": "2379209",
+   "from": "Mona Vale B-Line, Barrenjoey Rd"
   },
   {
    "start_time": "08:43",
@@ -227,9 +269,26 @@
    "headsign": "Warringah Mall",
    "trip_id": "2374910",
    "from": "Wynyard Station, Carrington St, Stand A"
+  },
+  {
+   "start_time": "13:04",
+   "route": "B1",
+   "headsign": "City Wynyard",
+   "trip_id": "2374341",
+   "from": "Mona Vale B-Line, Barrenjoey Rd"
   }
  ],
  "active": {
+  "2087725": [
+   0,
+   0,
+   null
+  ],
+  "2088134": [
+   0,
+   0,
+   null
+  ],
   "2375925": [
    0,
    0,
