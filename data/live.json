@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-02T03:04:49+11:00",
+ "updated": "2026-12-02T03:09:26+11:00",
  "status": "ok",
  "date": "2026-12-02",
  "count_due": 0,
- "count_ahead": 20,
+ "count_ahead": 28,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -32,6 +32,48 @@
   "late": 0
  },
  "trips": [
+  {
+   "start_time": "06:00",
+   "route": "199",
+   "headsign": "Manly",
+   "trip_id": "2378257",
+   "from": "Barrenjoey Rd opp Village Park"
+  },
+  {
+   "start_time": "06:40",
+   "route": "B1",
+   "headsign": "City Wynyard",
+   "trip_id": "2378972",
+   "from": "Mona Vale B-Line, Barrenjoey Rd"
+  },
+  {
+   "start_time": "06:50",
+   "route": "199",
+   "headsign": "Palm Beach",
+   "trip_id": "2378733",
+   "from": "Manly Wharf, West Esplanade, Stand B"
+  },
+  {
+   "start_time": "06:50",
+   "route": "B1",
+   "headsign": "City Wynyard",
+   "trip_id": "2378951",
+   "from": "Mona Vale B-Line, Barrenjoey Rd"
+  },
+  {
+   "start_time": "06:55",
+   "route": "199",
+   "headsign": "Manly",
+   "trip_id": "2207129",
+   "from": "Barrenjoey Rd opp Village Park"
+  },
+  {
+   "start_time": "07:18",
+   "route": "B1",
+   "headsign": "City Wynyard",
+   "trip_id": "2378942",
+   "from": "Mona Vale B-Line, Barrenjoey Rd"
+  },
   {
    "start_time": "07:24",
    "route": "170X",
@@ -75,6 +117,13 @@
    "from": "Taronga Zoo, Bradleys Head Rd"
   },
   {
+   "start_time": "07:50",
+   "route": "199",
+   "headsign": "Palm Beach",
+   "trip_id": "2378315",
+   "from": "Manly Wharf, West Esplanade, Stand B"
+  },
+  {
    "start_time": "08:00",
    "route": "176X",
    "headsign": "City Wynyard",
@@ -94,6 +143,13 @@
    "headsign": "Warringah Mall",
    "trip_id": "2374854",
    "from": "Wynyard Station, Carrington St, Stand A"
+  },
+  {
+   "start_time": "08:20",
+   "route": "199",
+   "headsign": "Manly",
+   "trip_id": "2378620",
+   "from": "Ocean Pl at Ocean Rd"
   },
   {
    "start_time": "08:43",
@@ -173,6 +229,12 @@
    "from": "Wynyard Station, Carrington St, Stand A"
   }
  ],
- "active": {},
+ "active": {
+  "2375925": [
+   0,
+   0,
+   null
+  ]
+ },
  "school_cancelled": []
 }
