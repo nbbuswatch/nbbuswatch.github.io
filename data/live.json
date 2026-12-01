@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-02T02:55:33+11:00",
+ "updated": "2026-12-02T03:00:12+11:00",
  "status": "ok",
  "date": "2026-12-02",
  "count_due": 0,
- "count_ahead": 6,
+ "count_ahead": 18,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -33,6 +33,13 @@
  },
  "trips": [
   {
+   "start_time": "07:24",
+   "route": "170X",
+   "headsign": "City Wynyard",
+   "trip_id": "2383464",
+   "from": "Manly Wharf, Belgrave St, Stand E"
+  },
+  {
    "start_time": "07:27",
    "route": "180",
    "headsign": "Collaroy Plateau",
@@ -47,11 +54,25 @@
    "from": "Wakehurst Pkwy opp Seaforth Oval"
   },
   {
+   "start_time": "07:36",
+   "route": "173X",
+   "headsign": "City Wynyard",
+   "trip_id": "2376620",
+   "from": "Warringah Mall, Pittwater Rd, Stand B"
+  },
+  {
    "start_time": "07:40",
    "route": "154X",
    "headsign": "Milsons Point",
    "trip_id": "2421482",
    "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "08:00",
+   "route": "176X",
+   "headsign": "City Wynyard",
+   "trip_id": "2714348",
+   "from": "Howard Ave at Avon Rd"
   },
   {
    "start_time": "08:03",
@@ -61,6 +82,41 @@
    "from": "Hall Ave before Heather St"
   },
   {
+   "start_time": "08:20",
+   "route": "173X",
+   "headsign": "Warringah Mall",
+   "trip_id": "2374854",
+   "from": "Wynyard Station, Carrington St, Stand A"
+  },
+  {
+   "start_time": "08:43",
+   "route": "166",
+   "headsign": "Manly",
+   "trip_id": "2626827",
+   "from": "Forestway Shopping Centre, Forest Way"
+  },
+  {
+   "start_time": "08:52",
+   "route": "230",
+   "headsign": "Milsons Point",
+   "trip_id": "2421335",
+   "from": "Mosman High School, Military Rd"
+  },
+  {
+   "start_time": "09:40",
+   "route": "166",
+   "headsign": "Frenchs Forest",
+   "trip_id": "1889929",
+   "from": "Manly Wharf, West Esplanade, Stand A"
+  },
+  {
+   "start_time": "09:42",
+   "route": "179",
+   "headsign": "War Veterans Hm",
+   "trip_id": "2261756",
+   "from": "Warringah Mall, Green St"
+  },
+  {
    "start_time": "09:56",
    "route": "172X",
    "headsign": "City Wynyard",
@@ -68,10 +124,38 @@
    "from": "Warringah Mall, Pittwater Rd, Stand B"
   },
   {
+   "start_time": "10:14",
+   "route": "173X",
+   "headsign": "City Wynyard",
+   "trip_id": "2388996",
+   "from": "Warringah Mall, Pittwater Rd, Stand B"
+  },
+  {
+   "start_time": "10:17",
+   "route": "179",
+   "headsign": "Warringah Mall",
+   "trip_id": "2626739",
+   "from": "RSL ANZAC Village, Lakeshore Dr"
+  },
+  {
+   "start_time": "10:47",
+   "route": "166",
+   "headsign": "Manly",
+   "trip_id": "2626906",
+   "from": "Forestway Shopping Centre, Forest Way"
+  },
+  {
    "start_time": "10:50",
    "route": "172X",
    "headsign": "Warringah Mall",
    "trip_id": "2377637",
+   "from": "Wynyard Station, Carrington St, Stand A"
+  },
+  {
+   "start_time": "11:00",
+   "route": "173X",
+   "headsign": "Warringah Mall",
+   "trip_id": "2374910",
    "from": "Wynyard Station, Carrington St, Stand A"
   }
  ],
