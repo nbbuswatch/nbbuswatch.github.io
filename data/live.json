@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-03T03:34:06+11:00",
+ "updated": "2026-12-03T03:38:44+11:00",
  "status": "ok",
  "date": "2026-12-03",
  "count_due": 0,
- "count_ahead": 15,
+ "count_ahead": 27,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -61,6 +61,34 @@
    "from": "Barrenjoey Rd opp Village Park"
   },
   {
+   "start_time": "06:59",
+   "route": "173X",
+   "headsign": "City Wynyard",
+   "trip_id": "2376319",
+   "from": "Warringah Mall, Pittwater Rd, Stand B"
+  },
+  {
+   "start_time": "07:00",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2550280",
+   "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
+   "start_time": "07:05",
+   "route": "176X",
+   "headsign": "City Wynyard",
+   "trip_id": "2714352",
+   "from": "Howard Ave at Avon Rd"
+  },
+  {
+   "start_time": "07:10",
+   "route": "166",
+   "headsign": "Frenchs Forest",
+   "trip_id": "1890269",
+   "from": "Manly Wharf, West Esplanade, Stand A"
+  },
+  {
    "start_time": "07:18",
    "route": "199",
    "headsign": "Manly",
@@ -73,6 +101,27 @@
    "headsign": "City Wynyard",
    "trip_id": "2379027",
    "from": "Narrabeen B-Line, Pittwater Rd"
+  },
+  {
+   "start_time": "07:20",
+   "route": "177X",
+   "headsign": "City Wynyard",
+   "trip_id": "2700030",
+   "from": "Sturdee Pde after Pittwater Rd"
+  },
+  {
+   "start_time": "07:29",
+   "route": "165X",
+   "headsign": "City Wynyard",
+   "trip_id": "2378995",
+   "from": "Carrington Pde after Gardere Ave"
+  },
+  {
+   "start_time": "07:34",
+   "route": "172X",
+   "headsign": "City Wynyard",
+   "trip_id": "2374934",
+   "from": "Wakehurst Pkwy opp Seaforth Oval"
   },
   {
    "start_time": "07:50",
@@ -89,6 +138,20 @@
    "from": "Spofforth St after Cabramatta Rd"
   },
   {
+   "start_time": "08:10",
+   "route": "249",
+   "headsign": "City Wynyard",
+   "trip_id": "2375910",
+   "from": "Pearl Bay Ave at Moss Lane"
+  },
+  {
+   "start_time": "08:12",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2379041",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
    "start_time": "08:20",
    "route": "199",
    "headsign": "Manly",
@@ -96,11 +159,32 @@
    "from": "Ocean Pl at Ocean Rd"
   },
   {
+   "start_time": "08:27",
+   "route": "162",
+   "headsign": "Manly",
+   "trip_id": "1973555",
+   "from": "Sydney Rd after Kempbridge Ave"
+  },
+  {
+   "start_time": "08:36",
+   "route": "230",
+   "headsign": "North Sydney",
+   "trip_id": "2421230",
+   "from": "Rangers Rd before Military Rd"
+  },
+  {
    "start_time": "08:43",
    "route": "100",
    "headsign": "Taronga Zoo via City QVB",
    "trip_id": "2374069",
    "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "09:00",
+   "route": "162",
+   "headsign": "Seaforth",
+   "trip_id": "1973447",
+   "from": "Manly Wharf, East Esplanade, Stand C"
   },
   {
    "start_time": "13:41",
@@ -160,6 +244,16 @@
    null
   ],
   "2376084": [
+   0,
+   0,
+   null
+  ],
+  "2376104": [
+   0,
+   0,
+   null
+  ],
+  "2377566": [
    0,
    0,
    null
