@@ -1,19 +1,19 @@
 {
- "updated": "2026-12-03T04:34:17+11:00",
+ "updated": "2026-12-03T04:38:54+11:00",
  "status": "ok",
  "date": "2026-12-03",
  "count_due": 0,
- "count_ahead": 60,
- "scheduled": 7,
+ "count_ahead": 62,
+ "scheduled": 9,
  "count": 0,
  "cancel_pct": 0.0,
- "observed": 7,
+ "observed": 9,
  "late": 0,
  "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 7,
+ "ontime": 9,
  "ontime_pct": 100.0,
- "anywhere_late_pct": 0.0,
+ "anywhere_late_pct": 11.1,
  "am": {
   "scheduled": 0,
   "cancelled": 0
@@ -23,12 +23,19 @@
   "cancelled": 0
  },
  "gaps": [],
- "late_trips": [],
+ "late_trips": [
+  {
+   "route": "144",
+   "headsign": "Manly",
+   "start_time": "04:30",
+   "late_min": 6
+  }
+ ],
  "last_hour": {
-  "scheduled": 7,
+  "scheduled": 9,
   "cancelled": 0,
-  "observed": 7,
-  "ontime": 7,
+  "observed": 9,
+  "ontime": 9,
   "late": 0
  },
  "trips": [
@@ -451,6 +458,20 @@
    "headsign": "Chatswood",
    "trip_id": "2089846",
    "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "16:35",
+   "route": "154X",
+   "headsign": "Dee Why",
+   "trip_id": "2424435",
+   "from": "Milsons Point Wharf, Alfred St Sth"
+  },
+  {
+   "start_time": "16:37",
+   "route": "178",
+   "headsign": "Cromer Hts",
+   "trip_id": "2089614",
+   "from": "Warringah Mall, Green St"
   }
  ],
  "active": {
@@ -492,7 +513,7 @@
   "2087950": [
    0,
    0,
-   null
+   1
   ],
   "2088134": [
    0,
@@ -524,7 +545,17 @@
    0,
    null
   ],
+  "2089643": [
+   0,
+   0,
+   null
+  ],
   "2147001": [
+   0,
+   0,
+   null
+  ],
+  "2298876": [
    0,
    0,
    null
@@ -584,6 +615,11 @@
    0,
    null
   ],
+  "2375871": [
+   0,
+   0,
+   null
+  ],
   "2375925": [
    0,
    2,
@@ -591,13 +627,18 @@
   ],
   "2376084": [
    0,
-   5,
+   6,
    1
   ],
   "2376104": [
    0,
-   0,
+   2,
    1
+  ],
+  "2376329": [
+   0,
+   0,
+   null
   ],
   "2376820": [
    0,
@@ -616,7 +657,7 @@
   ],
   "2377566": [
    0,
-   0,
+   2,
    1
   ],
   "2377609": [
@@ -635,6 +676,11 @@
    null
   ],
   "2378393": [
+   0,
+   0,
+   null
+  ],
+  "2378720": [
    0,
    0,
    null
@@ -660,6 +706,11 @@
    null
   ],
   "2415586": [
+   0,
+   0,
+   null
+  ],
+  "2415745": [
    0,
    0,
    null
@@ -714,6 +765,11 @@
    2,
    1
   ],
+  "2714650": [
+   0,
+   0,
+   null
+  ],
   "2714658": [
    0,
    0,
@@ -730,6 +786,11 @@
    null
   ],
   "c:2719920": [
+   0,
+   0,
+   null
+  ],
+  "c:2720411": [
    0,
    0,
    null
