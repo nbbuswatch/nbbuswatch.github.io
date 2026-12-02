@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-03T03:29:29+11:00",
+ "updated": "2026-12-03T03:34:06+11:00",
  "status": "ok",
  "date": "2026-12-03",
  "count_due": 0,
- "count_ahead": 11,
+ "count_ahead": 15,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -103,6 +103,34 @@
    "from": "Spofforth St after Cabramatta Rd"
   },
   {
+   "start_time": "13:41",
+   "route": "B1",
+   "headsign": "Mona Vale",
+   "trip_id": "2415709",
+   "from": "Wynyard Station, Carrington St, Stand B"
+  },
+  {
+   "start_time": "14:40",
+   "route": "B1",
+   "headsign": "City Wynyard",
+   "trip_id": "2377884",
+   "from": "Mona Vale B-Line, Barrenjoey Rd"
+  },
+  {
+   "start_time": "14:52",
+   "route": "B1",
+   "headsign": "City Wynyard",
+   "trip_id": "2379115",
+   "from": "Mona Vale B-Line, Barrenjoey Rd"
+  },
+  {
+   "start_time": "15:00",
+   "route": "199",
+   "headsign": "Palm Beach",
+   "trip_id": "2378294",
+   "from": "Manly Wharf, West Esplanade, Stand B"
+  },
+  {
    "start_time": "15:16",
    "route": "100",
    "headsign": "Taronga Zoo via City QVB",
@@ -111,6 +139,11 @@
   }
  ],
  "active": {
+  "2087635": [
+   0,
+   0,
+   null
+  ],
   "2087725": [
    0,
    0,
@@ -122,6 +155,11 @@
    null
   ],
   "2375925": [
+   0,
+   0,
+   null
+  ],
+  "2376084": [
    0,
    0,
    null
