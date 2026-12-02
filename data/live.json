@@ -1,19 +1,19 @@
 {
- "updated": "2026-12-03T04:48:09+11:00",
+ "updated": "2026-12-03T04:52:47+11:00",
  "status": "ok",
  "date": "2026-12-03",
  "count_due": 0,
- "count_ahead": 63,
- "scheduled": 11,
+ "count_ahead": 65,
+ "scheduled": 14,
  "count": 0,
  "cancel_pct": 0.0,
- "observed": 11,
+ "observed": 14,
  "late": 0,
  "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 11,
+ "ontime": 14,
  "ontime_pct": 100.0,
- "anywhere_late_pct": 9.1,
+ "anywhere_late_pct": 7.1,
  "am": {
   "scheduled": 0,
   "cancelled": 0
@@ -32,10 +32,10 @@
   }
  ],
  "last_hour": {
-  "scheduled": 11,
+  "scheduled": 14,
   "cancelled": 0,
-  "observed": 11,
-  "ontime": 11,
+  "observed": 14,
+  "ontime": 14,
   "late": 0
  },
  "trips": [
@@ -479,6 +479,20 @@
    "headsign": "Manly",
    "trip_id": "2378277",
    "from": "Ocean Pl at Ocean Rd"
+  },
+  {
+   "start_time": "16:50",
+   "route": "177X",
+   "headsign": "Dee Why",
+   "trip_id": "2580177",
+   "from": "Wynyard Station, Carrington St, Stand D"
+  },
+  {
+   "start_time": "16:52",
+   "route": "B1",
+   "headsign": "Mona Vale",
+   "trip_id": "2415762",
+   "from": "Wynyard Station, Carrington St, Stand B"
   }
  ],
  "active": {
@@ -502,6 +516,11 @@
    0,
    null
   ],
+  "1973507": [
+   0,
+   0,
+   null
+  ],
   "2087635": [
    0,
    1,
@@ -510,7 +529,7 @@
   "2087725": [
    0,
    1,
-   1
+   null
   ],
   "2087838": [
    0,
@@ -519,7 +538,7 @@
   ],
   "2087946": [
    0,
-   0,
+   1,
    1
   ],
   "2087950": [
@@ -535,12 +554,12 @@
   "2088134": [
    0,
    2,
-   1
+   null
   ],
   "2088143": [
    0,
    0,
-   null
+   1
   ],
   "2088156": [
    0,
@@ -555,9 +574,14 @@
   "2088359": [
    0,
    0,
-   null
+   1
   ],
   "2088944": [
+   0,
+   0,
+   null
+  ],
+  "2089256": [
    0,
    0,
    null
@@ -612,6 +636,11 @@
    0,
    null
   ],
+  "2374322": [
+   0,
+   0,
+   null
+  ],
   "2374357": [
    0,
    0,
@@ -625,12 +654,12 @@
   "2374637": [
    0,
    0,
-   1
+   null
   ],
   "2374804": [
    0,
    0,
-   null
+   1
   ],
   "2375070": [
    0,
@@ -699,7 +728,7 @@
   ],
   "2377566": [
    0,
-   2,
+   3,
    1
   ],
   "2377609": [
@@ -725,7 +754,7 @@
   "2378306": [
    0,
    0,
-   1
+   null
   ],
   "2378393": [
    0,
@@ -743,6 +772,11 @@
    null
   ],
   "2378793": [
+   0,
+   0,
+   null
+  ],
+  "2379023": [
    0,
    0,
    null
@@ -845,7 +879,7 @@
   "2714032": [
    0,
    2,
-   1
+   null
   ],
   "2714644": [
    0,
@@ -859,7 +893,7 @@
   ],
   "2714658": [
    0,
-   0,
+   2,
    1
   ],
   "2714698": [
@@ -887,6 +921,11 @@
    0,
    null
   ],
+  "c:2720051": [
+   0,
+   0,
+   null
+  ],
   "c:2720332": [
    0,
    0,
@@ -908,6 +947,11 @@
    null
   ],
   "c:2721035": [
+   0,
+   0,
+   null
+  ],
+  "c:2721157": [
    0,
    0,
    null
