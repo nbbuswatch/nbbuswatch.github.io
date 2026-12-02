@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-03T03:15:35+11:00",
+ "updated": "2026-12-03T03:20:13+11:00",
  "status": "ok",
  "date": "2026-12-03",
  "count_due": 0,
- "count_ahead": 2,
+ "count_ahead": 3,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -45,6 +45,13 @@
    "headsign": "Taronga Zoo via City QVB",
    "trip_id": "2374069",
    "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "15:16",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2580133",
+   "from": "Neutral Bay Junction, Military Rd, Stand A"
   }
  ],
  "active": {
@@ -59,6 +66,11 @@
    null
   ],
   "2375925": [
+   0,
+   0,
+   null
+  ],
+  "2714032": [
    0,
    0,
    null
