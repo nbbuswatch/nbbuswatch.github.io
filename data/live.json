@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-03T03:57:14+11:00",
+ "updated": "2026-12-03T04:01:52+11:00",
  "status": "ok",
  "date": "2026-12-03",
  "count_due": 0,
- "count_ahead": 56,
+ "count_ahead": 57,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -423,6 +423,13 @@
    "headsign": "Mona Vale",
    "trip_id": "2415702",
    "from": "Wynyard Station, Carrington St, Stand B"
+  },
+  {
+   "start_time": "16:00",
+   "route": "166",
+   "headsign": "Frenchs Forest",
+   "trip_id": "1889775",
+   "from": "Manly Wharf, West Esplanade, Stand A"
   }
  ],
  "active": {
@@ -449,7 +456,7 @@
   "2088134": [
    0,
    0,
-   1
+   null
   ],
   "2088143": [
    0,
