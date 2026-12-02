@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-03T03:43:21+11:00",
+ "updated": "2026-12-03T03:47:59+11:00",
  "status": "ok",
  "date": "2026-12-03",
  "count_due": 0,
- "count_ahead": 42,
+ "count_ahead": 55,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -264,6 +264,13 @@
    "from": "Mosman Bay Wharf, Avenue Rd"
   },
   {
+   "start_time": "13:10",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2714723",
+   "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
    "start_time": "13:41",
    "route": "B1",
    "headsign": "Mona Vale",
@@ -276,6 +283,20 @@
    "headsign": "Chatswood",
    "trip_id": "2089309",
    "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "14:14",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2378556",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
+   "start_time": "14:30",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2714640",
+   "from": "Manly Wharf, Belgrave St, Stand G"
   },
   {
    "start_time": "14:40",
@@ -299,11 +320,32 @@
    "from": "Mona Vale B-Line, Barrenjoey Rd"
   },
   {
+   "start_time": "14:53",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2089829",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "14:56",
+   "route": "230",
+   "headsign": "Mosman Bay Wharf",
+   "trip_id": "2424416",
+   "from": "Milsons Point Wharf, Alfred St Sth"
+  },
+  {
    "start_time": "14:59",
    "route": "144",
    "headsign": "Manly",
    "trip_id": "2378635",
    "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
+   "start_time": "14:59",
+   "route": "114",
+   "headsign": "RNS Hospital",
+   "trip_id": "2714655",
+   "from": "The Esplanade at Awaba St"
   },
   {
    "start_time": "15:00",
@@ -320,11 +362,60 @@
    "from": "Neutral Bay Junction, Military Rd, Stand A"
   },
   {
+   "start_time": "15:20",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2714713",
+   "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
+   "start_time": "15:29",
+   "route": "172X",
+   "headsign": "City Wynyard",
+   "trip_id": "2374579",
+   "from": "Warringah Mall, Pittwater Rd, Stand B"
+  },
+  {
    "start_time": "15:30",
    "route": "160X",
    "headsign": "Dee Why",
    "trip_id": "2089815",
    "from": "Chatswood Station, Stand A"
+  },
+  {
+   "start_time": "15:39",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2378774",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
+   "start_time": "15:40",
+   "route": "230",
+   "headsign": "Milsons Point",
+   "trip_id": "2421430",
+   "from": "Mosman Bay Wharf, Avenue Rd"
+  },
+  {
+   "start_time": "15:40",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2088769",
+   "from": "Chatswood Station, Stand A"
+  },
+  {
+   "start_time": "15:43",
+   "route": "230",
+   "headsign": "Mosman Bay Wharf",
+   "trip_id": "2424352",
+   "from": "Milsons Point Wharf, Alfred St Sth"
+  },
+  {
+   "start_time": "15:47",
+   "route": "114",
+   "headsign": "Balmoral Beach",
+   "trip_id": "2392573",
+   "from": "Royal North Shore Hospital, Reserve Rd"
   }
  ],
  "active": {
