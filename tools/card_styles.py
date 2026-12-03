@@ -736,15 +736,15 @@ MUSIC = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def _music_input():
-    """ffmpeg input for the Reel's audio: our own backing track (looped), or silence if it's missing."""
-    if os.path.exists(MUSIC):
-        return ["-stream_loop", "-1", "-i", MUSIC]
+    """ffmpeg input for the Reel's audio: always silence. The owner asked for no audio on posts (4 Dec 2026);
+    a silent track is kept so Instagram accepts the video. To bring the backing track back, return
+    ["-stream_loop", "-1", "-i", MUSIC] instead."""
     return ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]
 
 
 def weekly_reel(W, out_mp4, seconds=12, fps=24):
     """Monday Reel, 1080x1920: the weekly card animates in (bars rise, dial sweeps), then holds.
-    Has our own backing track (assets/reel_music.m4a); Instagram music replaces it when found. Returns the path, or None if it can't be made."""
+    Silent (no music). Returns the path, or None if it can't be made."""
     import subprocess, tempfile
     exe = _ffmpeg()
     if not exe:
@@ -786,7 +786,7 @@ def weekly_reel(W, out_mp4, seconds=12, fps=24):
 
 def daily_reel(D, out_mp4, seconds=10, fps=24):
     """Daily Reel, 1080x1920: cancelled count ticks up, then each fact slides in, then holds.
-    Has our own backing track (assets/reel_music.m4a); Instagram music replaces it when found. Returns the path, or None if it can't be made."""
+    Silent (no music). Returns the path, or None if it can't be made."""
     import subprocess, tempfile
     exe = _ffmpeg()
     if not exe:

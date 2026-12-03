@@ -9,6 +9,7 @@ after that date may not be directly comparable. Those are also noted on the site
 
 ## v2026.12.04: Changelog and versioning
 
+- Instagram Reels (the 5:30pm daily and the Monday weekly) are now silent: no music or backing track.
 - Started this changelog, filled in back to day one from the project history.
 - Known issue: about 110–120 trips a day (around 3.5%) have no bus reporting on them and aren't
   marked as cancelled ("ghost buses"). These currently count as on time. Separate counting is being looked into.

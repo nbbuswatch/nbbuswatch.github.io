@@ -784,7 +784,7 @@ def pick_music(ig, token, week):
 
 
 def post_instagram_reel(W, caption, make=None, label="weekly"):
-    """Monday weekly as an Instagram Reel: animated card + Instagram-licensed music. Uploads the video straight to
+    """Instagram Reel (daily or weekly): animated card, silent. Uploads the video straight to
     Instagram (resumable upload), so nothing needs hosting. Returns True if published."""
     global IG_RESULT
     page, token = (os.environ.get("FB_PAGE_ID", "").strip() or PAGE_ID), os.environ.get("FB_PAGE_TOKEN", "").strip()
@@ -798,8 +798,7 @@ def post_instagram_reel(W, caption, make=None, label="weekly"):
         if not mp4:
             IG_RESULT = "reel skipped: video couldn't be made"
             return False
-        now_ = dt.datetime.now(SYD)
-        audio_id, music = pick_music(ig, token, now_.isocalendar()[1] if label == "weekly" else now_.toordinal())
+        audio_id, music = None, "none"   # no audio on posts (owner's request, 4 Dec 2026); pick_music() left unused
         data = {"media_type": "REELS", "upload_type": "resumable", "caption": ig_caption(caption),
                 "share_to_feed": "true", "access_token": token}
         if audio_id:
@@ -834,7 +833,7 @@ def post_instagram_reel(W, caption, make=None, label="weekly"):
         if r.status_code >= 400:
             IG_RESULT = "reel failed: " + diagnose(r.status_code, r.text)[1]
             return False
-        IG_RESULT = f"ok (reel, music: {music if audio_id else 'own track, ' + str(music)})"
+        IG_RESULT = "ok (reel, silent)"
         print(f"Instagram: {label} Reel posted", IG_RESULT)
         return True
     except (requests.RequestException, ValueError, KeyError, OSError) as exc:
