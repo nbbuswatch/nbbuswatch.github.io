@@ -1,19 +1,19 @@
 {
- "updated": "2026-12-04T04:47:35+11:00",
+ "updated": "2026-12-04T04:52:13+11:00",
  "status": "ok",
  "date": "2026-12-04",
  "count_due": 0,
- "count_ahead": 61,
- "scheduled": 11,
+ "count_ahead": 67,
+ "scheduled": 14,
  "count": 0,
  "cancel_pct": 0.0,
- "observed": 11,
+ "observed": 14,
  "late": 0,
  "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 11,
+ "ontime": 14,
  "ontime_pct": 100.0,
- "anywhere_late_pct": 9.1,
+ "anywhere_late_pct": 7.1,
  "am": {
   "scheduled": 0,
   "cancelled": 0
@@ -32,10 +32,10 @@
   }
  ],
  "last_hour": {
-  "scheduled": 11,
+  "scheduled": 14,
   "cancelled": 0,
-  "observed": 11,
-  "ontime": 11,
+  "observed": 14,
+  "ontime": 14,
   "late": 0
  },
  "trips": [
@@ -397,6 +397,13 @@
    "from": "Chatswood Station, Victoria Ave, Stand F"
   },
   {
+   "start_time": "15:04",
+   "route": "230",
+   "headsign": "Milsons Point",
+   "trip_id": "2421279",
+   "from": "Spit Junction, Military Rd"
+  },
+  {
    "start_time": "15:17",
    "route": "180",
    "headsign": "Warringah Mall",
@@ -404,11 +411,25 @@
    "from": "Hall Ave before Heather St"
   },
   {
+   "start_time": "15:20",
+   "route": "166",
+   "headsign": "Frenchs Forest",
+   "trip_id": "1889771",
+   "from": "Manly Wharf, West Esplanade, Stand A"
+  },
+  {
    "start_time": "15:30",
    "route": "172X",
    "headsign": "Warringah Mall",
    "trip_id": "2374454",
    "from": "Wynyard Station, Carrington St, Stand A"
+  },
+  {
+   "start_time": "15:35",
+   "route": "165X",
+   "headsign": "South Curl Curl",
+   "trip_id": "2580059",
+   "from": "Wynyard Station, Jamison St, Stand U"
   },
   {
    "start_time": "15:39",
@@ -423,6 +444,13 @@
    "headsign": "Dee Why",
    "trip_id": "2088769",
    "from": "Chatswood Station, Stand A"
+  },
+  {
+   "start_time": "15:45",
+   "route": "154X",
+   "headsign": "Dee Why",
+   "trip_id": "2424386",
+   "from": "Milsons Point Wharf, Alfred St Sth"
   },
   {
    "start_time": "15:57",
@@ -444,6 +472,20 @@
    "headsign": "Manly",
    "trip_id": "2440928",
    "from": "Milsons Point Wharf, Alfred St Sth"
+  },
+  {
+   "start_time": "16:52",
+   "route": "170X",
+   "headsign": "Manly",
+   "trip_id": "2580311",
+   "from": "Wynyard Station, Carrington St, Stand A"
+  },
+  {
+   "start_time": "17:25",
+   "route": "165X",
+   "headsign": "South Curl Curl",
+   "trip_id": "2580317",
+   "from": "Wynyard Station, Jamison St, Stand U"
   },
   {
    "start_time": "17:28",
@@ -488,6 +530,11 @@
    0,
    null
   ],
+  "1973507": [
+   0,
+   0,
+   null
+  ],
   "2087635": [
    0,
    0,
@@ -496,7 +543,7 @@
   "2087725": [
    0,
    1,
-   1
+   null
   ],
   "2087838": [
    0,
@@ -505,7 +552,7 @@
   ],
   "2087946": [
    0,
-   0,
+   1,
    1
   ],
   "2087950": [
@@ -526,7 +573,7 @@
   "2088143": [
    0,
    0,
-   null
+   1
   ],
   "2088156": [
    0,
@@ -541,9 +588,14 @@
   "2088359": [
    0,
    0,
-   null
+   1
   ],
   "2088944": [
+   0,
+   0,
+   null
+  ],
+  "2089256": [
    0,
    0,
    null
@@ -598,6 +650,11 @@
    0,
    null
   ],
+  "2374322": [
+   0,
+   0,
+   null
+  ],
   "2374357": [
    0,
    0,
@@ -633,6 +690,11 @@
    0,
    null
   ],
+  "2375845": [
+   0,
+   0,
+   null
+  ],
   "2375871": [
    0,
    0,
@@ -650,7 +712,7 @@
   ],
   "2376104": [
    0,
-   3,
+   5,
    1
   ],
   "2376329": [
@@ -685,7 +747,7 @@
   ],
   "2377566": [
    0,
-   1,
+   2,
    1
   ],
   "2377609": [
@@ -703,14 +765,19 @@
    0,
    null
   ],
+  "2378182": [
+   0,
+   0,
+   null
+  ],
   "2378306": [
    0,
    0,
    null
   ],
   "2378393": [
-   0,
-   0,
+   1,
+   1,
    null
   ],
   "2378720": [
@@ -761,12 +828,12 @@
   "2420803": [
    0,
    3,
-   1
+   null
   ],
   "2420888": [
    0,
    0,
-   null
+   1
   ],
   "2421001": [
    0,
@@ -813,6 +880,11 @@
    0,
    null
   ],
+  "2626884": [
+   0,
+   0,
+   null
+  ],
   "2626886": [
    0,
    0,
@@ -835,8 +907,8 @@
   ],
   "2714658": [
    0,
-   0,
-   null
+   1,
+   1
   ],
   "2714698": [
    0,
@@ -863,6 +935,11 @@
    0,
    null
   ],
+  "c:2720051": [
+   0,
+   0,
+   null
+  ],
   "c:2720332": [
    0,
    0,
@@ -884,6 +961,11 @@
    null
   ],
   "c:2721035": [
+   0,
+   0,
+   null
+  ],
+  "c:2721157": [
    0,
    0,
    null
