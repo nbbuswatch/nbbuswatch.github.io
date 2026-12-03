@@ -1,7 +1,7 @@
 # Changelog
 
 Notable changes to Northern Beaches Bus Watch (https://nbbuswatch.github.io).
-Routine data updates aren't listed. Each release is tagged in git with its date (e.g. `v2026.12.04`).
+Routine data updates aren't listed. Each release is named by its Sydney date (e.g. `v2026.12.04`).
 
 Changes marked **Counting change** alter how a figure is worked out, so numbers before and
 after that date may not be directly comparable. Those are also noted on the site under

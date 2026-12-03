@@ -16,7 +16,8 @@ For every change you make that isn't routine data:
    - add a dated line to the "How this is measured" list in `index.html`, e.g.
      `<li><b>Changed 4 Dec 2026.</b> ...</li>`, so readers know numbers before and after aren't directly comparable
    - say whether past days were recalculated or only new days use the new method
-3. **Tag the release.** Once the change is pushed, tag that commit `vYYYY.MM.DD` (add `-2`, `-3` if there's
-   already a tag that day) and push the tag: `git tag -a v2026.12.04 -m "<title>" && git push origin v2026.12.04`.
+3. **Version = the changelog heading.** `CHANGELOG.md` is the record of versions (add `-2`, `-3` if there's
+   already an entry that day and it's a separate release). Optionally also tag the commit `vYYYY.MM.DD`, but
+   tag pushes are blocked from Claude's cloud sessions, so don't fail or retry if that's refused.
 4. **Skip all of this** for pure typo, wording or layout tweaks and small bug fixes that don't change any
    figure. Those go in the commit message only, though a batch of them can share one changelog line.
