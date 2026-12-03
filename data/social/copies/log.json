@@ -1,0 +1,56 @@
+[
+ {
+  "id": "BW-041226-0811-H",
+  "ref": "BW-041226-0811-H",
+  "kind": "manual",
+  "posted_at": "2026-12-04T08:11+11:00",
+  "facebook_text": "🚌 Northern Beaches buses – Friday update\n\nLast Friday (27 Nov) 236 services were cancelled, about 1 in every 14 trips. That's the highest day since tracking began.\n\nThis week so far:\nMon 104 cancelled\nTue 125\nWed 160\nThu 157\n\nAs of 8:10am today, 34 trips had been cancelled and another 47 later today were already listed as cancelled. The longest gap this morning was on the 173X to Warringah Mall: no bus for 80 minutes (6:10 to 7:30am).\n\nOver the last 7 days, about 1 in every 21 morning peak trips (6–9am) didn't run. Most services do run, but cancellations are happening more often than commuters would hope.\n\nIf you're catching a bus this arvo, check it's running before you head out. Live times for every route are in the first comment 👇\n\nBus Watch publishes the official cancellation data from the Transport for NSW open data feed, so locals can see how their buses are running.\n\n👍 Follow Northern Beaches Bus Watch so you don't miss tomorrow's numbers 🚌\n\n🧾 Ref BW-041226-0811-H",
+  "first_comment": "Live times and cancellations for every route: https://nbbuswatch.github.io (official TfNSW open data)",
+  "facebook_has_image": false,
+  "instagram_caption": "",
+  "instagram": null,
+  "image": "",
+  "figures": {
+   "data_updated": "2026-12-04T08:11:43+11:00",
+   "fri_27nov": {
+    "cancelled": 236,
+    "scheduled": 3411
+   },
+   "week": {
+    "2026-11-30": [
+     104,
+     3453
+    ],
+    "2026-12-01": [
+     125,
+     3453
+    ],
+    "2026-12-02": [
+     160,
+     3453
+    ],
+    "2026-12-03": [
+     157,
+     3456
+    ]
+   },
+   "today_so_far": {
+    "cancelled_due": 34,
+    "cancelled_ahead": 47,
+    "scheduled_due": 664
+   },
+   "longest_gap": {
+    "route": "173X",
+    "headsign": "Warringah Mall",
+    "from": "06:10",
+    "to": "07:30",
+    "gap_min": 80
+   },
+   "am_peak_7d": {
+    "cancelled": 214,
+    "scheduled": 4426
+   }
+  },
+  "note": "Hand-made group post (text only), logged after the fact"
+ }
+]
