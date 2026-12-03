@@ -1,17 +1,17 @@
 {
- "updated": "2026-12-04T04:33:12+11:00",
+ "updated": "2026-12-04T04:38:20+11:00",
  "status": "ok",
  "date": "2026-12-04",
  "count_due": 0,
- "count_ahead": 44,
- "scheduled": 7,
+ "count_ahead": 52,
+ "scheduled": 9,
  "count": 0,
  "cancel_pct": 0.0,
- "observed": 7,
+ "observed": 9,
  "late": 0,
  "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 7,
+ "ontime": 9,
  "ontime_pct": 100.0,
  "anywhere_late_pct": 0.0,
  "am": {
@@ -25,10 +25,10 @@
  "gaps": [],
  "late_trips": [],
  "last_hour": {
-  "scheduled": 7,
+  "scheduled": 9,
   "cancelled": 0,
-  "observed": 7,
-  "ontime": 7,
+  "observed": 9,
+  "ontime": 9,
   "late": 0
  },
  "trips": [
@@ -164,6 +164,13 @@
    "headsign": "City Wynyard",
    "trip_id": "2700050",
    "from": "Sturdee Pde after Pittwater Rd"
+  },
+  {
+   "start_time": "07:35",
+   "route": "165X",
+   "headsign": "City Wynyard",
+   "trip_id": "2378862",
+   "from": "Carrington Pde after Gardere Ave"
   },
   {
    "start_time": "07:36",
@@ -327,6 +334,27 @@
    "from": "Chatswood Station, Victoria Ave, Stand F"
   },
   {
+   "start_time": "14:12",
+   "route": "173X",
+   "headsign": "City Wynyard",
+   "trip_id": "2389206",
+   "from": "Warringah Mall, Pittwater Rd, Stand B"
+  },
+  {
+   "start_time": "14:30",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2714640",
+   "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
+   "start_time": "14:31",
+   "route": "172X",
+   "headsign": "City Wynyard",
+   "trip_id": "2376526",
+   "from": "Warringah Mall, Pittwater Rd, Stand B"
+  },
+  {
    "start_time": "14:45",
    "route": "B1",
    "headsign": "City Wynyard",
@@ -334,11 +362,39 @@
    "from": "Mona Vale B-Line, Barrenjoey Rd"
   },
   {
+   "start_time": "15:30",
+   "route": "172X",
+   "headsign": "Warringah Mall",
+   "trip_id": "2374454",
+   "from": "Wynyard Station, Carrington St, Stand A"
+  },
+  {
+   "start_time": "15:39",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2378774",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
    "start_time": "16:00",
    "route": "B1",
    "headsign": "Mona Vale",
    "trip_id": "2415651",
    "from": "Wynyard Station, Carrington St, Stand B"
+  },
+  {
+   "start_time": "16:20",
+   "route": "150X",
+   "headsign": "Manly",
+   "trip_id": "2440928",
+   "from": "Milsons Point Wharf, Alfred St Sth"
+  },
+  {
+   "start_time": "17:30",
+   "route": "177X",
+   "headsign": "Dee Why",
+   "trip_id": "2580144",
+   "from": "Wynyard Station, Carrington St, Stand D"
   }
  ],
  "active": {
@@ -380,7 +436,7 @@
   "2087950": [
    0,
    0,
-   null
+   1
   ],
   "2088134": [
    0,
@@ -395,7 +451,7 @@
   "2088156": [
    0,
    0,
-   null
+   1
   ],
   "2088357": [
    0,
@@ -412,7 +468,17 @@
    0,
    null
   ],
+  "2089643": [
+   0,
+   0,
+   null
+  ],
   "2147001": [
+   0,
+   0,
+   null
+  ],
+  "2298876": [
    0,
    0,
    null
@@ -472,6 +538,11 @@
    0,
    null
   ],
+  "2375871": [
+   0,
+   0,
+   null
+  ],
   "2375925": [
    0,
    5,
@@ -479,10 +550,15 @@
   ],
   "2376084": [
    3,
-   3,
+   6,
    1
   ],
   "2376104": [
+   0,
+   2,
+   1
+  ],
+  "2376329": [
    0,
    0,
    null
@@ -504,8 +580,8 @@
   ],
   "2377566": [
    0,
-   0,
-   null
+   1,
+   1
   ],
   "2377609": [
    0,
@@ -523,6 +599,11 @@
    null
   ],
   "2378393": [
+   0,
+   0,
+   null
+  ],
+  "2378720": [
    0,
    0,
    null
@@ -548,6 +629,11 @@
    null
   ],
   "2415586": [
+   0,
+   0,
+   null
+  ],
+  "2415745": [
    0,
    0,
    null
@@ -602,6 +688,11 @@
    5,
    1
   ],
+  "2714650": [
+   0,
+   0,
+   null
+  ],
   "2714658": [
    0,
    0,
@@ -618,6 +709,11 @@
    null
   ],
   "c:2719920": [
+   0,
+   0,
+   null
+  ],
+  "c:2720411": [
    0,
    0,
    null
