@@ -971,6 +971,9 @@ def draw_story(D, path):
         rows.append(("LONGEST WAIT", D["gap"], NAVY))
     if D.get("worst"):
         rows.append(("WORST ROUTE", f"{D['worst'][0]}  ({D['worst'][1]} cancelled)", NAVY))
+    if D.get("ghosts"):
+        frm = f" (from {D['ghost_since']})" if D.get("ghost_since") else ""
+        rows.append(("SUSPECTED GHOST BUSES*", f"{D['ghosts']} trips{frm}", NAVY))
     rows.append((D.get("wk_label", "Last 7 days").upper(), f"{D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)", NAVY))
     y = y0 + 165
     for lab, val, col in rows:
@@ -982,12 +985,17 @@ def draw_story(D, path):
         dr.text((x1 - 55, y - 4), val, font=fit(dr, val, "ExtraBold", 40, room), fill=col, anchor="ra")
         y += 84
         dr.line((x0 + 55, y - 26, x1 - 55, y - 26), fill=mix(t["paper"], "#000000", .08), width=2)
+    if D.get("ghosts"):
+        y += 4
+        dr.text((x0 + 55, y - 12), "*No bus reported its position on these trips. Some may be faulty trackers.",
+                font=F(22, "SemiBold"), fill=t["muted"])
+        y += 30
     py = max(y + 10, 1230)
     for x in range(x0 + 30, x1 - 20, 28):
         dr.line((x, py, x + 14, py), fill=t["muted"], width=3)
     dr.ellipse((x0 - 30, py - 30, x0 + 30, py + 30), fill=t["bg"])
     dr.ellipse((x1 - 30, py - 30, x1 + 30, py + 30), fill=t["bg"])
-    cy = py + 250
+    cy = min(py + 250, max(1480, py + 220))   # a full card: pull the dial up so it stays inside the ticket
     dial(im, 540, cy, 175, D["score"], "", ring=t["paper"], show_name=False)
     dr = ImageDraw.Draw(im)
     dr.text((540, cy + 62), "YESTERDAY'S SERVICE", font=F(26, "Bold"), fill=t["muted"], anchor="mm")

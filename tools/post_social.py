@@ -560,6 +560,12 @@ def story_figures():
     if row and n(row.get("longest_gap_min")) >= 30 and row.get("longest_gap_route"):
         g = n(row["longest_gap_min"])
         D["gap"] = (f"{g // 60}h {g % 60:02d}m" if g >= 60 else f"{g} min") + " \u00b7 " + row["longest_gap_route"].split(" to ")[0]
+    # Yesterday's suspected ghost buses (Keolis only), from the daily record: live.json only holds today
+    gr = next((r for r in rows("history/ghosts_daily.csv") if r["date"] == yday.isoformat()), None)
+    if gr and n(gr.get("ghosts")):
+        D["ghosts"] = n(gr["ghosts"])
+        since = gr.get("since") or ""
+        D["ghost_since"] = fmt_time(since) if since > "05:30" else ""
     return D
 
 
