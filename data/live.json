@@ -1,17 +1,17 @@
 {
- "updated": "2026-12-04T04:23:57+11:00",
+ "updated": "2026-12-04T04:28:34+11:00",
  "status": "ok",
  "date": "2026-12-04",
  "count_due": 0,
- "count_ahead": 35,
- "scheduled": 4,
+ "count_ahead": 40,
+ "scheduled": 5,
  "count": 0,
  "cancel_pct": 0.0,
- "observed": 4,
+ "observed": 5,
  "late": 0,
  "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 4,
+ "ontime": 5,
  "ontime_pct": 100.0,
  "anywhere_late_pct": 0.0,
  "am": {
@@ -25,10 +25,10 @@
  "gaps": [],
  "late_trips": [],
  "last_hour": {
-  "scheduled": 4,
+  "scheduled": 5,
   "cancelled": 0,
-  "observed": 4,
-  "ontime": 4,
+  "observed": 5,
+  "ontime": 5,
   "late": 0
  },
  "trips": [
@@ -38,6 +38,20 @@
    "headsign": "Chatswood",
    "trip_id": "2550436",
    "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
+   "start_time": "06:14",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2088907",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "06:30",
+   "route": "179",
+   "headsign": "Warringah Mall",
+   "trip_id": "2626932",
+   "from": "RSL ANZAC Village, Lakeshore Dr"
   },
   {
    "start_time": "06:38",
@@ -66,6 +80,13 @@
    "headsign": "City Wynyard",
    "trip_id": "2374232",
    "from": "Carrington Pde after Gardere Ave"
+  },
+  {
+   "start_time": "06:50",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2095816",
+   "from": "Chatswood Station, Stand A"
   },
   {
    "start_time": "06:53",
@@ -129,6 +150,13 @@
    "headsign": "City Wynyard",
    "trip_id": "2374649",
    "from": "Hall Ave before Heather St"
+  },
+  {
+   "start_time": "07:30",
+   "route": "177X",
+   "headsign": "City Wynyard",
+   "trip_id": "2700050",
+   "from": "Sturdee Pde after Pittwater Rd"
   },
   {
    "start_time": "07:36",
@@ -215,6 +243,13 @@
    "from": "Balgowlah Rd after Condamine St"
   },
   {
+   "start_time": "08:36",
+   "route": "230",
+   "headsign": "North Sydney",
+   "trip_id": "2421230",
+   "from": "Rangers Rd before Military Rd"
+  },
+  {
    "start_time": "08:42",
    "route": "161",
    "headsign": "Manly via North Head",
@@ -289,6 +324,11 @@
    0,
    null
   ],
+  "1950374": [
+   0,
+   0,
+   null
+  ],
   "2087635": [
    0,
    0,
@@ -339,6 +379,16 @@
    0,
    null
   ],
+  "2088944": [
+   0,
+   0,
+   null
+  ],
+  "2147001": [
+   0,
+   0,
+   null
+  ],
   "2317888": [
    0,
    0,
@@ -364,6 +414,11 @@
    0,
    null
   ],
+  "2374357": [
+   0,
+   0,
+   null
+  ],
   "2374461": [
    0,
    0,
@@ -384,15 +439,20 @@
    0,
    null
   ],
+  "2375517": [
+   0,
+   0,
+   null
+  ],
   "2375925": [
    0,
-   2,
+   5,
    1
   ],
   "2376084": [
    0,
    0,
-   1
+   null
   ],
   "2376104": [
    0,
@@ -429,12 +489,27 @@
    0,
    null
   ],
-  "2420803": [
+  "2415586": [
    0,
    0,
    null
   ],
+  "2420803": [
+   0,
+   2,
+   1
+  ],
   "2420888": [
+   0,
+   0,
+   null
+  ],
+  "2421001": [
+   0,
+   0,
+   null
+  ],
+  "2424305": [
    0,
    0,
    null
@@ -454,9 +529,14 @@
    0,
    null
   ],
+  "2626830": [
+   0,
+   0,
+   null
+  ],
   "2714032": [
    4,
-   4,
+   5,
    1
   ],
   "2714658": [
