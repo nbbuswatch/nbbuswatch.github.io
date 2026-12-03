@@ -409,12 +409,12 @@ def card_data(day=None):
             "ghosts": 0 if day else ghost_info()[0]}
 
 
-def draw_weekly_new(f, path):
+def draw_weekly_new(f, path, ref=""):
     t = f["total"]
     strip = lambda s: re.sub(r"^[^\w(]+", "", s) if s else ""
     W = {"when": f["when"], "total": t, "score": f["score"], "worst": f["worst"], "pct": one_in(t["cxl"], t["sched"]),
          "on": pct(t["on"], t["obs"]) if t["obs"] >= 300 else "", "bad_day": strip(f["bad_day"]), "change": strip(f["change"]),
-         "days": f.get("days"), "weekend": f.get("weekend")}
+         "days": f.get("days"), "weekend": f.get("weekend"), "ref": ref}
     card_styles.draw_weekly(W, path, dt.datetime.now(SYD).date())
     return W
 
@@ -717,10 +717,11 @@ HASHTAGS = {
 }
 
 
-def with_hashtags(text, kind, score):
+def with_hashtags(text, kind, score, ref=""):
     if kind != "weekly" and score >= 3:   # Bad or Extremely bad on the dial
         kind = "bad"
-    return f"{text}\n\n{HASHTAGS.get(kind, HASHTAGS['summary'])}"
+    ref_line = f"\n🧾 Ref {ref}" if ref else ""
+    return f"{text}{ref_line}\n\n{HASHTAGS.get(kind, HASHTAGS['summary'])}"
 
 
 def ig_caption(text):
@@ -883,10 +884,47 @@ def post_instagram_reel(W, caption, make=None, label="weekly"):
 
 
 COPIES = os.path.join(OUT_DIR, "copies")
-COPIES_KEEP_DAYS = 30
+COPIES_KEEP_DAYS = 30     # images and post text
+RECEIPTS_KEEP_DAYS = 400  # the receipt record (ref, figures, data snapshot) stays longer, for queries
+REF_LETTER = {"summary": "D", "story": "S", "weekly": "W"}
 
 
-def save_copy(kind, fb_text, fb_has_image, ig_caption_text, image_path):
+def _copies_log():
+    try:
+        return load_json(os.path.join(COPIES, "log.json"))
+    except (OSError, ValueError):
+        return []
+
+
+def new_ref(kind, now=None):
+    """Receipt number for a post: BW-<ddmmyy>-<D daily | S story | W weekly>, then -2, -3 if that type
+    already went out today. Stamped on the image and the end of the text, and saved with the figures."""
+    now = now or dt.datetime.now(SYD)
+    base = f"BW-{now.strftime('%d%m%y')}-{REF_LETTER.get(kind, 'X')}"
+    used = {e.get("ref") for e in _copies_log()}
+    ref, k = base, 1
+    while ref in used:
+        k += 1
+        ref = f"{base}-{k}"
+    return ref
+
+
+def data_snapshot(day):
+    """What the figures were worked out from, kept with the receipt: the day's r8_daily.csv row and
+    when the data was last collected. The 'update data' commit just after posted_at holds the full files."""
+    snap = {}
+    try:
+        snap["data_updated"] = load_json(os.path.join(DATA, "summary.json")).get("updated")
+    except (OSError, ValueError):
+        pass
+    try:
+        snap["daily_row"] = next((r for r in rows("history/r8_daily.csv") if r["date"] == day), None)
+    except OSError:
+        pass
+    return snap
+
+
+def save_copy(kind, fb_text, fb_has_image, ig_caption_text, image_path, ref="", figures=None, day=None):
     """Keep an exact copy of what just went up (text + image) in data/social/copies/, so it can be pasted into
     Facebook groups. log.json is newest first; entries and images older than COPIES_KEEP_DAYS are removed.
     Never stops a post: any problem is only printed."""
@@ -894,21 +932,27 @@ def save_copy(kind, fb_text, fb_has_image, ig_caption_text, image_path):
         import shutil
         now = dt.datetime.now(SYD)
         os.makedirs(COPIES, exist_ok=True)
-        cid = f"{now.strftime('%Y-%m-%d-%H%M')}-{kind}"
+        cid = ref or f"{now.strftime('%Y-%m-%d-%H%M')}-{kind}"
         image = f"{cid}.png"
         shutil.copyfile(image_path, os.path.join(COPIES, image))
         log_path = os.path.join(COPIES, "log.json")
-        try:
-            log = load_json(log_path)
-        except (OSError, ValueError):
-            log = []
-        entry = {"id": cid, "kind": kind, "posted_at": now.isoformat(timespec="minutes"),
+        log = _copies_log()
+        entry = {"id": cid, "ref": ref, "kind": kind, "posted_at": now.isoformat(timespec="minutes"),
                  "facebook_text": fb_text or "", "facebook_has_image": bool(fb_has_image),
                  "instagram_caption": ig_caption(ig_caption_text) if ig_caption_text else "",
-                 "instagram": IG_RESULT, "image": image}
+                 "instagram": IG_RESULT, "image": image,
+                 "figures": json.loads(json.dumps(figures or {}, default=str)),
+                 **data_snapshot(day or now.date().isoformat())}
         log = [entry] + [e for e in log if e.get("id") != cid]
-        cutoff = (now - dt.timedelta(days=COPIES_KEEP_DAYS)).isoformat()
-        keep = [e for e in log if e.get("posted_at", "") >= cutoff]
+        img_cut = (now - dt.timedelta(days=COPIES_KEEP_DAYS)).isoformat()
+        rec_cut = (now - dt.timedelta(days=RECEIPTS_KEEP_DAYS)).isoformat()
+        keep = []
+        for e in log:
+            if e.get("posted_at", "") < rec_cut:
+                continue
+            if e.get("posted_at", "") < img_cut and e.get("image"):   # older than 30 days: keep the receipt, drop image + text
+                e = {**e, "image": "", "facebook_text": "", "instagram_caption": ""}
+            keep.append(e)
         wanted = {e.get("image") for e in keep}
         for fn in os.listdir(COPIES):
             if fn.endswith(".png") and fn not in wanted:
@@ -925,8 +969,12 @@ def publish(kind="summary", dry=False):
     IG_RESULT, LAST_PHOTO = "", None
     os.makedirs(OUT_DIR, exist_ok=True)
     img = os.path.join(OUT_DIR, f"{kind}.png")
+    ref = new_ref(kind)
+    print("Receipt:", ref)
     if kind == "story":   # morning story: image only, no caption
-        card_styles.draw_story(story_figures(), img)
+        SD = story_figures()
+        SD["ref"] = ref
+        card_styles.draw_story(SD, img)
         print("Story image:", img)
         if dry:
             return True
@@ -934,7 +982,8 @@ def publish(kind="summary", dry=False):
             ok = post_story(img)
             if ok:
                 post_instagram("story")
-                save_copy("story", "", True, "", img)
+                save_copy("story", "", True, "", img, ref, SD,
+                          (dt.datetime.now(SYD).date() - dt.timedelta(days=1)).isoformat())
             return ok
         except Exception as exc:
             global LAST_ERROR
@@ -945,17 +994,18 @@ def publish(kind="summary", dry=False):
     with_card = False   # Facebook: text-only post unless it's a really bad day (text posts get far more reach)
     if kind == "weekly":   # Monday morning week in review
         f = weekly_figures()
-        W = draw_weekly_new(f, img)
+        W = draw_weekly_new(f, img, ref)
         ig_text = f["text"]
     else:
         f = figures()
         ig_text = f["text"]   # Instagram keeps the full figures as the caption under the card
         f["text"], with_card = daily_text()
         D = card_data()
+        D["ref"] = ref
         print("Image style:", card_styles.draw_daily(D, img, dt.datetime.now(SYD).date()))
         D["gap"] = reel_gap()
-    f["text"] = with_hashtags(f["text"], kind, f.get("score", 0))
-    ig_text = with_hashtags(ig_text, kind, f.get("score", 0))
+    f["text"] = with_hashtags(f["text"], kind, f.get("score", 0), ref)
+    ig_text = with_hashtags(ig_text, kind, f.get("score", 0), ref)
     print(f["text"], "\n--- with card" if with_card else "\n--- text only")
     if dry:
         return True
@@ -978,7 +1028,7 @@ def publish(kind="summary", dry=False):
                 post_instagram(kind, f["text"])   # daily post, or the Reel didn't work: plain photo instead
                 if note:
                     IG_RESULT = f"{IG_RESULT} (after {note})"
-            save_copy(kind, fb_text, with_card, ig_text, img)
+            save_copy(kind, fb_text, with_card, ig_text, img, ref, W if kind == "weekly" else D)
         return ok
     except Exception as exc:
         LAST_ERROR = f"{type(exc).__name__}: {str(exc)[:200]}"

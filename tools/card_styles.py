@@ -139,6 +139,25 @@ def footer(dr, y, col, strong=None):
     dr.text((70, y + 36), SITE, font=F(26, "Bold"), fill=strong or col)
 
 
+def stamp_ref(im, ref, col=NAVY, where="top"):
+    """Receipt stamp on every posted image: a small outlined 'REF BW-031226-D' tag.
+    top = top-right corner (above the ticket/story card); bottom = bottom-right, beside the site link."""
+    if not ref:
+        return im
+    dr = ImageDraw.Draw(im)
+    txt = "REF " + ref
+    f = F(24 if where == "top" else 20, "Bold")
+    w = dr.textlength(txt, font=f) + (36 if where == "top" else 28)
+    h = 40 if where == "top" else 32
+    x1 = im.width - (90 if im.width == im.height else 70)
+    y0 = 24 if where == "top" else im.height - h - 14
+    if where == "bottom":
+        x1 = im.width - 60
+    dr.rounded_rectangle((x1 - w, y0, x1, y0 + h), h // 2, outline=col, width=2)
+    dr.text((x1 - w / 2, y0 + h / 2), txt, font=f, fill=col, anchor="mm")
+    return im
+
+
 # ---------------------------------------------------------------- layouts
 # D = dict from post_social.card_data(): when, at, cxl, sched, cxl_pct, on_pct (None if too few), obs,
 # am/pm (pct str, cancelled), worst (route, n) or None, wk_cxl, wk_pct, wk_on, score, rating, rcol
@@ -639,7 +658,12 @@ def draw_daily(D, path, date=None, index=None):
     if index is None and DAILY is not None:
         index = DAILY
     name, fn, theme = POOL[index] if index is not None else pick()
-    fn(D, theme).convert("RGB").save(path, "PNG", optimize=True)
+    im = fn(D, theme)
+    if fn is L_ticket:
+        stamp_ref(im, D.get("ref"), theme["foot"], "top")
+    else:
+        stamp_ref(im, D.get("ref"), "#5b6b80", "bottom")
+    im.convert("RGB").save(path, "PNG", optimize=True)
     if index is None:
         _remember(name)
     return name
@@ -675,7 +699,14 @@ def _band(f):
 
 def draw_weekly(W, path, date):
     """Monday week in review: teal 'report card' with a 7-day bar chart. Deliberately unlike the daily ticket."""
-    weekly_image(W).convert("RGB").save(path, "PNG", optimize=True)
+    im = weekly_image(W)
+    if W.get("ref"):   # top-right, white on the teal header, above the dial card
+        dr = ImageDraw.Draw(im)
+        txt, f = "REF " + W["ref"], F(18, "Bold")
+        w = dr.textlength(txt, font=f) + 28
+        dr.rounded_rectangle((1020 - w, 6, 1020, 34), 14, outline="white", width=2)
+        dr.text((1020 - w / 2, 20), txt, font=f, fill="white", anchor="mm")
+    im.convert("RGB").save(path, "PNG", optimize=True)
 
 
 def weekly_image(W, a=1.0):
@@ -788,6 +819,8 @@ def weekly_reel(W, out_mp4, seconds=12, fps=24):
         bd.rounded_rectangle((150, 1560, 930, 1660), 50, fill=k["acc"])
         bd.text((540, 1610), "Live all day: " + SITE, font=fit(bd, "Live all day: " + SITE, "ExtraBold", 40, 720), fill="white", anchor="mm")
         bd.text((540, 1730), "Follow for daily bus updates", font=F(40, "Bold"), fill=NAVY, anchor="mm")
+        stamp_ref(base, W.get("ref"), "#ffffff", "top")
+        bd = ImageDraw.Draw(base)
         bd.text((540, 1800), "Northern Beaches bus network · Keolis Region 8 · Data: TfNSW", font=fit(bd, "Northern Beaches bus network · Keolis Region 8 · Data: TfNSW", "SemiBold", 28, 980), fill=k["muted"], anchor="mm")
         for i in range(anim + 1):
             a = i / anim
@@ -835,6 +868,8 @@ def daily_reel(D, out_mp4, seconds=10, fps=24):
     bd.text((540, 1745), "Live times: " + SITE, font=fit(bd, "Live times: " + SITE, "ExtraBold", 38, 740), fill="white", anchor="mm")
     bd.text((540, 1850), "Follow for daily Northern Beaches bus updates", font=F(32, "Bold"), fill=NAVY, anchor="mm")
     bd.text((540, 1895), FOOT, font=fit(bd, FOOT, "SemiBold", 22, 1000), fill=t["foot"], anchor="mm")
+    stamp_ref(base, D.get("ref"), t["foot"], "top")
+    bd = ImageDraw.Draw(base)
     if D.get("ghosts"):
         bd.text((540, 1671), "*No bus seen on tracking. Some may be faulty trackers.", font=F(24, "SemiBold"), fill=t["muted"], anchor="mm")
 
@@ -960,6 +995,7 @@ def draw_story(D, path):
     dr.rounded_rectangle((150, 1760, 930, 1850), 45, fill=t["acc"])
     dr.text((540, 1805), "Live all day: " + SITE, font=F(38, "ExtraBold"), fill="white", anchor="mm")
     dr.text((540, 1890), FOOT, font=fit(dr, FOOT, "SemiBold", 24, 1000), fill=t["foot"], anchor="mm")
+    stamp_ref(im, D.get("ref"), t["foot"], "top")
     im.convert("RGB").save(path, "PNG", optimize=True)
 
 
