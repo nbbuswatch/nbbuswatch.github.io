@@ -815,11 +815,17 @@ def daily_reel(D, out_mp4, seconds=10, fps=24):
         rows.append(("WORST ROUTE", f"{D['worst'][0]}  ({D['worst'][1]} cancelled)", NAVY))
     if D["pm"][1] or D["am"][1]:
         rows.append(("CANCELLED IN PEAK HOURS", f"Morning {D['am'][1]}  ·  Evening {D['pm'][1]}", NAVY))
+    if D.get("ghosts"):
+        rows.append(("GHOST BUSES", f"{D['ghosts']} due, but no bus showed up", NAVY))
     rows.append(("LAST 7 DAYS", f"{D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)", NAVY))
+    gframes = ghost_frames(104) if D.get("ghosts") else []
+    step = min(150, 720 // max(1, len(rows)))   # fit up to 6 facts on the card
 
     count_f = int(fps * 1.4)          # number ticks up
     row_f = int(fps * 0.45)           # each fact slides in
     total_anim = count_f + row_f * len(rows) + 2
+    if gframes:   # keep drawing frames so the ghost keeps bobbing through the hold
+        total_anim = max(total_anim, int(seconds * fps) - fps)
     with tempfile.TemporaryDirectory() as tmp:
         for i in range(total_anim):
             fr = base.copy()
@@ -842,11 +848,14 @@ def daily_reel(D, out_mp4, seconds=10, fps=24):
                 layer = Image.new("RGBA", (Wd, 140), (0, 0, 0, 0))
                 ld = ImageDraw.Draw(layer)
                 ld.text((x0 + 55, 10), lab, font=F(28, "Bold"), fill=t["muted"])
-                ld.text((x0 + 55, 50), val, font=fit(ld, val, "ExtraBold", 50, x1 - x0 - 110), fill=col)
+                gw = 120 if lab == "GHOST BUSES" and gframes else 0
+                ld.text((x0 + 55, 50), val, font=fit(ld, val, "ExtraBold", 50, x1 - x0 - 110 - gw), fill=col)
+                if gw:
+                    layer.alpha_composite(gframes[i % len(gframes)], (x1 - 55 - 104, 14))
                 if p < 1:
                     layer.putalpha(layer.getchannel("A").point(lambda v, e=e: int(v * e)))
                 fr.alpha_composite(layer, (int(-80 * (1 - e)), y))
-                y += 150
+                y += step
             fr.convert("RGB").save(os.path.join(tmp, f"f{i:03d}.png"))
         hold = max(1, seconds - total_anim / fps)
         cmd = [exe, "-y", "-loglevel", "error", "-framerate", str(fps), "-i", os.path.join(tmp, "f%03d.png"),
@@ -924,3 +933,53 @@ if __name__ == "__main__":
     for i, (name, _, _) in enumerate(POOL):
         draw_daily(D, os.path.join(out, f"{i + 1:02d}.png"), index=i)
         print(i + 1, name)
+
+
+def ghost_frames(size=128, n=16):
+    """Our own little sheet ghost, bobbing and swaying, as RGBA frames (for assets/ghost.gif and the daily Reel)."""
+    import math
+    frames = []
+    S = 4 * size   # draw big, then shrink for smooth edges
+    for i in range(n):
+        ph = 2 * math.pi * i / n
+        im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        bob = int(math.sin(ph) * S * 0.05)
+        cx, top, w = S // 2, int(S * 0.14) + bob, int(S * 0.56)
+        x0, x1, bot = cx - w // 2, cx + w // 2, int(S * 0.80) + bob
+        wave = []   # wavy hem: 3 scallops that ripple
+        steps = 48
+        for k in range(steps + 1):
+            x = x1 - (x1 - x0) * k / steps
+            y = bot + S * 0.045 * math.sin(3 * 2 * math.pi * k / steps + ph * 2)
+            wave.append((x, y))
+        body = [(x0, top + w // 2)] + [(cx + (w // 2) * math.cos(math.pi + math.pi * k / 24),
+                                         top + w // 2 + (w // 2) * math.sin(math.pi + math.pi * k / 24)) for k in range(25)]
+        poly = body + [(x1, top + w // 2)] + wave + [(x0, top + w // 2)]
+        lw = max(6, S // 40)
+        d.polygon(poly, fill="#ffffff")
+        d.line(poly + [poly[0]], fill="#44515e", width=lw, joint="curve")
+        ex = int(S * 0.09) + int(math.sin(ph) * S * 0.012)   # eyes glance side to side a little
+        for sx in (-1, 1):
+            ecx, ecy = cx + sx * ex, top + int(w * 0.42)
+            d.ellipse((ecx - S * 0.035, ecy - S * 0.055, ecx + S * 0.035, ecy + S * 0.055), fill="#1f2933")
+        mcx, mcy = cx, top + int(w * 0.68)
+        d.ellipse((mcx - S * 0.03, mcy - S * 0.035, mcx + S * 0.03, mcy + S * 0.035), fill="#1f2933")
+        frames.append(im.resize((size, size), Image.LANCZOS))
+    return frames
+
+
+def save_ghost_gif(path, size=64):
+    """Write the animated ghost as a looping transparent GIF."""
+    out = []
+    for fr in ghost_frames(size):
+        a = fr.getchannel("A").point(lambda v: 255 if v > 110 else 0)
+        rgb = Image.new("RGB", fr.size, (255, 0, 255))
+        rgb.paste(fr.convert("RGB"), mask=a)
+        p = rgb.quantize(colors=32, method=Image.MEDIANCUT, dither=Image.NONE)
+        pal = p.getpalette()[:96]
+        key = min(range(32), key=lambda k: abs(pal[3 * k] - 255) + pal[3 * k + 1] + abs(pal[3 * k + 2] - 255))
+        p.info["transparency"] = key
+        out.append(p)
+    out[0].save(path, save_all=True, append_images=out[1:], duration=90, loop=0, disposal=2, transparency=out[0].info["transparency"])
+    return path

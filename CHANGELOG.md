@@ -7,8 +7,12 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
-## v2026.12.04: Changelog and versioning
+## v2026.12.04: Changelog, ghost buses
 
+- **New figure: ghost buses** (from 4 Dec 2026, part of that day only; past days not recalculated). A trip 5+ minutes past departure that isn't cancelled, but no bus has reported its position on it. Only judged while the bus-position feed is working. Some will be real buses with a broken tracker.
+- Live times (Home, My bus, Near me) show these trips as "No bus seen" with an animated ghost, for up to 30 minutes after they were due.
+- The 5:30pm daily post (Facebook text and Instagram caption) gets a 👻 ghost buses line, and the daily Reel a ghost buses row with the ghost.
+- Ghost buses are not yet taken out of the on-time figure. Daily ghost counts are saved in data/history/ghosts_daily.csv.
 - Every 30 minutes, a read-only check looks at what's on the Facebook Page today and flags anything posted twice (e.g. the morning story arriving both from the code and from Instagram's share-to-Facebook setting). The result is saved in posted.json for the daily check-up.
 - Instagram Reels (the 5:30pm daily and the Monday weekly) are now silent: no music or backing track.
 - Started this changelog, filled in back to day one from the project history.

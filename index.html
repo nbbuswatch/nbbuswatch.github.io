@@ -154,6 +154,8 @@ body.is-home .status-row,body.is-home .allroutes,body.is-home #history-note{disp
 .hmrow .hmn{font-size:13px;color:var(--text-secondary);margin-top:3px}
 .hmrow .mins{font-size:14px;font-weight:700;color:var(--text-secondary);white-space:nowrap}
 .pb{display:inline-block;font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px}
+.pb.ghost{color:#4b3f72;background:#efeafb}.badge.ghost{color:#6a5acd;border-color:#6a5acd;border-style:dashed}
+img.gh{width:22px;height:22px;vertical-align:-6px;margin:-4px 4px -4px -2px}
 .pb.ok{color:#1d6b32;background:#e6f4ea}.pb.bad{color:#a3201b;background:#fde8e7}.pb.late{color:#8a4a00;background:#fff1dc}.pb.sch{color:var(--text-secondary);background:var(--grid)}
 .hmhero{border-radius:14px;padding:14px;margin:4px 0 6px;background:#e6f4ea;color:#1d4d2a}
 .hmhero.late{background:#fff1dc;color:#5c3a00}.hmhero.sch{background:var(--grid);color:var(--text-primary)}
@@ -469,6 +471,7 @@ body:not([data-tab=home]) #installBar{display:none!important}
         <li><b>Longest waits.</b> The gap between the scheduled start of the bus before and the bus after a cancelled trip on the same route and direction.</li>
         <li><b>Privacy.</b> This site has no logins and no tracking cookies. Visits are counted with GoatCounter, which stores no personal data and doesn't follow you to other sites. In the School bus tab, a home address you type is looked up with OpenStreetMap's free address search and never stored. "Save as my bus" is stored only on your own phone. If Telegram alerts are switched on, they store only your chat number and chosen buses, encrypted, so the bot can message you; send /stop to delete them.</li>
         <li><b>Comparisons.</b> Every Sydney contract region is measured with exactly the same method. Operators may differ in how promptly they mark trips as cancelled in the live feed, so treat region comparisons alongside the official Transport for NSW figures.</li>
+        <li><b>Ghost buses (new 4 Dec 2026).</b> A trip that's 5+ minutes past its departure time, isn't cancelled, but no bus has reported its position on it. Live times show these as "No bus seen" with a little ghost. Some will be real buses with a broken tracker, so treat it as "probably didn't run", not proof. Only checked while the bus-position feed is working, and only from 4 Dec 2026 (part of that day). For now these trips are still counted in the on-time figure, because the live feed gives them a timetable-based reading.</li>
         <li><b>Changes to the method.</b> How the figures are counted was fine-tuned in the first days of tracking (26–30 Nov 2026), so figures from those days may not match the current method exactly. Every change is dated in the <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md">changelog</a>.</li>
         <li><b>Limits.</b> If the live feed is down, nothing is recorded for that time. Tracking began on <span id="mStart"></span>. Marked days (strikes, storms) are shown on the charts so they can be read in context.</li>
       </ul>
@@ -507,6 +510,9 @@ const oneIn = (c, s) => !s ? "–" : !c ? "none" : `1 in ${nf(Math.max(1, Math.r
 const nf = n => (n ?? 0).toLocaleString("en-AU");
 const dfmt = (d, o) => new Date(d + "T12:00:00").toLocaleDateString("en-AU", o || {weekday: "short", day: "numeric", month: "short"});
 
+const GHOST_TIP = "It isn't cancelled, but no bus has reported its position on this trip. It may not be running, or its tracker may be off.";
+const ghostTag = (txt = "No bus seen") => `<img class="gh" src="assets/ghost.gif" alt="Ghost bus">${txt}`;
+const ghostSet = () => new Set((L && L.ghosts) || []);
 async function j(path) { const r = await fetch(path + "?t=" + Date.now()); if (!r.ok) throw new Error(path); return r.json(); }
 async function load() {
   try { [L, S] = await Promise.all([j("data/live.json"), j("data/summary.json")]); }
@@ -1077,27 +1083,28 @@ function homeView() {
   $("hmAlert").textContent = `See all of today's ${hmS.route} buses →`;
 
   if (!runs) { $("hmBody").innerHTML = `<p class="empty">No ${esc(hmS.route)} buses run today. It may only run on weekdays or in peak hours. Pick another route above.</p>`; return; }
-  const cset = new Set((L.trips || []).map(t => t.trip_id)), act = L.active || {}, now = nowMin();
+  const cset = new Set((L.trips || []).map(t => t.trip_id)), gset = ghostSet(), act = L.active || {}, now = nowMin();
   const list = trips.filter(t => t[2] === hmS.dir).sort((a, b) => hm(a[1]) - hm(b[1]));
   const info = t => {
     const m = hm(t[1]), a = act[t[0]], from = t[3] ? t[3].split(",")[0].trim() : "";
     if (cset.has(t[0])) { const nx = list.find(u => hm(u[1]) > m && !cset.has(u[0])); return {t, m, k: "bad", txt: "Cancelled", exp: null, note: nx ? `Next bus ${fmtT(nx[1])} – ${hm(nx[1]) - m} min gap` : "No later bus today"}; }
+    if (gset.has(t[0])) return {t, m, k: "ghost", txt: ghostTag(), exp: m, note: `Due ${now - m} min ago. ${GHOST_TIP}`};
     if (a && a[0] != null) { const d = a[0], exp = m + Math.max(d, 0); return d > 5 ? {t, m, k: "late", txt: `${d} min late`, exp, note: `Expected ${hhmm(exp)}`} : d < -1 ? {t, m, k: "late", txt: `${-d} min early`, exp: m + d, note: `Running early – expected ${hhmm(m + d)}`} : {t, m, k: "ok", txt: "On time", exp: m, note: from ? `Leaves ${from}` : ""}; }
     return {t, m, k: "sch", txt: "Scheduled", exp: m, note: from ? `Leaves ${from}` : ""};
   };
-  const up = list.map(info).filter(x => (x.exp == null ? x.m : x.exp) >= now - 1).slice(0, 4);
+  const up = list.map(info).filter(x => x.k === "ghost" ? now - x.m <= 30 : (x.exp == null ? x.m : x.exp) >= now - 1).slice(0, 4);
   if (!up.length) { $("hmBody").innerHTML = `<p class="empty">No more ${esc(hmS.route)} buses to ${esc(hmS.dir)} today.</p>`; return; }
   const minsTo = x => { const d = x.exp - now; return d <= 0 ? "Due" : d < 60 ? `${d} min` : ""; };
   let html = "", rows = up.slice(0, 3);
   if (isSaved && !hmS.picking) {
-    const h = up.find(x => x.k !== "bad");
+    const h = up.find(x => x.k !== "bad" && x.k !== "ghost");
     if (h) {
       html += `<div class="hmhero ${h.k}"><div class="lb">Next bus</div><div><span class="big">${minsTo(h) || fmtT(h.t[1])}</span><span class="st">${h.txt}</span></div>
         <div class="sm">${h.k === "late" ? `Due ${fmtT(h.t[1])}, now expected ${hhmm(h.exp)}` : `Leaves ${fmtT(h.t[1])}${h.t[3] ? " from " + esc(h.t[3].split(",")[0].trim()) : ""}`}</div></div>`;
       rows = up.filter(x => x !== h).slice(0, 2);
     }
   }
-  html += rows.map(x => `<div class="hmrow"><div class="tm ${x.k === "bad" ? "x" : ""}">${fmtT(x.t[1])}</div><div class="mid"><span class="pb ${x.k}">${x.txt}</span>${x.note ? `<div class="hmn">${esc(x.note)}</div>` : ""}</div><div class="mins">${x.k === "bad" ? "" : minsTo(x)}</div></div>`).join("");
+  html += rows.map(x => `<div class="hmrow"><div class="tm ${x.k === "bad" ? "x" : ""}">${fmtT(x.t[1])}</div><div class="mid"><span class="pb ${x.k}">${x.txt}</span>${x.note ? `<div class="hmn">${esc(x.note)}</div>` : ""}</div><div class="mins">${x.k === "bad" || x.k === "ghost" ? "" : minsTo(x)}</div></div>`).join("");
   $("hmBody").innerHTML = html;
 }
 function myBus() {
@@ -1127,7 +1134,7 @@ function myBus() {
   $("mbTime").onchange = e => { mb.time = e.target.value; myBus(); };
   $("mbSave").onclick = () => { try { localStorage.setItem("nbbus.mybus", JSON.stringify({...mb, time: mb.time || $("mbTime").value})); $("mbSave").textContent = "Saved ✓"; setTimeout(() => $("mbSave").textContent = "Save as my bus", 1500); } catch (e) { $("mbSave").textContent = "Couldn't save on this device"; } };
 
-  const cset = new Set([...cx.map(t => t.trip_id), ...((CD && CD.today && CD.today.trips) || []).map(t => "c:" + t.trip_id)]), act = L.active || {}, now = nowMin();
+  const cset = new Set([...cx.map(t => t.trip_id), ...((CD && CD.today && CD.today.trips) || []).map(t => "c:" + t.trip_id)]), gset = ghostSet(), act = L.active || {}, now = nowMin();
   let centre = mb.time ? hm(mb.time) : now; if (mb.time && centre < 240) centre += 1440;
   const list = trips.filter(t => !mb.dir || t[2] === mb.dir);
   const win = list.filter(t => { const m = hm(t[1]); return m >= centre - 30 && m <= centre + 90; });
@@ -1140,6 +1147,9 @@ function myBus() {
       badges = `<span class="badge bad">Cancelled</span>`;
       const nxt = list.find(u => hm(u[1]) > m && u[2] === t[2] && !cset.has(u[0]));
       extra = nxt ? `Next bus: ${fmtT(nxt[1])} (${hm(nxt[1]) - m} min later)` : "No later bus today in this direction";
+    } else if (gset.has(t[0])) {
+      badges = `<span class="badge ghost" title="${GHOST_TIP}">${ghostTag()}</span>`;
+      extra = `Due ${now - m} min ago. ${GHOST_TIP}`;
     } else if (a && a[0] != null) {
       const d = a[0], verb = m > now ? "Expected to leave" : "Left";
       badges = d > 5 ? `<span class="badge warn">${verb} ${d} min late</span>` : d < -1 ? `<span class="badge warn">${verb} ${-d} min early</span>` : `<span class="badge ok">${m > now ? "On time" : "Left on time"}</span>`;
@@ -1295,16 +1305,17 @@ async function nearRender() {
   // today's trips by pattern
   const byPat = {}, now = nowMin();
   Object.entries(TT.routes).forEach(([route, trips]) => trips.forEach(t => { const p = D.trips[t[0]]; if (p != null) (byPat[p] = byPat[p] || []).push([t, route]); }));
-  const cset = new Set((L.trips || []).map(t => t.trip_id)), act = L.active || {};
+  const cset = new Set((L.trips || []).map(t => t.trip_id)), gset = ghostSet(), act = L.active || {};
   $("nrMsg").textContent = NR.label === "you" ? `Showing the ${near.length} stops closest to you.` : `Showing stops near ${NR.label}.`;
   $("nrList").innerHTML = near.map(([i, d]) => {
     const [name] = D.stops[i], deps = [];
     NR.idx[i].forEach(([p, off]) => (byPat[p] || []).forEach(([t, route]) => {
       const start = hm(t[1]); if (start == null) return;
       const a = act[t[0]], delay = a && a[1] != null ? a[1] : a && a[0] != null ? a[0] : 0, at = start + off;
-      if (at + delay < now - 1 || at > now + 60) return;
+      const gh = gset.has(t[0]);
+      if ((gh ? at < now - 30 : at + delay < now - 1) || at > now + 60) return;
       const cx = cset.has(t[0]), live = a && (a[1] != null ? a[1] : a[0]);
-      deps.push({t, route, at, a, cx, exp: !cx && live != null && Math.abs(live) > 1 ? at + live : at});
+      deps.push({t, route, at, a, cx, gh, exp: !cx && !gh && live != null && Math.abs(live) > 1 ? at + live : at});
     }));
     deps.sort((x, y) => x.exp - y.exp);
     const seen = new Set(), list = deps.filter(x => { const k = x.t[0]; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 8);
@@ -1313,12 +1324,13 @@ async function nearRender() {
       const a = x.a, live = a && (a[1] != null ? a[1] : a[0]);
       let badge;
       if (x.cx) badge = `<span class="badge bad">Cancelled</span>`;
+      else if (x.gh) badge = `<span class="badge ghost" title="${GHOST_TIP}">${ghostTag()}</span>`;
       else if (live != null) badge = live > 5 ? `<span class="badge warn">${live} min late</span>` : live < -1 ? `<span class="badge warn">${-live} min early</span>` : `<span class="badge ok">On time</span>`;
       else badge = `<span class="badge">Scheduled</span>`;
       if (a && a[2] != null && a[2] >= 3) badge += `<span class="badge warn">${OCC[a[2]] || ""}</span>`;
       const exp = x.exp, mins = exp - now;
       const when = mins <= 0 ? "Due" : mins < 60 ? `${mins} min` : fmtM(exp);
-      return `<div class="trip"><div class="t">${x.cx ? `<s>${fmtM(x.at)}</s>` : when}</div><div><span class="rt">${esc(x.route)}</span>${fleetTag(x.t[0])}${badge}<div class="meta">To ${esc(x.t[2])} · scheduled ${fmtM(x.at)}</div></div></div>`;
+      return `<div class="trip"><div class="t">${x.cx ? `<s>${fmtM(x.at)}</s>` : x.gh ? fmtM(x.at) : when}</div><div><span class="rt">${esc(x.route)}</span>${fleetTag(x.t[0])}${badge}<div class="meta">To ${esc(x.t[2])} · scheduled ${fmtM(x.at)}</div></div></div>`;
     }).join("") : `<p class="empty">No buses from this stop in the next hour.</p>`;
     return `<div class="nstop"><h3>${esc(name)}</h3><div class="d">${d < 1000 ? Math.round(d / 10) * 10 + " m" : (d / 1000).toFixed(1) + " km"} · about ${walk} min walk${NR.label === "you" ? "" : " from " + esc(NR.label)}</div>${rows}</div>`;
   }).join("");

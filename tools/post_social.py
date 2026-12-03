@@ -220,6 +220,24 @@ def grabbed_at(now):
     return now.strftime("%-I:%M %p").lower()
 
 
+def ghost_info():
+    """Today's ghost buses from live.json: trips due 5+ min ago, not cancelled, no bus seen on tracking.
+    Returns (count, line for posts) or (0, "")."""
+    try:
+        L = load_json(os.path.join(DATA, "live.json"))
+    except (OSError, ValueError):
+        return 0, ""
+    n = L.get("ghost_count") or 0
+    if L.get("date") != dt.datetime.now(SYD).date().isoformat() or not n:
+        return 0, ""
+    since = L.get("ghost_since") or ""
+    note = f" (counted from {fmt_time(since)})" if since and since > "05:30" else ""
+    worst = (L.get("ghost_routes") or [[None, 0]])[0]
+    tail = f" Most on the {worst[0]} ({worst[1]})." if worst[0] and worst[1] >= 3 else ""
+    return n, (f"👻 Ghost buses: {n} trip{'' if n == 1 else 's'} weren't cancelled, but no bus ever showed up "
+               f"on tracking{note}.{tail}")
+
+
 def figures():
     now = dt.datetime.now(SYD)
     today = now.date()
@@ -241,8 +259,9 @@ def figures():
     text = "\n".join(
         [f"🚍 Northern Beaches buses – {when}, as at {at} 🌊", ""]
         + ([mood, ""] if mood else [])
-        + [f"🚌 Today: {d['cxl']} cancelled (about {one_in(d['cxl'], d['sched'])} trips){ontime(d, 100)}",
-           f"📅 Last 7 days: {w['cxl']:,} cancelled (about {one_in(w['cxl'], w['sched'])} trips){ontime(w, 300)}"]
+        + [f"🚌 Today: {d['cxl']} cancelled (about {one_in(d['cxl'], d['sched'])} trips){ontime(d, 100)}"]
+        + ([ghost_info()[1]] if ghost_info()[0] else [])
+        + [f"📅 Last 7 days: {w['cxl']:,} cancelled (about {one_in(w['cxl'], w['sched'])} trips){ontime(w, 300)}"]
         + ([f"🗓️ Last 30 days: {m['cxl']:,} cancelled (about {one_in(m['cxl'], m['sched'])} trips){ontime(m, 300)}"] if show_month else [])
         + ([f"🚩 Worst route this week: {w['worst'][0]} ({w['worst'][1]})"] if w["worst"] else [])
         + ["",
@@ -368,7 +387,8 @@ def card_data(day=None):
             "worst": d["worst"], "wk_cxl": w["cxl"], "wk_pct": one_in(w["cxl"], w["sched"]),
             "wk_f": w["cxl"] / w["sched"] if w["sched"] else 0,
             "wk_on": pct(w["on"], w["obs"]) if w["obs"] >= 300 else "", "wk_on_f": w["on"] / w["obs"] if w["obs"] >= 300 else 0,
-            "score": score, "rating": name, "rcol": col, "vs": like_for_like(today, daily, routes)}
+            "score": score, "rating": name, "rcol": col, "vs": like_for_like(today, daily, routes),
+            "ghosts": 0 if day else ghost_info()[0]}
 
 
 def draw_weekly_new(f, path):
@@ -562,7 +582,8 @@ def daily_text():
     today_line = f"{d['cxl']:,} cancelled so far (about {one_in(d['cxl'], d['sched'])} trips)"
     tail = ["", f"👉 Live times and every route: {SITE}", FOLLOW]
     if lvl == 0:   # quiet day: keep it short so bad days stand out
-        text = "\n".join([f"✅ A quiet one on the Beaches buses today ({when}, as at {at}): {today_line}."] + tail)
+        gl = ghost_info()[1]
+        text = "\n".join([f"✅ A quiet one on the Beaches buses today ({when}, as at {at}): {today_line}."] + (["", gl] if gl else []) + tail)
         return text, False
     try:
         gaps = [g for g in (load_json(os.path.join(DATA, "live.json")).get("gaps") or []) if g.get("gap_min")]
@@ -577,6 +598,8 @@ def daily_text():
                     f"({fmt_time(g['from'])} to {fmt_time(g['to'])}){usual}.")
     if rt and rt[0][1] >= 3:
         lead.append(f"🚩 Worst route: {rt[0][0]}, with {rt[0][1]} trips cancelled.")
+    if ghost_info()[0]:
+        lead.append(ghost_info()[1])
     since = worst_since(daily, today) if lvl >= 2 else ""
     head = f"🚍 Northern Beaches buses, {when} (as at {at}): {today_line}"
     if since == "start":
