@@ -9,7 +9,7 @@ after that date may not be directly comparable. Those are also noted on the site
 
 ## v2026.12.04: Changelog, ghost buses
 
-- **My buses on Home:** save the regular buses you catch (route, direction and time) on your phone. Home shows today's status of each one (on time, late, cancelled with the next bus, suspected ghost, or not running today), with a warning at the top when one has a problem. A single bus saved earlier carries over.
+- **My buses on Home:** save the regular buses you catch (route, direction and time) on your phone. Home shows today's status of each one (on time, late, cancelled with the next bus, suspected ghost, or not running today), with a warning at the top when one has a problem. A single bus saved earlier carries over. Each saved bus has its own days (weekdays, weekends, every day, or picked days). Home shows only today's buses, grouped into morning and afternoon, with the rest under "more on other days".
 - **Simpler My bus tab:** shows the last bus and the next 6, with "Show more buses". Each bus is one line, and you tap it for details (stops, history, crowding, alert). The "Today so far" strip and the app card are gone, and "Most reliable buses" folds away. The intro under the logo is hidden on Home.
 - **New figure: ghost buses** (from 4 Dec 2026, part of that day only; past days not recalculated). A trip 5+ minutes past departure that isn't cancelled, but no bus has reported its position on it. Only judged while the bus-position feed is working. Some will be real buses with a broken tracker.
 - Live times (Home, My bus, Near me) show these trips as "No bus seen" with an animated ghost, for up to 30 minutes after they were due.

@@ -164,6 +164,9 @@ img.gh{width:22px;height:22px;vertical-align:-6px;margin:-4px 4px -4px -2px}
 .mbx .to{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hmn.us{color:var(--warn)}
 .mbx .rm{font:inherit;font-size:16px;width:40px;height:40px;border-radius:99px;border:1px solid var(--border);background:var(--surface-1);color:var(--critical);cursor:pointer}
+.hmdays{display:flex;gap:4px;margin:0 0 4px}.hmdays button{font:inherit;flex:1;font-size:13px;font-weight:700;min-height:40px;border-radius:10px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);cursor:pointer;padding:0}
+.hmdays button[aria-pressed=true]{background:#1a5fb4;border-color:#1a5fb4;color:#fff}
+.hmpart{margin:12px 0 0}.hmlater{margin-top:10px}.hmlater>summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--text-secondary);padding:6px 0}
 .hmadd{width:100%;margin-top:12px;min-height:46px;font-weight:700}
 .hmtime{display:block;margin:12px 0 0}.hmtime select{font:inherit;width:100%;min-height:44px;border-radius:12px;padding:0 10px;margin-top:6px}
 body.is-home .lede-top{display:none}
@@ -1069,6 +1072,17 @@ function setMyBuses(l) {
   catch (e) { return false; }
 }
 function hmSaved() { return myBuses()[0] || null; }
+const DAYN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+function sydDow() {   // today's service day, Mon=0 … Sun=6 (before 4am counts as the day before)
+  const d = new Date(new Date().toLocaleString("en-US", {timeZone: "Australia/Sydney"}));
+  if (d.getHours() < 4) d.setDate(d.getDate() - 1);
+  return (d.getDay() + 6) % 7;
+}
+const busDays = s => Array.isArray(s.days) && s.days.length ? s.days : [0, 1, 2, 3, 4, 5, 6];
+function daysLabel(days) {
+  const k = [...days].sort().join("");
+  return k === "0123456" ? "Every day" : k === "01234" ? "Weekdays" : k === "56" ? "Weekends" : [...days].sort().map(d => DAYN[d]).join(", ");
+}
 const tmin = t => { let m = hm(t); if (m != null && m < 240) m += 1440; return m; };
 // Today's status of one trip t = [trip id, "HH:MM", direction, from], within its direction's list
 function tripState(t, dirTrips, now, cset, gset, act) {
@@ -1105,9 +1119,12 @@ function homeView() {
   if (list.length && !(hmS && hmS.picking)) return homeList(list);
   homePick(list);
 }
-function homeList(list) {
+function homeList(all) {
+  const dow = sydDow(), withIdx = all.map((s, i) => ({s, i}));
+  const todays = withIdx.filter(x => busDays(x.s).includes(dow)), later = withIdx.filter(x => !busDays(x.s).includes(dow));
+  const list = all;
   const cset = new Set((L.trips || []).map(t => t.trip_id)), gset = ghostSet(), act = L.active || {}, now = nowMin();
-  const items = list.map((s, i) => {
+  const items = todays.map(({s, i}) => {
     const dirTrips = (TT.routes[s.route] || []).filter(t => t[2] === s.dir).sort((a, b) => tmin(a[1]) - tmin(b[1]));
     let x;
     if (!dirTrips.length) x = {k: "none", txt: "Doesn't run today", m: tmin(s.time) || 9999, note: ""};
@@ -1127,18 +1144,23 @@ function homeList(list) {
   });
   const warn = items.filter(x => !x.done && (x.k === "bad" || x.k === "ghost" || x.k === "late"));
   items.sort((a, b) => (a.done - b.done) || (a.m - b.m));
+  const part = x => x.any ? "" : x.m < 720 ? "MORNING" : "AFTERNOON & EVENING";
+  const split = new Set(items.map(part).filter(Boolean)).size > 1;
   const when = x => x.t ? fmtT(x.t[1]) : x.s.time ? fmtT(x.s.time) : "–";
   const minsTo = x => { if (x.done || x.k === "bad" || x.k === "ghost" || x.k === "none" || x.exp == null) return ""; const d = x.exp - now; return d < -1 ? "" : d <= 0 ? "Due" : d < 90 ? `${d} min` : ""; };
   $("hmHead").innerHTML = `<div class="hmtop"><span class="hmlab">MY BUSES</span><button type="button" class="linkbtn" id="hmEditBtn">${hmEdit ? "Done" : "Edit"}</button></div>` +
     warn.map(x => `<div class="hmwarn ${x.k}">${x.k === "ghost" ? `<img class="gh" src="assets/ghost.gif" alt="">` : "⚠️"} <b>Your ${when(x)} ${esc(x.s.route)} ${x.k === "bad" ? "is cancelled" : x.k === "ghost" ? "may not have turned up" : `is running ${x.exp - x.m} min late`}.</b> ${esc(x.note || "")}</div>`).join("");
   $("hmEditBtn").onclick = () => { hmEdit = !hmEdit; homeView(); };
   $("hmPick").innerHTML = "";
-  $("hmBody").innerHTML = items.map(x => `<div class="hmrow mbx ${x.done ? "done" : ""}" data-i="${x.i}" role="button" tabindex="0">
+  let lastPart = null;
+  const head = x => { if (!split || x.done) return ""; const p = part(x) || "ANY TIME"; if (p === lastPart) return ""; lastPart = p; return `<div class="hmlab hmpart">${p}</div>`; };
+  $("hmBody").innerHTML = (items.length ? "" : `<p class="empty">None of your buses run on ${["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"][dow]}.</p>`) + items.map(x => head(x) + `<div class="hmrow mbx ${x.done ? "done" : ""}" data-i="${x.i}" role="button" tabindex="0">
       <div class="tm ${x.k === "bad" ? "x" : ""}">${x.any ? "Next" : when(x)}</div>
       <div class="mid"><div class="mbl"><span class="rtb">${esc(x.s.route)}</span><span class="to">To ${esc(x.s.dir)}</span></div>
-        <span class="pb ${x.k === "none" ? "sch" : x.k}">${x.txt}</span>${x.any && x.t ? ` <span class="hmn" style="display:inline">${fmtT(x.t[1])}</span>` : ""}
+        ${hmEdit ? `<span class="hmn" style="display:inline">${esc(daysLabel(busDays(x.s)))} · </span>` : ""}<span class="pb ${x.k === "none" ? "sch" : x.k}">${x.txt}</span>${x.any && x.t ? ` <span class="hmn" style="display:inline">${fmtT(x.t[1])}</span>` : ""}
         ${x.note && !x.done ? `<div class="hmn">${esc(x.note)}</div>` : ""}${x.usual && !x.done ? `<div class="hmn us">${esc(x.usual)}</div>` : ""}</div>
       ${hmEdit ? `<button type="button" class="rm" data-rm="${x.i}" aria-label="Remove">✕</button>` : `<div class="mins">${minsTo(x)}</div>`}</div>`).join("") +
+    (later.length ? `<details class="hmlater" ${hmEdit ? "open" : ""}><summary>${later.length} more on other days</summary>${later.map(({s, i}) => `<div class="hmrow"><div class="tm">${s.time ? fmtT(s.time) : "Any"}</div><div class="mid"><div class="mbl"><span class="rtb">${esc(s.route)}</span><span class="to">To ${esc(s.dir)}</span></div><div class="hmn">${esc(daysLabel(busDays(s)))}</div></div>${hmEdit ? `<button type="button" class="rm" data-rm="${i}" aria-label="Remove">✕</button>` : ""}</div>`).join("")}</details>` : "") +
     `<button class="btn hmadd" id="hmAdd" type="button">＋ Add a regular bus</button>` +
     (BOT ? `<p class="sub" style="margin:10px 0 0">🔔 Want a message when one is cancelled? <a href="https://t.me/${BOT}" target="_blank" rel="noopener">Free Telegram alerts</a></p>` : "");
   $("hmSave").hidden = true; $("hmAlert").hidden = true;
@@ -1153,6 +1175,7 @@ function homeList(list) {
 function homePick(list) {
   const all = Object.keys(TT.routes).sort((a, b) => a.localeCompare(b, "en", {numeric: true}));
   if (!hmS || !hmS.route) hmS = {route: all.includes("B1") ? "B1" : all[0], dir: "", time: "", picking: !!list.length};
+  if (!hmS.days) hmS.days = sydDow() >= 5 ? [5, 6] : [0, 1, 2, 3, 4];
   const trips = TT.routes[hmS.route] || [], runs = trips.length > 0;
   const cnt = {}; trips.forEach(t => cnt[t[2]] = (cnt[t[2]] || 0) + 1);
   const dirs = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b));
@@ -1168,20 +1191,28 @@ function homePick(list) {
     : `<div class="hmdirs"><select id="hmDirSel" aria-label="Direction">${dirs.map(d => `<option value="${esc(d)}" ${d === hmS.dir ? "selected" : ""}>To ${esc(d)}</option>`).join("")}</select></div>`;
   const times = trips.filter(t => t[2] === hmS.dir).sort((a, b) => tmin(a[1]) - tmin(b[1]));
   const timeUI = !runs ? "" : `<label class="hmtime"><span class="hmlab">WHICH BUS DO YOU CATCH?</span><select id="hmTimeSel">
-      <option value="">Any – just show me the next bus</option>${times.map(t => `<option value="${t[1]}" ${t[1] === hmS.time ? "selected" : ""}>${fmtT(t[1])}${t[3] ? " from " + esc(t[3].split(",")[0].trim()) : ""}</option>`).join("")}</select></label>`;
+      <option value="">Any – just show me the next bus</option>${times.map(t => `<option value="${t[1]}" ${t[1] === hmS.time ? "selected" : ""}>${fmtT(t[1])}${t[3] ? " from " + esc(t[3].split(",")[0].trim()) : ""}</option>`).join("")}</select></label>
+    <p class="sub" style="margin:6px 0 0">Times are today's timetable. On other days we match the bus leaving within 10 minutes of it.</p>`;
+  const dk = [...hmS.days].sort().join("");
+  const dayUI = !runs ? "" : `<div class="hmlab" style="margin:12px 0 6px">WHICH DAYS?</div>
+    <div class="hmdirs">${[["Weekdays", "01234"], ["Weekends", "56"], ["Every day", "0123456"]].map(([l, k]) => `<button type="button" data-dp="${k}" aria-pressed="${dk === k}">${l}</button>`).join("")}</div>
+    <div class="hmdays">${DAYN.map((n, d) => `<button type="button" data-day="${d}" aria-pressed="${hmS.days.includes(d)}">${n}</button>`).join("")}</div>`;
   $("hmPick").innerHTML = `<div class="hmlab" style="margin-bottom:6px">ROUTE</div>
     <div class="hmchips">${chips.map(r => `<button type="button" data-r="${esc(r)}" aria-pressed="${r === hmS.route}">${esc(r)}</button>`).join("")}
-    <select id="hmMore" aria-label="More routes"><option value="">More…</option>${all.map(r => `<option>${esc(r)}</option>`).join("")}</select></div>${dirUI}${timeUI}`;
+    <select id="hmMore" aria-label="More routes"><option value="">More…</option>${all.map(r => `<option>${esc(r)}</option>`).join("")}</select></div>${dirUI}${timeUI}${dayUI}`;
   $("hmPick").querySelectorAll("[data-r]").forEach(b => b.onclick = () => { hmS.route = b.dataset.r; hmS.dir = ""; hmS.time = ""; homeView(); });
   $("hmPick").querySelectorAll("[data-d]").forEach(b => b.onclick = () => { hmS.dir = b.dataset.d; hmS.time = ""; homeView(); });
   $("hmMore").onchange = e => { if (e.target.value) { hmS.route = e.target.value; hmS.dir = ""; hmS.time = ""; homeView(); } };
   if ($("hmDirSel")) $("hmDirSel").onchange = e => { hmS.dir = e.target.value; hmS.time = ""; homeView(); };
   if ($("hmTimeSel")) $("hmTimeSel").onchange = e => { hmS.time = e.target.value; homeView(); };
+  $("hmPick").querySelectorAll("[data-dp]").forEach(b => b.onclick = () => { hmS.days = b.dataset.dp.split("").map(Number); homeView(); });
+  $("hmPick").querySelectorAll("[data-day]").forEach(b => b.onclick = () => { const d = +b.dataset.day; hmS.days = hmS.days.includes(d) ? hmS.days.filter(x => x !== d) : [...hmS.days, d]; if (!hmS.days.length) hmS.days = [d]; homeView(); });
   $("hmSave").hidden = !runs;
   $("hmSave").textContent = "＋ Add to my buses";
   $("hmSave").onclick = () => {
-    const l = myBuses().filter(x => !(x.route === hmS.route && x.dir === hmS.dir && (x.time || "") === (hmS.time || "")));
-    l.push({route: hmS.route, dir: hmS.dir, time: hmS.time || ""});
+    const days = [...hmS.days].sort();
+    const l = myBuses().filter(x => !(x.route === hmS.route && x.dir === hmS.dir && (x.time || "") === (hmS.time || "") && busDays(x).join("") === days.join("")));
+    l.push({route: hmS.route, dir: hmS.dir, time: hmS.time || "", days});
     l.sort((a, b) => (tmin(a.time) ?? 9999) - (tmin(b.time) ?? 9999));
     if (!setMyBuses(l)) { $("hmSave").textContent = "Couldn't save on this phone"; return; }
     hmS = null; homeView(); window.scrollTo(0, 0);
@@ -1233,10 +1264,11 @@ function myBus() {
       const best = opts.reduce((b, u) => !b || Math.abs(tmin(u[1]) - want) < Math.abs(tmin(b[1]) - want) ? u : b, null);
       if (best && Math.abs(tmin(best[1]) - want) <= 30) time = best[1];
     }
-    const l = myBuses().filter(x => !(x.route === mb.route && x.dir === mb.dir && (x.time || "") === time));
-    l.push({route: mb.route, dir: mb.dir, time});
+    const days = sydDow() >= 5 ? [5, 6] : [0, 1, 2, 3, 4];   // change days from Home > Edit
+    const l = myBuses().filter(x => !(x.route === mb.route && x.dir === mb.dir && (x.time || "") === time && busDays(x).join("") === days.join("")));
+    l.push({route: mb.route, dir: mb.dir, time, days});
     l.sort((a, b) => (tmin(a.time) ?? 9999) - (tmin(b.time) ?? 9999));
-    flash(setMyBuses(l) ? `Added ✓ ${time ? fmtT(time) + " " : ""}${mb.route}` : "Couldn't save on this phone");
+    flash(setMyBuses(l) ? `Added ✓ ${time ? fmtT(time) + " " : ""}${mb.route} (${daysLabel(days).toLowerCase()})` : "Couldn't save on this phone");
   };
 
   const cset = new Set([...cx.map(t => t.trip_id), ...((CD && CD.today && CD.today.trips) || []).map(t => "c:" + t.trip_id)]), gset = ghostSet(), act = L.active || {}, now = nowMin();
