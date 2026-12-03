@@ -18,7 +18,13 @@
   },
   "story": "2026-12-03",
   "story_test": "2026-11-29T11:46+11:00 posted on request",
-  "weekly": "2026-11-30"
+  "weekly": "2026-11-30",
+  "doubles": {
+   "checked": "2026-12-04T06:15+11:00",
+   "date": "2026-12-04",
+   "today": "Facebook today: 0 stories, 0 posts, 0 reels",
+   "issues": []
+  }
  },
  "instagram": {
   "story": "2026-12-03T07:02+11:00 ok",
