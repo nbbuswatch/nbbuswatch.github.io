@@ -1017,6 +1017,90 @@ def token_check(fb, now):
     return True
 
 
+DUP_CHECK_MIN = 30   # minutes between read-only checks for double posts on the Facebook Page
+
+
+def _fb_time(v):
+    """Facebook gives times as '2026-12-04T06:30:00+0000' or a unix timestamp (stories). Returns a Sydney datetime."""
+    try:
+        if isinstance(v, (int, float)) or str(v).isdigit():
+            return dt.datetime.fromtimestamp(int(v), SYD)
+        return dt.datetime.strptime(str(v), "%Y-%m-%dT%H:%M:%S%z").astimezone(SYD)
+    except (ValueError, TypeError, OSError):
+        return None
+
+
+def dup_check(fb, now):
+    """Read-only: what's on the Facebook Page today, and is anything there twice? Never posts.
+    Instagram is set to share to Facebook, and this code also posts to Facebook, so the same thing can land
+    twice (e.g. the morning story). Writes fb['doubles'] = {checked, date, today, issues, note} into posted.json."""
+    dc = fb.setdefault("doubles", {})
+    try:
+        if dc.get("checked") and (now - dt.datetime.fromisoformat(dc["checked"])).total_seconds() < DUP_CHECK_MIN * 60:
+            return False
+    except (ValueError, TypeError):
+        pass
+    page, token = (os.environ.get("FB_PAGE_ID", "").strip() or PAGE_ID), os.environ.get("FB_PAGE_TOKEN", "").strip()
+    today = now.date()
+    out = {"checked": now.isoformat(timespec="minutes"), "date": today.isoformat()}
+    if not token:
+        fb["doubles"] = {**out, "error": "no token"}
+        return True
+
+    def get(edge, fields):
+        r = requests.get(f"{FB_API}/{page}/{edge}", params={"fields": fields, "limit": 50, "access_token": token}, timeout=30)
+        if r.status_code >= 400:
+            raise RuntimeError(f"{edge}: " + diagnose(r.status_code, r.text)[1][:120])
+        return [x for x in r.json().get("data", []) if (_fb_time(x.get("created_time") or x.get("creation_time")) or now).date() == today]
+
+    errors = []
+    stories = posts = reels = None
+    try:
+        stories = [x for x in get("stories", "post_id,creation_time,media_type,status") if x.get("status", "PUBLISHED") == "PUBLISHED"]
+    except (RuntimeError, requests.RequestException, ValueError) as e:
+        errors.append(str(e)[:140])
+    for edge in ("published_posts", "posts"):
+        try:
+            posts = get(edge, "message,created_time,status_type,permalink_url")
+            break
+        except (RuntimeError, requests.RequestException, ValueError) as e:
+            errors.append(str(e)[:140])
+    try:
+        reels = get("video_reels", "id,description,created_time")
+    except (RuntimeError, requests.RequestException, ValueError) as e:
+        errors.append(str(e)[:140])
+
+    issues, parts = [], []
+    if stories is not None:
+        parts.append(f"{len(stories)} stor{'y' if len(stories) == 1 else 'ies'}")
+        if len(stories) > 1:
+            issues.append(f"Morning story is on Facebook {len(stories)} times today (turn off story sharing in Instagram's Accounts Center, or stop the code posting the Facebook story)")
+    if posts is not None:
+        videos = [x for x in posts if "video" in (x.get("status_type") or "")]
+        parts.append(f"{len(posts) - len(videos)} post{'' if len(posts) - len(videos) == 1 else 's'}")
+        seen = Counter((x.get("message") or "").strip().split("\n")[0][:60] for x in posts)
+        for line, k in seen.items():
+            if line and k > 1:
+                issues.append(f"Same post {k} times today: \"{line}\"")
+    nreels = len(reels) if reels is not None else (len([x for x in posts if "video" in (x.get("status_type") or "")]) if posts is not None else None)
+    if nreels is not None:
+        parts.append(f"{nreels} reel{'' if nreels == 1 else 's'}")
+        expected = 1 + (1 if fb.get("weekly") == today.isoformat() else 0)
+        if nreels > expected:
+            issues.append(f"{nreels} Reels on Facebook today (expected {expected}): one may be doubled")
+    out["today"] = "Facebook today: " + (", ".join(parts) if parts else "couldn't read")
+    out["issues"] = issues
+    ig = (load_json(STATE).get("instagram") or {}).get("summary", "") if os.path.exists(STATE) else ""
+    if nreels == 0 and fb.get("summary") == today.isoformat() and ig.startswith(today.isoformat()) and "reel" in ig and now.hour >= 19:
+        out["note"] = "Today's Instagram Reel hasn't shown up on Facebook: Instagram's share-to-Facebook may skip posts made by the app"
+    if errors and not parts:
+        out["error"] = "; ".join(errors)[:300]
+    elif errors:
+        out["partial"] = "; ".join(errors)[:300]
+    fb["doubles"] = out
+    return True
+
+
 def auto():
     """Called every few minutes. Daily summary after POST_AT; week in review on Mondays after WEEKLY_AT.
     Each posts once, retrying a failed post up to MAX_TRIES times."""
@@ -1037,6 +1121,11 @@ def auto():
     if (now.hour, now.minute) >= post_at and now.hour < POST_UNTIL:
         due.append("summary")
     changed = token_check(fb, now)
+    try:
+        changed = dup_check(fb, now) or changed
+    except Exception as exc:   # never let the check stop a post
+        fb["doubles"] = {"checked": now.isoformat(timespec="minutes"), "error": f"{type(exc).__name__}: {str(exc)[:150]}"}
+        changed = True
     run_now = os.path.join(OUT_DIR, "run_now.txt")   # one-off test: file holds summary / weekly / story
     forced = set()
     if os.path.exists(run_now):

@@ -9,6 +9,7 @@ after that date may not be directly comparable. Those are also noted on the site
 
 ## v2026.12.04: Changelog and versioning
 
+- Every 30 minutes, a read-only check looks at what's on the Facebook Page today and flags anything posted twice (e.g. the morning story arriving both from the code and from Instagram's share-to-Facebook setting). The result is saved in posted.json for the daily check-up.
 - Instagram Reels (the 5:30pm daily and the Monday weekly) are now silent: no music or backing track.
 - Started this changelog, filled in back to day one from the project history.
 - Known issue: about 110–120 trips a day (around 3.5%) have no bus reporting on them and aren't
