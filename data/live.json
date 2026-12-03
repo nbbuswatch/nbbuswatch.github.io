@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-04T04:14:41+11:00",
+ "updated": "2026-12-04T04:19:19+11:00",
  "status": "ok",
  "date": "2026-12-04",
  "count_due": 0,
- "count_ahead": 6,
+ "count_ahead": 32,
  "scheduled": 3,
  "count": 0,
  "cancel_pct": 0.0,
@@ -33,11 +33,81 @@
  },
  "trips": [
   {
+   "start_time": "06:38",
+   "route": "172X",
+   "headsign": "City Wynyard",
+   "trip_id": "2374850",
+   "from": "Warringah Mall, Pittwater Rd, Stand B"
+  },
+  {
+   "start_time": "06:40",
+   "route": "170X",
+   "headsign": "City Wynyard",
+   "trip_id": "2383303",
+   "from": "Manly Wharf, Belgrave St, Stand E"
+  },
+  {
+   "start_time": "06:41",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2088992",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "06:50",
+   "route": "165X",
+   "headsign": "City Wynyard",
+   "trip_id": "2374232",
+   "from": "Carrington Pde after Gardere Ave"
+  },
+  {
+   "start_time": "06:53",
+   "route": "172X",
+   "headsign": "City Wynyard",
+   "trip_id": "2373683",
+   "from": "Warringah Mall, Pittwater Rd, Stand B"
+  },
+  {
    "start_time": "07:10",
    "route": "166",
    "headsign": "Frenchs Forest",
    "trip_id": "1890269",
    "from": "Manly Wharf, West Esplanade, Stand A"
+  },
+  {
+   "start_time": "07:10",
+   "route": "177X",
+   "headsign": "City Wynyard",
+   "trip_id": "2700046",
+   "from": "Sturdee Pde after Pittwater Rd"
+  },
+  {
+   "start_time": "07:15",
+   "route": "176X",
+   "headsign": "City Wynyard",
+   "trip_id": "2714682",
+   "from": "Howard Ave at Avon Rd"
+  },
+  {
+   "start_time": "07:16",
+   "route": "171X",
+   "headsign": "City Wynyard",
+   "trip_id": "2375024",
+   "from": "Balgowlah Uniting Church, Condamine St"
+  },
+  {
+   "start_time": "07:19",
+   "route": "167",
+   "headsign": "Manly",
+   "trip_id": "1950354",
+   "from": "Warringah Mall, Pittwater Rd, Stand A"
+  },
+  {
+   "start_time": "07:20",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2378707",
+   "from": "Chatswood Station, Stand A"
   },
   {
    "start_time": "07:26",
@@ -47,6 +117,20 @@
    "from": "Hall Ave before Heather St"
   },
   {
+   "start_time": "07:36",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2378228",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
+   "start_time": "07:43",
+   "route": "230",
+   "headsign": "Mosman Bay Wharf",
+   "trip_id": "2424450",
+   "from": "Milsons Point Wharf, Alfred St Sth"
+  },
+  {
    "start_time": "07:45",
    "route": "181X",
    "headsign": "City Wynyard",
@@ -54,11 +138,109 @@
    "from": "Narrabeen B-Line, Pittwater Rd"
   },
   {
+   "start_time": "08:00",
+   "route": "199",
+   "headsign": "Palm Beach",
+   "trip_id": "2378220",
+   "from": "Manly Wharf, West Esplanade, Stand B"
+  },
+  {
    "start_time": "08:08",
    "route": "166",
    "headsign": "Manly",
    "trip_id": "2626914",
    "from": "Forestway Shopping Centre, Forest Way"
+  },
+  {
+   "start_time": "08:10",
+   "route": "177X",
+   "headsign": "City Wynyard",
+   "trip_id": "2700045",
+   "from": "Sturdee Pde after Pittwater Rd"
+  },
+  {
+   "start_time": "08:16",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2377902",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "08:21",
+   "route": "230",
+   "headsign": "North Sydney",
+   "trip_id": "2421363",
+   "from": "Rangers Rd before Military Rd"
+  },
+  {
+   "start_time": "08:25",
+   "route": "230",
+   "headsign": "Milsons Point",
+   "trip_id": "2421396",
+   "from": "Mosman Bay Wharf, Avenue Rd"
+  },
+  {
+   "start_time": "08:29",
+   "route": "230",
+   "headsign": "North Sydney",
+   "trip_id": "2421408",
+   "from": "Rangers Rd before Military Rd"
+  },
+  {
+   "start_time": "08:36",
+   "route": "168X",
+   "headsign": "City Wynyard",
+   "trip_id": "2374587",
+   "from": "Balgowlah Rd after Condamine St"
+  },
+  {
+   "start_time": "08:42",
+   "route": "161",
+   "headsign": "Manly via North Head",
+   "trip_id": "2146945",
+   "from": "Manly Wharf, East Esplanade, Stand C"
+  },
+  {
+   "start_time": "08:50",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2550483",
+   "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
+   "start_time": "09:00",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2089276",
+   "from": "Chatswood Station, Stand A"
+  },
+  {
+   "start_time": "09:14",
+   "route": "230",
+   "headsign": "Mosman Bay Wharf",
+   "trip_id": "2424364",
+   "from": "Milsons Point Wharf, Alfred St Sth"
+  },
+  {
+   "start_time": "09:45",
+   "route": "199",
+   "headsign": "Manly",
+   "trip_id": "2378411",
+   "from": "Ocean Pl at Ocean Rd"
+  },
+  {
+   "start_time": "09:55",
+   "route": "230",
+   "headsign": "Milsons Point",
+   "trip_id": "2421378",
+   "from": "Mosman Bay Wharf, Avenue Rd"
+  },
+  {
+   "start_time": "09:57",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2377889",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
   },
   {
    "start_time": "14:45",
@@ -76,6 +258,11 @@
   }
  ],
  "active": {
+  "1890543": [
+   0,
+   0,
+   null
+  ],
   "2087635": [
    0,
    0,
@@ -103,7 +290,7 @@
   ],
   "2088134": [
    0,
-   1,
+   4,
    1
   ],
   "2088143": [
@@ -122,6 +309,11 @@
    null
   ],
   "2317888": [
+   0,
+   0,
+   null
+  ],
+  "2373614": [
    0,
    0,
    null
@@ -164,7 +356,7 @@
   "2376084": [
    0,
    0,
-   null
+   1
   ],
   "2376104": [
    0,
