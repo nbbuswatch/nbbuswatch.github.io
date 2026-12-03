@@ -32,7 +32,7 @@ after that date may not be directly comparable. Those are also noted on the site
 - New logo, app icons, header and social share image.
 - Automatic 7am Facebook morning story with yesterday's result, in an Opal-blue ticket style: peaks, longest wait, vs the day before, last 7 days.
 - Daily and weekly posts compare like with like (weekdays vs weekdays, weekends vs weekends). Cancellations in posts shown as "1 in N trips".
-- Daily post image is the Opal-blue ticket; new teal weekly design with a 7-day chart. Weekly post moved to Monday, starting from 27 Nov (the first full day of data).
+- Daily post image is the Opal-blue ticket; new teal weekly design with a 7-day chart. Weekly post moved to 9am Monday, starting from 27 Nov (the first full day of data); the Sunday daily post moved to 6pm.
 - Posts also go to the linked Instagram account, with the Monday weekly as a Reel.
 - Facebook token health check every 30 minutes, with a plain-English diagnosis, including whether Instagram is linked. Dead tokens are flagged.
 - Monday weekly digest email: post stats, Facebook errors, and Transport for NSW network changes (routes, operators, depots).
