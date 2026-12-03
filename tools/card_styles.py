@@ -807,6 +807,8 @@ def daily_reel(D, out_mp4, seconds=10, fps=24):
     bd.rounded_rectangle((150, 1700, 930, 1790), 45, fill=t["acc"])
     bd.text((540, 1745), "Live times: " + SITE, font=fit(bd, "Live times: " + SITE, "ExtraBold", 38, 740), fill="white", anchor="mm")
     bd.text((540, 1850), "Follow for daily Beaches bus updates", font=F(32, "Bold"), fill=NAVY, anchor="mm")
+    if D.get("ghosts"):
+        bd.text((540, 1671), "*No bus seen on tracking. Some may be faulty trackers.", font=F(24, "SemiBold"), fill=t["muted"], anchor="mm")
 
     rows = [("SERVICE TODAY", D["rating"].upper(), D["rcol"])]
     if D.get("gap"):
@@ -816,7 +818,7 @@ def daily_reel(D, out_mp4, seconds=10, fps=24):
     if D["pm"][1] or D["am"][1]:
         rows.append(("CANCELLED IN PEAK HOURS", f"Morning {D['am'][1]}  ·  Evening {D['pm'][1]}", NAVY))
     if D.get("ghosts"):
-        rows.append(("GHOST BUSES", f"{D['ghosts']} due, but no bus showed up", NAVY))
+        rows.append(("SUSPECTED GHOST BUSES*", f"{D['ghosts']} due, but no bus showed up", NAVY))
     rows.append(("LAST 7 DAYS", f"{D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)", NAVY))
     gframes = ghost_frames(104) if D.get("ghosts") else []
     step = min(150, 720 // max(1, len(rows)))   # fit up to 6 facts on the card
@@ -848,7 +850,7 @@ def daily_reel(D, out_mp4, seconds=10, fps=24):
                 layer = Image.new("RGBA", (Wd, 140), (0, 0, 0, 0))
                 ld = ImageDraw.Draw(layer)
                 ld.text((x0 + 55, 10), lab, font=F(28, "Bold"), fill=t["muted"])
-                gw = 120 if lab == "GHOST BUSES" and gframes else 0
+                gw = 120 if lab.startswith("SUSPECTED GHOST") and gframes else 0
                 ld.text((x0 + 55, 50), val, font=fit(ld, val, "ExtraBold", 50, x1 - x0 - 110 - gw), fill=col)
                 if gw:
                     layer.alpha_composite(gframes[i % len(gframes)], (x1 - 55 - 104, 14))

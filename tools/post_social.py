@@ -234,8 +234,9 @@ def ghost_info():
     note = f" (counted from {fmt_time(since)})" if since and since > "05:30" else ""
     worst = (L.get("ghost_routes") or [[None, 0]])[0]
     tail = f" Most on the {worst[0]} ({worst[1]})." if worst[0] and worst[1] >= 3 else ""
-    return n, (f"👻 Ghost buses: {n} trip{'' if n == 1 else 's'} weren't cancelled, but no bus ever showed up "
-               f"on tracking{note}.{tail}")
+    return n, (f"👻 Suspected ghost buses*: {n} trip{'' if n == 1 else 's'} weren't cancelled, but no bus ever showed up "
+               f"on tracking{note}.{tail}\n"
+               f"*No bus reported its position on these trips. Some may be real buses with a faulty tracker.")
 
 
 def figures():
