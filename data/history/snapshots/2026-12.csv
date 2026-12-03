@@ -1,2 +1,3 @@
 updated,ref_stamp,date,today_cancelled,today_scheduled,today_cancel_pct,today_late_pct,longest_gap_min,longest_gap_route,d7_cancelled,d7_scheduled,d7_cancel_pct,d7_late_pct,d30_cancelled,d30_scheduled,d30_cancel_pct,d30_late_pct,worst_route,worst_route_cancelled,worst_route_scheduled
 2026-12-04T07:43:52+11:00,041226-0743,2026-12-04,29,528,5.5,3.2,80,173X to Warringah Mall,603,19394,3.1,6.1,962,24805,3.9,6.6,177X,10,88
+2026-12-04T09:49:24+11:00,041226-0949,2026-12-04,53,1000,5.3,4.8,100,167 to Warringah Mall,627,19866,3.2,6.1,986,25277,3.9,6.6,177X,11,90
