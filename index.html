@@ -536,25 +536,52 @@ const dfmt = (d, o) => new Date(d + "T12:00:00").toLocaleDateString("en-AU", o |
 const GHOST_TIP = "It isn't cancelled, but no bus has reported its position on this trip. It may not be running, or its tracker may be off.";
 const ghostTag = (txt = "No bus seen") => `<img class="gh" src="assets/ghost.gif" alt="Ghost bus">${txt}`;
 const ghostSet = () => new Set((L && L.ghosts) || []);
-async function j(path) { const r = await fetch(path + "?t=" + Date.now()); if (!r.ok) throw new Error(path); return r.json(); }
-async function load() {
-  try { [L, S] = await Promise.all([j("data/live.json"), j("data/summary.json")]); }
-  catch (e) { $("live").textContent = "No data yet"; return; }
-  R = await j("data/routes.json").catch(() => ({}));
-  G = await j("data/regions.json").catch(() => ({}));
-  E = (await j("events.json").catch(() => ({events: []}))).events || [];
-  O = await j("data/official/official.json").catch(() => null);
-  CD = await j("data/cdc.json").catch(() => null);
-  if (!TT || TT.date !== L.date) TT = await j("data/timetable_today.json").catch(() => null);
-  if (!TS) TS = await j("data/trip_stats.json").catch(() => null);
-  F = await j("data/fleet.json").catch(() => null);
-  DEP = await j("data/depots.json").catch(() => null);
-  VEH = await j("data/vehicles.json").catch(() => null);
-  if (BUS.q) busLookup(BUS.q, false);
-  if (!rangeInit) { rangeInit = true; if ((S.days_tracked || 0) < 8) state.range = 7; }
-  if (BOT === null) BOT = ((await j("data/telegram.json").catch(() => ({}))) || {}).bot || "";
-  render();
+// Live files: cache key changes each minute (data updates every ~5 min), so repeat
+// visits inside a minute hit the browser/CDN cache. Slow-changing files: hourly key,
+// and only re-fetched every 30 min while the page is open.
+async function j(path, slow) {
+  const key = slow ? "v=" + Math.floor(Date.now() / 3600000) : "t=" + Math.floor(Date.now() / 60000);
+  const r = await fetch(path + "?" + key); if (!r.ok) throw new Error(path); return r.json();
 }
+let loading = false, lastSlow = 0, lastLoad = 0;
+async function load() {
+  if (loading) return; loading = true; lastLoad = Date.now();
+  try {
+    // Start every download at once instead of one after another.
+    const core = Promise.all([j("data/live.json"), j("data/summary.json")]);
+    const slow = Date.now() - lastSlow > 30 * 60000;
+    const get = (path, fallback, isSlow) => j(path, isSlow).catch(() => fallback);
+    const ex = {
+      CD: get("data/cdc.json", CD),
+      O: slow ? get("data/official/official.json", O, true) : null,
+      R: slow ? get("data/routes.json", R || {}, true) : null,
+      G: slow ? get("data/regions.json", G || {}, true) : null,
+      E: slow ? get("events.json", {events: E}, true) : null,
+      F: slow ? get("data/fleet.json", F, true) : null,
+      DEP: slow ? get("data/depots.json", DEP, true) : null,
+      VEH: get("data/vehicles.json", VEH),
+      TS: TS ? null : get("data/trip_stats.json", null, true),
+      BOT: BOT === null ? get("data/telegram.json", {}, true) : null,
+    };
+    if (slow) lastSlow = Date.now();
+    try { [L, S] = await core; }
+    catch (e) { if (!S) $("live").textContent = "No data yet"; return; }
+    const tt = (!TT || TT.date !== L.date) ? j("data/timetable_today.json").catch(() => TT) : null;
+    if (!rangeInit) { rangeInit = true; if ((S.days_tracked || 0) < 8) state.range = 7; }
+    // Show the headline numbers straight away; the rest fills in as it arrives.
+    if (!R) R = {}; if (!G) G = {};
+    render();
+    const v = {}; await Promise.all(Object.entries(ex).filter(([, p]) => p).map(async ([k, p]) => { v[k] = await p; }));
+    if ("CD" in v) CD = v.CD; if ("O" in v) O = v.O; if ("R" in v) R = v.R || {}; if ("G" in v) G = v.G || {};
+    if ("E" in v) E = (v.E && v.E.events) || []; if ("F" in v) F = v.F; if ("DEP" in v) DEP = v.DEP;
+    if ("VEH" in v) VEH = v.VEH; if ("TS" in v) TS = v.TS; if ("BOT" in v) BOT = (v.BOT || {}).bot || "";
+    if (tt) TT = await tt;
+    if (BUS.q) busLookup(BUS.q, false);
+    render();
+  } finally { loading = false; }
+}
+// Don't download in the background when the page isn't being looked at.
+document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lastLoad > 110000) load(); });
 
 document.addEventListener("toggle", e => { if (e.target.id === "moreStats" && e.target.open && S) render(); }, true);
 function seg(el, opts, cur, cb) {
@@ -933,7 +960,7 @@ const fmtM = m => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(
 async function schoolInit() {
   if (scStarted) { if (scMap) setTimeout(() => scMap.invalidateSize(), 50); return; }
   scStarted = true;
-  try { SC = await j("data/school.json"); } catch (e) { $("scMsg").textContent = "School bus information is still being prepared. Please check back in a little while."; return; }
+  try { SC = await j("data/school.json", true); } catch (e) { $("scMsg").textContent = "School bus information is still being prepared. Please check back in a little while."; return; }
   $("scSchool").innerHTML = `<option value="">Choose a school…</option>` + Object.keys(SC.schools).sort().map(n => `<option>${esc(n)}</option>`).join("");
   try { await loadLeaflet(); } catch (e) { $("scMap").innerHTML = `<p class="empty" style="padding:10px">The map couldn't load. Results still work.</p>`; }
   if (window.leaflet && window.leaflet.map) {
@@ -1411,7 +1438,7 @@ $("busForm").onsubmit = e => { e.preventDefault(); const v = $("busQ").value.rep
 const NR = {data: null, idx: null, pos: null, label: "", busy: false};
 async function nearData() {
   if (NR.data) return NR.data;
-  NR.data = await j("data/stops.json").catch(() => null);
+  NR.data = await j("data/stops.json", true).catch(() => null);
   if (NR.data) {   // stop -> [[pattern, minutes after start], ...]
     NR.idx = NR.data.stops.map(() => []);
     NR.data.pats.forEach(([, flat], p) => { for (let i = 0; i < flat.length; i += 2) NR.idx[flat[i]].push([p, flat[i + 1]]); });
@@ -1605,7 +1632,7 @@ $("copyShare").onclick = async () => { try { await navigator.clipboard.writeText
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 reportInit();
 tabsInit();
-load(); setInterval(load, 120000);
+load(); setInterval(() => { if (!document.hidden) load(); }, 120000);
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => S && render(), 150); });
 </script>
 <script>
