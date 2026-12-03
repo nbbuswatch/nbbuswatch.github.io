@@ -7,17 +7,72 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
-## v2026.12.04: Baseline
+## v2026.12.04: Changelog and versioning
 
-The starting point for versioning. At this point the site tracks:
+- Started this changelog, filled in back to day one from the project history.
+- Known issue: about 110–120 trips a day (around 3.5%) have no bus reporting on them and aren't
+  marked as cancelled ("ghost buses"). These currently count as on time. Separate counting is being looked into.
 
-- Keolis (Region 8) cancellations, on-time running from the first stop, late anywhere on the route, longest waits, per-route figures
-- CDC NSW (Region 14) Northern Beaches routes, tracked separately with the same method
-- Comparison with other Sydney contract regions
-- School services, excluded from all figures
-- Fleet / "Find a bus" and depot tracking
-- Facebook and Instagram: the 7am morning story, the 5:30pm daily post and the Monday 8am weekly post
+## v2026.11.30: Fairer figures, Reels, copyright
 
-Known issue: about 110–120 trips a day (around 3.5%) have no bus reporting on them and aren't
-marked as cancelled. These currently count as on time. Separate counting of these "ghost buses"
-is being looked into.
+- **Counting change:** today's figures only count trips that were already due to leave. Trips Keolis
+  cancels hours ahead are shown separately as "cancelled ahead" rather than inflating today's count. Applies to Keolis, CDC and route pages.
+- **Counting change:** on time now uses the Transport for NSW window (up to 5:59 late), and today's on-time figure only counts trips already due.
+- **Counting change:** no more fake "longest waits" at normal timetable breaks (e.g. the last peak-only trip before the evening run).
+- **Counting change:** "1 in N" comparisons are like for like (weekdays vs usual weekday, weekends vs weekends).
+- Near me uses a 6+ minute late cut-off; the Home card shows early buses, with a note that the feed doesn't report early running well.
+- Route pages: cancelled-ahead split from missed trips, 1-in-N rates, an early-days note and a better phone layout.
+- Facebook posts are now text-first: the daily post leads with the longest wait or worst route, quiet days get one line, and the card image only goes up on very bad days. Fixed a crash in the daily post.
+- Instagram: the 5:30pm daily post is now an animated Reel with music, with its own backing track so it's never silent, plus a fade-out.
+- Clearer follow lines on posts ("tomorrow's numbers", "next week's review").
+- Added a copyright notice and an all-rights-reserved licence.
+
+## v2026.11.29: New look, route pages, Instagram, weekly email
+
+- New logo, app icons, header and social share image.
+- Automatic 7am Facebook morning story with yesterday's result, in an Opal-blue ticket style: peaks, longest wait, vs the day before, last 7 days.
+- Daily and weekly posts compare like with like (weekdays vs weekdays, weekends vs weekends). Cancellations in posts shown as "1 in N trips".
+- Daily post image is the Opal-blue ticket; new teal weekly design with a 7-day chart. Weekly post moved to Monday, starting from 27 Nov (the first full day of data).
+- Posts also go to the linked Instagram account, with the Monday weekly as a Reel.
+- Facebook token health check every 30 minutes, with a plain-English diagnosis, including whether Instagram is linked. Dead tokens are flagged.
+- Monday weekly digest email: post stats, Facebook errors, and Transport for NSW network changes (routes, operators, depots).
+- A page for every route, plus a sitemap and robots.txt, daily submission to Bing, and Google Search Console set up.
+- Depots: a permanent rolling memory with a route-based fallback, so every Keolis bus gets a depot.
+- Find a bus shows the bus type (articulated, rigid, double-decker, electric), make and model, air-con and wheelchair access.
+- New, simpler Home screen ("Is my bus running?", saved bus, network line), opening on Near me by default. My bus folded into Home. About moved to the bottom of the page.
+- Stats on one screen with a Keolis / CDC switch, and a shorter page with a "More stats" section.
+- Route numbers link to their route pages; Home buttons on route pages, the routes list and the install page.
+- Visitor counts for tabs and the install page.
+- Attribution: CC BY 4.0 licence link, figures noted as calculated, one-line independence statement.
+
+## v2026.11.28: Status dial, Near me, Find a bus, social images
+
+- Live status dial (Good to Extremely bad), based on the last hour's cancellations and on-time running, with a "Buses right now" label and the reason for the rating.
+- Near me tab: the closest stops by location or search, with the next hour of buses and their live status.
+- Find a bus: look up a bus by fleet number, see the bus number on each trip, its position between trips and its depot.
+- New tab bar with icons, fitting all tabs on a phone screen.
+- Daily post moved to 5:30pm; week in review on Monday 8am; varied tone lines (disappointed on bad days), emojis and hashtags.
+- Post images: a rating dial in the corner, many layouts and colour styles that don't repeat, and the time the figures were collected.
+- Driver compliments go to Keolis only. Facebook post failures are recorded.
+- Bug fixes and layout tidy; Stats charts kept inside the page width.
+- Side projects Incident Watch and Shark Watch were tried here and removed.
+
+## v2026.11.27: Tabs, CDC tracking, Facebook posts, reporting
+
+- **Counting change:** fixed the partial first day, the dates of after-midnight trips, and trips that were cancelled then reinstated.
+- **Counting change:** added a glitch filter (readings over 90 minutes late ignored) and made clear the headline figures are Keolis Region 8 only.
+- **Counting change:** CDC NSW (Region 14) routes through the Northern Beaches tracked separately, found by stop location, and never added into Keolis figures.
+- Tabs, including My bus: is my bus running, the next bus, reliability and crowding.
+- School bus finder: route, stop, times, map and cancellation record.
+- Installable web app with an install page and help for different browsers; Telegram cancellation alerts.
+- Automatic social posts: daily 5pm Facebook summary (today, last 7 days, last 30 days) and a weekly worst-routes post.
+- Report a problem / compliment a driver: emails to Keolis with your local MP picked from the route, or one tap to the Transport for NSW form.
+- New site address: nbbuswatch.github.io. Facebook cover image.
+- Weather and rain warning strip; GoatCounter visitor counter (no personal data).
+
+## v2026.11.26: Launch
+
+- Started collecting the Transport for NSW live bus feed every 5 minutes.
+- Cancellations, lateness (measured at the first stop, as Transport for NSW does), average and peak lateness, and the routes with the most lateness.
+- **Counting change:** school services excluded from all figures.
+- Official Transport for NSW on-time running history, downloaded monthly, and a Sydney-wide cancellation benchmark.
