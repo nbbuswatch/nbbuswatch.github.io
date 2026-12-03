@@ -1,17 +1,17 @@
 {
- "updated": "2026-12-04T04:19:19+11:00",
+ "updated": "2026-12-04T04:23:57+11:00",
  "status": "ok",
  "date": "2026-12-04",
  "count_due": 0,
- "count_ahead": 32,
- "scheduled": 3,
+ "count_ahead": 35,
+ "scheduled": 4,
  "count": 0,
  "cancel_pct": 0.0,
- "observed": 3,
+ "observed": 4,
  "late": 0,
  "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 3,
+ "ontime": 4,
  "ontime_pct": 100.0,
  "anywhere_late_pct": 0.0,
  "am": {
@@ -25,13 +25,20 @@
  "gaps": [],
  "late_trips": [],
  "last_hour": {
-  "scheduled": 3,
+  "scheduled": 4,
   "cancelled": 0,
-  "observed": 3,
-  "ontime": 3,
+  "observed": 4,
+  "ontime": 4,
   "late": 0
  },
  "trips": [
+  {
+   "start_time": "06:10",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2550436",
+   "from": "Manly Wharf, Belgrave St, Stand G"
+  },
   {
    "start_time": "06:38",
    "route": "172X",
@@ -66,6 +73,13 @@
    "headsign": "City Wynyard",
    "trip_id": "2373683",
    "from": "Warringah Mall, Pittwater Rd, Stand B"
+  },
+  {
+   "start_time": "07:09",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2378849",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
   },
   {
    "start_time": "07:10",
@@ -166,6 +180,13 @@
    "from": "Dee Why Shops, Pittwater Rd"
   },
   {
+   "start_time": "08:20",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2550475",
+   "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
    "start_time": "08:21",
    "route": "230",
    "headsign": "North Sydney",
@@ -258,6 +279,11 @@
   }
  ],
  "active": {
+  "1890166": [
+   0,
+   0,
+   null
+  ],
   "1890543": [
    0,
    0,
@@ -286,7 +312,7 @@
   "2087950": [
    0,
    0,
-   null
+   1
   ],
   "2088134": [
    0,
@@ -299,6 +325,11 @@
    null
   ],
   "2088156": [
+   0,
+   0,
+   null
+  ],
+  "2088357": [
    0,
    0,
    null
@@ -344,6 +375,11 @@
    null
   ],
   "2374804": [
+   0,
+   0,
+   null
+  ],
+  "2375070": [
    0,
    0,
    null
@@ -408,17 +444,27 @@
    0,
    null
   ],
+  "2589966": [
+   0,
+   0,
+   null
+  ],
   "2590152": [
    0,
    0,
    null
   ],
   "2714032": [
+   4,
+   4,
+   1
+  ],
+  "2714658": [
    0,
    0,
    null
   ],
-  "2714658": [
+  "2714698": [
    0,
    0,
    null
@@ -434,6 +480,11 @@
    null
   ],
   "c:2720734": [
+   0,
+   0,
+   null
+  ],
+  "c:2721035": [
    0,
    0,
    null
