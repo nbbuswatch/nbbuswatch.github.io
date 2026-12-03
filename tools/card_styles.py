@@ -14,7 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FONT_DIR = os.path.join(HERE, "..", "fonts")
 NAVY, GREY, LIGHT = "#0f2747", "#4a5a6e", "#6b7a8c"
 RATINGS = [("Good", "#2e9e3e"), ("Fair", "#f2c200"), ("Poor", "#f08a00"), ("Bad", "#d62d20"), ("Extremely bad", "#8e0e0e")]
-FOOT = "Keolis Region 8 only · School & charter excluded · Data: TfNSW"
+FOOT = "Northern Beaches bus network (Keolis Region 8) · School & charter excluded · Data: TfNSW"
 SITE = "nbbuswatch.github.io"
 
 _fonts = {}
@@ -135,7 +135,7 @@ def bus(dr, x, y, s, body, win, wheel="#222", light="#ffd54f"):
 
 
 def footer(dr, y, col, strong=None):
-    dr.text((70, y), FOOT, font=F(24), fill=col)
+    dr.text((70, y), FOOT, font=fit(dr, FOOT, "Regular", 24, 940), fill=col)
     dr.text((70, y + 36), SITE, font=F(26, "Bold"), fill=strong or col)
 
 
@@ -172,7 +172,7 @@ def L_beach(D, t):
         dr.text((x + 28, 695), lab, font=F(26, "SemiBold"), fill=GREY)
         dr.text((x + 26, 735), big, font=fit(dr, big, "ExtraBold", 64, 250), fill=NAVY)
         dr.text((x + 28, 825), small, font=F(24), fill=LIGHT)
-    wk = f"Last 7 days: {D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)" + (f" · {D['wk_on']} on time" if D["wk_on"] else "")
+    wk = f"{D.get('wk_label', 'Last 7 days')}: {D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)" + (f" · {D['wk_on']} on time" if D["wk_on"] else "")
     dr.text((70, 912), wk, font=fit(dr, wk, "SemiBold", 28, 940), fill=t["label"])
     footer(dr, 970, "#7c8a9a")
     return im
@@ -221,9 +221,9 @@ def L_status(D, t):
     dr = card(im, (60, 500, 1020, 950), 30)
     dr.text((100, 530), "How today compares", font=F(34, "ExtraBold"), fill=NAVY)
     rows = [("Cancelled today", D["cxl_f"] * 10, D["cxl_pct"], rc),
-            ("Cancelled, last 7 days", D["wk_f"] * 10, D["wk_pct"], "#8a96a8"),
+            (f"Cancelled, {_lc(D.get('wk_label', 'Last 7 days'))}", D["wk_f"] * 10, D["wk_pct"], "#8a96a8"),
             ("On time today", (D["on_pct"] or 0) / 100, f"{D['on_pct']:.1f}%" if D["on_pct"] is not None else "–", "#2e9e3e"),
-            ("On time, last 7 days", D["wk_on_f"], D["wk_on"] or "–", "#8a96a8")]
+            (f"On time, {_lc(D.get('wk_label', 'Last 7 days'))}", D["wk_on_f"], D["wk_on"] or "–", "#8a96a8")]
     y = 590
     for lab, frac, val, col in rows:
         dr.text((100, y), lab, font=F(28, "SemiBold"), fill=GREY)
@@ -258,7 +258,7 @@ def L_sky(D, t):
     dr.text((135, 370), f"Service: {D['rating']}", font=F(30, "ExtraBold"), fill=NAVY, anchor="lm")
     cards = [("Cancelled today", f"{D['cxl']:,}", f"{D['cxl_pct']} trips", "#e8604c"),
              ("On time today", f"{D['on_pct']:.0f}%" if D["on_pct"] is not None else "–", f"of {D['obs']:,} tracked", "#2e9e3e"),
-             ("Last 7 days", f"{D['wk_cxl']:,}", f"cancelled (about {D['wk_pct']} trips)", t["bus"]),
+             (D.get("wk_label", "Last 7 days"), f"{D['wk_cxl']:,}", f"cancelled (about {D['wk_pct']} trips)", t["bus"]),
              ("Worst route", D["worst"][0] if D["worst"] else "–", f"{D['worst'][1]} cancelled today" if D["worst"] else "none today", "#e07b00")]
     for i, (lab, big, small, col) in enumerate(cards):
         x, y = 60 + (i % 2) * 490, 520 + (i // 2) * 210
@@ -298,10 +298,29 @@ def L_bigdial(D, t):
         dr.text((x + 150, 740), lab, font=F(30, "Bold"), fill=NAVY, anchor="mm")
         dr.text((x + 150, 782), small, font=F(24), fill=LIGHT, anchor="mm")
     dr.rounded_rectangle((60, 850, 1020, 920), 35, fill=t["acc"])
-    wk = f"Last 7 days: {D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)" + (f" · {D['wk_on']} on time" if D["wk_on"] else "")
+    wk = f"{D.get('wk_label', 'Last 7 days')}: {D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)" + (f" · {D['wk_on']} on time" if D["wk_on"] else "")
     dr.text((540, 885), wk, font=fit(dr, wk, "Bold", 30, 900), fill="white", anchor="mm")
     footer(dr, 960, "#6b7a8c", NAVY)
     return im
+
+
+def _lc(s):
+    """'Last 7 days (28 Nov – 4 Dec)' -> 'last 7 days (28 Nov – 4 Dec)': lower-case the first letter only."""
+    return s[:1].lower() + s[1:]
+
+
+def _split(lab):
+    """'LAST 7 DAYS (27 NOV – 3 DEC)' -> ('LAST 7 DAYS', '27 Nov – 3 Dec'): the range goes small under the label."""
+    if " (" in lab and lab.endswith(")"):
+        main, rng = lab[:-1].split(" (", 1)
+        return main, rng.title().replace("Days", "days").replace("Day", "day")
+    return lab, ""
+
+
+def _short(D):
+    """'27 Nov – 3 Dec' for the 7-day figure (or 'since 27 Nov')."""
+    main, rng = _split(D.get("wk_label", "Last 7 days"))
+    return rng if main.startswith("Last") else _lc(main)
 
 
 def _stats(D):
@@ -325,20 +344,27 @@ def L_ticket(D, t):
     dr.rounded_rectangle((x0, y0, x1, y0 + 120), 34, fill=t["acc"])
     dr.rectangle((x0, y0 + 60, x1, y0 + 120), fill=t["acc"])
     bus(dr, x0 + 45, y0 + 38, 30, "white", t["acc"], "white", None)
-    dr.text((x0 + 130, y0 + 60), "BUS WATCH DAILY TICKET", font=F(36, "Black"), fill="white", anchor="lm")
-    dr.text((x1 - 40, y0 + 60), "No. " + D["when"].split()[1].zfill(2), font=F(26, "Bold"), fill="white", anchor="rm")
+    no = "No. " + D.get("ticket_no", "")
+    dr.text((x1 - 40, y0 + 60), no, font=F(26, "Bold"), fill="white", anchor="rm")
+    head = "NORTHERN BEACHES BUSES"
+    dr.text((x0 + 130, y0 + 60), head, font=fit(dr, head, "Black", 36, x1 - 40 - x0 - 130 - dr.textlength(no, font=F(26, "Bold")) - 30),
+            fill="white", anchor="lm")
     rows = [("DATE", D["when"]), ("CHECKED AT", D["at"]), ("SERVICE", D["rating"].upper()),
             ("TRIPS CANCELLED", f"{D['cxl']:,}  ({D['cxl_pct']} trips)"), ("ON TIME", on), ("WORST ROUTE", f"{wr}  ({wn})"),
-            ("LAST 7 DAYS", f"{D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)")]
+            (D.get("wk_label", "Last 7 days").upper(), f"{D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)")]
     vs = D.get("vs")
     if vs:
         rows.insert(5, (vs[0], vs[1]))
     step = 72 if len(rows) <= 7 else 64
     y = y0 + 160 if len(rows) <= 7 else y0 + 150
     for lab, val in rows:
-        dr.text((x0 + 60, y), lab, font=F(24, "Bold"), fill=t["muted"])
         col = D["rcol"] if lab == "SERVICE" else vs[2] if vs and lab == vs[0] else NAVY
-        dr.text((x1 - 60, y - 6), val, font=fit(dr, val, "ExtraBold", 36, 560), fill=col, anchor="ra")
+        lab, rng = _split(lab)
+        dr.text((x0 + 60, y - (10 if rng else 0)), lab, font=F(24, "Bold"), fill=t["muted"])
+        if rng:
+            dr.text((x0 + 60, y + 20), rng, font=F(20, "SemiBold"), fill=t["muted"])
+        room = min(560, x1 - 60 - (x0 + 60 + dr.textlength(lab, font=F(24, "Bold"))) - 30)
+        dr.text((x1 - 60, y - 6), val, font=fit(dr, val, "ExtraBold", 36, room), fill=col, anchor="ra")
         y += step
         dr.line((x0 + 60, y - 20, x1 - 60, y - 20), fill=mix(t["paper"], "#000000", .08), width=2)
     # perforation + notches
@@ -357,7 +383,7 @@ def L_ticket(D, t):
         dr.rectangle((bx, py + 50, bx + wdt, py + 160), fill=NAVY)
         bx += wdt + rnd.choice((4, 6, 9))
     dr.text(((x0 + 420 + x1 - 70) / 2, py + 192), SITE, font=F(26, "Bold"), fill=NAVY, anchor="mm")
-    dr.text((540, 1040), FOOT, font=F(22, "SemiBold"), fill=t["foot"], anchor="mm")
+    dr.text((540, 1040), FOOT, font=fit(dr, FOOT, "SemiBold", 22, 1000), fill=t["foot"], anchor="mm")
     return im
 
 
@@ -365,7 +391,7 @@ def L_paper(D, t):
     on, wr, wn = _stats(D)
     im = Image.new("RGBA", (1080, 1080), t["bg"])
     dr = ImageDraw.Draw(im)
-    dr.text((540, 85), "The Beaches Bus Watch", font=FS(70), fill=NAVY, anchor="mm")
+    dr.text((540, 85), "Northern Beaches Bus Watch", font=fitf(dr, "Northern Beaches Bus Watch", FS, 70, 960), fill=NAVY, anchor="mm")
     dr.line((60, 140, 1020, 140), fill=NAVY, width=4)
     dr.line((60, 148, 1020, 148), fill=NAVY, width=1)
     dr.text((60, 170), D["when"].upper(), font=F(22, "Bold"), fill=GREY)
@@ -382,7 +408,7 @@ def L_paper(D, t):
     dr.text((60, 505), "BY THE NUMBERS", font=F(24, "ExtraBold"), fill=t["acc"])
     items = [(D["cxl_pct"], "trips cancelled"), (on, "of tracked buses on time"),
              (D["am"][0], "morning-peak trips cancelled"), (D["pm"][0], "evening-peak trips cancelled"),
-             (f"{D['wk_cxl']:,}", f"cancelled over the last 7 days (about {D['wk_pct']} trips)")]
+             (f"{D['wk_cxl']:,}", f"cancelled {_short(D)} (1 in {D['wk_pct'][5:]} trips)" if D['wk_pct'].startswith('1 in ') else f"cancelled {_short(D)}")]
     y = 550
     for big, txt in items:
         dr.text((60, y), big, font=FS(46), fill=NAVY)
@@ -423,8 +449,8 @@ def L_poster(D, t):
         dr.rounded_rectangle((x, 800, x + w_, 870), 35, fill=t["ink"])
         dr.text((x + w_ / 2, 835), ptxt, font=F(32, "ExtraBold"), fill=t["bg"], anchor="mm")
         x += w_ + 20
-    wk = f"Last 7 days: {D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)"
-    dr.text((70, 900), wk, font=F(30, "Bold"), fill=t["ink"])
+    wk = f"{D.get('wk_label', 'Last 7 days')}: {D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)"
+    dr.text((70, 900), wk, font=fit(dr, wk, "Bold", 30, 940), fill=t["ink"])
     footer(dr, 965, mix(t["ink"], t["bg"], .3), t["ink"])
     return im
 
@@ -446,7 +472,8 @@ def L_donut(D, t):
     dr = ImageDraw.Draw(im)
     dr.text((70, 65), "Where did today's", font=F(50, "ExtraBold"), fill=NAVY)
     dr.text((70, 125), "buses go?", font=F(50, "ExtraBold"), fill=t["acc"])
-    dr.text((70, 200), f"Northern Beaches · {D['when']} · as at {D['at']}", font=F(26, "SemiBold"), fill=GREY)
+    sub = f"Northern Beaches · {D['when']} · as at {D['at']}"
+    dr.text((70, 200), sub, font=fit(dr, sub, "SemiBold", 26, 720), fill=GREY)
     card(im, (810, 50, 1020, 210), 28, alpha=40)
     dial(im, 915, 135, 66, D["score"], "Today")
     dr = card(im, (60, 260, 1020, 700), 34)
@@ -483,14 +510,14 @@ def L_route(D, t):
     dr = ImageDraw.Draw(im)
     dr.rectangle((0, 0, 1080, 210), fill=t["line"])
     bus(dr, 70, 60, 46, "white", t["line"], "white", None)
-    dr.text((200, 58), "Today's bus run", font=F(54, "Black"), fill="white")
+    dr.text((200, 58), "Northern Beaches buses", font=fit(dr, "Northern Beaches buses", "Black", 54, 570), fill="white")
     sub = f"{D['when']} · as at {D['at']}"
     dr.text((200, 128), sub, font=fit(dr, sub, "SemiBold", 28, 570), fill="white")
     stops = [("Morning peak", f"{D['am'][0]} trips cancelled", f"{D['am'][1]} trip{'' if D['am'][1] == 1 else 's'} cancelled"),
              ("Evening peak", f"{D['pm'][0]} trips cancelled", f"{D['pm'][1]} trip{'' if D['pm'][1] == 1 else 's'} cancelled"),
              ("All day", f"{D['cxl']:,} cancelled", f"{D['cxl_pct']} trips · {on} on time"),
              ("Worst route", wr, wn),
-             ("Last 7 days", f"{D['wk_cxl']:,} cancelled", D["wk_pct"] + " trips" + (f" · {D['wk_on']} on time" if D["wk_on"] else ""))]
+             (D.get("wk_label", "Last 7 days"), f"{D['wk_cxl']:,} cancelled", D["wk_pct"] + " trips" + (f" · {D['wk_on']} on time" if D["wk_on"] else ""))]
     lx = 130
     dr.line((lx, 230, lx, 940), fill=t["line"], width=18)
     y = 250
@@ -533,7 +560,7 @@ def L_bento(D, t):
         dr.text((x0 + 32, y0 + 30), lab, font=F(30, "Bold"), fill=NAVY)
         dr.text((x0 + 28, y0 + 85), big, font=fit(dr, big, "Black", 96, x1 - x0 - 60), fill=NAVY)
     dr.rounded_rectangle((60, 840, 1020, 930), 36, fill=c[5])
-    wk = f"Last 7 days: {D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)" + (f" · {D['wk_on']} on time" if D["wk_on"] else "")
+    wk = f"{D.get('wk_label', 'Last 7 days')}: {D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)" + (f" · {D['wk_on']} on time" if D["wk_on"] else "")
     dr.text((540, 885), wk, font=fit(dr, wk, "ExtraBold", 32, 900), fill=NAVY, anchor="mm")
     footer(dr, 955, "#6b7a8c", NAVY)
     return im
@@ -755,13 +782,13 @@ def weekly_reel(W, out_mp4, seconds=12, fps=24):
         base = Image.new("RGBA", (Wd, Hd), k["bg"])
         vgrad(base, (0, 0, Wd, 380), k["h1"], k["h2"])
         bd = ImageDraw.Draw(base)
-        bd.text((540, 150), "How did the Beaches", font=F(66, "Black"), fill="white", anchor="mm")
+        bd.text((540, 150), "How did the Northern Beaches", font=fit(bd, "How did the Northern Beaches", "Black", 66, 980), fill="white", anchor="mm")
         bd.text((540, 235), "buses go last week?", font=F(66, "Black"), fill="white", anchor="mm")
         bd.text((540, 320), "Northern Beaches Bus Watch", font=F(32, "SemiBold"), fill=mix(k["h2"], "#ffffff", .7), anchor="mm")
         bd.rounded_rectangle((150, 1560, 930, 1660), 50, fill=k["acc"])
         bd.text((540, 1610), "Live all day: " + SITE, font=fit(bd, "Live all day: " + SITE, "ExtraBold", 40, 720), fill="white", anchor="mm")
         bd.text((540, 1730), "Follow for daily bus updates", font=F(40, "Bold"), fill=NAVY, anchor="mm")
-        bd.text((540, 1800), "Official TfNSW data · Keolis Region 8", font=F(28, "SemiBold"), fill=k["muted"], anchor="mm")
+        bd.text((540, 1800), "Northern Beaches bus network · Keolis Region 8 · Data: TfNSW", font=fit(bd, "Northern Beaches bus network · Keolis Region 8 · Data: TfNSW", "SemiBold", 28, 980), fill=k["muted"], anchor="mm")
         for i in range(anim + 1):
             a = i / anim
             fr = base.copy()
@@ -797,7 +824,7 @@ def daily_reel(D, out_mp4, seconds=10, fps=24):
     bd = ImageDraw.Draw(base)
     for y in range(0, Wd + Hd, 60):
         bd.line((0, y, y, 0), fill=mix(t["bg"], "#ffffff", .35), width=14)
-    bd.text((540, 150), "How are the Beaches", font=F(70, "Black"), fill=NAVY, anchor="mm")
+    bd.text((540, 150), "How are the Northern Beaches", font=fit(bd, "How are the Northern Beaches", "Black", 70, 980), fill=NAVY, anchor="mm")
     bd.text((540, 240), "buses going today?", font=F(70, "Black"), fill=NAVY, anchor="mm")
     sub = f"{D['when']} · as at {D['at']}"
     bd.text((540, 320), sub, font=fit(bd, sub, "SemiBold", 36, 940), fill=t["foot"], anchor="mm")
@@ -806,7 +833,8 @@ def daily_reel(D, out_mp4, seconds=10, fps=24):
     bd = ImageDraw.Draw(base)
     bd.rounded_rectangle((150, 1700, 930, 1790), 45, fill=t["acc"])
     bd.text((540, 1745), "Live times: " + SITE, font=fit(bd, "Live times: " + SITE, "ExtraBold", 38, 740), fill="white", anchor="mm")
-    bd.text((540, 1850), "Follow for daily Beaches bus updates", font=F(32, "Bold"), fill=NAVY, anchor="mm")
+    bd.text((540, 1850), "Follow for daily Northern Beaches bus updates", font=F(32, "Bold"), fill=NAVY, anchor="mm")
+    bd.text((540, 1895), FOOT, font=fit(bd, FOOT, "SemiBold", 22, 1000), fill=t["foot"], anchor="mm")
     if D.get("ghosts"):
         bd.text((540, 1671), "*No bus seen on tracking. Some may be faulty trackers.", font=F(24, "SemiBold"), fill=t["muted"], anchor="mm")
 
@@ -819,7 +847,7 @@ def daily_reel(D, out_mp4, seconds=10, fps=24):
         rows.append(("CANCELLED IN PEAK HOURS", f"Morning {D['am'][1]}  ·  Evening {D['pm'][1]}", NAVY))
     if D.get("ghosts"):
         rows.append(("SUSPECTED GHOST BUSES*", f"{D['ghosts']} due, but no bus showed up", NAVY))
-    rows.append(("LAST 7 DAYS", f"{D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)", NAVY))
+    rows.append((D.get("wk_label", "Last 7 days").upper(), f"{D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)", NAVY))
     gframes = ghost_frames(104) if D.get("ghosts") else []
     step = min(150, 720 // max(1, len(rows)))   # fit up to 6 facts on the card
 
@@ -849,7 +877,8 @@ def daily_reel(D, out_mp4, seconds=10, fps=24):
                 e = 1 - (1 - p) ** 3
                 layer = Image.new("RGBA", (Wd, 140), (0, 0, 0, 0))
                 ld = ImageDraw.Draw(layer)
-                ld.text((x0 + 55, 10), lab, font=F(28, "Bold"), fill=t["muted"])
+                lab_main, rng = _split(lab)
+                ld.text((x0 + 55, 10), lab_main + (f"  ·  {rng}" if rng else ""), font=F(28, "Bold"), fill=t["muted"])
                 gw = 120 if lab.startswith("SUSPECTED GHOST") and gframes else 0
                 ld.text((x0 + 55, 50), val, font=fit(ld, val, "ExtraBold", 50, x1 - x0 - 110 - gw), fill=col)
                 if gw:
@@ -881,14 +910,19 @@ def draw_story(D, path):
     for y in range(0, W + H, 60):
         dr.line((0, y, y, 0), fill=mix(t["bg"], "#ffffff", .35), width=14)
     dr.text((540, 130), "Good morning, Beaches ☀", font=F(60, "Black"), fill=NAVY, anchor="mm")
-    dr.text((540, 200), "Here's how the buses went " + D["short_day"], font=fit(dr, "x" * 40, "SemiBold", 34, 940), fill=t["foot"], anchor="mm")
+    sub = "How the Northern Beaches buses went " + D["short_day"]
+    dr.text((540, 200), sub, font=fit(dr, sub, "SemiBold", 34, 960), fill=t["foot"], anchor="mm")
     x0, y0, x1, y1 = 70, 260, 1010, 1700
     card(im, (x0, y0, x1, y1), 36, t["paper"], 22, 10, 60)
     dr = ImageDraw.Draw(im)
     dr.rounded_rectangle((x0, y0, x1, y0 + 120), 36, fill=t["acc"])
     dr.rectangle((x0, y0 + 60, x1, y0 + 120), fill=t["acc"])
     bus(dr, x0 + 45, y0 + 38, 30, "white", t["acc"], "white", None)
-    dr.text((x0 + 130, y0 + 60), "YESTERDAY'S TICKET", font=F(38, "Black"), fill="white", anchor="lm")
+    no = "No. " + D.get("ticket_no", "")
+    dr.text((x1 - 40, y0 + 60), no, font=F(28, "Bold"), fill="white", anchor="rm")
+    head = "NORTHERN BEACHES BUSES"
+    dr.text((x0 + 130, y0 + 60), head, font=fit(dr, head, "Black", 38, x1 - 40 - x0 - 130 - dr.textlength(no, font=F(28, "Bold")) - 30),
+            fill="white", anchor="lm")
     on = f"{D['on_pct']:.0f}%" if D.get("on_pct") is not None else "–"
     rows = [("SERVICE", D["rating"].upper(), D["rcol"]),
             ("TRIPS CANCELLED", f"{D['cxl']:,}  ({D['cxl_pct']} trips)", NAVY),
@@ -902,11 +936,15 @@ def draw_story(D, path):
         rows.append(("LONGEST WAIT", D["gap"], NAVY))
     if D.get("worst"):
         rows.append(("WORST ROUTE", f"{D['worst'][0]}  ({D['worst'][1]} cancelled)", NAVY))
-    rows.append(("LAST 7 DAYS", f"{D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)", NAVY))
+    rows.append((D.get("wk_label", "Last 7 days").upper(), f"{D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)", NAVY))
     y = y0 + 165
     for lab, val, col in rows:
-        dr.text((x0 + 55, y + 4), lab, font=F(26, "Bold"), fill=t["muted"])
-        dr.text((x1 - 55, y - 4), val, font=fit(dr, val, "ExtraBold", 40, 520), fill=col, anchor="ra")
+        lab, rng = _split(lab)
+        dr.text((x0 + 55, y + 4 - (12 if rng else 0)), lab, font=F(26, "Bold"), fill=t["muted"])
+        if rng:
+            dr.text((x0 + 55, y + 34), rng, font=F(22, "SemiBold"), fill=t["muted"])
+        room = min(520, x1 - 55 - (x0 + 55 + dr.textlength(lab, font=F(26, "Bold"))) - 30)
+        dr.text((x1 - 55, y - 4), val, font=fit(dr, val, "ExtraBold", 40, room), fill=col, anchor="ra")
         y += 84
         dr.line((x0 + 55, y - 26, x1 - 55, y - 26), fill=mix(t["paper"], "#000000", .08), width=2)
     py = max(y + 10, 1230)
@@ -921,7 +959,7 @@ def draw_story(D, path):
     dr.text((540, cy + 118), D["rating"].upper(), font=F(64, "Black"), fill=D["rcol"], anchor="mm")
     dr.rounded_rectangle((150, 1760, 930, 1850), 45, fill=t["acc"])
     dr.text((540, 1805), "Live all day: " + SITE, font=F(38, "ExtraBold"), fill="white", anchor="mm")
-    dr.text((540, 1890), FOOT, font=F(24, "SemiBold"), fill=t["foot"], anchor="mm")
+    dr.text((540, 1890), FOOT, font=fit(dr, FOOT, "SemiBold", 24, 1000), fill=t["foot"], anchor="mm")
     im.convert("RGB").save(path, "PNG", optimize=True)
 
 

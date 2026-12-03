@@ -42,6 +42,21 @@ jobs:
             git add -A data route sitemap.xml robots.txt
             if ! git diff --cached --quiet; then
               git commit -q -m "update data"
+              # Monthly squash (squash.yml) replaces main's history. If main no longer shares any history
+              # with this run, move onto the new main and re-add our latest data, rather than replaying
+              # thousands of old commits.
+              git fetch -q origin main || true
+              if git rev-parse -q --verify origin/main >/dev/null && ! git merge-base HEAD origin/main >/dev/null 2>&1; then
+                echo "main's history was squashed; moving onto it and keeping the latest data"
+                keep=$(mktemp -d)
+                cp -a data route sitemap.xml robots.txt "$keep"/
+                git reset -q --hard origin/main
+                rm -rf data route
+                cp -a "$keep"/. ./
+                rm -rf "$keep"
+                git add -A data route sitemap.xml robots.txt
+                git commit -q -m "update data" || true
+              fi
               git pull -q --rebase -X theirs || true
               git push -q || echo "push failed, will retry next time"
             fi

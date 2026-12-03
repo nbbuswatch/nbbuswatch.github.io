@@ -71,6 +71,7 @@ def one_in(a, b):
 
 
 def period(daily, route_rows, dates):
+    dates = {d for d in dates if d >= DATA_START.isoformat()}   # 26 Nov was only part-tracked: never counted
     days = [r for r in daily if r["date"] in dates and n(r["scheduled"])]
     sched = sum(n(r["scheduled"]) for r in days)
     cxl = sum(n(r["cancelled"]) for r in days)
@@ -81,7 +82,7 @@ def period(daily, route_rows, dates):
     worst = Counter()
     for r in route_rows:
         if r["date"] in dates:
-            worst[r["route"]] += n(r["cancelled"])
+            worst[r["route"]] += n(r["cancelled"])   # (dates already trimmed to DATA_START above)
     top = worst.most_common(1)
     return {"days": len(days), "sched": sched, "cxl": cxl, "obs": obs, "on": on, "peak": peak,
             "worst": top[0] if top and top[0][1] else None,
@@ -303,7 +304,7 @@ def weekly_figures():
     first = dt.date.fromisoformat(w["first"] or week_all[-1])
     heads_up = (f"📊 Heads up: we've only been collecting data since Fri {DATA_START.strftime('%-d %b')}, so this review "
                 f"covers {w['days']} days. Full weeks from next Monday.") if week_all[-1] < DATA_START.isoformat() <= week_all[0] else ""
-    when = f"{first.strftime('%-d %b')} – {end.strftime('%-d %b')}"
+    when = f"{first.strftime('%-d %b')} – {end.strftime('%-d %b %Y')}"
     partial = f" ({w['days']} days tracked)" if w["days"] < 7 else ""
     change = ""
     if p["days"] == 7 and w["days"] == 7 and p["sched"]:
@@ -368,6 +369,21 @@ def like_for_like(day, daily, routes):
     return label, f"About usual ({avg})", "#0f2747"
 
 
+def ticket_no(day):
+    """Running ticket number: No. 001 = 27 Nov 2026 (first full day tracked), +1 a day."""
+    return f"{(day - DATA_START).days + 1:03d}"
+
+
+def range_label(today, days=7):
+    """Label for a 'last N days' figure with its dates: 'Last 7 days (28 Nov – 4 Dec)',
+    or 'Since 27 Nov (4 days)' while there's less than N days of data."""
+    start = today - dt.timedelta(days=days - 1)
+    if start < DATA_START:
+        k = (today - DATA_START).days + 1
+        return f"Since {DATA_START.strftime('%-d %b')} ({k} day{'' if k == 1 else 's'})"
+    return f"Last {days} days ({start.strftime('%-d %b')} – {today.strftime('%-d %b')})"
+
+
 def card_data(day=None):
     """Figures for the daily image (tools/card_styles.py). day: 'YYYY-MM-DD', default today."""
     now = dt.datetime.now(SYD)
@@ -379,7 +395,8 @@ def card_data(day=None):
     pk = d["peak"]
     score = rating(d)[0] if d["sched"] else 0
     name, col = RATINGS[min(int(score), 4)]
-    return {"when": today.strftime("%A %-d %B"), "at": grabbed_at(now) if not day else "5:30 pm",
+    return {"when": today.strftime("%A %-d %B %Y"), "at": grabbed_at(now) if not day else "5:30 pm",
+            "ticket_no": ticket_no(today), "wk_label": range_label(today),
             "cxl": d["cxl"], "sched": d["sched"], "cxl_pct": one_in(d["cxl"], d["sched"]),
             "cxl_f": d["cxl"] / d["sched"] if d["sched"] else 0,
             "on_pct": 100 * d["on"] / d["obs"] if d["obs"] >= 100 else None, "obs": d["obs"],
@@ -538,7 +555,7 @@ def story_figures():
     D = card_data(yday.isoformat())
     if not D["sched"]:
         sys.exit("No figures for yesterday; no story.")
-    D["short_day"] = yday.strftime("on %A %-d %b")
+    D["short_day"] = yday.strftime("on %A %-d %b %Y")
     row = next((r for r in rows("history/r8_daily.csv") if r["date"] == yday.isoformat()), None)
     if row and n(row.get("longest_gap_min")) >= 30 and row.get("longest_gap_route"):
         g = n(row["longest_gap_min"])
@@ -865,6 +882,44 @@ def post_instagram_reel(W, caption, make=None, label="weekly"):
         return False
 
 
+COPIES = os.path.join(OUT_DIR, "copies")
+COPIES_KEEP_DAYS = 30
+
+
+def save_copy(kind, fb_text, fb_has_image, ig_caption_text, image_path):
+    """Keep an exact copy of what just went up (text + image) in data/social/copies/, so it can be pasted into
+    Facebook groups. log.json is newest first; entries and images older than COPIES_KEEP_DAYS are removed.
+    Never stops a post: any problem is only printed."""
+    try:
+        import shutil
+        now = dt.datetime.now(SYD)
+        os.makedirs(COPIES, exist_ok=True)
+        cid = f"{now.strftime('%Y-%m-%d-%H%M')}-{kind}"
+        image = f"{cid}.png"
+        shutil.copyfile(image_path, os.path.join(COPIES, image))
+        log_path = os.path.join(COPIES, "log.json")
+        try:
+            log = load_json(log_path)
+        except (OSError, ValueError):
+            log = []
+        entry = {"id": cid, "kind": kind, "posted_at": now.isoformat(timespec="minutes"),
+                 "facebook_text": fb_text or "", "facebook_has_image": bool(fb_has_image),
+                 "instagram_caption": ig_caption(ig_caption_text) if ig_caption_text else "",
+                 "instagram": IG_RESULT, "image": image}
+        log = [entry] + [e for e in log if e.get("id") != cid]
+        cutoff = (now - dt.timedelta(days=COPIES_KEEP_DAYS)).isoformat()
+        keep = [e for e in log if e.get("posted_at", "") >= cutoff]
+        wanted = {e.get("image") for e in keep}
+        for fn in os.listdir(COPIES):
+            if fn.endswith(".png") and fn not in wanted:
+                os.remove(os.path.join(COPIES, fn))
+        with open(log_path, "w") as fh:
+            json.dump(keep, fh, indent=1, ensure_ascii=False)
+        print("Copy saved:", cid)
+    except Exception as exc:   # a copy must never break posting
+        print("Copy not saved:", type(exc).__name__, str(exc)[:150])
+
+
 def publish(kind="summary", dry=False):
     global LAST_ERROR, IG_RESULT, LAST_PHOTO
     IG_RESULT, LAST_PHOTO = "", None
@@ -879,6 +934,7 @@ def publish(kind="summary", dry=False):
             ok = post_story(img)
             if ok:
                 post_instagram("story")
+                save_copy("story", "", True, "", img)
             return ok
         except Exception as exc:
             global LAST_ERROR
@@ -909,6 +965,7 @@ def publish(kind="summary", dry=False):
         else:
             ok = post_facebook_text(f["text"])
 
+        fb_text = f["text"]
         f["text"] = ig_text
         if ok:
             reel_ok = (post_instagram_reel(W, f["text"]) if kind == "weekly" and W else
@@ -921,6 +978,7 @@ def publish(kind="summary", dry=False):
                 post_instagram(kind, f["text"])   # daily post, or the Reel didn't work: plain photo instead
                 if note:
                     IG_RESULT = f"{IG_RESULT} (after {note})"
+            save_copy(kind, fb_text, with_card, ig_text, img)
         return ok
     except Exception as exc:
         LAST_ERROR = f"{type(exc).__name__}: {str(exc)[:200]}"

@@ -1,0 +1,62 @@
+name: squash-history
+# Monthly tidy-up. The collector commits "update data" every 5 minutes, which adds roughly 9 MB of git
+# history a day. On the 1st of each month (~3:23am Sydney) this replaces main's history with one commit
+# holding the current files, so the repo stays well under GitHub's size limits. The site and data files
+# themselves don't change.
+#
+# The cron runs at 16:23 UTC on the 28th-31st; the job only carries on when it's the 1st in Sydney
+# (3:23am in summer, 2:23am in winter). Run it by hand with "force" ticked to squash straight away.
+on:
+  schedule:
+    - cron: "23 16 28-31 * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Squash now, whatever the date"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: squash
+  cancel-in-progress: false
+jobs:
+  squash:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Is it the 1st in Sydney?
+        id: when
+        run: |
+          day=$(TZ=Australia/Sydney date +%d)
+          if [ "$day" = "01" ] || [ "${{ inputs.force }}" = "true" ]; then
+            echo "go=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "Sydney date is the $day, not the 1st: nothing to do."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.when.outputs.go == 'yes'
+        with:
+          fetch-depth: 1
+      - name: Replace main's history with one commit
+        if: steps.when.outputs.go == 'yes'
+        run: |
+          git config user.name tracker-bot
+          git config user.email actions@users.noreply.github.com
+          stamp=$(TZ=Australia/Sydney date +"%-d %b %Y")
+          # The collector pushes every few minutes, so take a fresh copy of main each try and only
+          # overwrite it if nobody has pushed in between (force-with-lease). Up to 5 tries.
+          for try in 1 2 3 4 5; do
+            git fetch -q --depth=1 origin main
+            old=$(git rev-parse origin/main)
+            git checkout -q --detach "$old"
+            git checkout -q --orphan squashed-$try
+            git commit -q -m "History squashed $stamp (monthly tidy-up; files unchanged)"
+            if git push --force-with-lease=main:"$old" origin HEAD:main; then
+              echo "Squashed main (was $old)."
+              exit 0
+            fi
+            echo "main moved while squashing (try $try); trying again in 20 s"
+            sleep 20
+          done
+          echo "Couldn't squash: main kept changing. Run again later."
+          exit 1

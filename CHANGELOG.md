@@ -19,6 +19,11 @@ after that date may not be directly comparable. Those are also noted on the site
 - Every 30 minutes, a read-only check looks at what's on the Facebook Page today and flags anything posted twice (e.g. the morning story arriving both from the code and from Instagram's share-to-Facebook setting). The result is saved in posted.json for the daily check-up.
 - Instagram Reels (the 5:30pm daily and the Monday weekly) are now silent: no music or backing track.
 - Started this changelog, filled in back to day one from the project history.
+- **Post images say where they're from:** every image now reads "Northern Beaches buses" (the daily ticket and morning story headers, the Reels, and the other card styles), with a footer naming the Northern Beaches bus network (Keolis Region 8) on every image.
+- **Date stamps on every image:** the year is on every date, "last 7 days" figures show their dates (e.g. "Last 7 days, 27 Nov – 3 Dec", or "Since 27 Nov" while there's less than a week of data), and the weekly header shows the year. The daily ticket and morning story carry a running ticket number (No. 001 = 27 Nov 2026).
+- **Counting change** (posts only, from 4 Dec 2026): 7- and 30-day figures in posts skip 26 Nov, which was only partly tracked. Past posts aren't changed.
+- **Post copies:** after each post goes up, an exact copy of its text and image is kept in data/social/copies/ (last 30 days), ready to paste into Facebook groups.
+- **Monthly tidy-up:** on the 1st of each month the site's file history is squashed into one commit, so the project stays well under GitHub's size limits. The site and data don't change.
 - Known issue: about 110–120 trips a day (around 3.5%) have no bus reporting on them and aren't
   marked as cancelled ("ghost buses"). These currently count as on time. Separate counting is being looked into.
 
