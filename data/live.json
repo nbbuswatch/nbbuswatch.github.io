@@ -1,19 +1,19 @@
 {
- "updated": "2026-12-04T04:42:58+11:00",
+ "updated": "2026-12-04T04:47:35+11:00",
  "status": "ok",
  "date": "2026-12-04",
  "count_due": 0,
- "count_ahead": 59,
- "scheduled": 10,
+ "count_ahead": 61,
+ "scheduled": 11,
  "count": 0,
  "cancel_pct": 0.0,
- "observed": 10,
+ "observed": 11,
  "late": 0,
  "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 10,
+ "ontime": 11,
  "ontime_pct": 100.0,
- "anywhere_late_pct": 10.0,
+ "anywhere_late_pct": 9.1,
  "am": {
   "scheduled": 0,
   "cancelled": 0
@@ -28,14 +28,14 @@
    "route": "144",
    "headsign": "Manly",
    "start_time": "04:30",
-   "late_min": 6
+   "late_min": 7
   }
  ],
  "last_hour": {
-  "scheduled": 10,
+  "scheduled": 11,
   "cancelled": 0,
-  "observed": 10,
-  "ontime": 10,
+  "observed": 11,
+  "ontime": 11,
   "late": 0
  },
  "trips": [
@@ -66,6 +66,13 @@
    "headsign": "City Wynyard",
    "trip_id": "2374850",
    "from": "Warringah Mall, Pittwater Rd, Stand B"
+  },
+  {
+   "start_time": "06:39",
+   "route": "199",
+   "headsign": "Manly",
+   "trip_id": "2378519",
+   "from": "Barrenjoey Rd opp Village Park"
   },
   {
    "start_time": "06:40",
@@ -171,6 +178,13 @@
    "headsign": "City Wynyard",
    "trip_id": "2700050",
    "from": "Sturdee Pde after Pittwater Rd"
+  },
+  {
+   "start_time": "07:30",
+   "route": "199",
+   "headsign": "Palm Beach",
+   "trip_id": "2378863",
+   "from": "Manly Wharf, West Esplanade, Stand B"
   },
   {
    "start_time": "07:35",
@@ -492,7 +506,7 @@
   "2087946": [
    0,
    0,
-   null
+   1
   ],
   "2087950": [
    2,
@@ -516,7 +530,7 @@
   ],
   "2088156": [
    0,
-   0,
+   2,
    1
   ],
   "2088357": [
@@ -535,6 +549,11 @@
    null
   ],
   "2089472": [
+   0,
+   0,
+   null
+  ],
+  "2089511": [
    0,
    0,
    null
@@ -626,7 +645,7 @@
   ],
   "2376084": [
    3,
-   6,
+   7,
    1
   ],
   "2376104": [
@@ -650,6 +669,16 @@
    null
   ],
   "2377010": [
+   0,
+   0,
+   null
+  ],
+  "2377014": [
+   0,
+   0,
+   null
+  ],
+  "2377301": [
    0,
    0,
    null
@@ -694,6 +723,11 @@
    0,
    null
   ],
+  "2378793": [
+   0,
+   0,
+   null
+  ],
   "2389193": [
    0,
    0,
@@ -715,6 +749,11 @@
    null
   ],
   "2415745": [
+   0,
+   0,
+   null
+  ],
+  "2415759": [
    0,
    0,
    null
@@ -749,6 +788,11 @@
    0,
    null
   ],
+  "2589970": [
+   0,
+   0,
+   null
+  ],
   "2590066": [
    0,
    0,
@@ -760,6 +804,11 @@
    null
   ],
   "2626830": [
+   0,
+   0,
+   null
+  ],
+  "2626861": [
    0,
    0,
    null
@@ -790,6 +839,11 @@
    null
   ],
   "2714698": [
+   0,
+   0,
+   null
+  ],
+  "c:2719494": [
    0,
    0,
    null
