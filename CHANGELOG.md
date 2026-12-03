@@ -24,6 +24,8 @@ after that date may not be directly comparable. Those are also noted on the site
 - **Counting change** (posts only, from 4 Dec 2026): 7- and 30-day figures in posts skip 26 Nov, which was only partly tracked. Past posts aren't changed.
 - **Post copies:** after each post goes up, an exact copy of its text and image is kept in data/social/copies/ (last 30 days), ready to paste into Facebook groups.
 - **Receipt numbers:** every post now has its own reference (e.g. "Ref BW-041226-D": date, then D daily, S story, W weekly), stamped on the image or Reel and at the end of the post text. Each reference is saved with the exact figures and data behind that post, so any query about a post can be checked later.
+- **Receipt numbers on site share images:** images made with "Share these numbers" now carry a reference too (e.g. "Ref BW-041226-0743-SITE-7": data date and time, then T today, 7 or 30 days), on the image, in the copy text and in the file name. The date on these images now includes the year.
+- **Permanent figure log:** every data update's headline figures are saved in data/history/snapshots/ (one file a month), so any receipt number can be checked later, even after the monthly tidy-up.
 - **Monthly tidy-up:** on the 1st of each month the site's file history is squashed into one commit, so the project stays well under GitHub's size limits. The site and data don't change.
 - Known issue: about 110–120 trips a day (around 3.5%) have no bus reporting on them and aren't
   marked as cancelled ("ghost buses"). These currently count as on time. Separate counting is being looked into.

@@ -1562,16 +1562,22 @@ function makeReport() {
 function shareData() {
   if (state.share === "today") {
     const g = (L.gaps || []).find(x => x.gap_min);
-    return {title: "Today", when: dfmt(L.date, {weekday: "long", day: "numeric", month: "long"}), cancelled: L.count, scheduled: L.scheduled, rate: L.cancel_pct, late: L.late_pct,
+    return {title: "Today", when: dfmt(L.date, {weekday: "long", day: "numeric", month: "long", year: "numeric"}), cancelled: L.count, scheduled: L.scheduled, rate: L.cancel_pct, late: L.late_pct,
       extra: g ? `Longest wait: ${g.gap_min} min on route ${g.route}` : ""};
   }
   const t = S.totals[state.share], days = Math.min(+state.share, S.days_tracked || 1), worst = S.league[0];
-  return {title: `Last ${state.share} days`, when: days < +state.share ? `${days} day${days === 1 ? "" : "s"} tracked` : `to ${dfmt(L.date, {day: "numeric", month: "long"})}`,
+  return {title: `Last ${state.share} days`, when: days < +state.share ? `${days} day${days === 1 ? "" : "s"} tracked` : `to ${dfmt(L.date, {day: "numeric", month: "long", year: "numeric"})}`,
     cancelled: t.cancelled, scheduled: t.scheduled, rate: t.cancel_pct, late: t.late_pct,
     extra: worst ? `Worst route: ${worst.route} (${oneIn(worst.cancelled, worst.scheduled)} trips cancelled)` : ""};
 }
+function shareRef() {
+  // Receipt number for a site-made image: data update date + time (Sydney, as in live.json) + period.
+  // Matches the 'ref_stamp' column in data/history/snapshots/YYYY-MM.csv, so the figures can be checked later.
+  const u = L.updated || "";
+  return `BW-${u.slice(8, 10)}${u.slice(5, 7)}${u.slice(2, 4)}-${u.slice(11, 13)}${u.slice(14, 16)}-SITE-${state.share === "today" ? "T" : state.share}`;
+}
 function drawShare() {
-  const d = shareData(), c = $("shareCanvas"), x = c.getContext("2d");
+  const d = shareData(), c = $("shareCanvas"), x = c.getContext("2d"), ref = shareRef();
   x.fillStyle = "#0f2747"; x.fillRect(0, 0, 1080, 1080);
   x.fillStyle = "#ffffff"; x.font = "600 46px system-ui, sans-serif"; x.fillText("Northern Beaches buses", 80, 130);
   x.fillStyle = "#9fc3f0"; x.font = "36px system-ui, sans-serif"; x.fillText(`${d.title} · ${d.when}`, 80, 190);
@@ -1584,11 +1590,16 @@ function drawShare() {
   x.font = "28px system-ui, sans-serif";
   x.fillText("Keolis Northern Beaches (Region 8) only · Data: Transport for NSW", 80, 950);
   x.fillText(location.host + location.pathname.replace(/index\.html$/, ""), 80, 995, 920);
-  $("shareText").value = `Northern Beaches buses, ${d.title.toLowerCase()} (${d.when}): ${nf(d.cancelled)} Keolis services cancelled${d.scheduled ? ` (${oneIn(d.cancelled, d.scheduled)} of ${nf(d.scheduled)} trips${state.share === "today" ? " due so far" : ""})` : ""}${d.late != null ? `, and ${pc(d.late)} of buses left their first stop 6+ minutes late` : ""}.${d.extra ? " " + d.extra + "." : ""} Data from Transport for NSW: ${location.href.split("?")[0]}`;
+  x.font = "700 24px system-ui, sans-serif";
+  const rt = "REF " + ref, rw = x.measureText(rt).width + 36;
+  x.strokeStyle = "#9fc3f0"; x.lineWidth = 2;
+  x.beginPath(); (x.roundRect ? x.roundRect(1000 - rw, 30, rw, 40, 20) : x.rect(1000 - rw, 30, rw, 40)); x.stroke();
+  x.fillStyle = "#9fc3f0"; x.textAlign = "center"; x.fillText(rt, 1000 - rw / 2, 58); x.textAlign = "left";
+  $("shareText").value = `Northern Beaches buses, ${d.title.toLowerCase()} (${d.when}): ${nf(d.cancelled)} Keolis services cancelled${d.scheduled ? ` (${oneIn(d.cancelled, d.scheduled)} of ${nf(d.scheduled)} trips${state.share === "today" ? " due so far" : ""})` : ""}${d.late != null ? `, and ${pc(d.late)} of buses left their first stop 6+ minutes late` : ""}.${d.extra ? " " + d.extra + "." : ""} Data from Transport for NSW: ${location.href.split("?")[0]} (Ref ${ref})`;
   $("shareOut").hidden = false;
 }
 $("makeShare").onclick = drawShare;
-$("dlShare").onclick = () => { const a = document.createElement("a"); a.download = `nb-buses-${L.date}-${state.share}.png`; a.href = $("shareCanvas").toDataURL("image/png"); a.click(); };
+$("dlShare").onclick = () => { const a = document.createElement("a"); a.download = `nb-buses-${shareRef()}.png`; a.href = $("shareCanvas").toDataURL("image/png"); a.click(); };
 $("copyShare").onclick = async () => { try { await navigator.clipboard.writeText($("shareText").value); $("copyShare").textContent = "Copied"; setTimeout(() => $("copyShare").textContent = "Copy text", 1500); } catch (e) { $("shareText").select(); } };
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
