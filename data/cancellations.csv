@@ -944,3 +944,5 @@ service_date,trip_id,route,start_time,headsign,first_seen,school,reinstated
 2026-12-03,2377100,167,20:48,Warringah Mall,2026-12-03T21:13:31+11:00,,
 2026-12-03,2713941,144,21:35,Chatswood,2026-12-03T21:36:40+11:00,,
 2026-12-03,2377324,100,21:47,Taronga Zoo via City QVB,2026-12-03T21:45:54+11:00,,
+2026-12-03,2376325,167,22:18,Warringah Mall,2026-12-03T22:18:16+11:00,,
+2026-12-03,2424301,230,24:26,Mosman Bay Wharf,2026-12-03T22:18:16+11:00,,
