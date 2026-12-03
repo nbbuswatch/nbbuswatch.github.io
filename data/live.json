@@ -1,19 +1,19 @@
 {
- "updated": "2026-12-04T04:38:20+11:00",
+ "updated": "2026-12-04T04:42:58+11:00",
  "status": "ok",
  "date": "2026-12-04",
  "count_due": 0,
- "count_ahead": 52,
- "scheduled": 9,
+ "count_ahead": 59,
+ "scheduled": 10,
  "count": 0,
  "cancel_pct": 0.0,
- "observed": 9,
+ "observed": 10,
  "late": 0,
  "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 9,
+ "ontime": 10,
  "ontime_pct": 100.0,
- "anywhere_late_pct": 0.0,
+ "anywhere_late_pct": 10.0,
  "am": {
   "scheduled": 0,
   "cancelled": 0
@@ -23,12 +23,19 @@
   "cancelled": 0
  },
  "gaps": [],
- "late_trips": [],
+ "late_trips": [
+  {
+   "route": "144",
+   "headsign": "Manly",
+   "start_time": "04:30",
+   "late_min": 6
+  }
+ ],
  "last_hour": {
-  "scheduled": 9,
+  "scheduled": 10,
   "cancelled": 0,
-  "observed": 9,
-  "ontime": 9,
+  "observed": 10,
+  "ontime": 10,
   "late": 0
  },
  "trips": [
@@ -362,6 +369,27 @@
    "from": "Mona Vale B-Line, Barrenjoey Rd"
   },
   {
+   "start_time": "14:53",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2089829",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "14:59",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2378635",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
+   "start_time": "15:17",
+   "route": "180",
+   "headsign": "Warringah Mall",
+   "trip_id": "2257848",
+   "from": "Hall Ave before Heather St"
+  },
+  {
    "start_time": "15:30",
    "route": "172X",
    "headsign": "Warringah Mall",
@@ -374,6 +402,20 @@
    "headsign": "Manly",
    "trip_id": "2378774",
    "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
+   "start_time": "15:40",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2088769",
+   "from": "Chatswood Station, Stand A"
+  },
+  {
+   "start_time": "15:57",
+   "route": "178",
+   "headsign": "Cromer Hts",
+   "trip_id": "2089592",
+   "from": "Warringah Mall, Green St"
   },
   {
    "start_time": "16:00",
@@ -390,15 +432,34 @@
    "from": "Milsons Point Wharf, Alfred St Sth"
   },
   {
+   "start_time": "17:28",
+   "route": "170X",
+   "headsign": "Manly",
+   "trip_id": "2580319",
+   "from": "Wynyard Station, Carrington St, Stand A"
+  },
+  {
    "start_time": "17:30",
    "route": "177X",
    "headsign": "Dee Why",
    "trip_id": "2580144",
    "from": "Wynyard Station, Carrington St, Stand D"
+  },
+  {
+   "start_time": "17:30",
+   "route": "154X",
+   "headsign": "Dee Why",
+   "trip_id": "2424381",
+   "from": "Milsons Point Wharf, Alfred St Sth"
   }
  ],
  "active": {
   "1890166": [
+   0,
+   0,
+   null
+  ],
+  "1890230": [
    0,
    0,
    null
@@ -434,9 +495,14 @@
    null
   ],
   "2087950": [
-   0,
-   0,
+   2,
+   2,
    1
+  ],
+  "2087963": [
+   0,
+   0,
+   null
   ],
   "2088134": [
    0,
@@ -464,6 +530,11 @@
    null
   ],
   "2088944": [
+   0,
+   0,
+   null
+  ],
+  "2089472": [
    0,
    0,
    null
@@ -533,6 +604,11 @@
    0,
    null
   ],
+  "2375488": [
+   0,
+   0,
+   null
+  ],
   "2375517": [
    0,
    0,
@@ -555,7 +631,7 @@
   ],
   "2376104": [
    0,
-   2,
+   3,
    1
   ],
   "2376329": [
@@ -584,6 +660,11 @@
    1
   ],
   "2377609": [
+   0,
+   0,
+   null
+  ],
+  "2377665": [
    0,
    0,
    null
@@ -668,6 +749,11 @@
    0,
    null
   ],
+  "2590066": [
+   0,
+   0,
+   null
+  ],
   "2590152": [
    0,
    0,
@@ -688,6 +774,11 @@
    5,
    1
   ],
+  "2714644": [
+   0,
+   0,
+   null
+  ],
   "2714650": [
    0,
    0,
@@ -703,6 +794,11 @@
    0,
    null
   ],
+  "c:2719686": [
+   0,
+   0,
+   null
+  ],
   "c:2719814": [
    0,
    0,
@@ -713,7 +809,17 @@
    0,
    null
   ],
+  "c:2720332": [
+   0,
+   0,
+   null
+  ],
   "c:2720411": [
+   0,
+   0,
+   null
+  ],
+  "c:2720531": [
    0,
    0,
    null
