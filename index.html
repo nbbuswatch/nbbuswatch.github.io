@@ -157,6 +157,24 @@ body.is-home .status-row,body.is-home .allroutes,body.is-home #history-note{disp
 .pb.ghost{color:#4b3f72;background:#efeafb}.badge.ghost{color:#6a5acd;border-color:#6a5acd;border-style:dashed}
 img.gh{width:22px;height:22px;vertical-align:-6px;margin:-4px 4px -4px -2px}
 .pb.ok{color:#1d6b32;background:#e6f4ea}.pb.bad{color:#a3201b;background:#fde8e7}.pb.late{color:#8a4a00;background:#fff1dc}.pb.sch{color:var(--text-secondary);background:var(--grid)}
+.hmwarn{border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px;background:#fde8e7;color:#7a1712}
+.hmwarn.late{background:#fff1dc;color:#5c3a00}.hmwarn.ghost{background:#efeafb;color:#3b2f66}
+.mbx{cursor:pointer}.mbx.done{opacity:.5}.mbx .mbl{display:flex;align-items:center;gap:8px;margin-bottom:4px;min-width:0}
+.rtb{font-size:13px;font-weight:800;color:#fff;background:#1a5fb4;border-radius:7px;padding:2px 7px;flex:none}
+.mbx .to{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hmn.us{color:var(--warn)}
+.mbx .rm{font:inherit;font-size:16px;width:40px;height:40px;border-radius:99px;border:1px solid var(--border);background:var(--surface-1);color:var(--critical);cursor:pointer}
+.hmadd{width:100%;margin-top:12px;min-height:46px;font-weight:700}
+.hmtime{display:block;margin:12px 0 0}.hmtime select{font:inherit;width:100%;min-height:44px;border-radius:12px;padding:0 10px;margin-top:6px}
+body.is-home .lede-top{display:none}
+details.tripd{border-bottom:1px solid var(--grid)}details.tripd>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 0;cursor:pointer}
+details.tripd>summary::-webkit-details-marker{display:none}
+details.tripd .t{width:58px;flex:none;font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}details.tripd .t.past{opacity:.55}
+details.tripd .bx{flex:1;min-width:0}details.tripd .mins{font-size:14px;font-weight:700;color:var(--text-secondary);white-space:nowrap}
+details.tripd .more{padding:0 0 10px 68px}details.tripd .meta{font-size:13px;color:var(--text-secondary);margin-top:2px}
+details.tripd .ex{font-size:13px;font-weight:700;margin-top:4px}
+details.tripd>summary::after{content:"›";color:var(--text-secondary);font-size:20px;transition:transform .15s}details.tripd[open]>summary::after{transform:rotate(90deg)}
+details.fold>summary{cursor:pointer}
 .hmhero{border-radius:14px;padding:14px;margin:4px 0 6px;background:#e6f4ea;color:#1d4d2a}
 .hmhero.late{background:#fff1dc;color:#5c3a00}.hmhero.sch{background:var(--grid);color:var(--text-primary)}
 .hmhero .lb{font-size:14px;font-weight:600}.hmhero .big{font-size:40px;font-weight:800;line-height:1.05;letter-spacing:-.02em}
@@ -215,35 +233,36 @@ body:not([data-tab=home]) #installBar{display:none!important}
   <div class="hmnet" id="hmNet" hidden></div>
   </section>
   <section data-tab="mybus" hidden>
-  <div class="note" id="todayStrip" style="border-style:solid">Loading today's figures…</div>
+  <div class="note" id="todayStrip" style="border-style:solid" hidden></div>
 
   <div class="mbgrid"><div>
   <div class="card">
     <h2>Today's buses</h2>
-    <p class="lede">Choose your route, direction and roughly when you travel. Times shown are when each bus leaves the start of its route.</p>
+    <p class="lede">Pick a route, direction and time. Tap a bus for details. Times are when each bus leaves the start of its route.</p>
     <div class="form">
       <label>Route<select id="mbRoute"></select></label>
       <label>Departing<select id="mbDir"></select></label>
       <label>Around<input id="mbTime" type="time"></label>
-      <label>&nbsp;<button class="btn" id="mbSave" type="button">Save as my bus</button></label>
+      <label>&nbsp;<button class="btn" id="mbSave" type="button">＋ Add to my buses</button></label>
     </div>
     <div id="mbList" style="margin-top:12px"></div>
+    <button class="btn" id="mbMore" type="button" hidden style="margin-top:10px;width:100%">Show more buses</button>
     <p class="sub" style="margin-top:10px">For live arrival times at your stop, use the <a href="https://transportnsw.info/trip" target="_blank" rel="noopener">Transport for NSW trip planner</a> or the Opal Travel app. Crowding is shown only when the bus reports it.</p>
   </div>
 
   </div><div>
-  <div class="card">
-    <h2>Most reliable buses near your time</h2>
+  <details class="card fold">
+    <summary><h2 style="display:inline">Most reliable buses near your time</h2></summary>
     <p class="lede">Over the last 30 days, for the route and direction above.</p>
     <div id="mbBest"></div>
-  </div>
+  </details>
 
   <div class="card" id="tgWrap" hidden>
     <h2>Cancellation alerts</h2>
     <div id="tgCard"></div>
   </div>
 
-  <div class="card" id="appCard">
+  <div class="card" id="appCard" hidden>
     <h2>Use it like an app</h2>
     <p class="sub"><b>Android (Chrome):</b> tap ⋮ then <b>Install app</b> or <b>Add to Home screen</b>.<br><b>iPhone (Safari):</b> tap the Share button then <b>Add to Home Screen</b>.<br>It then opens straight to My bus, full screen, with its own icon.<br><a href="install/">Step-by-step install guide</a></p>
   </div>
@@ -1031,87 +1050,160 @@ let mb = null;
 function nowMin() { const p = new Date().toLocaleTimeString("en-GB", {timeZone: "Australia/Sydney", hour: "2-digit", minute: "2-digit", hour12: false}).split(":"); let m = +p[0] * 60 + +p[1]; if (m < 240) m += 1440; return m; }
 const hm = t => { const [h, m] = (t || "").split(":"); return h === undefined || m === undefined ? null : +h * 60 + +m; };
 const fmtT = t => { const m = hm(t); return m == null ? t : `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
-// ---- Home: "Is my bus running?" ----
-let hmS = null;
+// ---- Home: "My buses" (regular trips saved on this phone) + quick "Is my bus running?" look-up ----
+let hmS = null, hmEdit = false;
 const hhmm = m => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
-function hmSaved() { try { return JSON.parse(localStorage.getItem("nbbus.mybus") || "null"); } catch (e) { return null; } }
+const MYB_KEY = "nbbus.mybuses";
+function myBuses() {
+  try {
+    let l = JSON.parse(localStorage.getItem(MYB_KEY) || "null");
+    if (!Array.isArray(l)) {   // older versions saved a single bus
+      const o = JSON.parse(localStorage.getItem("nbbus.mybus") || "null");
+      l = o && o.route ? [{route: o.route, dir: o.dir || "", time: o.time || ""}] : [];
+    }
+    return l.filter(x => x && x.route).slice(0, 8);
+  } catch (e) { return []; }
+}
+function setMyBuses(l) {
+  try { localStorage.setItem(MYB_KEY, JSON.stringify(l)); localStorage.setItem("nbbus.mybus", JSON.stringify(l[0] || null)); return true; }
+  catch (e) { return false; }
+}
+function hmSaved() { return myBuses()[0] || null; }
+const tmin = t => { let m = hm(t); if (m != null && m < 240) m += 1440; return m; };
+// Today's status of one trip t = [trip id, "HH:MM", direction, from], within its direction's list
+function tripState(t, dirTrips, now, cset, gset, act) {
+  const m = tmin(t[1]), a = act[t[0]], from = t[3] ? t[3].split(",")[0].trim() : "";
+  if (cset.has(t[0])) {
+    const nx = dirTrips.find(u => tmin(u[1]) > m && !cset.has(u[0]));
+    return {t, m, k: "bad", txt: "Cancelled", exp: null, note: nx ? `Next bus ${fmtT(nx[1])} (${tmin(nx[1]) - m} min later)` : "No later bus today", next: nx};
+  }
+  if (gset.has(t[0])) return {t, m, k: "ghost", txt: ghostTag("Suspected ghost bus"), exp: m, note: `Due ${now - m} min ago, but no bus has shown up on tracking.`};
+  if (a && a[0] != null) {
+    const d = a[0], up = m + Math.max(d, 0) >= now;
+    if (d > 5) return {t, m, k: "late", txt: up ? `${d} min late` : `Left ${d} min late`, exp: m + d, note: up ? `Now expected ${hhmm(m + d)}` : ""};
+    return {t, m, k: "ok", txt: m >= now ? "On time" : "Left on time", exp: m, note: m >= now && from ? `Leaves ${from}` : ""};
+  }
+  return {t, m, k: "sch", txt: m >= now ? "Scheduled" : "No live data", exp: m, note: m >= now && from ? `Leaves ${from}` : ""};
+}
+function usualLine(route, dir, time) {
+  const s = TS && TS.slots && ((TS.slots[route] || {})[dir] || {})[time];
+  if (!s || s[0] < 5) return "";
+  const bits = [];
+  if (s[1] / s[0] >= 0.1) bits.push(`cancelled ${s[1]} of the last ${s[0]} days`);
+  if (s[2] >= 5 && s[3] / s[2] >= 0.3) bits.push(`left late ${Math.round(100 * s[3] / s[2])}% of the time`);
+  if (s[4] >= 5 && s[5] / s[4] >= 0.3) bits.push(`often standing room only`);
+  return bits.length ? "Usually: " + bits.join(", ") : "";
+}
 function homeView() {
   if (!$("hmBox")) return;
   const net = renderDial.net;
   $("hmNet").hidden = !net;
   if (net) $("hmNet").innerHTML = `<span class="d" style="background:${net.col}"></span><span>Network right now: <b>${esc(net.name.toLowerCase())}</b> · ${esc(net.reason)}</span><a href="#stats">Details</a>`;
   if (!TT || !TT.routes) { $("hmBody").innerHTML = `<p class="empty">Loading today's buses…</p>`; return; }
-  const saved = hmSaved(), all = Object.keys(TT.routes).sort((a, b) => a.localeCompare(b, "en", {numeric: true}));
-  if (HMR) { hmS = {route: HMR, dir: "", picking: !(saved && saved.route === HMR)}; HMR = null; }
-  if (!hmS) hmS = saved && saved.route ? {route: saved.route, dir: saved.dir || "", picking: false} : {route: all.includes("B1") ? "B1" : all[0], dir: "", picking: false};
+  const list = myBuses();
+  if (HMR) { hmS = {route: HMR, dir: "", time: "", picking: true}; HMR = null; }
+  if (list.length && !(hmS && hmS.picking)) return homeList(list);
+  homePick(list);
+}
+function homeList(list) {
+  const cset = new Set((L.trips || []).map(t => t.trip_id)), gset = ghostSet(), act = L.active || {}, now = nowMin();
+  const items = list.map((s, i) => {
+    const dirTrips = (TT.routes[s.route] || []).filter(t => t[2] === s.dir).sort((a, b) => tmin(a[1]) - tmin(b[1]));
+    let x;
+    if (!dirTrips.length) x = {k: "none", txt: "Doesn't run today", m: tmin(s.time) || 9999, note: ""};
+    else if (!s.time) {
+      const nx = dirTrips.map(t => tripState(t, dirTrips, now, cset, gset, act))
+        .find(y => y.k === "ghost" ? now - y.m <= 30 : (y.exp == null ? y.m : y.exp) >= now - 1);
+      x = nx ? {...nx, any: true} : {k: "none", txt: "No more today", m: 9999, note: "", any: true};
+    } else {
+      const want = tmin(s.time);
+      const t = dirTrips.reduce((b, u) => Math.abs(tmin(u[1]) - want) < Math.abs(tmin(b[1]) - want) ? u : b, dirTrips[0]);
+      x = Math.abs(tmin(t[1]) - want) <= 10 ? tripState(t, dirTrips, now, cset, gset, act) : {k: "none", txt: "Not running at this time today", m: want, note: ""};
+    }
+    x.s = s; x.i = i;
+    x.done = !x.any && x.m < now - 30 && x.k !== "none";
+    x.usual = x.t && !x.any ? usualLine(s.route, s.dir, x.t[1]) : "";
+    return x;
+  });
+  const warn = items.filter(x => !x.done && (x.k === "bad" || x.k === "ghost" || x.k === "late"));
+  items.sort((a, b) => (a.done - b.done) || (a.m - b.m));
+  const when = x => x.t ? fmtT(x.t[1]) : x.s.time ? fmtT(x.s.time) : "–";
+  const minsTo = x => { if (x.done || x.k === "bad" || x.k === "ghost" || x.k === "none" || x.exp == null) return ""; const d = x.exp - now; return d < -1 ? "" : d <= 0 ? "Due" : d < 90 ? `${d} min` : ""; };
+  $("hmHead").innerHTML = `<div class="hmtop"><span class="hmlab">MY BUSES</span><button type="button" class="linkbtn" id="hmEditBtn">${hmEdit ? "Done" : "Edit"}</button></div>` +
+    warn.map(x => `<div class="hmwarn ${x.k}">${x.k === "ghost" ? `<img class="gh" src="assets/ghost.gif" alt="">` : "⚠️"} <b>Your ${when(x)} ${esc(x.s.route)} ${x.k === "bad" ? "is cancelled" : x.k === "ghost" ? "may not have turned up" : `is running ${x.exp - x.m} min late`}.</b> ${esc(x.note || "")}</div>`).join("");
+  $("hmEditBtn").onclick = () => { hmEdit = !hmEdit; homeView(); };
+  $("hmPick").innerHTML = "";
+  $("hmBody").innerHTML = items.map(x => `<div class="hmrow mbx ${x.done ? "done" : ""}" data-i="${x.i}" role="button" tabindex="0">
+      <div class="tm ${x.k === "bad" ? "x" : ""}">${x.any ? "Next" : when(x)}</div>
+      <div class="mid"><div class="mbl"><span class="rtb">${esc(x.s.route)}</span><span class="to">To ${esc(x.s.dir)}</span></div>
+        <span class="pb ${x.k === "none" ? "sch" : x.k}">${x.txt}</span>${x.any && x.t ? ` <span class="hmn" style="display:inline">${fmtT(x.t[1])}</span>` : ""}
+        ${x.note && !x.done ? `<div class="hmn">${esc(x.note)}</div>` : ""}${x.usual && !x.done ? `<div class="hmn us">${esc(x.usual)}</div>` : ""}</div>
+      ${hmEdit ? `<button type="button" class="rm" data-rm="${x.i}" aria-label="Remove">✕</button>` : `<div class="mins">${minsTo(x)}</div>`}</div>`).join("") +
+    `<button class="btn hmadd" id="hmAdd" type="button">＋ Add a regular bus</button>` +
+    (BOT ? `<p class="sub" style="margin:10px 0 0">🔔 Want a message when one is cancelled? <a href="https://t.me/${BOT}" target="_blank" rel="noopener">Free Telegram alerts</a></p>` : "");
+  $("hmSave").hidden = true; $("hmAlert").hidden = true;
+  $("hmAdd").onclick = () => { hmEdit = false; hmS = {route: "", dir: "", time: "", picking: true}; homeView(); };
+  $("hmBody").querySelectorAll("[data-rm]").forEach(b => b.onclick = e => { e.stopPropagation(); const l = myBuses(); l.splice(+b.dataset.rm, 1); setMyBuses(l); if (!l.length) hmEdit = false; homeView(); });
+  $("hmBody").querySelectorAll(".mbx").forEach(r => r.onclick = () => {
+    if (hmEdit) return;
+    const s = list[+r.dataset.i]; mb = {route: s.route, dir: s.dir, time: s.time || ""}; mbShow = 7;
+    history.replaceState(null, "", "#mybus"); showTab("mybus"); window.scrollTo(0, 0);
+  });
+}
+function homePick(list) {
+  const all = Object.keys(TT.routes).sort((a, b) => a.localeCompare(b, "en", {numeric: true}));
+  if (!hmS || !hmS.route) hmS = {route: all.includes("B1") ? "B1" : all[0], dir: "", time: "", picking: !!list.length};
   const trips = TT.routes[hmS.route] || [], runs = trips.length > 0;
   const cnt = {}; trips.forEach(t => cnt[t[2]] = (cnt[t[2]] || 0) + 1);
   const dirs = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b));
   if (runs && !dirs.includes(hmS.dir)) hmS.dir = dirs[0];
-  const isSaved = !!(saved && saved.route === hmS.route && (saved.dir || "") === hmS.dir);
-  const picking = !isSaved || hmS.picking || !runs;
-
-  $("hmHead").innerHTML = isSaved && !hmS.picking
-    ? `<div class="hmtop"><span class="hmlab">YOUR BUS</span><button type="button" class="linkbtn" id="hmChange">Change</button></div>
-       <div class="hmyb"><span class="rt">${esc(hmS.route)}</span><span class="to">To ${esc(hmS.dir)}</span></div>`
-    : `<h2 class="hmh">Is my bus running?</h2>`;
-  if ($("hmChange")) $("hmChange").onclick = () => { hmS.picking = true; homeView(); };
-
-  if (picking) {
-    const pop = [...new Set([saved && saved.route, "B1", "199", "160X", "144", "100", hmS.route].filter(r => r && (TT.routes[r] || r === hmS.route)))];
-    const chips = pop.slice(0, 6); if (!chips.includes(hmS.route)) chips[chips.length - 1] = hmS.route;
-    const dirUI = !runs ? "" : dirs.length <= 2
-      ? `<div class="hmdirs">${dirs.map(d => `<button type="button" data-d="${esc(d)}" aria-pressed="${d === hmS.dir}">To ${esc(d)}</button>`).join("")}</div>`
-      : `<div class="hmdirs"><select id="hmDirSel" aria-label="Direction">${dirs.map(d => `<option value="${esc(d)}" ${d === hmS.dir ? "selected" : ""}>To ${esc(d)}</option>`).join("")}</select></div>`;
-    $("hmPick").innerHTML = `<div class="hmlab" style="margin-bottom:6px">YOUR ROUTE</div>
-      <div class="hmchips">${chips.map(r => `<button type="button" data-r="${esc(r)}" aria-pressed="${r === hmS.route}">${esc(r)}</button>`).join("")}
-      <select id="hmMore" aria-label="More routes"><option value="">More…</option>${all.map(r => `<option>${esc(r)}</option>`).join("")}</select></div>${dirUI}`;
-    $("hmPick").querySelectorAll("[data-r]").forEach(b => b.onclick = () => { hmS.route = b.dataset.r; hmS.dir = ""; homeView(); });
-    $("hmPick").querySelectorAll("[data-d]").forEach(b => b.onclick = () => { hmS.dir = b.dataset.d; homeView(); });
-    $("hmMore").onchange = e => { if (e.target.value) { hmS.route = e.target.value; hmS.dir = ""; homeView(); } };
-    if ($("hmDirSel")) $("hmDirSel").onchange = e => { hmS.dir = e.target.value; homeView(); };
-  } else $("hmPick").innerHTML = "";
-
-  $("hmSave").hidden = !runs || (isSaved && !hmS.picking);
-  $("hmSave").textContent = isSaved ? "Keep as my bus" : "Save as my bus";
+  $("hmHead").innerHTML = list.length
+    ? `<div class="hmtop"><span class="hmlab">ADD A REGULAR BUS</span><button type="button" class="linkbtn" id="hmCancel">Cancel</button></div>`
+    : `<h2 class="hmh">Is my bus running?</h2><p class="sub" style="margin:-6px 0 12px">Add the buses you catch and this page will remember them and warn you when one is cancelled or late.</p>`;
+  if ($("hmCancel")) $("hmCancel").onclick = () => { hmS = null; homeView(); };
+  const pop = [...new Set(["B1", "199", "160X", "144", "100", hmS.route].filter(r => r && TT.routes[r]))];
+  const chips = pop.slice(0, 6); if (!chips.includes(hmS.route)) chips[chips.length - 1] = hmS.route;
+  const dirUI = !runs ? "" : dirs.length <= 2
+    ? `<div class="hmdirs">${dirs.map(d => `<button type="button" data-d="${esc(d)}" aria-pressed="${d === hmS.dir}">To ${esc(d)}</button>`).join("")}</div>`
+    : `<div class="hmdirs"><select id="hmDirSel" aria-label="Direction">${dirs.map(d => `<option value="${esc(d)}" ${d === hmS.dir ? "selected" : ""}>To ${esc(d)}</option>`).join("")}</select></div>`;
+  const times = trips.filter(t => t[2] === hmS.dir).sort((a, b) => tmin(a[1]) - tmin(b[1]));
+  const timeUI = !runs ? "" : `<label class="hmtime"><span class="hmlab">WHICH BUS DO YOU CATCH?</span><select id="hmTimeSel">
+      <option value="">Any – just show me the next bus</option>${times.map(t => `<option value="${t[1]}" ${t[1] === hmS.time ? "selected" : ""}>${fmtT(t[1])}${t[3] ? " from " + esc(t[3].split(",")[0].trim()) : ""}</option>`).join("")}</select></label>`;
+  $("hmPick").innerHTML = `<div class="hmlab" style="margin-bottom:6px">ROUTE</div>
+    <div class="hmchips">${chips.map(r => `<button type="button" data-r="${esc(r)}" aria-pressed="${r === hmS.route}">${esc(r)}</button>`).join("")}
+    <select id="hmMore" aria-label="More routes"><option value="">More…</option>${all.map(r => `<option>${esc(r)}</option>`).join("")}</select></div>${dirUI}${timeUI}`;
+  $("hmPick").querySelectorAll("[data-r]").forEach(b => b.onclick = () => { hmS.route = b.dataset.r; hmS.dir = ""; hmS.time = ""; homeView(); });
+  $("hmPick").querySelectorAll("[data-d]").forEach(b => b.onclick = () => { hmS.dir = b.dataset.d; hmS.time = ""; homeView(); });
+  $("hmMore").onchange = e => { if (e.target.value) { hmS.route = e.target.value; hmS.dir = ""; hmS.time = ""; homeView(); } };
+  if ($("hmDirSel")) $("hmDirSel").onchange = e => { hmS.dir = e.target.value; hmS.time = ""; homeView(); };
+  if ($("hmTimeSel")) $("hmTimeSel").onchange = e => { hmS.time = e.target.value; homeView(); };
+  $("hmSave").hidden = !runs;
+  $("hmSave").textContent = "＋ Add to my buses";
   $("hmSave").onclick = () => {
-    try { localStorage.setItem("nbbus.mybus", JSON.stringify({route: hmS.route, dir: hmS.dir, time: saved && saved.route === hmS.route ? saved.time || "" : ""})); } catch (e) { $("hmSave").textContent = "Couldn't save on this device"; return; }
-    mb = null; hmS.picking = false; homeView();
+    const l = myBuses().filter(x => !(x.route === hmS.route && x.dir === hmS.dir && (x.time || "") === (hmS.time || "")));
+    l.push({route: hmS.route, dir: hmS.dir, time: hmS.time || ""});
+    l.sort((a, b) => (tmin(a.time) ?? 9999) - (tmin(b.time) ?? 9999));
+    if (!setMyBuses(l)) { $("hmSave").textContent = "Couldn't save on this phone"; return; }
+    hmS = null; homeView(); window.scrollTo(0, 0);
   };
   $("hmAlert").hidden = !runs;
-  $("hmAlert").onclick = e => { e.preventDefault(); mb = {route: hmS.route, dir: hmS.dir, time: ""}; history.replaceState(null, "", "#mybus"); showTab("mybus"); window.scrollTo(0, 0); };
+  $("hmAlert").onclick = e => { e.preventDefault(); mb = {route: hmS.route, dir: hmS.dir, time: hmS.time || ""}; mbShow = 7; history.replaceState(null, "", "#mybus"); showTab("mybus"); window.scrollTo(0, 0); };
   $("hmAlert").textContent = `See all of today's ${hmS.route} buses →`;
-
   if (!runs) { $("hmBody").innerHTML = `<p class="empty">No ${esc(hmS.route)} buses run today. It may only run on weekdays or in peak hours. Pick another route above.</p>`; return; }
   const cset = new Set((L.trips || []).map(t => t.trip_id)), gset = ghostSet(), act = L.active || {}, now = nowMin();
-  const list = trips.filter(t => t[2] === hmS.dir).sort((a, b) => hm(a[1]) - hm(b[1]));
-  const info = t => {
-    const m = hm(t[1]), a = act[t[0]], from = t[3] ? t[3].split(",")[0].trim() : "";
-    if (cset.has(t[0])) { const nx = list.find(u => hm(u[1]) > m && !cset.has(u[0])); return {t, m, k: "bad", txt: "Cancelled", exp: null, note: nx ? `Next bus ${fmtT(nx[1])} – ${hm(nx[1]) - m} min gap` : "No later bus today"}; }
-    if (gset.has(t[0])) return {t, m, k: "ghost", txt: ghostTag(), exp: m, note: `Due ${now - m} min ago. ${GHOST_TIP}`};
-    if (a && a[0] != null) { const d = a[0], exp = m + Math.max(d, 0); return d > 5 ? {t, m, k: "late", txt: `${d} min late`, exp, note: `Expected ${hhmm(exp)}`} : d < -1 ? {t, m, k: "late", txt: `${-d} min early`, exp: m + d, note: `Running early – expected ${hhmm(m + d)}`} : {t, m, k: "ok", txt: "On time", exp: m, note: from ? `Leaves ${from}` : ""}; }
-    return {t, m, k: "sch", txt: "Scheduled", exp: m, note: from ? `Leaves ${from}` : ""};
-  };
-  const up = list.map(info).filter(x => x.k === "ghost" ? now - x.m <= 30 : (x.exp == null ? x.m : x.exp) >= now - 1).slice(0, 4);
-  if (!up.length) { $("hmBody").innerHTML = `<p class="empty">No more ${esc(hmS.route)} buses to ${esc(hmS.dir)} today.</p>`; return; }
-  const minsTo = x => { const d = x.exp - now; return d <= 0 ? "Due" : d < 60 ? `${d} min` : ""; };
-  let html = "", rows = up.slice(0, 3);
-  if (isSaved && !hmS.picking) {
-    const h = up.find(x => x.k !== "bad" && x.k !== "ghost");
-    if (h) {
-      html += `<div class="hmhero ${h.k}"><div class="lb">Next bus</div><div><span class="big">${minsTo(h) || fmtT(h.t[1])}</span><span class="st">${h.txt}</span></div>
-        <div class="sm">${h.k === "late" ? `Due ${fmtT(h.t[1])}, now expected ${hhmm(h.exp)}` : `Leaves ${fmtT(h.t[1])}${h.t[3] ? " from " + esc(h.t[3].split(",")[0].trim()) : ""}`}</div></div>`;
-      rows = up.filter(x => x !== h).slice(0, 2);
-    }
-  }
-  html += rows.map(x => `<div class="hmrow"><div class="tm ${x.k === "bad" ? "x" : ""}">${fmtT(x.t[1])}</div><div class="mid"><span class="pb ${x.k}">${x.txt}</span>${x.note ? `<div class="hmn">${esc(x.note)}</div>` : ""}</div><div class="mins">${x.k === "bad" || x.k === "ghost" ? "" : minsTo(x)}</div></div>`).join("");
-  $("hmBody").innerHTML = html;
+  const st = times.map(t => tripState(t, times, now, cset, gset, act));
+  let rows;
+  if (hmS.time) { const i = Math.max(0, times.findIndex(t => t[1] === hmS.time)); rows = st.slice(i, i + 1); }
+  else rows = st.filter(x => x.k === "ghost" ? now - x.m <= 30 : (x.exp == null ? x.m : x.exp) >= now - 1).slice(0, 3);
+  if (!rows.length) { $("hmBody").innerHTML = `<p class="empty">No more ${esc(hmS.route)} buses to ${esc(hmS.dir)} today. You can still add it for tomorrow.</p>`; return; }
+  const minsTo = x => { if (x.k === "bad" || x.k === "ghost" || x.exp == null) return ""; const d = x.exp - now; return d < -1 ? "" : d <= 0 ? "Due" : d < 90 ? `${d} min` : ""; };
+  $("hmBody").innerHTML = `<div class="hmlab" style="margin:14px 0 0">${hmS.time ? "TODAY" : "NEXT BUSES"}</div>` + rows.map(x => `<div class="hmrow"><div class="tm ${x.k === "bad" ? "x" : ""}">${fmtT(x.t[1])}</div><div class="mid"><span class="pb ${x.k}">${x.txt}</span>${x.note ? `<div class="hmn">${esc(x.note)}</div>` : ""}</div><div class="mins">${minsTo(x)}</div></div>`).join("");
 }
+let mbShow = 7;
+const MBOPEN = new Set();   // trips opened on My bus, kept open across the 2-minute refresh
 function myBus() {
   tgCard();
-  const cx = L.trips || [], sumEl = $("todayStrip");
-  sumEl.innerHTML = `Today so far: <b>${nf(L.count)}</b> Keolis services cancelled${L.scheduled ? ` (${oneIn(L.count, L.scheduled)} trips)` : ""}${L.count_ahead ? `, plus ${nf(L.count_ahead)} already cancelled for later` : ""}${L.ontime_pct != null ? ` · <b>${pc(L.ontime_pct)}</b> of buses on time` : ""}${CD && CD.today && CD.today.scheduled ? `. CDC routes through the Beaches: <b>${nf(CD.today.cancelled)}</b> cancelled` : ""}. <a href="#stats">See all stats</a>`;
-  sumEl.querySelector("a").onclick = e => { e.preventDefault(); history.replaceState(null, "", "#stats"); showTab("stats"); window.scrollTo(0, 0); };
+  const cx = L.trips || [];
   if (!TT || !TT.routes) { $("mbList").innerHTML = `<p class="empty">Today's timetable is loading. Check back in a few minutes.</p>`; return; }
   const routes = Object.keys(TT.routes).sort((a, b) => a.localeCompare(b, "en", {numeric: true}));
   let mbMiss = null;
@@ -1129,15 +1221,34 @@ function myBus() {
   const origin = d => { const c = {}; trips.forEach(t => { if (t[2] === d && t[3]) { const o = t[3].split(",")[0].trim(); c[o] = (c[o] || 0) + 1; } }); return Object.keys(c).sort((x, y) => c[y] - c[x])[0] || ""; };
   $("mbDir").innerHTML = `<option value="">All departures</option>` + dirs.map(d => { const o = origin(d); return `<option value="${esc(d)}" ${d === mb.dir ? "selected" : ""}>${o ? `${esc(o)} → ` : "To "}${esc(d)}</option>`; }).join("");
   if (document.activeElement !== $("mbTime")) $("mbTime").value = mb.time || "";
-  $("mbRoute").onchange = e => { mb.route = e.target.value; mb.dir = ""; myBus(); };
-  $("mbDir").onchange = e => { mb.dir = e.target.value; myBus(); };
-  $("mbTime").onchange = e => { mb.time = e.target.value; myBus(); };
-  $("mbSave").onclick = () => { try { localStorage.setItem("nbbus.mybus", JSON.stringify({...mb, time: mb.time || $("mbTime").value})); $("mbSave").textContent = "Saved ✓"; setTimeout(() => $("mbSave").textContent = "Save as my bus", 1500); } catch (e) { $("mbSave").textContent = "Couldn't save on this device"; } };
+  $("mbRoute").onchange = e => { mb.route = e.target.value; mb.dir = ""; mbShow = 7; myBus(); };
+  $("mbDir").onchange = e => { mb.dir = e.target.value; mbShow = 7; myBus(); };
+  $("mbTime").onchange = e => { mb.time = e.target.value; mbShow = 7; myBus(); };
+  $("mbSave").onclick = () => {
+    const flash = t => { $("mbSave").textContent = t; setTimeout(() => $("mbSave").textContent = "＋ Add to my buses", 1800); };
+    if (!mb.dir) return flash("Pick a direction first");
+    let time = mb.time || $("mbTime").value || "";
+    if (time) {   // save the actual departure nearest the time typed
+      const want = tmin(time), opts = trips.filter(t => t[2] === mb.dir);
+      const best = opts.reduce((b, u) => !b || Math.abs(tmin(u[1]) - want) < Math.abs(tmin(b[1]) - want) ? u : b, null);
+      if (best && Math.abs(tmin(best[1]) - want) <= 30) time = best[1];
+    }
+    const l = myBuses().filter(x => !(x.route === mb.route && x.dir === mb.dir && (x.time || "") === time));
+    l.push({route: mb.route, dir: mb.dir, time});
+    l.sort((a, b) => (tmin(a.time) ?? 9999) - (tmin(b.time) ?? 9999));
+    flash(setMyBuses(l) ? `Added ✓ ${time ? fmtT(time) + " " : ""}${mb.route}` : "Couldn't save on this phone");
+  };
 
   const cset = new Set([...cx.map(t => t.trip_id), ...((CD && CD.today && CD.today.trips) || []).map(t => "c:" + t.trip_id)]), gset = ghostSet(), act = L.active || {}, now = nowMin();
   let centre = mb.time ? hm(mb.time) : now; if (mb.time && centre < 240) centre += 1440;
   const list = trips.filter(t => !mb.dir || t[2] === mb.dir);
-  const win = list.filter(t => { const m = hm(t[1]); return m >= centre - 30 && m <= centre + 90; });
+  const sorted = [...list].sort((a, b) => tmin(a[1]) - tmin(b[1]));
+  const first = Math.max(0, sorted.findIndex(t => tmin(t[1]) >= centre) - (mb.time ? 2 : 1));
+  const startAt = sorted.findIndex(t => tmin(t[1]) >= centre) < 0 ? Math.max(0, sorted.length - 3) : first;
+  const win = sorted.slice(startAt, startAt + mbShow);
+  $("mbMore").hidden = startAt + mbShow >= sorted.length;
+  $("mbMore").onclick = () => { mbShow += 10; myBus(); };
+  setTimeout(() => $("mbList").querySelectorAll("details.tripd").forEach(d => d.ontoggle = () => d.open ? MBOPEN.add(d.dataset.id) : MBOPEN.delete(d.dataset.id)), 0);
   const slot = t => TS && TS.slots && ((TS.slots[mb.route] || {})[t[2]] || {})[t[1]];
   const rel = t => { const s = slot(t); if (!s || s[0] < 3) return ""; const bits = [`cancelled ${s[1]} of the last ${s[0]} days`]; if (s[2] >= 3) bits.push(`left late ${Math.round(100 * s[3] / s[2])}% of the time`); if (s[4] >= 3 && s[5] / s[4] >= 0.3) bits.push(`often standing room only (${Math.round(100 * s[5] / s[4])}%)`); return "Usually: " + bits.join(", "); };
   $("mbList").innerHTML = win.length ? win.map(t => {
@@ -1157,9 +1268,11 @@ function myBus() {
     } else {
       badges = m > now ? `<span class="badge">Scheduled</span>` : `<span class="badge">No live data</span>`;
     }
-    if (a && a[2] != null) badges += `<span class="badge ${a[2] >= 3 ? "warn" : ""}">${OCC[a[2]] || ""}</span>`;
     const r = rel(t), al = alertLink(mb.route, t[1], t[2]);
-    return `<div class="trip"><div class="t ${past ? "past" : ""}">${fmtT(t[1])}</div><div>${fleetTag(t[0])}${badges}<div class="meta">To ${esc(t[2])}${t[3] ? ` · from ${esc(t[3])}` : ""}</div>${extra ? `<div class="meta"><b>${extra}</b></div>` : ""}${r ? `<div class="meta">${r}</div>` : ""}${al ? `<div class="meta"><a href="${al}" target="_blank" rel="noopener">🔔 Alert me if this bus is cancelled</a></div>` : ""}</div></div>`;
+    const mins = !past && !cset.has(t[0]) ? (d => d <= 0 ? "Due" : d < 90 ? `${d} min` : "")(m + Math.max((a && a[0]) || 0, 0) - now) : "";
+    const ft = fleetTag(t[0]);
+    return `<details class="tripd" data-id="${esc(t[0])}" ${MBOPEN.has(t[0]) ? "open" : ""}><summary><span class="t ${past ? "past" : ""}">${fmtT(t[1])}</span><span class="bx">${badges.replace(/<span class="badge (?:warn|)">(?:Empty|Plenty|Few|Standing|Very|Full|Not taking)[^<]*<\/span>/g, "")}${mb.dir ? "" : `<div class="meta">To ${esc(t[2])}</div>`}${extra && (cset.has(t[0]) || gset.has(t[0])) ? `<div class="ex">${extra}</div>` : ""}</span><span class="mins">${mins}</span></summary>
+      <div class="more">${ft ? `<div class="meta">${ft}</div>` : ""}<div class="meta">To ${esc(t[2])}${t[3] ? ` · from ${esc(t[3])}` : ""}</div>${a && a[2] != null ? `<div class="meta">Crowding: ${OCC[a[2]] || ""}</div>` : ""}${r ? `<div class="meta">${r}</div>` : ""}${al ? `<div class="meta"><a href="${al}" target="_blank" rel="noopener">🔔 Alert me if this bus is cancelled</a></div>` : ""}</div></details>`;
   }).join("") : `<p class="empty">No ${esc(mb.route)} buses in this direction around that time today.</p>`;
   if (mbMiss) $("mbList").insertAdjacentHTML("afterbegin", `<div class="note">No ${esc(mbMiss)} buses run today. It may only run on weekdays or in peak hours. <a href="route/${rslug(mbMiss)}/">Back to the ${esc(mbMiss)} page</a></div>`);
 
