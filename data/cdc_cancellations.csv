@@ -8,3 +8,4 @@ service_date,trip_id,route,start_time,headsign,first_seen,school,reinstated
 2026-12-02,2720043,197,13:53,Mona Vale,2026-12-02T14:27:30+11:00,,
 2026-12-03,2721061,193,06:45,Austlink Minna Cl,2026-12-03T06:53:25+11:00,,
 2026-12-03,2720316,278,17:50,Chatswood via Killarney Heights,2026-12-03T18:07:48+11:00,,2026-12-03T18:22:13+11:00
+2026-12-04,2720988,260,07:50,"North Sydney Station, Blue St",2026-12-04T07:53:06+11:00,,
