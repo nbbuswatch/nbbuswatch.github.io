@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-04T04:00:48+11:00",
+ "updated": "2026-12-04T04:05:26+11:00",
  "status": "ok",
  "date": "2026-12-04",
  "count_due": 0,
- "count_ahead": 1,
+ "count_ahead": 3,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -38,6 +38,20 @@
    "headsign": "City Wynyard",
    "trip_id": "2378678",
    "from": "Narrabeen B-Line, Pittwater Rd"
+  },
+  {
+   "start_time": "14:45",
+   "route": "B1",
+   "headsign": "City Wynyard",
+   "trip_id": "2378272",
+   "from": "Mona Vale B-Line, Barrenjoey Rd"
+  },
+  {
+   "start_time": "16:00",
+   "route": "B1",
+   "headsign": "Mona Vale",
+   "trip_id": "2415651",
+   "from": "Wynyard Station, Carrington St, Stand B"
   }
  ],
  "active": {
@@ -81,6 +95,11 @@
    0,
    null
   ],
+  "2374129": [
+   0,
+   0,
+   null
+  ],
   "2374637": [
    0,
    0,
@@ -89,7 +108,7 @@
   "2375925": [
    0,
    0,
-   null
+   1
   ],
   "2376084": [
    0,
@@ -111,6 +130,16 @@
    0,
    null
   ],
+  "2378393": [
+   0,
+   0,
+   null
+  ],
+  "2389320": [
+   0,
+   0,
+   null
+  ],
   "2420803": [
    0,
    0,
@@ -122,6 +151,11 @@
    null
   ],
   "2424315": [
+   0,
+   0,
+   null
+  ],
+  "2590152": [
    0,
    0,
    null
