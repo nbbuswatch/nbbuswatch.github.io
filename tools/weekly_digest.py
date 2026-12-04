@@ -2,7 +2,7 @@
 
 Secrets (GitHub repo > Settings > Secrets > Actions):
   GMAIL_USER, GMAIL_APP_PASSWORD   - Gmail account + app password used to send (required)
-  DIGEST_TO                        - where to send (optional, defaults to GMAIL_USER)
+  (always sent to the Bus Watch inbox, DIGEST_INBOX below)
   FB_PAGE_ID, FB_PAGE_TOKEN        - already set up for posting
   GOATCOUNTER_TOKEN                - optional, gives weekly visits + top pages
 Anything missing is skipped; the email still goes out with whatever worked.
@@ -11,6 +11,8 @@ week-on-week change are kept, in the Actions cache (not committed).
 Run: python tools/weekly_digest.py [--dry]
 """
 import json, os, smtplib, sys
+
+DIGEST_INBOX = "nbbuswatch@gmail.com"   # Bus Watch's own inbox
 from datetime import datetime, timedelta, timezone
 from email.mime.text import MIMEText
 
@@ -195,7 +197,7 @@ def main(dry=False):
     msg = MIMEText(body)
     msg["Subject"] = f"Bus Watch weekly numbers - {now:%-d %b}"
     msg["From"] = f"Bus Watch <{user}>"
-    msg["To"] = os.environ.get("DIGEST_TO") or user
+    msg["To"] = DIGEST_INBOX
     with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as s:
         s.login(user, pw)
         s.send_message(msg)
