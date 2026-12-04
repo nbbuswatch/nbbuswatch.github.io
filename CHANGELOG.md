@@ -9,6 +9,7 @@ after that date may not be directly comparable. Those are also noted on the site
 
 ## v2026.12.05: Cancelled trips in context, morning story shows today
 
+- **Contact email:** Bus Watch now has its own email, nbbuswatch@gmail.com, shown in the footer of every page and in a new Contact box at the top of the About tab. No figures change.
 - **Ticket images carry their own ref:** the daily ticket and 7am story now show the day, time and receipt ref inside the ticket, and the running "No. 009" ticket number is gone (the ref does that job). Busy mornings squeeze the story's rows so everything fits. No figures change.
 - **Counting change (route pages, from 5 Dec 2026):** route page totals and on-time figures now start from 27 Nov and leave out 26 Nov, which was only partly tracked, the same as posts. 26 Nov still shows, labelled, in the day-by-day table. Every route page is rebuilt this way, so no route mixes the two methods. The site's network-wide figures are unchanged.
 - **Fairer "normally every N min":** when a cancellation causes a long wait, the "normally" figure is now the timetable's own gap at that time of day, not the average across the whole day. The old way could make an evening wait look worse than it was (e.g. "normally every 20 min" when the timetable gap was 80). No cancellation counts change.
