@@ -11,7 +11,7 @@
   "token": {
    "since": "2026-11-29T10:27+11:00",
    "state": "ok",
-   "checked": "2026-12-04T18:49+11:00",
+   "checked": "2026-12-04T19:22+11:00",
    "reason": "OK: Page token for Northern Beaches Bus Watch",
    "expires": "never",
    "instagram": "linked: @nbbuswatch"
@@ -20,10 +20,11 @@
   "story_test": "2026-11-29T11:46+11:00 posted on request",
   "weekly": "2026-11-30",
   "doubles": {
-   "checked": "2026-12-04T18:49+11:00",
+   "checked": "2026-12-04T19:22+11:00",
    "date": "2026-12-04",
    "today": "Facebook today: 0 stories, 1 post, 0 reels",
-   "issues": []
+   "issues": [],
+   "note": "Today's Instagram Reel hasn't shown up on Facebook: Instagram's share-to-Facebook may skip posts made by the app"
   }
  },
  "instagram": {
