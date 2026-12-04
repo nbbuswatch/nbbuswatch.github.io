@@ -6,6 +6,7 @@ Run: python tools/build_route_pages.py   (the collect workflow runs it every cyc
 """
 import html
 import csv
+import gzip
 import json, os, re
 from urllib.parse import quote
 from datetime import date, datetime, timedelta
@@ -91,6 +92,59 @@ def load_today(now):
     return today, sched, cx
 
 
+_DAY_TRIPS = {}
+
+
+def day_trips(d, today, now):
+    """All trips that day as {route: [(time, headsign, first_stop, cancelled)]}, for the gap column."""
+    if d in _DAY_TRIPS:
+        return _DAY_TRIPS[d]
+    out = {}
+    fp = os.path.join(ROOT, "data", "history", "trips", f"{d}.csv.gz")
+    if d == today:
+        try:
+            tt = load("data/timetable_today.json")
+        except OSError:
+            tt = {}
+        cx = set()
+        try:
+            with open(os.path.join(ROOT, "data", "cancellations.csv")) as f:
+                for r in csv.DictReader(f):
+                    if r["service_date"] == d and not r.get("reinstated"):
+                        cx.add(r["trip_id"])
+        except OSError:
+            pass
+        for rn, trips in (tt.get("routes") or {}).items():
+            out[rn] = [(t[1], t[2], t[3], t[0] in cx) for t in trips]
+    elif os.path.exists(fp):
+        with gzip.open(fp, "rt") as f:
+            for r in csv.DictReader(f):
+                out.setdefault(r["route"], []).append((r["start"], r["headsign"], r["first_stop"], r["cancelled"] == "1"))
+    for v in out.values():
+        v.sort(key=lambda x: trip_dt("2000-01-01", x[0]))
+    _DAY_TRIPS[d] = out
+    return out
+
+
+def wait_gap(rid, d, t, to, today, now):
+    """How long people actually waited: last bus that ran before this one to the next that ran after,
+    same direction (same destination and first stop). '' if we can't tell."""
+    trips = day_trips(d, today, now).get(rid) or []
+    me = next((x for x in trips if x[0] == t and x[1] == to), None)
+    if not me:
+        return ""
+    same = [x for x in trips if x[1] == me[1] and x[2] == me[2]]
+    before = [x for x in same if x[0] < t and not x[3]]
+    after = [x for x in same if x[0] > t and not x[3]]
+    if not before or not after:
+        return ""  # first/last of its kind, or a one-off part trip: no honest gap to show
+    a, b = before[-1][0], after[0][0]
+    if d == today and trip_dt(d, b) > now:
+        return f"{nice_time(a)} → {nice_time(b)} (still to come)"
+    mins = int((trip_dt(d, b) - trip_dt(d, a)).total_seconds() // 60)
+    return f"{nice_time(a)} → {nice_time(b)} ({mins} min)"
+
+
 CSS = """:root{color-scheme:light dark;--bg:#f6f6f4;--card:#fff;--t:#191919;--t2:#666;--b:#e2e2e2;--a:#1a5fb4}
 @media (prefers-color-scheme:dark){:root{--bg:#111;--card:#191919;--t:#efefef;--t2:#9c9c9c;--b:#2e2e2e;--a:#78aeed}}
 body{margin:0;background:var(--bg);color:var(--t);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -171,9 +225,19 @@ def route_page(rid, r, since, updated, now, today, t_sched, t_cx):
     ahead_block = (f"""<h2>Already cancelled – still to come</h2>
 <p class="sub">Transport for NSW has cancelled these {html.escape(rid)} trips in advance. Don't wait for them.</p>
 <table class="up"><tr><th>Date</th><th>Was due to leave</th><th>Towards</th></tr>{ahead}</table>""" if ahead else "")
+    shown = missed[:10]
     recent = "".join(
-        f"<tr><td>{when(dd, t)}</td><td>{nice_time(t)}</td><td>{html.escape(to)}</td></tr>"
-        for dd, t, to in missed[:10]) or '<tr><td colspan="3">No cancellations recorded yet.</td></tr>'
+        f"<tr><td>{when(dd, t)}</td><td>{nice_time(t)}</td><td>{html.escape(to)}</td>"
+        f"<td>{html.escape(wait_gap(rid, dd, t, to, today, now)) or '–'}</td></tr>"
+        for dd, t, to in shown) or '<tr><td colspan="4">No cancellations recorded yet.</td></tr>'
+    dmap = {x[0]: (x[1], x[2]) for x in daily}
+    ran_lines = []
+    for dd in sorted({x[0] for x in shown}, reverse=True):
+        if dd in dmap and dmap[dd][0]:
+            s_, c_ = dmap[dd]
+            lbl = "Today so far" if dd == today else nice_date(dd)[:-5]
+            ran_lines.append(f"<b>{lbl}:</b> {s_ - c_} of {s_} trips ran, {c_} cancelled")
+    ran_note = (f'<div class="note">{"<br>".join(ran_lines)}</div>' if ran_lines else "")
     ontime = f"{d30['ontime_pct']}%" if d30.get("observed") else "n/a"
     early = (f'<div class="note"><b>Early days:</b> only {a["scheduled"]} {html.escape(rid)} trips tracked so far, '
              f'so one cancellation moves these figures a lot. They\'ll settle as more days come in.</div>'
@@ -192,8 +256,10 @@ def route_page(rid, r, since, updated, now, today, t_sched, t_cx):
 <a class="btn" href="/#route={quote(rid)}">Is the {html.escape(rid)} running now? Live times →</a>
 {ahead_block}
 <h2>Recently cancelled {html.escape(rid)} trips</h2>
-<p class="sub">Trips that were due to run but didn't.</p>
-<table><tr><th>Date</th><th>Was due to leave</th><th>Towards</th></tr>{recent}</table>
+<p class="sub">Only the trips that didn't run are listed here – most trips did run (see the totals below).
+"Wait" is the gap between the last bus that ran before it and the next one that ran after, same direction.</p>
+{ran_note}
+<table><tr><th>Date</th><th>Was due</th><th>Towards</th><th>Wait</th></tr>{recent}</table>
 <h2>Day by day</h2>
 <table><tr><th>Date</th><th>Due</th><th>Cancelled</th><th>Rate</th></tr>{days}</table>
 <p class="sub">Today only counts buses that were due to have left by the time the page was updated.

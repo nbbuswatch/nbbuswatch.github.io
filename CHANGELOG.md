@@ -7,6 +7,10 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v2026.12.05: Cancelled trips in context
+
+- **Route pages show what did run:** the "Recently cancelled" table only lists trips that didn't run, so a cluster of cancellations could look like nothing ran. Above the table there's now a line per day ("155 of 166 trips ran, 11 cancelled"), and each cancelled trip has a "Wait" column showing the last bus that ran before it and the next one after, in the same direction (e.g. "8:43am → 9:29am (46 min)"). No figures change.
+
 ## v2026.12.04: Changelog, ghost buses
 
 - **Owner admin page (behind the scenes):** a private status page with switches to post now, skip or pause automatic posts, and mark days on the charts. It can't change any figures; every switch is logged in data/admin_log.csv. No figures change.
