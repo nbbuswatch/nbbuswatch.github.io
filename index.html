@@ -533,6 +533,8 @@ const oneIn = (c, s) => !s ? "–" : !c ? "none" : `1 in ${nf(Math.max(1, Math.r
 const nf = n => (n ?? 0).toLocaleString("en-AU");
 const dfmt = (d, o) => new Date(d + "T12:00:00").toLocaleDateString("en-AU", o || {weekday: "short", day: "numeric", month: "short"});
 
+// "Due 12 min ago" while recent; "Was due at 08:40" once it's over an hour old
+const dueAgo = (m, now) => now - m <= 60 ? `Due ${now - m} min ago` : `Was due at ${hhmm(m)}`;
 const GHOST_TIP = "It isn't cancelled, but no bus has reported its position on this trip. It may not be running, or its tracker may be off.";
 const ghostTag = (txt = "No bus seen") => `<img class="gh" src="assets/ghost.gif" alt="Ghost bus">${txt}`;
 const ghostSet = () => new Set([...((L && L.ghosts) || []), ...(DONE && L && DONE.date === L.date ? DONE.ghosts || [] : [])]);
@@ -543,7 +545,7 @@ async function j(path, slow) {
   const key = slow ? "v=" + Math.floor(Date.now() / 3600000) : "t=" + Math.floor(Date.now() / 60000);
   const r = await fetch(path + "?" + key); if (!r.ok) throw new Error(path); return r.json();
 }
-let loading = false, lastSlow = 0, lastLoad = 0, lastDone = 0, DONE = null;
+let loading = false, lastSlow = 0, lastLoad = 0, DONE = null;
 // Today's live status by trip: last 3 hours + next hour from live.json, plus earlier trips' saved delays (departed.json)
 function actMap() {
   const a = L.active || {}, d = DONE && L && DONE.date === L.date ? DONE.trips || {} : null;
@@ -566,13 +568,14 @@ async function load() {
       DEP: slow ? get("data/depots.json", DEP, true) : null,
       VEH: get("data/vehicles.json", VEH),
       TS: TS ? null : get("data/trip_stats.json", null, true),
-      DONE: Date.now() - lastDone > 15 * 60000 ? j("data/departed.json").catch(() => DONE) : null,
+
       BOT: BOT === null ? get("data/telegram.json", {}, true) : null,
     };
     if (slow) lastSlow = Date.now();
-    if (ex.DONE) lastDone = Date.now();
     try { [L, S] = await core; }
     catch (e) { if (!S) $("live").textContent = "No data yet"; return; }
+    // Earlier trips: fetch only when the collector has written a newer copy than ours (same run as live.json)
+    ex.DONE = !DONE || DONE.updated !== L.updated ? j("data/departed.json").catch(() => DONE) : null;
     const tt = (!TT || TT.date !== L.date) ? j("data/timetable_today.json").catch(() => TT) : null;
     if (!rangeInit) { rangeInit = true; if ((S.days_tracked || 0) < 8) state.range = 7; }
     // Show the headline numbers straight away; the rest fills in as it arrives.
@@ -1126,7 +1129,7 @@ function tripState(t, dirTrips, now, cset, gset, act) {
     const nx = dirTrips.find(u => tmin(u[1]) > m && !cset.has(u[0]));
     return {t, m, k: "bad", txt: "Cancelled", exp: null, note: nx ? `Next bus ${fmtT(nx[1])} (${tmin(nx[1]) - m} min later)` : "No later bus today", next: nx};
   }
-  if (gset.has(t[0])) return {t, m, k: "ghost", txt: ghostTag("Suspected ghost bus"), exp: m, note: `Due ${now - m} min ago, but no bus has shown up on tracking.`};
+  if (gset.has(t[0])) return {t, m, k: "ghost", txt: ghostTag("Suspected ghost bus"), exp: m, note: `${dueAgo(m, now)}, but no bus has shown up on tracking.`};
   if (a && a[0] != null) {
     const d = a[0], up = m + Math.max(d, 0) >= now;
     if (d > 5) return {t, m, k: "late", txt: up ? `${d} min late` : `Left ${d} min late`, exp: m + d, note: up ? `Now expected ${hhmm(m + d)}` : ""};
@@ -1327,7 +1330,7 @@ function myBus() {
       extra = nxt ? `Next bus: ${fmtT(nxt[1])} (${hm(nxt[1]) - m} min later)` : "No later bus today in this direction";
     } else if (gset.has(t[0])) {
       badges = `<span class="badge ghost" title="${GHOST_TIP}">${ghostTag()}</span>`;
-      extra = `Due ${now - m} min ago. ${GHOST_TIP}`;
+      extra = `${dueAgo(m, now)}. ${GHOST_TIP}`;
     } else if (a && a[0] != null) {
       const d = a[0], verb = m > now ? "Expected to leave" : "Left";
       badges = d > 5 ? `<span class="badge warn">${verb} ${d} min late</span>` : d < -1 ? `<span class="badge warn">${verb} ${-d} min early</span>` : `<span class="badge ok">${m > now ? "On time" : "Left on time"}</span>`;
