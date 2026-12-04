@@ -200,5 +200,42 @@
    }
   },
   "note": "Hand-made group post (text only), logged after the fact"
+ },
+ {
+  "id": "BW-051226-0750-H",
+  "ref": "BW-051226-0750-H",
+  "kind": "manual",
+  "posted_at": "2026-12-05T07:52+11:00",
+  "facebook_text": "",
+  "first_comment": "",
+  "facebook_has_image": null,
+  "instagram_caption": "",
+  "instagram": null,
+  "image": "",
+  "figures": {
+   "source": "data/history/snapshots/2026-12.csv ref_stamp 051226-0750",
+   "updated": "2026-12-05T07:50:16+11:00",
+   "ref_stamp": "051226-0750",
+   "date": "2026-12-05",
+   "today_cancelled": "1",
+   "today_scheduled": "269",
+   "today_cancel_pct": "0.4",
+   "today_late_pct": "2.2",
+   "longest_gap_min": "60",
+   "longest_gap_route": "230 to Milsons Point",
+   "d7_cancelled": "719",
+   "d7_scheduled": "19955",
+   "d7_cancel_pct": "3.6",
+   "d7_late_pct": "6.5",
+   "d30_cancelled": "1099",
+   "d30_scheduled": "27962",
+   "d30_cancel_pct": "3.9",
+   "d30_late_pct": "7.0",
+   "worst_route": "177X",
+   "worst_route_cancelled": "12",
+   "worst_route_scheduled": "97"
+  },
+  "data_updated": "2026-12-05T07:50:16+11:00",
+  "note": "Hand-made replacement for the deleted 7am FB post (new 'as at now' morning format), logged after the fact. Exact post text and image weren't kept by the session that made it; figures are the 7:50am data snapshot it was built from."
  }
 ]
