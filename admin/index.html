@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Bus Watch · Admin</title>
+<link rel="icon" href="../icons/icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:#f6f6f4;--card:#fff;--t:#191919;--t2:#666;--b:#e2e2e2;--a:#1a5fb4;--good:#0a7d22;--warn:#b86e00;--bad:#c62828}
+@media (prefers-color-scheme:dark){:root{--bg:#111;--card:#1b1b1b;--t:#eee;--t2:#9c9c9c;--b:#2e2e2e;--a:#78aeed;--good:#2fbf4a;--warn:#e0a030;--bad:#ef5350}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:4px 0 2px}h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--t2);margin:0 0 8px}
+.sub{color:var(--t2);font-size:13px}
+.card{background:var(--card);border:1px solid var(--b);border-radius:14px;padding:14px;margin:12px 0}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--b)}.row:first-of-type{border-top:0}
+.row .v{text-align:right;font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.ok{color:var(--good)}.wn{color:var(--warn)}.bd{color:var(--bad)}
+.bg-ok{background:var(--good)}.bg-sch{background:var(--t2)}.sch{color:var(--t2)}.bg-wn{background:var(--warn)}.bg-bd{background:var(--bad)}
+button{font:inherit;font-weight:600;border:1px solid var(--b);background:var(--card);color:var(--t);border-radius:12px;padding:12px;width:100%;margin:5px 0;cursor:pointer;text-align:left}
+button.primary{background:var(--a);color:#fff;border-color:var(--a);text-align:center}
+button:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+input{font:inherit;width:100%;padding:11px;border:1px solid var(--b);border-radius:10px;background:var(--bg);color:var(--t);margin:4px 0}
+.msg{padding:10px 12px;border-radius:10px;margin:8px 0;font-size:14px;background:var(--bg)}
+table{width:100%;border-collapse:collapse;font-size:13px}td{padding:5px 4px;border-top:1px solid var(--b);vertical-align:top}
+a{color:var(--a)}
+.lock{font-size:13px;color:var(--t2);line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+  <h1>🚌 Bus Watch · Admin</h1>
+  <div class="sub" id="asof">Loading…</div>
+
+  <div class="card" id="keyCard" hidden>
+    <h2>Admin key</h2>
+    <p class="lock">The status below works without a key. To use the buttons, paste your admin key. It's saved only on this phone.</p>
+    <input id="keyIn" type="password" placeholder="github_pat_…" autocomplete="off">
+    <button class="primary" id="keySave">Save key</button>
+  </div>
+
+  <div class="card"><h2>Health</h2><div id="health"></div></div>
+  <div class="card"><h2>Today</h2><div id="today"></div></div>
+  <div class="card"><h2>Posts</h2><div id="posts"></div></div>
+
+  <div class="card" id="ctl">
+    <h2>Controls</h2>
+    <div id="ctlMsg"></div>
+    <div class="grid">
+      <button data-a="post_now_daily">📣 Post daily now</button>
+      <button data-a="post_now_story">📱 Post story now</button>
+      <button data-a="post_now_weekly">📅 Post weekly now</button>
+      <button data-a="skip_fb_story_today">⏭️ Skip FB story today</button>
+      <button data-a="pause_posts_today">⏸️ Pause posts today</button>
+      <button data-a="pause_posts" data-confirm="Pause ALL automatic posts until you press Resume?">⛔ Pause until resumed</button>
+    </div>
+    <button data-a="resume_posts">▶️ Resume automatic posts</button>
+    <div style="margin-top:10px">
+      <div class="sub">Mark a day on the charts (strike, storm, big outage)</div>
+      <input id="mDate" type="date">
+      <input id="mNote" maxlength="80" placeholder="Note, e.g. Storm">
+      <div class="grid"><button data-a="mark_day">📌 Mark day</button><button data-a="unmark_day">🗑️ Unmark day</button></div>
+    </div>
+    <p class="lock">🔒 Buttons can only switch posts on/off and mark days. Nothing here can change the figures: they come only from Transport for NSW data via the collector, and every press is logged below. Changes take effect within about 10 minutes.</p>
+    <button id="keyForget" style="text-align:center">Forget key on this phone</button>
+  </div>
+
+  <div class="card"><h2>Marked days</h2><div id="events" class="sub"></div></div>
+  <div class="card"><h2>Recent jobs</h2><div id="runs" class="sub">Loading…</div></div>
+  <div class="card"><h2>Admin log</h2><div id="log" class="sub"></div></div>
+  <p class="sub"><a href="../">← Back to the site</a></p>
+</main>
+<script>
+const REPO = "nbbuswatch/nbbuswatch.github.io", API = "https://api.github.com/repos/" + REPO, KEY = "nbbus.adminkey";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+let key = ""; try { key = localStorage.getItem(KEY) || ""; } catch (e) {}
+const syd = (d, o) => new Date(d).toLocaleString("en-AU", Object.assign({timeZone: "Australia/Sydney"}, o || {hour: "numeric", minute: "2-digit"}));
+const todayIso = () => new Date().toLocaleDateString("en-CA", {timeZone: "Australia/Sydney"});
+const ago = d => { const m = Math.round((Date.now() - new Date(d)) / 60000); return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
+const row = (l, v, cls) => `<div class="row"><span>${l}</span><span class="v ${cls || ""}">${v}</span></div>`;
+const lamp = (ok, l, v) => row(`<span class="dot bg-${ok}"></span>${l}`, v, ok);
+const get = (p, text) => fetch(p + (p.includes("?") ? "&" : "?") + "t=" + Date.now()).then(r => r.ok ? (text ? r.text() : r.json()) : null).catch(() => null);
+const gh = p => fetch(API + p, {headers: Object.assign({Accept: "application/vnd.github+json"}, key ? {Authorization: "Bearer " + key} : {})}).then(r => r.ok ? r.json() : null).catch(() => null);
+
+async function load() {
+  const [L, P, C, E, LOG, PAUSE, ACT, R, COL] = await Promise.all([get("../data/live.json"), get("../data/social/posted.json"),
+    get("../data/social/copies/log.json"), get("../events.json"), get("../data/admin_log.csv", 1), get("../data/social/paused.txt", 1),
+    gh("/actions/runs?per_page=40"), gh(""), gh("/actions/workflows/collect.yml/runs?per_page=1")]);
+  $("asof").textContent = "Checked " + syd(Date.now()) + " · refreshes every 2 min";
+  const today = todayIso();
+  // Health
+  let h = "";
+  if (L) {
+    const m = (Date.now() - new Date(L.updated)) / 60000;
+    h += lamp(m <= 15 && L.status === "ok" ? "ok" : m <= 40 ? "wn" : "bd", "Collector", `${syd(L.updated)} (${ago(L.updated)})${L.status !== "ok" ? " · " + esc(L.status) : ""}`);
+    const gs = L.ghost_status || "";
+    h += lamp(gs.startsWith("paused") ? "wn" : "ok", "Bus position feed", gs.startsWith("paused") ? "not available" : "working");
+  } else h += lamp("bd", "Collector", "can't read live data");
+  const tk = P && P.facebook && P.facebook.token;
+  if (tk) h += lamp(tk.state === "ok" ? "ok" : "bd", "Facebook token", `${tk.state === "ok" ? "OK" : "DEAD"} · checked ${ago(tk.checked)}`) + (tk.instagram ? row("Instagram", esc(tk.instagram)) : "");
+  const pv = (PAUSE || "").trim(), paused = pv === "indefinite" || (pv && pv !== "resumed" && pv >= today);
+  h += lamp(paused ? "wn" : "ok", "Automatic posts", paused ? (pv === "indefinite" ? "PAUSED until resumed" : "PAUSED for today") : "on");
+  if (R && R.size != null) { const mb = R.size / 1024; h += lamp(mb < 500 ? "ok" : mb < 800 ? "wn" : "bd", "Repo size", `${Math.round(mb)} MB of 1,000`); }
+  if (COL && COL.workflow_runs && COL.workflow_runs[0]) {
+    const c = COL.workflow_runs[0]; h += lamp(c.status !== "completed" || c.conclusion === "success" ? "ok" : "bd", "Collector job", c.status === "completed" ? esc(c.conclusion) : "running");
+  }
+  $("health").innerHTML = h;
+  // Today
+  let t = "";
+  if (L) {
+    t += row("Cancelled so far", `${(L.count ?? 0).toLocaleString()} of ${(L.scheduled ?? 0).toLocaleString()}`);
+    if (L.count_ahead) t += row("Already cancelled for later", L.count_ahead);
+    t += row("On time", L.ontime_pct != null ? L.ontime_pct + "%" : "–");
+    if (L.ghost_count != null) t += row("Suspected ghost buses", L.ghost_count);
+    const g = (L.gaps || []).find(g => g.gap_min); if (g) t += row("Longest wait", `${g.gap_min} min · ${esc(g.route)}`);
+  }
+  const vis = await get("https://nbbuswatch.goatcounter.com/counter/TOTAL.json");
+  if (vis && vis.count) t += row("Site visits (all time)", esc(vis.count));
+  $("today").innerHTML = t || "No data";
+  // Posts
+  let p = "";
+  const fb = (P && P.facebook) || {}, ig = (P && P.instagram) || {};
+  const now = new Date(new Date().toLocaleString("en-US", {timeZone: "Australia/Sydney"})), hm = now.getHours() * 60 + now.getMinutes(), dow = now.getDay();
+  const lastMon = (() => { const d = new Date(now); let back = (dow + 6) % 7; if (back === 0 && hm < 9 * 60 + 5) back = 7; d.setDate(d.getDate() - back); return d.toLocaleDateString("en-CA"); })();
+  const dueBy = {story: 7 * 60 + 5, summary: (dow === 0 ? 18 : 17) * 60 + 35};
+  const state = k => { const d = fb[k]; if (k === "weekly") return d >= lastMon ? "ok" : "wn"; if (d === today) return "ok"; return hm < dueBy[k] ? "sch" : "wn"; };
+  const st = (k, lbl) => { const d = fb[k], s = state(k); const i = ig[k] ? String(ig[k]) : ""; p += lamp(s, lbl, `FB ${d === today ? "✓ today" : s === "sch" ? "not due yet" : d ? "last " + esc(d) : "never"}${i ? " · IG " + esc(i.slice(0, 16).replace("T", " ")) + (i.includes(" ok") ? " ✓" : "") : ""}`); };
+  st("story", "Morning story (7am)"); st("summary", "Daily post (5:30pm)"); st("weekly", "Weekly (Mon 9am)");
+  if (fb.doubles && fb.doubles.issues && fb.doubles.issues.length) p += lamp("bd", "Double posts", esc(fb.doubles.issues.join("; ")));
+  if (fb.last_error && Date.now() - new Date(fb.last_error.slice(0, 16) + ":00+11:00") < 86400000) p += row("Last error", `<span class="sub">${esc(fb.last_error.slice(0, 140))}</span>`);
+  const refs = (Array.isArray(C) ? C : []).slice(-5).reverse();
+  if (refs.length) p += `<div class="sub" style="margin-top:8px">Last refs</div><table>${refs.map(e => `<tr><td>${esc(e.ref)}</td><td>${esc(e.kind)}</td><td>${esc((e.posted_at || "").replace("T", " ").slice(0, 16))}</td></tr>`).join("")}</table>`;
+  $("posts").innerHTML = p;
+  // Events + log
+  const ev = (E && E.events) || [];
+  $("events").innerHTML = ev.length ? `<table>${ev.slice().reverse().map(e => `<tr><td>${esc(e.date)}</td><td>${esc(e.note)}</td></tr>`).join("")}</table>` : "None";
+  const lines = (LOG || "").trim().split("\n").slice(1).reverse().slice(0, 15);
+  $("log").innerHTML = lines.length ? `<table>${lines.map(l => { const [tm, a, ...d] = l.split(","); return `<tr><td>${esc(tm.slice(5, 16).replace("T", " "))}</td><td>${esc(a)}</td><td>${esc(d.join(",").replace(/^"|"$/g, ""))}</td></tr>`; }).join("")}</table>` : "Nothing yet";
+  $("runs").innerHTML = ACT && ACT.workflow_runs ? `<table>${ACT.workflow_runs.filter(r => !/^pages/.test(r.name)).slice(0, 8).map(r => `<tr><td>${esc(r.name)}</td><td class="${r.conclusion === "success" ? "ok" : r.conclusion ? "bd" : "wn"}">${esc(r.conclusion || r.status)}</td><td>${esc(syd(r.created_at, {day: "numeric", month: "short", hour: "numeric", minute: "2-digit"}))}</td></tr>`).join("")}</table>` : "Couldn't reach GitHub";
+}
+
+function showKey() { $("keyCard").hidden = !!key; $("keyForget").hidden = !key; document.querySelectorAll("#ctl button[data-a]").forEach(b => b.disabled = !key); }
+$("keySave").onclick = () => { key = $("keyIn").value.trim(); try { localStorage.setItem(KEY, key); } catch (e) {} $("keyIn").value = ""; showKey(); load(); };
+$("keyForget").onclick = () => { if (!confirm("Remove the admin key from this phone?")) return; key = ""; try { localStorage.removeItem(KEY); } catch (e) {} showKey(); };
+document.querySelectorAll("#ctl button[data-a]").forEach(b => b.onclick = async () => {
+  const a = b.dataset.a, inputs = {action: a};
+  if (b.dataset.confirm && !confirm(b.dataset.confirm)) return;
+  if (a === "mark_day" || a === "unmark_day") {
+    inputs.date = $("mDate").value;
+    if (!inputs.date) return msg("Pick a date first", "wn");
+    if (a === "mark_day") { inputs.note = $("mNote").value.trim(); if (!inputs.note) return msg("Add a note first", "wn"); }
+  }
+  b.disabled = true; msg("Sending…");
+  try {
+    const r = await fetch(API + "/actions/workflows/admin.yml/dispatches", {method: "POST",
+      headers: {Accept: "application/vnd.github+json", Authorization: "Bearer " + key, "Content-Type": "application/json"},
+      body: JSON.stringify({ref: "main", inputs})});
+    if (r.status === 204) msg(`✅ Done: "${b.textContent.trim()}" sent. It takes effect within about 10 minutes and shows in the admin log.`, "ok");
+    else if (r.status === 401) msg("❌ Key not accepted (wrong or expired). Make a new one and save it again.", "bd");
+    else if (r.status === 403 || r.status === 404) msg("❌ This key isn't allowed to do that. Check it has Actions: Read and write on nbbuswatch.github.io.", "bd");
+    else msg(`❌ GitHub said ${r.status}. Try again in a minute.`, "bd");
+  } catch (e) { msg("❌ No connection. Try again.", "bd"); }
+  b.disabled = false; setTimeout(load, 20000);
+});
+function msg(t, cls) { $("ctlMsg").innerHTML = `<div class="msg ${cls || ""}">${esc(t)}</div>`; }
+$("mDate").value = todayIso();
+showKey(); load(); setInterval(() => { if (!document.hidden) load(); }, 120000);
+</script>
+</body>
+</html>

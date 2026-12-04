@@ -1239,6 +1239,21 @@ def dup_check(fb, now):
     return True
 
 
+def paused_until(today):
+    """Auto posts paused from the admin page (data/social/paused.txt): '' if not paused, else
+    'until YYYY-MM-DD' (that day included) or 'until resumed'."""
+    try:
+        with open(os.path.join(OUT_DIR, "paused.txt")) as fh:
+            v = fh.read().strip()
+    except OSError:
+        return ""
+    if v == "resumed" or not v:
+        return ""
+    if v == "indefinite":
+        return "until resumed"
+    return f"until {v}" if v >= today else ""
+
+
 def auto():
     """Called every few minutes. Daily summary after POST_AT; week in review on Mondays after WEEKLY_AT.
     Each posts once, retrying a failed post up to MAX_TRIES times."""
@@ -1277,6 +1292,11 @@ def auto():
         changed = True
     if not configured():
         due = []   # no token: record it in posted.json, don't try to post
+    pause = paused_until(today)
+    if pause and not forced:   # paused from the admin page; "post now" still works
+        if due:
+            print(f"Auto posts paused ({pause}); skipping {', '.join(due)}")
+        due = []
     for kind in due:
         tries = fb.get(f"{kind}_tries", {}).get(today, 0)
         if kind not in forced and (fb.get(kind) == today or tries >= MAX_TRIES):

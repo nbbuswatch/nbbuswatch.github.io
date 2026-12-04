@@ -246,7 +246,7 @@ def main():
                 + "".join(f"<url><loc>{u}</loc><lastmod>{lastmod}</lastmod><changefreq>daily</changefreq></url>\n" for u in urls)
                 + "</urlset>\n")
     with open(os.path.join(ROOT, "robots.txt"), "w") as f:
-        f.write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
+        f.write(f"User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: {SITE}/sitemap.xml\n")
     print(f"built {len(ids)} route pages")
     indexnow(urls)
 
