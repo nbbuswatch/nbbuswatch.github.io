@@ -1,19 +1,19 @@
 {
- "updated": "2026-12-05T03:57:24+11:00",
+ "updated": "2026-12-05T04:02:02+11:00",
  "status": "ok",
  "date": "2026-12-05",
  "count_due": 0,
  "count_ahead": 0,
- "scheduled": 0,
+ "scheduled": 1,
  "count": 0,
- "cancel_pct": null,
- "observed": 0,
+ "cancel_pct": 0.0,
+ "observed": 1,
  "late": 0,
- "late_pct": null,
+ "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 0,
- "ontime_pct": null,
- "anywhere_late_pct": null,
+ "ontime": 1,
+ "ontime_pct": 100.0,
+ "anywhere_late_pct": 0.0,
  "am": {
   "scheduled": 0,
   "cancelled": 0
@@ -25,10 +25,10 @@
  "gaps": [],
  "late_trips": [],
  "last_hour": {
-  "scheduled": 0,
+  "scheduled": 1,
   "cancelled": 0,
-  "observed": 0,
-  "ontime": 0,
+  "observed": 1,
+  "ontime": 1,
   "late": 0
  },
  "trips": [],
@@ -56,7 +56,7 @@
   "2088134": [
    0,
    0,
-   1
+   null
   ],
   "2088143": [
    0,
@@ -83,6 +83,11 @@
    0,
    null
   ],
+  "2374738": [
+   0,
+   0,
+   null
+  ],
   "2375156": [
    0,
    0,
@@ -99,7 +104,7 @@
    null
   ],
   "2376084": [
-   2,
+   0,
    2,
    null
   ],
