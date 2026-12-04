@@ -1,0 +1,1 @@
+{"updated":"2026-12-04T12:32:04+11:00","status":"ok (101 alerts read)","alerts":[{"reason":"Roadworks","header":"Alfred St at Lavender St, permanent bus stop relocation","cause":"CONSTRUCTION","effect":"UNKNOWN_EFFECT","routes":["150X","154X","230","2507_203","2507_209","2507_269","2507_286","2507_287","2507_681w","589n","765n"],"trips":0,"periods":[[1743876000,0]]}]}
