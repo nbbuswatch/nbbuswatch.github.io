@@ -1,5 +1,78 @@
 [
  {
+  "id": "BW-041226-D",
+  "ref": "BW-041226-D",
+  "kind": "summary",
+  "posted_at": "2026-12-04T17:35+11:00",
+  "facebook_text": "😞 A very poor day. Commuters deserve far better.\n\n🚍 Northern Beaches buses, Friday 4 December (as at 5:34 pm): 120 cancelled so far (about 1 in 20 trips). The worst day since Fri 27 Nov.\n\n⏳ Longest wait today: 100 min for a 167 to Warringah Mall (6:58am to 8:38am), when it's normally every 20 min.\n🚩 Worst route: 144, with 15 trips cancelled.\n👻 Suspected ghost buses*: 85 trips weren't cancelled, but no bus ever showed up on tracking (counted from 6:24am). Most on the 199 (13).\n*No bus reported its position on these trips. Some may be real buses with a faulty tracker.\n\n📅 Last 7 days: 694 cancelled (about 1 in 31 trips).\n\n👉 Live times and every route: https://nbbuswatch.github.io/\n👍 Follow so you don't miss tomorrow's bus numbers 🚌\n🧾 Ref BW-041226-D\n\n#NorthernBeachesBusWatch #NorthernBeaches #BusCancellations #SydneyCommute #BLine",
+  "facebook_has_image": true,
+  "instagram_caption": "🚍 Northern Beaches buses – Friday 4 December, as at 5:34 pm 🌊\n\n😞 A very poor day. Commuters deserve far better.\n\n🚌 Today: 120 cancelled (about 1 in 20 trips), 90.9% on time\n👻 Suspected ghost buses*: 85 trips weren't cancelled, but no bus ever showed up on tracking (counted from 6:24am). Most on the 199 (13).\n*No bus reported its position on these trips. Some may be real buses with a faulty tracker.\n📅 Last 7 days: 694 cancelled (about 1 in 31 trips), 93.5% on time\n🗓️ Last 30 days: 930 cancelled (about 1 in 27 trips), 93.1% on time\n🚩 Worst route this week: 144 (95)\n\nℹ️ Keolis Region 8 only. School & charter services excluded.\n👉 Full figures: link in bio\n👍 Follow so you don't miss tomorrow's bus numbers 🚌\n🧾 Ref BW-041226-D\n\n#NorthernBeachesBusWatch #NorthernBeaches #BusCancellations #SydneyCommute #BLine",
+  "instagram": "ok (reel, silent)",
+  "image": "BW-041226-D.png",
+  "figures": {
+   "when": "Friday 4 December 2026",
+   "at": "5:34 pm",
+   "ticket_no": "008",
+   "wk_label": "Last 7 days (28 Nov – 4 Dec)",
+   "cxl": 120,
+   "sched": 2457,
+   "cxl_pct": "1 in 20",
+   "cxl_f": 0.04884004884004884,
+   "on_pct": 90.87012430347193,
+   "obs": 2333,
+   "am": [
+    "1 in 16",
+    48
+   ],
+   "pm": [
+    "1 in 18",
+    24
+   ],
+   "worst": [
+    "144",
+    15
+   ],
+   "wk_cxl": 694,
+   "wk_pct": "1 in 31",
+   "wk_f": 0.03254701496037143,
+   "wk_on": "93.5%",
+   "wk_on_f": 0.9352283770651117,
+   "score": 3.075,
+   "rating": "Bad",
+   "rcol": "#d62d20",
+   "vs": [
+    "VS USUAL WEEKDAY",
+    "Worse ▲ (usually 1 in 22)",
+    "#d62d20"
+   ],
+   "ghosts": 85,
+   "ref": "BW-041226-D",
+   "gap": "100 min · 167 to Warringah Mall"
+  },
+  "data_updated": "2026-12-04T17:34:08+11:00",
+  "daily_row": {
+   "date": "2026-12-04",
+   "scheduled": "2457",
+   "cancelled": "120",
+   "observed": "2333",
+   "late": "213",
+   "am_scheduled": "760",
+   "am_cancelled": "48",
+   "pm_scheduled": "420",
+   "pm_cancelled": "24",
+   "longest_gap_min": "100",
+   "longest_gap_route": "167 to Warringah Mall",
+   "am_observed": "712",
+   "am_late": "29",
+   "pm_observed": "396",
+   "pm_late": "57",
+   "late_minutes": "3139",
+   "ontime": "2120",
+   "anywhere_observed": "2333",
+   "anywhere_late": "946"
+  }
+ },
+ {
   "id": "BW-041226-0811-H",
   "ref": "BW-041226-0811-H",
   "kind": "manual",
