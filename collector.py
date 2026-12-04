@@ -1078,8 +1078,11 @@ def find_gaps(sched, cancelled, routes):
                     next_run = None
                 if prev_run is not None and next_run is not None:
                     gap = next_run - prev_run
+                    # "Normally": the timetable's own gap at that time of day (longest scheduled gap across the
+                    # cancelled run), not the all-day median, which overstated off-peak waits.
+                    local = max((b - a for a, b in zip(block, block[1:]) if b > a), default=None)
                     gaps.append({"route": routes.get(rid, rid), "headsign": hs, "from": min_to_hhmm(prev_run),
-                                 "to": min_to_hhmm(next_run), "gap_min": gap, "normal_min": normal,
+                                 "to": min_to_hhmm(next_run), "gap_min": gap, "normal_min": local or normal,
                                  "cancelled_in_row": n})
                 elif prev_run is not None:
                     gaps.append({"route": routes.get(rid, rid), "headsign": hs, "from": min_to_hhmm(prev_run),

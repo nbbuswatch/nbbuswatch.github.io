@@ -181,6 +181,10 @@ def adjusted(rid, r, now, today, t_sched, t_cx):
     """
     a = dict(r["all"])
     daily = [list(x) for x in r.get("daily", [])]
+    for x in daily:   # totals skip part-tracked days (as posts do); the day still shows, labelled, in the table
+        if x[0] in PART_DAYS:
+            a["scheduled"] -= x[1]
+            a["cancelled"] -= x[2]
     mine = [c for c in t_cx if c["route"] == rid]
     upcoming = sorted(([c["service_date"], c["start_time"], c["headsign"]] for c in mine
                        if trip_dt(c["service_date"], c["start_time"]) > now), key=lambda x: trip_dt(x[0], x[1]))
@@ -201,7 +205,13 @@ def adjusted(rid, r, now, today, t_sched, t_cx):
 
 def route_page(rid, r, since, updated, now, today, t_sched, t_cx):
     a, daily, upcoming, missed = adjusted(rid, r, now, today, t_sched, t_cx)
-    d30 = r.get("d30", r["all"])
+    d30 = dict(r.get("d30", r["all"]))
+    for x in r.get("daily", []):   # on-time also skips part-tracked days
+        in30 = (datetime.fromisoformat(today) - datetime.fromisoformat(x[0])).days < 30
+        if x[0] in PART_DAYS and in30 and len(x) >= 5 and d30.get("observed"):
+            d30["observed"] -= x[3]
+            d30["ontime"] = d30.get("ontime", 0) - (x[3] - x[4])
+            d30["ontime_pct"] = round(100 * d30["ontime"] / d30["observed"], 1) if d30["observed"] > 0 else 0
     url = f"{SITE}/route/{slug(rid)}/"
     rate = one_in(a["scheduled"], a["cancelled"])
     title = f"Route {rid} bus cancellations & delays today | Northern Beaches Bus Watch"
@@ -250,7 +260,7 @@ def route_page(rid, r, since, updated, now, today, t_sched, t_cx):
 <div class="homebar"><a class="homebtn" href="/">🏠 Home</a></div>
 <p class="sub"><a href="/">Northern Beaches Bus Watch</a> › <a href="/route/">Routes</a> › {html.escape(rid)}</p>
 <h1>Route {html.escape(rid)} cancellations and delays</h1>
-<p class="sub">Keolis Downer Northern Beaches (Region 8). Counting trips due to have left since {since} (first full day 27 Nov). School services and charters excluded.</p>
+<p class="sub">Keolis Downer Northern Beaches (Region 8). Counting trips due to have left since {since} (26 Nov was only part-tracked, so it's left out of the totals). School services and charters excluded.</p>
 <div class="grid">
 <div class="box"><div class="big">{a['cancelled']:,} cancelled</div><div class="lbl">out of {a['scheduled']:,} trips since {since}</div></div>
 <div class="box"><div class="big">{rate.replace('about ', '').replace(' trips', '')}</div><div class="lbl">{'trips cancelled' if a['cancelled'] and a['scheduled'] else 'cancellation rate'}</div></div>
@@ -275,7 +285,10 @@ with Keolis Downer or Transport for NSW. Page updated {now.strftime('%-d %b %Y, 
 def main():
     routes = load("data/routes.json")
     summ = load("data/summary.json")
-    since = nice_date(summ.get("first_date", "2026-11-26"))
+    first = summ.get("first_date", "2026-11-26")
+    while first in PART_DAYS:   # totals start at the first full day
+        first = (datetime.fromisoformat(first) + timedelta(days=1)).date().isoformat()
+    since = nice_date(first)
     updated = summ.get("updated", "")
     try:
         now = datetime.fromisoformat(updated).replace(tzinfo=None)
@@ -302,7 +315,7 @@ def main():
                f"{SITE}/route/") + f"""
 <div class="homebar"><a class="homebtn" href="/">🏠 Home</a></div>
 <p class="sub"><a href="/">Northern Beaches Bus Watch</a> › Routes</p><h1>Cancellations by route</h1>
-<p class="sub">Keolis Downer Northern Beaches (Region 8), trips due to have left since {since} (first full day 27 Nov). School services and charters excluded.</p>
+<p class="sub">Keolis Downer Northern Beaches (Region 8), trips due to have left since {since} (26 Nov was only part-tracked, so it's left out of the totals). School services and charters excluded.</p>
 <div class="chips">{chips}</div><h2>Most cancelled routes</h2>
 <table><tr><th>Route</th><th>Cancelled</th><th>Rate</th></tr>{rows}</table>
 <p class="sub">Routes with at least {MIN_TRIPS} trips so far. Today only counts buses due to have left. Figures calculated from Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Independent; not affiliated with Keolis Downer or Transport for NSW.</p><p class="sub" style="font-size:11px">© 2026 <a href="/">Northern Beaches Bus Watch</a></p></main>{GC}</body></html>"""

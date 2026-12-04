@@ -83,10 +83,19 @@ def period(daily, route_rows, dates):
     for r in route_rows:
         if r["date"] in dates:
             worst[r["route"]] += n(r["cancelled"])   # (dates already trimmed to DATA_START above)
-    top = worst.most_common(1)
     return {"days": len(days), "sched": sched, "cxl": cxl, "obs": obs, "on": on, "peak": peak,
-            "worst": top[0] if top and top[0][1] else None,
+            "worst": worst_tied(worst),
             "first": min((r["date"] for r in days), default=None)}
+
+
+def worst_tied(counter, cap=3):
+    """(route label, count) for the worst route; tied routes are all named ("B1 & 144"), up to cap."""
+    top = counter.most_common()
+    if not top or not top[0][1]:
+        return None
+    tied = sorted(r for r, c in top if c == top[0][1])
+    label = " & ".join(tied[:cap]) + (f" +{len(tied) - cap} more" if len(tied) > cap else "")
+    return (label, top[0][1])
 
 
 # Disappointed opening line when the day is bad. Aimed at the service, never at drivers or a party.
@@ -668,14 +677,16 @@ def daily_text():
     except (OSError, ValueError):
         gaps = []
     g = max(gaps, key=lambda g: g["gap_min"], default=None)
-    rt = Counter({r["route"]: n(r["cancelled"]) for r in routes if r["date"] == today.isoformat()}).most_common(1)
+    wt = worst_tied(Counter({r["route"]: n(r["cancelled"]) for r in routes if r["date"] == today.isoformat()}))
+    rt = [wt] if wt else []
     lead = []
     if g and g["gap_min"] >= 30:
         usual = f", when it's normally every {round(g['normal_min'])} min" if g.get("normal_min") else ""
         lead.append(f"⏳ Longest wait today: {g['gap_min']} min for a {g['route']} to {g['headsign']} "
                     f"({fmt_time(g['from'])} to {fmt_time(g['to'])}){usual}.")
     if rt and rt[0][1] >= 3:
-        lead.append(f"🚩 Worst route: {rt[0][0]}, with {rt[0][1]} trips cancelled.")
+        lead.append(f"🚩 Worst route: {rt[0][0]}, with {rt[0][1]} trips cancelled." if "&" not in rt[0][0]
+                    else f"🚩 Worst routes: {rt[0][0]}, with {rt[0][1]} trips cancelled each.")
     if ghost_info()[0]:
         lead.append(ghost_info()[1])
     since = worst_since(daily, today) if lvl >= 2 else ""
