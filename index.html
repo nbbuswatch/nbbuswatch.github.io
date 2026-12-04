@@ -921,7 +921,27 @@ function tabsInit() {
   document.querySelector(".tabs").onclick = e => { const bt = e.target.closest("button"), t = bt && bt.dataset.tab; if (t) { history.replaceState(null, "", "#" + t); showTab(t); window.scrollTo(0, 0); } };
   addEventListener("hashchange", () => showTab(location.hash.slice(1)));
   document.querySelectorAll('a[href="#home"],a[href="#stats"],a[href="#report"],a[href="#about"],a[href="#mybus"],a[href="#near"],a[href="#school"]').forEach(a => a.onclick = e => { e.preventDefault(); history.replaceState(null, "", a.getAttribute("href")); showTab(a.getAttribute("href").slice(1)); window.scrollTo(0, 0); });
-  showTab(location.hash.slice(1));
+  showTab(returnHome() ? "home" : location.hash.slice(1));
+  // Coming back to the site after 30+ min away (phone app switcher, PWA resume): back to Home if they have saved buses
+  let hiddenAt = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (hiddenAt && Date.now() - hiddenAt > 30 * 60000 && myBuses().length && document.body.dataset.tab !== "home") {
+      hmS = null; hmEdit = false; history.replaceState(null, "", location.pathname + location.search); showTab("home"); window.scrollTo(0, 0);
+    }
+  });
+}
+// Returning users with saved buses land on Home (their buses), even if the address still has an old tab (#stats etc.)
+// from last time. Deep links (#route=…, #bus=…) and links clicked on another site still open where they point.
+function returnHome() {
+  const h = location.hash.slice(1);
+  if (!h || h === "home" || !myBuses().length) return false;
+  if (!["mybus", "near", "school", "stats", "report", "about"].includes(h)) return false;
+  let nav = "navigate"; try { nav = (performance.getEntriesByType("navigation")[0] || {}).type || "navigate"; } catch (e) {}
+  const outside = document.referrer && !document.referrer.startsWith(location.origin);
+  if (nav === "navigate" && outside) return false;
+  history.replaceState(null, "", location.pathname + location.search);
+  return true;
 }
 
 
