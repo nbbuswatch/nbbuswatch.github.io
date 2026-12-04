@@ -543,7 +543,12 @@ async function j(path, slow) {
   const key = slow ? "v=" + Math.floor(Date.now() / 3600000) : "t=" + Math.floor(Date.now() / 60000);
   const r = await fetch(path + "?" + key); if (!r.ok) throw new Error(path); return r.json();
 }
-let loading = false, lastSlow = 0, lastLoad = 0;
+let loading = false, lastSlow = 0, lastLoad = 0, lastDone = 0, DONE = null;
+// Today's live status by trip: last 3 hours + next hour from live.json, plus earlier trips' saved delays (departed.json)
+function actMap() {
+  const a = L.active || {}, d = DONE && L && DONE.date === L.date ? DONE.trips || {} : null;
+  return d ? {...d, ...a} : a;
+}
 async function load() {
   if (loading) return; loading = true; lastLoad = Date.now();
   try {
@@ -561,9 +566,11 @@ async function load() {
       DEP: slow ? get("data/depots.json", DEP, true) : null,
       VEH: get("data/vehicles.json", VEH),
       TS: TS ? null : get("data/trip_stats.json", null, true),
+      DONE: Date.now() - lastDone > 15 * 60000 ? j("data/departed.json").catch(() => DONE) : null,
       BOT: BOT === null ? get("data/telegram.json", {}, true) : null,
     };
     if (slow) lastSlow = Date.now();
+    if (ex.DONE) lastDone = Date.now();
     try { [L, S] = await core; }
     catch (e) { if (!S) $("live").textContent = "No data yet"; return; }
     const tt = (!TT || TT.date !== L.date) ? j("data/timetable_today.json").catch(() => TT) : null;
@@ -574,7 +581,7 @@ async function load() {
     const v = {}; await Promise.all(Object.entries(ex).filter(([, p]) => p).map(async ([k, p]) => { v[k] = await p; }));
     if ("CD" in v) CD = v.CD; if ("O" in v) O = v.O; if ("R" in v) R = v.R || {}; if ("G" in v) G = v.G || {};
     if ("E" in v) E = (v.E && v.E.events) || []; if ("F" in v) F = v.F; if ("DEP" in v) DEP = v.DEP;
-    if ("VEH" in v) VEH = v.VEH; if ("TS" in v) TS = v.TS; if ("BOT" in v) BOT = (v.BOT || {}).bot || "";
+    if ("VEH" in v) VEH = v.VEH; if ("TS" in v) TS = v.TS; if ("DONE" in v) DONE = v.DONE; if ("BOT" in v) BOT = (v.BOT || {}).bot || "";
     if (tt) TT = await tt;
     if (BUS.q) busLookup(BUS.q, false);
     render();
@@ -1151,7 +1158,7 @@ function homeList(all) {
   const dow = sydDow(), withIdx = all.map((s, i) => ({s, i}));
   const todays = withIdx.filter(x => busDays(x.s).includes(dow)), later = withIdx.filter(x => !busDays(x.s).includes(dow));
   const list = all;
-  const cset = new Set((L.trips || []).map(t => t.trip_id)), gset = ghostSet(), act = L.active || {}, now = nowMin();
+  const cset = new Set((L.trips || []).map(t => t.trip_id)), gset = ghostSet(), act = actMap(), now = nowMin();
   const items = todays.map(({s, i}) => {
     const dirTrips = (TT.routes[s.route] || []).filter(t => t[2] === s.dir).sort((a, b) => tmin(a[1]) - tmin(b[1]));
     let x;
@@ -1249,7 +1256,7 @@ function homePick(list) {
   $("hmAlert").onclick = e => { e.preventDefault(); mb = {route: hmS.route, dir: hmS.dir, time: hmS.time || ""}; mbShow = 7; history.replaceState(null, "", "#mybus"); showTab("mybus"); window.scrollTo(0, 0); };
   $("hmAlert").textContent = `See all of today's ${hmS.route} buses →`;
   if (!runs) { $("hmBody").innerHTML = `<p class="empty">No ${esc(hmS.route)} buses run today. It may only run on weekdays or in peak hours. Pick another route above.</p>`; return; }
-  const cset = new Set((L.trips || []).map(t => t.trip_id)), gset = ghostSet(), act = L.active || {}, now = nowMin();
+  const cset = new Set((L.trips || []).map(t => t.trip_id)), gset = ghostSet(), act = actMap(), now = nowMin();
   const st = times.map(t => tripState(t, times, now, cset, gset, act));
   let rows;
   if (hmS.time) { const i = Math.max(0, times.findIndex(t => t[1] === hmS.time)); rows = st.slice(i, i + 1); }
@@ -1299,7 +1306,7 @@ function myBus() {
     flash(setMyBuses(l) ? `Added ✓ ${time ? fmtT(time) + " " : ""}${mb.route} (${daysLabel(days).toLowerCase()})` : "Couldn't save on this phone");
   };
 
-  const cset = new Set([...cx.map(t => t.trip_id), ...((CD && CD.today && CD.today.trips) || []).map(t => "c:" + t.trip_id)]), gset = ghostSet(), act = L.active || {}, now = nowMin();
+  const cset = new Set([...cx.map(t => t.trip_id), ...((CD && CD.today && CD.today.trips) || []).map(t => "c:" + t.trip_id)]), gset = ghostSet(), act = actMap(), now = nowMin();
   let centre = mb.time ? hm(mb.time) : now; if (mb.time && centre < 240) centre += 1440;
   const list = trips.filter(t => !mb.dir || t[2] === mb.dir);
   const sorted = [...list].sort((a, b) => tmin(a[1]) - tmin(b[1]));
@@ -1324,7 +1331,7 @@ function myBus() {
     } else if (a && a[0] != null) {
       const d = a[0], verb = m > now ? "Expected to leave" : "Left";
       badges = d > 5 ? `<span class="badge warn">${verb} ${d} min late</span>` : d < -1 ? `<span class="badge warn">${verb} ${-d} min early</span>` : `<span class="badge ok">${m > now ? "On time" : "Left on time"}</span>`;
-      if (a[1] != null && a[1] > 5 && a[1] > d + 2) badges += `<span class="badge warn">Now ${a[1]} min behind</span>`;
+      if (a[1] != null && a[1] > 5 && a[1] > d + 2) badges += `<span class="badge warn">${(L.active || {})[t[0]] && m > now - 120 ? `Now ${a[1]} min behind` : `Ran up to ${a[1]} min behind`}</span>`;
     } else {
       badges = m > now ? `<span class="badge">Scheduled</span>` : `<span class="badge">No live data</span>`;
     }
@@ -1478,7 +1485,7 @@ async function nearRender() {
   // today's trips by pattern
   const byPat = {}, now = nowMin();
   Object.entries(TT.routes).forEach(([route, trips]) => trips.forEach(t => { const p = D.trips[t[0]]; if (p != null) (byPat[p] = byPat[p] || []).push([t, route]); }));
-  const cset = new Set((L.trips || []).map(t => t.trip_id)), gset = ghostSet(), act = L.active || {};
+  const cset = new Set((L.trips || []).map(t => t.trip_id)), gset = ghostSet(), act = actMap();
   $("nrMsg").textContent = NR.label === "you" ? `Showing the ${near.length} stops closest to you.` : `Showing stops near ${NR.label}.`;
   $("nrList").innerHTML = near.map(([i, d]) => {
     const [name] = D.stops[i], deps = [];

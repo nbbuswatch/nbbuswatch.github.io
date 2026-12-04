@@ -1340,6 +1340,10 @@ def build_outputs(today, live_extra, status):
     }
     write_json(os.path.join(DATA, "regions.json"), regions_out)
 
+    live_extra = dict(live_extra or {})
+    departed = live_extra.pop("departed", None)
+    if departed is not None:   # own file: old trips rarely change, so the site fetches it every 15 min only
+        write_json(os.path.join(DATA, "departed.json"), {"updated": summary["updated"], "date": tstr, "trips": departed})
     live = {"updated": summary["updated"], "status": status, "date": tstr, **live_extra}
     write_json(os.path.join(DATA, "live.json"), live, pretty=True)
 
@@ -1390,6 +1394,29 @@ def live_active(home, today, state, occ_now, cross=None):
         reg = state["regions"].get(code, {})
         start, anywhere = reg.get("start", {}), reg.get("delay", {})
         out.update(_active(sched, start, anywhere, occ_now, today, now_m, pre))
+    return out
+
+
+def live_departed(home, today, state, cross=None):
+    """Trips that left more than 3 hours ago (too old for live_active), with their saved delays,
+    so the site can still show "Left on time" / "Left X min late" for the rest of the day."""
+    now_m = now_syd().hour * 60 + now_syd().minute
+    out = {}
+    jobs = [(HOME_CODE, "", home_scheduled(home, today))]
+    if cross:
+        jobs.append((CROSS_CODE, "c:", cross_scheduled(cross, today)))
+    for code, pre, sched in jobs:
+        reg = state["regions"].get(code, {})
+        start, anywhere = reg.get("start", {}), reg.get("delay", {})
+        for tid, rid, hs, m in sched:
+            if m is None or m >= now_m - 180:
+                continue
+            s, a = start.get(tid), anywhere.get(tid)
+            s = None if s is not None and s > MAX_PLAUSIBLE_DELAY else s
+            a = None if a is not None and a > MAX_PLAUSIBLE_DELAY else a
+            if s is None and a is None:
+                continue
+            out[pre + tid] = [None if s is None else round(s / 60), None if a is None else round(a / 60)]
     return out
 
 
@@ -1821,6 +1848,7 @@ def main():
                            "from": ((home["trips"].get(r["trip_id"]) or [])[4:5] or [""])[0]}
                           for r in sorted(cxl_today, key=lambda r: r["start_time"] or "99")],
                 "active": live_active(home, date, load_state(date), occ_now, cross),
+                "departed": live_departed(home, date, load_state(date), cross),
                 "school_cancelled": [{k: r[k] for k in ("start_time", "route", "headsign")}
                                      for r in sorted(school_cxl, key=lambda r: r["start_time"] or "99")],
             }
