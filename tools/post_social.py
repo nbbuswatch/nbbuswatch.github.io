@@ -3,7 +3,7 @@
   python tools/post_social.py auto       -> run by the collector every 5 min; posts the afternoon summary once a day
   python tools/post_social.py summary    -> post the summary now
   python tools/post_social.py weekly     -> post last week's review now (Mondays 8am automatically)
-  python tools/post_social.py story      -> post the morning story now (yesterday's result; 7am automatically)
+  python tools/post_social.py story      -> post the morning story now (right now + cancelled ahead + yesterday line; 7am automatically)
   add --dry-run to only build the image and text (saved in data/social/)
 
 One post a day at POST_AT (Sydney time): today so far, the last 7 days and the last 30 days, with a link to the site.
@@ -36,7 +36,7 @@ PAGE_ID = "1455302057670675"   # Northern Beaches Bus Watch (public)
 POST_AT = (17, 30)       # 5:30 pm, mid evening peak while commuters are on the bus home
 SUNDAY_POST_AT = (18, 0)  # Sundays 6:00 pm (Sunday FB evening peak 6-7 pm)
 WEEKLY_AT = (9, 0)       # Mondays 9:00 am (Monday FB peak 9-10 am): week in review (Monday to Sunday just gone)
-STORY_AT, STORY_UNTIL = (7, 0), 10   # morning story: yesterday's result, 7-10 am
+STORY_AT, STORY_UNTIL = (7, 0), 10   # morning story: network right now + already cancelled later today, 7-10 am
 POST_UNTIL, WEEKLY_UNTIL = 21, 12   # if the tracker was down, skip the post rather than send it late at night
 MAX_TRIES = 3
 DATA_START = dt.date(2026, 11, 27)   # first full day of tracking (26 Nov was only part-tracked); weekly review ignores earlier days
@@ -569,6 +569,60 @@ def story_figures():
     return D
 
 
+def morning_figures():
+    """Morning story (7am): how the network is going right now, what's already been cancelled for later today,
+    and one line on yesterday. Every figure carries its time window. Returns None if live data isn't today's."""
+    now = dt.datetime.now(SYD)
+    try:
+        L = load_json(os.path.join(DATA, "live.json"))
+        upd = dt.datetime.fromisoformat(L["updated"]).astimezone(SYD)
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    if L.get("date") != now.date().isoformat() or now - upd > dt.timedelta(minutes=30):
+        return None   # collector behind: don't present stale figures as "right now"
+    lst = lambda v: v if isinstance(v, list) else []
+    dic = lambda v: v if isinstance(v, dict) else {}
+    hm = upd.strftime("%H:%M")
+    due, cxl_due = n(L.get("scheduled")), n(L.get("count_due"))
+    cx = sorted(lst(L.get("trips")), key=lambda t: t.get("start_time", ""))
+    ahead = [t for t in cx if t.get("start_time", "") > hm]
+    am_ahead = sum(1 for t in ahead if "06:00" <= t["start_time"] < "09:00")
+    by_route = {}
+    for t in ahead:
+        by_route.setdefault(t.get("route", "?"), []).append(t["start_time"])
+    worst = sorted(by_route.items(), key=lambda kv: (-len(kv[1]), kv[1][0]))[:3]
+    ahead_lines = []
+    for r, ts in worst:
+        times = ", ".join(fmt_time(x) for x in ts[:4]) + (f" +{len(ts) - 4} more" if len(ts) > 4 else "")
+        ahead_lines.append((f"ROUTE {r}", times))
+    lh = dic(L.get("last_hour"))
+    p = {"sched": n(lh.get("scheduled")), "cxl": n(lh.get("cancelled")), "obs": n(lh.get("observed")),
+         "on": n(lh.get("ontime")), "peak": {}}
+    score = rating(p)[0] if p["sched"] else 0
+    name, col = RATINGS[min(int(score), 4)]
+    gaps = [g for g in lst(L.get("gaps")) if g.get("to", "") <= hm]
+    gap = ""
+    if gaps:
+        g = max(gaps, key=lambda g: n(g.get("gap_min")))
+        if n(g.get("gap_min")) >= 30:
+            gap = f"{g['route']} · {fmt_time(g['from'])}–{fmt_time(g['to'])} ({n(g['gap_min'])} min)"
+    yday = now.date() - dt.timedelta(days=1)
+    Y = card_data(yday.isoformat())
+    yline = ""
+    if Y["sched"]:
+        yline = (f"Yesterday ({yday.strftime('%a %-d %b')}, all day): {Y['cxl']:,} cancelled "
+                 f"({Y['cxl_pct']} trips) · {Y['rating']}")
+    first = min((t for t in lst(L.get("trips"))), key=lambda t: t.get("start_time", "99"), default=None)
+    return {"mode": "morning", "at": upd.strftime("%-I:%M%p").lower(), "day": now.strftime("%A %-d %b %Y"),
+            "ticket_no": ticket_no(now.date()), "due": due, "cxl_due": cxl_due,
+            "on_pct": n(L.get("ontime")) * 100 / n(L.get("observed")) if n(L.get("observed")) >= 30 else None,
+            "obs": n(L.get("observed")), "gap": gap, "ghosts": n(L.get("ghost_count")),
+            "ghost_since": fmt_time(L["ghost_since"]) if L.get("ghost_since") else "",
+            "ahead": len(ahead), "am_ahead": am_ahead, "am_ahead_open": hm < "09:00", "ahead_lines": ahead_lines,
+            "lh_sched": p["sched"], "lh_cxl": p["cxl"], "score": score, "rating": name, "rcol": col,
+            "yline": yline, "yesterday": {k: Y[k] for k in ("cxl", "sched", "cxl_pct", "rating")}}
+
+
 def fmt_time(hhmm):
     h, m = map(int, hhmm.split(":")[:2])
     h %= 24
@@ -978,9 +1032,17 @@ def publish(kind="summary", dry=False):
     ref = new_ref(kind)
     print("Receipt:", ref)
     if kind == "story":   # morning story: image only, no caption
-        SD = story_figures()
-        SD["ref"] = ref
-        card_styles.draw_story(SD, img)
+        SD = morning_figures()
+        story_day = dt.datetime.now(SYD).date().isoformat()
+        if SD:
+            SD["ref"] = ref
+            card_styles.draw_morning_story(SD, img)
+        else:   # live data stale: fall back to yesterday's full result rather than show old "right now" figures
+            print("Live data not current; story shows yesterday instead")
+            SD = story_figures()
+            SD["ref"] = ref
+            card_styles.draw_story(SD, img)
+            story_day = (dt.datetime.now(SYD).date() - dt.timedelta(days=1)).isoformat()
         print("Story image:", img)
         if dry:
             return True
@@ -988,8 +1050,7 @@ def publish(kind="summary", dry=False):
             ok = post_story(img)
             if ok:
                 post_instagram("story")
-                save_copy("story", "", True, "", img, ref, SD,
-                          (dt.datetime.now(SYD).date() - dt.timedelta(days=1)).isoformat())
+                save_copy("story", "", True, "", img, ref, SD, story_day)
             return ok
         except Exception as exc:
             global LAST_ERROR

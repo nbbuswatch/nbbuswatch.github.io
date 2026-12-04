@@ -7,7 +7,9 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
-## v2026.12.05: Cancelled trips in context
+## v2026.12.05: Cancelled trips in context, morning story shows today
+
+- **7am story now shows this morning, not yesterday:** "As at 7:02am" in big type, then "So far today" (trips cancelled out of trips due since the first bus, on time, longest wait with its clock times, suspected ghost buses), then "Cancelled for later today" (trips TfNSW has already cancelled for the rest of the day, how many fall in the 6–9am peak, and the worst-hit routes with their times). The dial shows the service over the last 60 minutes. Yesterday's whole-day result is one line at the bottom, labelled with its date. If live data is more than 30 minutes old the story falls back to yesterday's result rather than show old figures as "right now". No figures change.
 
 - **Route pages show what did run:** the "Recently cancelled" table only lists trips that didn't run, so a cluster of cancellations could look like nothing ran. Above the table there's now a line per day ("155 of 166 trips ran, 11 cancelled"), and each cancelled trip has a "Wait" column showing the last bus that ran before it and the next one after, in the same direction (e.g. "8:43am → 9:29am (46 min)"). No figures change.
 - **Clearer labels:** on route pages, cancelled buses after midnight now say which day's service they belong to (e.g. "5 Dec (4 Dec night bus)"), since they're counted in that day's figures, and the cancelled-trips table now fits on a phone screen (the Wait column was cut off). On the Stats tab, 26 Nov is marked as a part day on the daily chart, and the Totals note says the 30-day and all-time columns include it. No figures change.
