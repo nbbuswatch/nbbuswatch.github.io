@@ -79,21 +79,15 @@ def load_today(now):
     sched = {}
     for rn, trips in (tt.get("routes") or {}).items():
         sched[rn] = [t[1] for t in trips]
-    cx, planned = [], set()
+    cx = []
     try:
         with open(os.path.join(ROOT, "data", "cancellations.csv")) as f:
             for r in csv.DictReader(f):
                 if r.get("school") or r.get("reinstated"):
                     continue
-                if r.get("planned"):   # planned (event / road closure): as if not timetabled
-                    if r.get("service_date") == today:
-                        planned.add(r["trip_id"])
-                    continue
                 cx.append(r)
     except OSError:
         pass
-    for rn, trips in (tt.get("routes") or {}).items():
-        sched[rn] = [t[1] for t in trips if t[0] not in planned]
     return today, sched, cx
 
 

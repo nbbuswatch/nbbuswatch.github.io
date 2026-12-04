@@ -27,8 +27,6 @@ from zoneinfo import ZoneInfo
 import requests
 from google.transit import gtfs_realtime_pb2
 
-import planned
-
 API = "https://api.transport.nsw.gov.au/v1/gtfs"
 SYD = ZoneInfo("Australia/Sydney")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -69,10 +67,7 @@ def is_school_route(route):
 CXL_LOG = os.path.join(DATA, "cancellations.csv")
 CDC_CXL_LOG = os.path.join(DATA, "cdc_cancellations.csv")
 CDC_FILE = os.path.join(DATA, "cdc.json")
-CXL_FIELDS = ["service_date", "trip_id", "route", "start_time", "headsign", "first_seen", "school", "reinstated", "planned"]
-ALERTS_FILE = os.path.join(DATA, "alerts.json")
-ALERTS_NOW = []   # planned alerts read this run (used for CDC too)
-PLANNED_FROM = "2026-12-04"   # planned (event/closure) cancellations are left out from this day on
+CXL_FIELDS = ["service_date", "trip_id", "route", "start_time", "headsign", "first_seen", "school", "reinstated"]
 # Days when tracking began part-way through: only trips starting after this time are counted,
 # so the rate isn't diluted by trips we never had the chance to see.
 PARTIAL_DAYS = {"2026-11-26": "12:28"}
@@ -947,31 +942,6 @@ def write_depots(today, trips):
 HOME_TRIPS = {}
 
 
-def read_alerts(hdr, home, cross=None):
-    """Planned alerts (special events, road closures, roadworks) touching Keolis or CDC Beaches routes.
-    Writes data/alerts.json (what the site shows as the reason, and a status line). Never raises."""
-    ours = set(home.get("routes", {})) | set((cross or {}).get("nb_routes", []))
-    ours_trips = set(home.get("trips", {})) | set((cross or {}).get("trips", {}))
-    try:
-        r = requests.get(planned.ALERTS_URL, headers=hdr, timeout=120)
-        r.raise_for_status()
-        feed = gtfs_realtime_pb2.FeedMessage()
-        feed.ParseFromString(r.content)
-        alerts = planned.parse_alerts(feed, gtfs_realtime_pb2.Alert)
-        status = f"ok ({len(feed.entity)} alerts read)"
-    except Exception as exc:
-        alerts, status = [], f"alerts feed unavailable: {str(exc)[:160]}"
-        print(status)
-    alerts = [a for a in alerts if set(a["routes"]) & ours or set(a["trips"]) & ours_trips]
-    shown = [a for a in alerts if a["reason"]]
-    names = {**(cross or {}).get("routes", {}), **home.get("routes", {})}
-    write_json(ALERTS_FILE, {"updated": now_syd().isoformat(timespec="seconds"), "status": status,
-                             "alerts": [{"reason": a["reason"], "header": a["header"], "cause": a["cause"],
-                                         "effect": a["effect"], "routes": sorted({names.get(x, x) for x in a["routes"]}),
-                                         "trips": len(a["trips"]), "periods": a["periods"]} for a in shown]})
-    return alerts
-
-
 def read_feed(hdr, prefix_to_code, home, school_routes, cross=None):
     r = requests.get(f"{API}/realtime/buses", headers=hdr, timeout=120)
     r.raise_for_status()
@@ -1135,12 +1105,6 @@ def home_day(home, date, cxl_rows, state):
     school_names = {routes.get(rid, rid) for rid in home.get("school_routes", [])}
     cxl_today = [r for r in cxl_all if r["route"] not in school_names]
     school_cxl = [r for r in cxl_all if r["route"] in school_names]
-    # Planned (special event / road closure) cancellations: treated like trips taken out of the timetable
-    planned_rows = [r for r in cxl_today if r.get("planned")]
-    planned_ids = {r["trip_id"] for r in planned_rows}
-    region_cxl_n = len(cxl_today)   # other regions can't be checked this way, so the region table keeps them
-    cxl_today = [r for r in cxl_today if not r.get("planned")]
-    sched = [t for t in sched if t[0] not in planned_ids]
     # Only count trips due to have left by now. The feed cancels some trips hours ahead; counting them
     # (and the rest of the day's timetable) early made today's figures look odd before buses had run.
     now = now_syd()
@@ -1210,8 +1174,6 @@ def home_day(home, date, cxl_rows, state):
              "ontime": sum(1 for d in delays.values() if EARLY_SECONDS <= d <= LATE_SECONDS),
              "anywhere_observed": len(anywhere), "anywhere_late": sum(1 for d in anywhere.values() if d > LATE_SECONDS)}
     daily["_cxl_all"] = len(cxl_today)
-    daily["_cxl_region"] = region_cxl_n
-    daily["_planned"] = planned_rows
     # Last 60 minutes, for the live status dial on the site.
     in_hour = lambda m: m is not None and now_m - 60 < m <= now_m
     h_sched = {t[0] for t in sched if in_hour(t[3])}
@@ -1259,7 +1221,7 @@ def build_outputs(today, live_extra, status):
     routes_hist = [r for r in read_csv(R8_ROUTES) if r["route"] not in school_names and not SCHOOL_NAME.match(r["route"])]
     regions_hist = read_csv(REGIONS_DAILY)
     cxl = [r for r in read_csv(CXL_LOG) if r["route"] not in school_names and not SCHOOL_NAME.match(r["route"])
-           and not r.get("reinstated") and not r.get("planned")]
+           and not r.get("reinstated")]
     tstr = iso(today)
 
     def window(rows, days):
@@ -1384,8 +1346,7 @@ def build_outputs(today, live_extra, status):
     if departed is not None:   # own file: old trips rarely change, so the site fetches it every 15 min only
         write_json(os.path.join(DATA, "departed.json"), {"updated": summary["updated"], "date": tstr, "trips": departed,
                                                          "ghosts": ghosts_old})
-    hol = read_json(os.path.join(HERE, "holidays.json"), {}).get("holidays", {}).get(tstr, "")
-    live = {"updated": summary["updated"], "status": status, "date": tstr, "holiday": hol, **live_extra}
+    live = {"updated": summary["updated"], "status": status, "date": tstr, **live_extra}
     write_json(os.path.join(DATA, "live.json"), live, pretty=True)
 
 
@@ -1543,13 +1504,10 @@ def finalise_trips(home, cxl_rows):
     reg = st["regions"].get(HOME_CODE, {})
     start, occ = reg.get("start", {}), reg.get("occ", {})
     cancelled = {r["trip_id"] for r in cxl_rows if r["service_date"] == y and not r.get("reinstated")}
-    skip = {r["trip_id"] for r in cxl_rows if r["service_date"] == y and r.get("planned") and not r.get("reinstated")}
     cutoff = hhmm_to_min(PARTIAL_DAYS.get(y, "00:00"))
     rows = []
     for tid, rid, hs, m in home_scheduled(home, y):
         if m is not None and m < cutoff:
-            continue
-        if tid in skip:   # planned (event / closure) cancellation: as if it wasn't timetabled
             continue
         info = home["trips"][tid]
         rows.append({"route": home["routes"].get(rid, rid), "headsign": hs, "start": info[2],
@@ -1681,9 +1639,6 @@ def log_cross_cancellations(cross, seen, stamp):
         if not r.get("reinstated") and (r["service_date"], r["trip_id"]) in running:
             r["reinstated"] = stamp
             changed = True
-    if ALERTS_NOW and planned.tag_rows(rows, lambda tid: (cross["trips"].get(tid) or [""])[0], ALERTS_NOW,
-                                       max(PLANNED_FROM, iso(now_syd().date() - dt.timedelta(days=1)))):
-        changed = True
     if changed:
         write_csv(CDC_CXL_LOG, CXL_FIELDS, rows)
     return rows
@@ -1698,10 +1653,6 @@ def cross_day(cross, date, cxl_rows, state, start_stamp):
     sched = [t for t in sched if t[3] is None or t[3] >= cutoff]
     sched_ids = {t[0] for t in sched}
     cxl_all = [r for r in cxl_rows if r["service_date"] == date and not r.get("reinstated") and r["trip_id"] in sched_ids]
-    planned_rows = [r for r in cxl_all if r.get("planned")]   # planned: as if not timetabled (same rule as Keolis)
-    planned_ids = {r["trip_id"] for r in planned_rows}
-    cxl_all = [r for r in cxl_all if not r.get("planned")]
-    sched = [t for t in sched if t[0] not in planned_ids]
     now = now_syd()   # only count trips due to have left by now (same rule as Keolis)
     now_m = now.hour * 60 + now.minute + 1440 * (now.date() - dt.date.fromisoformat(date)).days
     is_due = lambda m: m is None or m <= now_m
@@ -1729,7 +1680,7 @@ def cross_day(cross, date, cxl_rows, state, start_stamp):
         r_on[rn] += EARLY_SECONDS <= d <= LATE_SECONDS
     route_rows = [{"date": date, "route": rn, "scheduled": r_sched[rn], "cancelled": r_cxl[rn], "observed": r_obs[rn],
                    "late": r_late[rn], "ontime": r_on[rn]} for rn in sorted(r_sched)]
-    return daily, route_rows, gaps[:10], cxl_all, planned_rows
+    return daily, route_rows, gaps[:10], cxl_all
 
 
 def build_cross_outputs(cross, today, today_detail):
@@ -1775,7 +1726,7 @@ def run_cross(cross, seen, today, stamp, dates):
         if start_stamp and date < start_stamp[:10]:
             continue
         state = load_state(date)
-        daily, route_rows, gaps, cxl, planned_rows = cross_day(cross, date, rows, state, start_stamp)
+        daily, route_rows, gaps, cxl = cross_day(cross, date, rows, state, start_stamp)
         upsert_csv(CDC_DAILY, CDC_DAILY_FIELDS, [daily], ["date"])
         upsert_csv(CDC_ROUTES, CDC_ROUTES_FIELDS, route_rows, ["date", "route"])
         if date == iso(today):
@@ -1785,10 +1736,7 @@ def run_cross(cross, seen, today, stamp, dates):
                       "due": due, "ahead": max(len(cxl) - due, 0), "gaps": gaps,
                       "trips": [{"start_time": r["start_time"], "route": r["route"], "headsign": r["headsign"], "trip_id": r["trip_id"],
                                  "from": ((cross["trips"].get(r["trip_id"]) or [])[4:5] or [""])[0]}
-                                for r in sorted(cxl, key=lambda r: r["start_time"] or "99")],
-                      "planned": [{"start_time": r["start_time"], "route": r["route"], "headsign": r["headsign"],
-                                   "trip_id": r["trip_id"], "reason": r["planned"]}
-                                  for r in sorted(planned_rows, key=lambda r: r["start_time"] or "99")]}
+                                for r in sorted(cxl, key=lambda r: r["start_time"] or "99")]}
     build_cross_outputs(cross, today, detail)
 
 
@@ -1847,15 +1795,7 @@ def main():
     if new:
         cxl_rows.extend(new)
     moved = fix_after_midnight(cxl_rows, home)   # run every time (it used to be skipped when new rows were logged)
-    tagged = False
-    if status == "ok":
-        try:   # planned (event / road closure) cancellations are an extra; never let them break tracking
-            ALERTS_NOW[:] = read_alerts(hdr, home, cross)
-            tagged = planned.tag_rows(cxl_rows, lambda tid: (home["trips"].get(tid) or [""])[0], ALERTS_NOW,
-                                      max(PLANNED_FROM, iso(now_syd().date() - dt.timedelta(days=1))))
-        except Exception as exc:
-            print("planned cancellations not checked:", exc)
-    if new or changed or moved or tagged:
+    if new or changed or moved:
         write_csv(CXL_LOG, CXL_FIELDS, cxl_rows)
     print(f"Feed trips: {len(seen)}; new home cancellations: {len(new)}")
 
@@ -1888,15 +1828,13 @@ def main():
         daily, route_rows, gaps, late_trips, cxl_today, school_cxl = home_day(home, date, cxl_rows, state)
         hour = daily.pop("_hour", None)
         cxl_all_n = daily.pop("_cxl_all", daily["cancelled"])
-        cxl_region_n = daily.pop("_cxl_region", cxl_all_n)
-        planned_rows = daily.pop("_planned", [])
         upsert_csv(R8_DAILY, R8_DAILY_FIELDS, [daily], ["date"],
                    keep_max=())
         upsert_csv(R8_ROUTES, R8_ROUTES_FIELDS, route_rows, ["date", "route"])
         reg_rows = region_rows(regions, date, state)
         for r in reg_rows:   # Keolis: use the permanent log, which drops trips that ran after all
             if r["code"] == HOME_CODE:   # whole-day basis, same as the other regions in this table
-                r["cancelled"] = cxl_region_n
+                r["cancelled"] = cxl_all_n
         upsert_csv(REGIONS_DAILY, REGIONS_FIELDS, [r for r in reg_rows if r["code"] != HOME_CODE], ["date", "code"],
                    keep_max=("cancelled",))
         upsert_csv(REGIONS_DAILY, REGIONS_FIELDS, [r for r in reg_rows if r["code"] == HOME_CODE], ["date", "code"])
@@ -1916,10 +1854,6 @@ def main():
                 "trips": [{**{k: r[k] for k in ("start_time", "route", "headsign", "trip_id")},
                            "from": ((home["trips"].get(r["trip_id"]) or [])[4:5] or [""])[0]}
                           for r in sorted(cxl_today, key=lambda r: r["start_time"] or "99")],
-                "planned_trips": [{**{k: r[k] for k in ("start_time", "route", "headsign", "trip_id")},
-                                   "reason": r["planned"]} for r in sorted(planned_rows, key=lambda r: r["start_time"] or "99")],
-                "planned_due": sum(1 for r in planned_rows if (hhmm_to_min(r["start_time"]) or 0) <= now_syd().hour * 60 + now_syd().minute),
-                "planned_reasons": [k for k, _ in Counter(r["planned"] for r in planned_rows).most_common(3)],
                 "active": live_active(home, date, load_state(date), occ_now, cross),
                 "departed": live_departed(home, date, load_state(date), cross),
                 "school_cancelled": [{k: r[k] for k in ("start_time", "route", "headsign")}

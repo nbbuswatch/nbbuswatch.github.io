@@ -266,7 +266,6 @@ def figures():
         + [f"📅 Last 7 days: {w['cxl']:,} cancelled (about {one_in(w['cxl'], w['sched'])} trips){ontime(w, 300)}"]
         + ([f"🗓️ Last 30 days: {m['cxl']:,} cancelled (about {one_in(m['cxl'], m['sched'])} trips){ontime(m, 300)}"] if show_month else [])
         + ([f"🚩 Worst route this week: {w['worst'][0]} ({w['worst'][1]})"] if w["worst"] else [])
-        + context_lines(today)
         + ["",
            "ℹ️ Keolis Region 8 only. School & charter services excluded.",
            f"👉 Full figures: {SITE}",
@@ -348,54 +347,15 @@ def weekly_figures():
             "score": rating(w)[0], "days": chart, "weekend": weekend}
 
 
-def _json(path, default):
-    try:
-        with open(path) as f:
-            return json.load(f)
-    except (OSError, ValueError):
-        return default
-
-
-HOLIDAYS = _json(os.path.join(HERE, "..", "holidays.json"), {}).get("holidays", {})
-
-
-def holiday(day):
-    """NSW public holiday name for a date, or ''."""
-    return HOLIDAYS.get(day.isoformat(), "")
-
-
-def context_lines(day):
-    """Extra lines for the daily post: public holiday, a day noted in events.json, and planned
-    (special event / road closure) cancellations that aren't counted. [] on a normal day."""
-    out = []
-    h = holiday(day)
-    if h:
-        out.append(f"📅 {h}: buses are on the public holiday timetable.")
-    ev = [e for e in _json(os.path.join(HERE, "..", "events.json"), {}).get("events", []) if e.get("date") == day.isoformat()]
-    for e in ev[:2]:
-        if e.get("note"):
-            out.append(f"📌 {e['note']}")
-    live = _json(os.path.join(DATA, "live.json"), {})
-    if live.get("date") == day.isoformat() and live.get("planned_due"):
-        k = live["planned_due"]
-        why = ", ".join(r.lower() for r in live.get("planned_reasons") or []) or "event or road closure"
-        out.append(f"🚧 {k} more trip{'s' if k != 1 else ''} taken off for a planned {why}, as announced by Transport for NSW. "
-                   f"{'These are' if k != 1 else 'This is'} not counted as cancelled.")
-    return out
-
-
 def like_for_like(day, daily, routes):
     """Compare a day with similar days: weekends vs previous same weekend days (up to 8), weekdays vs the
     last 4 weeks of weekdays. Returns (label, text, colour) or None if there's nothing to compare with yet."""
-    back = lambda k: [day - dt.timedelta(days=i) for i in range(1, k)]
-    if holiday(day):   # public holiday timetable: compare with recent Sundays and other holidays
-        pool = {d.isoformat() for d in back(57) if d.weekday() == 6 or holiday(d)}
-        label = "VS SUNDAYS & HOLIDAYS"
-    elif day.weekday() >= 5:
-        pool = {(day - dt.timedelta(weeks=i)).isoformat() for i in range(1, 9) if not holiday(day - dt.timedelta(weeks=i))}
+    if day.weekday() >= 5:
+        pool = {(day - dt.timedelta(weeks=i)).isoformat() for i in range(1, 9)}
         label = "VS OTHER " + day.strftime("%A").upper() + "S"
     else:
-        pool = {d.isoformat() for d in back(29) if d.weekday() < 5 and not holiday(d)}
+        pool = {(day - dt.timedelta(days=i)).isoformat() for i in range(1, 29)
+                if (day - dt.timedelta(days=i)).weekday() < 5}
         label = "VS USUAL WEEKDAY"
     d, p = period(daily, routes, {day.isoformat()}), period(daily, routes, pool)
     if not d["sched"] or not p["sched"]:
@@ -647,9 +607,7 @@ def daily_text():
     tail = ["", f"👉 Live times and every route: {SITE}", FOLLOW]
     if lvl == 0:   # quiet day: keep it short so bad days stand out
         gl = ghost_info()[1]
-        ctx = context_lines(today)
-        text = "\n".join([f"✅ A quiet one on the Beaches buses today ({when}, as at {at}): {today_line}."] + (["", gl] if gl else [])
-                         + ([""] + ctx if ctx else []) + tail)
+        text = "\n".join([f"✅ A quiet one on the Beaches buses today ({when}, as at {at}): {today_line}."] + (["", gl] if gl else []) + tail)
         return text, False
     try:
         gaps = [g for g in (load_json(os.path.join(DATA, "live.json")).get("gaps") or []) if g.get("gap_min")]
@@ -676,9 +634,7 @@ def daily_text():
         head += "."
     mood = tone(d, today)
     week = f"📅 Last 7 days: {w['cxl']:,} cancelled (about {one_in(w['cxl'], w['sched'])} trips)."
-    ctx = context_lines(today)
-    text = "\n".join(([mood, ""] if mood else []) + [head, ""] + lead + ([""] if lead else []) + [week]
-                     + ([""] + ctx if ctx else []) + tail)
+    text = "\n".join(([mood, ""] if mood else []) + [head, ""] + lead + ([""] if lead else []) + [week] + tail)
     return text, lvl >= 3
 
 

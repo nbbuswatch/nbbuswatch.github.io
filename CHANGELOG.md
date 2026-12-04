@@ -7,12 +7,6 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
-## v2026.12.04-2: Planned cancellations, public holidays
-
-- **Counting change (from 4 Dec 2026): planned cancellations.** When Transport for NSW cancels a trip for a planned reason (special event, road closure, roadworks) and says so in its own service alerts, the trip is treated as taken out of the timetable: left out of both the cancelled and the scheduled count, for Keolis and CDC alike. Trips cancelled for operational reasons (staff, buses, breakdowns) are always counted, even during an event. Live times show these trips as "Planned: road closure" (or similar) in grey instead of red "Cancelled", and the headline adds "plus N planned, not counted" on days it happens. Past days weren't recalculated. The region comparison table still counts them, because other regions can't be checked the same way.
-- **Public holidays:** the posts now compare a public holiday with recent Sundays and other holidays (buses run a Sunday-style timetable) instead of a normal weekday, and normal days no longer include holidays in their "usually" figure. The site shows "public holiday timetable" next to the update time. Dates are in holidays.json.
-- **Notes in posts:** a day added to the events list (e.g. a strike or storm) is now mentioned in that day's 5:30pm post, along with any planned cancellations and public holidays.
-
 ## v2026.12.04: Changelog, ghost buses
 
 - **Earlier buses keep their status:** live times used to show "No live data" for any bus that left more than 3 hours ago. Those buses now keep showing how they left ("Left on time", "Left 7 min late") for the rest of the day, and finished trips say "Ran up to X min behind" instead of "Now X min behind". Covers Keolis and the CDC crossover routes. Suspected ghost buses stay marked as ghosts all day too, so they never turn into "Left on time". The older trips come from a separate small file (data/departed.json) that the page re-downloads only when a newer copy is out (about every 5 minutes), so it never falls behind the live times. Ghost buses due over an hour ago say "Was due at 08:40" instead of "Due 200 min ago". No figures change.
