@@ -535,7 +535,7 @@ const dfmt = (d, o) => new Date(d + "T12:00:00").toLocaleDateString("en-AU", o |
 
 const GHOST_TIP = "It isn't cancelled, but no bus has reported its position on this trip. It may not be running, or its tracker may be off.";
 const ghostTag = (txt = "No bus seen") => `<img class="gh" src="assets/ghost.gif" alt="Ghost bus">${txt}`;
-const ghostSet = () => new Set((L && L.ghosts) || []);
+const ghostSet = () => new Set([...((L && L.ghosts) || []), ...(DONE && L && DONE.date === L.date ? DONE.ghosts || [] : [])]);
 // Live files: cache key changes each minute (data updates every ~5 min), so repeat
 // visits inside a minute hit the browser/CDN cache. Slow-changing files: hourly key,
 // and only re-fetched every 30 min while the page is open.

@@ -1342,8 +1342,10 @@ def build_outputs(today, live_extra, status):
 
     live_extra = dict(live_extra or {})
     departed = live_extra.pop("departed", None)
+    ghosts_old = live_extra.pop("ghosts_old", [])
     if departed is not None:   # own file: old trips rarely change, so the site fetches it every 15 min only
-        write_json(os.path.join(DATA, "departed.json"), {"updated": summary["updated"], "date": tstr, "trips": departed})
+        write_json(os.path.join(DATA, "departed.json"), {"updated": summary["updated"], "date": tstr, "trips": departed,
+                                                         "ghosts": ghosts_old})
     live = {"updated": summary["updated"], "status": status, "date": tstr, **live_extra}
     write_json(os.path.join(DATA, "live.json"), live, pretty=True)
 
@@ -1456,6 +1458,8 @@ def record_ghosts(home, cross, today, seen, cxl_rows):
     cancelled |= {r["trip_id"] for r in read_csv(CDC_CXL_LOG) if r["service_date"] == today and not r.get("reinstated")} if cross else set()
     cancelled |= {s["trip_id"] for s in seen if s["cancelled"] and s["date"] == today}
 
+    old = []   # ghosts due more than 3 hours ago: go to departed.json so they don't show as "Left on time"
+
     def judge(sched, pre, routes):
         due = ghosts = 0
         live, by_route = [], Counter()
@@ -1469,6 +1473,8 @@ def record_ghosts(home, cross, today, seen, cxl_rows):
             by_route[routes.get(rid, rid)] += 1
             if now_m - m <= 180:
                 live.append(pre + tid)
+            else:
+                old.append(pre + tid)
         return due, ghosts, live, by_route
 
     due, n, live, by_route = judge(home_scheduled(home, today), "", home["routes"])
@@ -1480,6 +1486,7 @@ def record_ghosts(home, cross, today, seen, cxl_rows):
         out["cdc_ghost_count"] = c_n
     else:
         c_due = c_n = ""
+    out["ghosts_old"] = old
     upsert_csv(GHOSTS_DAILY, GHOSTS_FIELDS, [{"date": today, "due": due, "ghosts": n, "since": out["ghost_since"],
                                               "cdc_due": c_due, "cdc_ghosts": c_n}], ["date"])
     return out
