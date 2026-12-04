@@ -521,6 +521,7 @@ body:not([data-tab=home]) #installBar{display:none!important}
 <script>
 let S, L, R, G, O, TT, TS, CD = null, E = [], BOT = null, F = null, DEP = null, VEH = null;
 let rangeInit = false;
+const PART_DAYS = {"2026-11-26": "Part day: tracking started part-way through, so not comparable with full days"};
 let state = {op: "k", off: 60, metric: "rate", range: 30, peak: "30", reg: "d30", share: "today", route: null, league: "cxl"};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -744,7 +745,7 @@ function render() {
 
   const TT = S.totals, row = (l, f) => `<tr><td>${l}</td>${["7", "30", "all"].map(k => `<td class="r">${f(TT[k])}</td>`).join("")}</tr>`;
   $("totals").innerHTML = row("Scheduled trips", t => nf(t.scheduled)) + row("Cancelled", t => `<b>${nf(t.cancelled)}</b>`) + row("Cancelled", t => oneIn(t.cancelled, t.scheduled)) + row("On time at first stop", t => pc(t.ontime_pct)) + row("Left first stop 6+ min late", t => pc(t.late_pct)) + row("6+ min late somewhere en route", t => pc(t.anywhere_late_pct));
-  $("since").textContent = `Tracking since ${dfmt(S.first_date, {day: "numeric", month: "short", year: "numeric"})} (${days} day${days === 1 ? "" : "s"})`;
+  $("since").textContent = `Tracking since ${dfmt(S.first_date, {day: "numeric", month: "short", year: "numeric"})} (${days} day${days === 1 ? "" : "s"})` + (PART_DAYS[S.first_date] ? `. ${dfmt(S.first_date, {day: "numeric", month: "short"})} was only partly tracked; the 30-day and all-time columns include it.` : "");
   $("mStart").textContent = dfmt(S.first_date, {day: "numeric", month: "long", year: "numeric"});
 
   $("eventsCard").hidden = !E.length;
@@ -788,7 +789,7 @@ function dailyChart() {
   const vals = ds.map(d => M[0](byD[d]));
   $("chartLegend").innerHTML = `<span><span class="dot" style="background:var(--series-1)"></span>${M[2]}</span>` + (E.length ? `<span><span class="dot" style="background:var(--event)"></span>Marked day</span>` : "");
   bars($("chart"), $("tip"), ds.map(d => { const x = new Date(d + "T12:00:00"); return x.getDate() + "/" + (x.getMonth() + 1); }), vals,
-    i => { const d = byD[ds[i]]; return `<b>${dfmt(ds[i])}</b><br>` + (d ? `${nf(d.cancelled)} cancelled of ${nf(d.scheduled)} (${pc(pct(d.cancelled, d.scheduled))})<br>Left 6+ min late: ${pc(pct(d.late, d.observed))}${d.longest_gap_min ? `<br>Longest wait: ${d.longest_gap_min} min` : ""}` : "Not tracked") + (ev[ds[i]] ? `<br><i>${esc(ev[ds[i]])}</i>` : ""); },
+    i => { const d = byD[ds[i]]; return `<b>${dfmt(ds[i])}</b><br>` + (d ? `${nf(d.cancelled)} cancelled of ${nf(d.scheduled)} (${pc(pct(d.cancelled, d.scheduled))})<br>Left 6+ min late: ${pc(pct(d.late, d.observed))}${d.longest_gap_min ? `<br>Longest wait: ${d.longest_gap_min} min` : ""}` : "Not tracked") + (PART_DAYS[ds[i]] ? `<br><i>${PART_DAYS[ds[i]]}</i>` : "") + (ev[ds[i]] ? `<br><i>${esc(ev[ds[i]])}</i>` : ""); },
     Math.ceil(state.range / 6), {unit: M[1] === "%" ? "%" : "", marks: ds.map(d => !!ev[d])});
 }
 

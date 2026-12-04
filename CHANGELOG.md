@@ -10,6 +10,7 @@ after that date may not be directly comparable. Those are also noted on the site
 ## v2026.12.05: Cancelled trips in context
 
 - **Route pages show what did run:** the "Recently cancelled" table only lists trips that didn't run, so a cluster of cancellations could look like nothing ran. Above the table there's now a line per day ("155 of 166 trips ran, 11 cancelled"), and each cancelled trip has a "Wait" column showing the last bus that ran before it and the next one after, in the same direction (e.g. "8:43am → 9:29am (46 min)"). No figures change.
+- **Clearer labels:** on route pages, cancelled buses after midnight now say which day's service they belong to (e.g. "5 Dec (4 Dec night bus)"), since they're counted in that day's figures, and the cancelled-trips table now fits on a phone screen (the Wait column was cut off). On the Stats tab, 26 Nov is marked as a part day on the daily chart, and the Totals note says the 30-day and all-time columns include it. No figures change.
 
 ## v2026.12.04: Changelog, ghost buses
 

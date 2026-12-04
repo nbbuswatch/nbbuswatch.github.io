@@ -151,7 +151,7 @@ body{margin:0;background:var(--bg);color:var(--t);font:16px/1.5 system-ui,-apple
 main{max-width:720px;margin:0 auto;padding:16px}a{color:var(--a)}h1{font-size:26px;line-height:1.2;margin:8px 0}
 .sub{color:var(--t2);font-size:14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
 .box{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:12px;text-align:center}
-.big{font-size:26px;font-weight:800;line-height:1.15}.lbl{font-size:13px;color:var(--t2)}\n@media (max-width:420px){.grid{grid-template-columns:1fr 1fr}.grid .box:first-child{grid-column:1/-1}.big{font-size:22px}}\nhtml,body{overflow-x:hidden}h1,h2,p{overflow-wrap:anywhere}td,th{white-space:nowrap}td:last-child,th:last-child{white-space:normal}h2{font-size:20px;margin:20px 0 8px}\n.note{background:var(--card);border:1px solid var(--b);border-left:4px solid #e5a50a;border-radius:10px;padding:10px 12px;font-size:14px;margin:12px 0}\n.up td{color:var(--t2)}
+.big{font-size:26px;font-weight:800;line-height:1.15}.lbl{font-size:13px;color:var(--t2)}\n@media (max-width:420px){.grid{grid-template-columns:1fr 1fr}.grid .box:first-child{grid-column:1/-1}.big{font-size:22px}}\nhtml,body{overflow-x:hidden}h1,h2,p{overflow-wrap:anywhere}td,th{white-space:nowrap}td:last-child,th:last-child{white-space:normal}h2{font-size:20px;margin:20px 0 8px}\n.note{background:var(--card);border:1px solid var(--b);border-left:4px solid #e5a50a;border-radius:10px;padding:10px 12px;font-size:14px;margin:12px 0}\n.up td{color:var(--t2)}\n.cx{font-size:14px}.cx td,.cx th{padding:8px 6px}.cx td{white-space:normal}
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:15px}
 td,th{padding:8px 10px;border-bottom:1px solid var(--b);text-align:left}th{font-size:13px;color:var(--t2)}
 .btn{display:block;text-align:center;background:var(--a);color:#fff;text-decoration:none;font-weight:700;padding:12px;border-radius:12px;margin:16px 0}
@@ -215,9 +215,11 @@ def route_page(rid, r, since, updated, now, today, t_sched, t_cx):
 
     def when(d, t):
         p = int(t.split(":")[0]) // 24
-        dd = nice_date(d, p)
+        dd = nice_date(d, p)[:-5]  # no year: keeps the table narrow enough for phones
         if d == today and not p:
             dd = "Today"
+        if p:  # after midnight: counted in the previous day's figures, so say so
+            dd += f'<br><span class=lbl>({nice_date(d)[:-5]} night bus)</span>'
         return dd
 
     ahead = "".join(f"<tr><td>{when(d, t)}</td><td>{nice_time(t)}</td><td>{html.escape(to)}</td></tr>"
@@ -259,7 +261,7 @@ def route_page(rid, r, since, updated, now, today, t_sched, t_cx):
 <p class="sub">Only the trips that didn't run are listed here – most trips did run (see the totals below).
 "Wait" is the gap between the last bus that ran before it and the next one that ran after, same direction.</p>
 {ran_note}
-<table><tr><th>Date</th><th>Was due</th><th>Towards</th><th>Wait</th></tr>{recent}</table>
+<table class="cx"><tr><th>Date</th><th>Was due</th><th>Towards</th><th>Wait</th></tr>{recent}</table>
 <h2>Day by day</h2>
 <table><tr><th>Date</th><th>Due</th><th>Cancelled</th><th>Rate</th></tr>{days}</table>
 <p class="sub">Today only counts buses that were due to have left by the time the page was updated.
