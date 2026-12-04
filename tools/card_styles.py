@@ -363,21 +363,21 @@ def L_ticket(D, t):
     dr.rounded_rectangle((x0, y0, x1, y0 + 120), 34, fill=t["acc"])
     dr.rectangle((x0, y0 + 60, x1, y0 + 120), fill=t["acc"])
     bus(dr, x0 + 45, y0 + 38, 30, "white", t["acc"], "white", None)
-    no = "No. " + D.get("ticket_no", "")
-    dr.text((x1 - 40, y0 + 60), no, font=F(26, "Bold"), fill="white", anchor="rm")
-    head = "NORTHERN BEACHES BUSES"
-    dr.text((x0 + 130, y0 + 60), head, font=fit(dr, head, "Black", 36, x1 - 40 - x0 - 130 - dr.textlength(no, font=F(26, "Bold")) - 30),
+    head = "NORTHERN BEACHES BUSES"   # (running "No. 009" dropped 5 Dec 2026: the receipt ref row identifies each ticket)
+    dr.text((x0 + 130, y0 + 60), head, font=fit(dr, head, "Black", 36, x1 - 40 - x0 - 130),
             fill="white", anchor="lm")
-    rows = [("DATE", D["when"]), ("CHECKED AT", D["at"]), ("SERVICE", D["rating"].upper()),
+    rows = [("DAY & TIME", f"{D['when']} · {D['at']}"), ("SERVICE", D["rating"].upper()),
             ("TRIPS CANCELLED", f"{D['cxl']:,}  ({D['cxl_pct']} trips)"), ("ON TIME", on), ("WORST ROUTE", f"{wr}  ({wn})"),
             (D.get("wk_label", "Last 7 days").upper(), f"{D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)")]
+    if D.get("ref"):
+        rows.append(("REF", D["ref"]))
     vs = D.get("vs")
     if vs:
-        rows.insert(5, (vs[0], vs[1]))
+        rows.insert(4, (vs[0], vs[1]))
     step = 72 if len(rows) <= 7 else 64
     y = y0 + 160 if len(rows) <= 7 else y0 + 150
     for lab, val in rows:
-        col = D["rcol"] if lab == "SERVICE" else vs[2] if vs and lab == vs[0] else NAVY
+        col = D["rcol"] if lab == "SERVICE" else vs[2] if vs and lab == vs[0] else t["muted"] if lab == "REF" else NAVY
         lab, rng = _split(lab)
         dr.text((x0 + 60, y - (10 if rng else 0)), lab, font=F(24, "Bold"), fill=t["muted"])
         if rng:
@@ -659,9 +659,7 @@ def draw_daily(D, path, date=None, index=None):
         index = DAILY
     name, fn, theme = POOL[index] if index is not None else pick()
     im = fn(D, theme)
-    if fn is L_ticket:
-        stamp_ref(im, D.get("ref"), theme["foot"], "top")
-    else:
+    if fn is not L_ticket:   # the ticket carries its ref inside, as a row
         stamp_ref(im, D.get("ref"), "#5b6b80", "bottom")
     im.convert("RGB").save(path, "PNG", optimize=True)
     if index is None:
@@ -953,13 +951,11 @@ def draw_story(D, path):
     dr.rounded_rectangle((x0, y0, x1, y0 + 120), 36, fill=t["acc"])
     dr.rectangle((x0, y0 + 60, x1, y0 + 120), fill=t["acc"])
     bus(dr, x0 + 45, y0 + 38, 30, "white", t["acc"], "white", None)
-    no = "No. " + D.get("ticket_no", "")
-    dr.text((x1 - 40, y0 + 60), no, font=F(28, "Bold"), fill="white", anchor="rm")
     head = "NORTHERN BEACHES BUSES"
-    dr.text((x0 + 130, y0 + 60), head, font=fit(dr, head, "Black", 38, x1 - 40 - x0 - 130 - dr.textlength(no, font=F(28, "Bold")) - 30),
+    dr.text((x0 + 130, y0 + 60), head, font=fit(dr, head, "Black", 38, x1 - 40 - x0 - 130),
             fill="white", anchor="lm")
     on = f"{D['on_pct']:.0f}%" if D.get("on_pct") is not None else "–"
-    rows = [("SERVICE", D["rating"].upper(), D["rcol"]),
+    rows = ([("REF", D["ref"], t["muted"])] if D.get("ref") else []) + [("SERVICE", D["rating"].upper(), D["rcol"]),
             ("TRIPS CANCELLED", f"{D['cxl']:,}  ({D['cxl_pct']} trips)", NAVY),
             ("ON TIME", on, NAVY)]
     if D.get("vs"):
@@ -1003,7 +999,6 @@ def draw_story(D, path):
     dr.rounded_rectangle((150, 1760, 930, 1850), 45, fill=t["acc"])
     dr.text((540, 1805), "Live all day: " + SITE, font=F(38, "ExtraBold"), fill="white", anchor="mm")
     dr.text((540, 1890), FOOT, font=fit(dr, FOOT, "SemiBold", 24, 1000), fill=t["foot"], anchor="mm")
-    stamp_ref(im, D.get("ref"), t["foot"], "top")
     im.convert("RGB").save(path, "PNG", optimize=True)
 
 
@@ -1026,13 +1021,12 @@ def draw_morning_story(D, path):
     dr.rounded_rectangle((x0, y0, x1, y0 + 120), 36, fill=t["acc"])
     dr.rectangle((x0, y0 + 60, x1, y0 + 120), fill=t["acc"])
     bus(dr, x0 + 45, y0 + 38, 30, "white", t["acc"], "white", None)
-    no = "No. " + D.get("ticket_no", "")
-    dr.text((x1 - 40, y0 + 60), no, font=F(28, "Bold"), fill="white", anchor="rm")
     head = "NORTHERN BEACHES BUSES"
-    dr.text((x0 + 130, y0 + 60), head, font=fit(dr, head, "Black", 38, x1 - 40 - x0 - 130 - dr.textlength(no, font=F(28, "Bold")) - 30),
+    dr.text((x0 + 130, y0 + 60), head, font=fit(dr, head, "Black", 38, x1 - 40 - x0 - 130),
             fill="white", anchor="lm")
     upto = D["at"]
-    rows = [("section", "SO FAR TODAY", f"first bus to {upto}"),
+    rows = [("DAY & TIME", f"{D['day']} · {upto}", NAVY)] + ([("REF", D["ref"], t["muted"])] if D.get("ref") else []) + [
+            ("section", "SO FAR TODAY", f"first bus to {upto}"),
             ("TRIPS CANCELLED", f"{D['cxl_due']:,} of {D['due']:,}", NAVY)]
     if D.get("on_pct") is not None:
         rows.append(("ON TIME", f"{D['on_pct']:.0f}%", NAVY))
@@ -1051,6 +1045,9 @@ def draw_morning_story(D, path):
     else:
         rows.append(("STILL TO COME", "None cancelled yet", "#2e9e3e"))
     y = y0 + 160
+    # tighten the rows on busy mornings so the dial and yesterday's line always fit below the perforation
+    secs = sum(1 for r in rows if r[0] == "section")
+    step = max(58, min(76, int((1340 - y - 10 - (26 if D.get("ghosts") else 0) - secs * 62) / max(1, len(rows) - secs))))
     for r in rows:
         if r[0] == "section":
             dr.text((x0 + 55, y + 6), r[1], font=F(30, "Black"), fill=t["acc"])
@@ -1064,7 +1061,7 @@ def draw_morning_story(D, path):
             dr.text((x0 + 55, y + 32), rng, font=F(21, "SemiBold"), fill=t["muted"])
         room = min(560, x1 - 55 - (x0 + 55 + max(dr.textlength(lab, font=F(24, "Bold")), dr.textlength(rng, font=F(21, "SemiBold")) if rng else 0)) - 30)
         dr.text((x1 - 55, y - 4), val, font=fit(dr, val, "ExtraBold", 36 if lab.startswith("ROUTE") else 38, room), fill=col, anchor="ra")
-        y += 76
+        y += step
         dr.line((x0 + 55, y - 22, x1 - 55, y - 22), fill=mix(t["paper"], "#000000", .08), width=2)
     if D.get("ghosts"):
         dr.text((x0 + 55, y - 10), "*No bus reported its position on these trips. Some may be faulty trackers.",
@@ -1087,7 +1084,6 @@ def draw_morning_story(D, path):
     dr.rounded_rectangle((150, 1760, 930, 1850), 45, fill=t["acc"])
     dr.text((540, 1805), "Live all day: " + SITE, font=F(38, "ExtraBold"), fill="white", anchor="mm")
     dr.text((540, 1890), FOOT, font=fit(dr, FOOT, "SemiBold", 24, 1000), fill=t["foot"], anchor="mm")
-    stamp_ref(im, D.get("ref"), t["foot"], "top")
     im.convert("RGB").save(path, "PNG", optimize=True)
 
 
