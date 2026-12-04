@@ -1,5 +1,80 @@
 [
  {
+  "id": "BW-051226-S",
+  "ref": "BW-051226-S",
+  "kind": "story",
+  "posted_at": "2026-12-05T07:03+11:00",
+  "facebook_text": "",
+  "facebook_has_image": true,
+  "instagram_caption": "",
+  "instagram": "ok",
+  "image": "BW-051226-S.png",
+  "figures": {
+   "when": "Friday 4 December 2026",
+   "at": "5:30 pm",
+   "ticket_no": "008",
+   "wk_label": "Last 7 days (28 Nov – 4 Dec)",
+   "cxl": 165,
+   "sched": 3416,
+   "cxl_pct": "1 in 21",
+   "cxl_f": 0.048302107728337235,
+   "on_pct": 90.88389282414536,
+   "obs": 3247,
+   "am": [
+    "1 in 16",
+    48
+   ],
+   "pm": [
+    "1 in 21",
+    36
+   ],
+   "worst": [
+    "144",
+    23
+   ],
+   "wk_cxl": 739,
+   "wk_pct": "1 in 30",
+   "wk_f": 0.033165784040929895,
+   "wk_on": "93.4%",
+   "wk_on_f": 0.9341211500883968,
+   "score": 3.075,
+   "rating": "Bad",
+   "rcol": "#d62d20",
+   "vs": [
+    "VS USUAL WEEKDAY",
+    "About usual (usually 1 in 22)",
+    "#0f2747"
+   ],
+   "ghosts": 119,
+   "short_day": "on Friday 4 Dec 2026",
+   "gap": "2h 00m · 167",
+   "ghost_since": "6:24am",
+   "ref": "BW-051226-S"
+  },
+  "data_updated": "2026-12-05T07:03:33+11:00",
+  "daily_row": {
+   "date": "2026-12-04",
+   "scheduled": "3416",
+   "cancelled": "165",
+   "observed": "3247",
+   "late": "296",
+   "am_scheduled": "760",
+   "am_cancelled": "48",
+   "pm_scheduled": "748",
+   "pm_cancelled": "36",
+   "longest_gap_min": "120",
+   "longest_gap_route": "167 to Manly",
+   "am_observed": "712",
+   "am_late": "29",
+   "pm_observed": "712",
+   "pm_late": "91",
+   "late_minutes": "4498",
+   "ontime": "2951",
+   "anywhere_observed": "3247",
+   "anywhere_late": "1348"
+  }
+ },
+ {
   "id": "BW-041226-D",
   "ref": "BW-041226-D",
   "kind": "summary",
