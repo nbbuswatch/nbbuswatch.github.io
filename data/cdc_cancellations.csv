@@ -21,3 +21,4 @@ service_date,trip_id,route,start_time,headsign,first_seen,school,reinstated
 2026-12-04,2720573,283,20:28,Chatswood via Belrose,2026-12-04T19:31:23+11:00,,
 2026-12-04,2720187,197,21:57,Mona Vale,2026-12-04T19:31:23+11:00,,2026-12-04T20:59:55+11:00
 2026-12-05,2719047,271,20:15,Austlink Minna Cl,2026-12-05T20:23:37+11:00,,
+2026-12-05,2718942,271,21:45,QVB York St,2026-12-05T22:23:59+11:00,,
