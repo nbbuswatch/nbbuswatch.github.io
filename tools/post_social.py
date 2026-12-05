@@ -9,6 +9,7 @@
 One post a day at POST_AT (Sydney time): today so far, the last 7 days and the last 30 days, with a link to the site.
 Needs the GitHub secrets FB_PAGE_ID and FB_PAGE_TOKEN; without them nothing is posted.
 """
+import tempfile
 import csv
 import datetime as dt
 import json
@@ -1143,7 +1144,7 @@ def publish(kind="summary", dry=False):
     try:
         reel_mp4 = None
         if kind == "summary":   # standard daily release (6 Dec 2026): the same Reel on Facebook and Instagram
-            reel_cover = os.path.join(OUT_DIR, "daily_reel_cover.png")
+            reel_cover = os.path.join(tempfile.gettempdir(), "bw_daily_reel_cover.png")   # cover only, not saved to the repo
             reel_mp4 = card_styles.daily_reel(D, os.path.join(OUT_DIR, "daily_reel.mp4"), still=reel_cover)
         ok = post_facebook_reel(reel_mp4, f["text"], reel_cover) if reel_mp4 else False
         fb_reel = ok is True
