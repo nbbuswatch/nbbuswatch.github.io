@@ -11,7 +11,6 @@ after that date may not be directly comparable. Those are also noted on the site
 
 - **Counting change (all-Sydney regions table, from 6 Dec 2026):** for the other operators, a trip that was marked cancelled and then ran after all (reinstated) is now taken off their cancelled count, as Keolis's already was. Before, other regions kept counting those trips, which made them look slightly worse than Keolis. Earlier days are not recalculated.
 - **Corrected (26 Nov 2026):** the longest wait for 26 Nov was shown as 218 minutes (182 to Powderworks Rd). That came from an old bug that counted a normal break in the timetable as a wait caused by cancellations. The correct figure is 120 minutes (199 to Manly), worked out again from that day's saved trip records. 27 Nov was checked and was already right.
-- **Visit counter:** the visits number at the bottom of the page was also counting every tap on a tab. It now counts page visits only (website and home-screen app), so it reads lower. No bus figures change.
 - **Find a bus after midnight:** buses on late-night trips that run past midnight now stay on "Find a bus" instead of disappearing at 12am. No figures change.
 
 ## v2026.12.05-2: Fairer on-time figure, ghost buses counted overnight
