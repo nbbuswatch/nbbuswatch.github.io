@@ -426,7 +426,7 @@ def build_region(hdr, code, detailed):
     print(f"Downloading timetable {code}{' (detailed)' if detailed else ''}...")
     z = gtfs_zip(hdr, code)
     if z is None:
-        return {"code": code, "missing": True, "built": now_syd().isoformat(timespec="seconds")}
+        return {"code": code, "missing": True, "v": STATIC_VERSION, "built": now_syd().isoformat(timespec="seconds")}
     agencies = {a["agency_id"]: a.get("agency_name", "") for a in zrows(z, "agency.txt")}
     routes, school = {}, []
     for r in zrows(z, "routes.txt"):
@@ -637,7 +637,7 @@ GHOST_AFTER_MIN = 5        # a trip this many minutes past departure, not cancel
 GHOSTS_DAILY = os.path.join(HIST, "ghosts_daily.csv")
 GHOSTS_FIELDS = ["date", "due", "ghosts", "since", "cdc_due", "cdc_ghosts"]
 NIGHT_GHOST_UNTIL_H = 4    # keep checking yesterday's late-night trips (incl. 24:xx ones) until 4am
-GHOSTS_OFF_ONTIME_FROM = "2026-12-06"   # from this day, suspected ghosts are left out of on-time / late counts
+BUS_SEEN_ONTIME_FROM = "2026-12-06"   # from this day, on time / late only counts trips a bus reported its position on
 VEHICLES = {}   # (service date, trip id as used on the site) -> [fleet number, lat, lon, unix time], filled by read_occupancy
 VEHMODEL = {}   # fleet number -> TfNSW vehicle details (make~chassis~body maker~body, air-con...), from buses on our trips
 VEHICLE_FILE = os.path.join(DATA, "vehicles.json")          # fleet number -> bus details for "Find a bus". Never pruned
@@ -1131,11 +1131,16 @@ def home_day(home, date, cxl_rows, state):
     cancelled = {r["trip_id"] for r in cxl_due}
     due_ids = {t[0] for t in sched}   # on-time/late only for trips due by now (the feed also predicts upcoming trips)
     home_state = state["regions"].get(HOME_CODE, {})
-    # Suspected ghost buses (no bus seen) only have a timetable-based reading, so from GHOSTS_OFF_ONTIME_FROM
-    # they count as neither on time nor late.
-    ghosts = set(load_state(date).get("ghost_ids", [])) if date >= GHOSTS_OFF_ONTIME_FROM else set()
-    anywhere = {t: d for t, d in home_state.get("delay", {}).items() if t not in cancelled and t in due_ids and t not in ghosts and d <= MAX_PLAUSIBLE_DELAY}
-    delays = {t: d for t, d in home_state.get("start", {}).items() if t not in cancelled and t in due_ids and t not in ghosts and d <= MAX_PLAUSIBLE_DELAY}
+    # The trip feed gives nearly every trip a reading, even when no bus is tracked on it (a timetable-based
+    # guess). From BUS_SEEN_ONTIME_FROM, only trips a bus actually reported its position on count as on time
+    # or late; suspected ghost buses and untracked trips count as neither.
+    if date >= BUS_SEEN_ONTIME_FROM:
+        disk = load_state(date)
+        ok = lambda t: t in disk.get("fleet", {}) and t not in set(disk.get("ghost_ids", []))
+    else:
+        ok = lambda t: True
+    anywhere = {t: d for t, d in home_state.get("delay", {}).items() if t not in cancelled and t in due_ids and ok(t) and d <= MAX_PLAUSIBLE_DELAY}
+    delays = {t: d for t, d in home_state.get("start", {}).items() if t not in cancelled and t in due_ids and ok(t) and d <= MAX_PLAUSIBLE_DELAY}
 
     def is_peak(m, rng):
         return m is not None and (m // 60) % 24 in rng
@@ -1547,7 +1552,8 @@ def finalise_trips(home, cxl_rows):
     reg = st["regions"].get(HOME_CODE, {})
     start, occ = reg.get("start", {}), reg.get("occ", {})
     ghosts = set(st.get("ghost_ids", []))
-    off = y >= GHOSTS_OFF_ONTIME_FROM
+    bus_seen = set(st.get("fleet", {}))
+    off = y >= BUS_SEEN_ONTIME_FROM
     cancelled = {r["trip_id"] for r in cxl_rows if r["service_date"] == y and not r.get("reinstated")}
     cutoff = hhmm_to_min(PARTIAL_DAYS.get(y, "00:00"))
     rows = []
@@ -1557,7 +1563,7 @@ def finalise_trips(home, cxl_rows):
         info = home["trips"][tid]
         rows.append({"route": home["routes"].get(rid, rid), "headsign": hs, "start": info[2],
                      "first_stop": info[4] if len(info) > 4 else "", "cancelled": int(tid in cancelled),
-                     "start_delay": "" if tid in cancelled or tid not in start or (off and tid in ghosts) else start[tid],
+                     "start_delay": "" if tid in cancelled or tid not in start or (off and (tid in ghosts or tid not in bus_seen)) else start[tid],
                      "occupancy": occ.get(tid, ""), "ghost": int(tid in ghosts)})
     if not rows:
         return

@@ -57,9 +57,41 @@ jobs:
                 git add -A data route sitemap.xml robots.txt
                 git commit -q -m "update data" || true
               fi
-              git pull -q --rebase -X theirs || true
-              git push -q || echo "push failed, will retry next time"
+              push_data
             fi
+          }
+          # Push this run's data. A failed push used to be skipped quietly, and anything not pushed was lost
+          # when the run ended (e.g. 4-5 Dec, 11:32pm-2am). Now: rebase and retry; if the rebase hits a
+          # conflict it can't settle (e.g. we changed a file that was deleted on main), abort it, start from
+          # main, and put back every file this run changed. Failures are logged to data/publish_log.csv.
+          push_data() {
+            for try in 1 2 3 4; do
+              git fetch -q origin main || { sleep 15; continue; }
+              if ! git rebase -q -X theirs origin/main >/dev/null 2>&1; then
+                git rebase --abort >/dev/null 2>&1 || true
+                echo "rebase failed; rebuilding our data commit on top of main"
+                keep=$(mktemp -d)
+                git diff --name-only --diff-filter=AM origin/main...HEAD -- data route sitemap.xml robots.txt > "$keep/list"
+                [ -s "$keep/list" ] && tar -cf "$keep/ours.tar" -T "$keep/list"
+                git reset -q --hard origin/main
+                [ -f "$keep/ours.tar" ] && tar -xf "$keep/ours.tar"
+                rm -rf "$keep"
+                git add -A data route sitemap.xml robots.txt
+                git commit -q -m "update data" || true
+              fi
+              if git push -q origin HEAD:main; then
+                if [ -n "${PUSH_FAILS:-}" ]; then
+                  echo "$(date -u +%FT%TZ),recovered,$PUSH_FAILS" >> data/publish_log.csv
+                  PUSH_FAILS=""
+                fi
+                return 0
+              fi
+              echo "push attempt $try failed"
+              sleep $((try * 10))
+            done
+            PUSH_FAILS="${PUSH_FAILS:+$PUSH_FAILS;}$(date -u +%FT%TZ)"
+            echo "::warning::data push failed 4 times; will retry next update"
+            return 1
           }
           end=$(( $(date +%s) + 310*60 ))
           while [ "$(date +%s)" -lt "$end" ]; do
@@ -75,6 +107,10 @@ jobs:
             done
             publish
           done
+          # Last chance for anything a failed push left behind, before this run's machine goes away.
+          if [ -n "${PUSH_FAILS:-}" ] || [ -n "$(git log origin/main..HEAD --oneline 2>/dev/null)" ]; then
+            push_data || echo "::error::unpushed data lost at end of run"
+          fi
       - name: Save working cache
         if: always()
         uses: actions/cache/save@v4
