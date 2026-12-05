@@ -487,6 +487,8 @@ body:not([data-tab=home]) #installBar{display:none!important}
       <ul class="sub" style="padding-left:18px">
         <li><b>What's covered.</b> The headline figures are services run by Keolis Downer Northern Beaches under Sydney bus contract Region 8. CDC NSW (Region 14) routes with at least one stop in the Northern Beaches council area are tracked separately with the same method, and never added into the Keolis figures. Other CDC routes, and other operators, aren't included except in the region comparison.</li>
         <li><b>Source.</b> Transport for NSW open data: the live bus trip-updates feed (GTFS-realtime) and the published timetables. The data is checked about every 5 minutes.</li>
+        <li><b>Changed 6 Dec 2026 (regions table).</b> For other operators, trips marked cancelled that then ran after all are now taken off their cancelled count, as Keolis's already were. Earlier days were not recalculated.</li>
+        <li><b>Corrected 5 Dec 2026.</b> The 26 Nov longest wait was shown as 218 min; it was a timetable break, not a cancellation gap. It's now 120 min (199 to Manly), recalculated from that day's trip records.</li>
         <li><b>Changed 6 Dec 2026.</b> On time and late now only count trips a bus actually reported its position on. The live feed gives nearly every trip a timetable-based "on time" reading even when no bus is tracked on it, so those trips (including suspected ghost buses) were being counted as on time. They now count as neither, so on-time reads a little lower from 6 Dec. Ghost buses are also now checked on trips after midnight and just before it, which were missed before. Earlier days were not recalculated. The all-Sydney regions table keeps the old basis so every region is measured the same way.</li>
         <li><b>Changed 5 Dec 2026.</b> Route pages' totals ("X cancelled since…", the "1 in N" rate and on time) now start from 27 Nov, leaving out 26 Nov, which was only partly tracked, to match the posts. 26 Nov still shows, labelled, in each route's day-by-day table. All route pages were rebuilt this way, so every route uses the same start date.</li>
         <li><b>Changed 4 Dec 2026.</b> In Facebook and Instagram posts, "last 7 days" and "last 30 days" figures no longer include 26 Nov, which was only partly tracked; they start from 27 Nov. Only posts from 4 Dec on use this; the site's own figures are unchanged.</li>
@@ -1673,11 +1675,16 @@ load(); setInterval(() => { if (!document.hidden) load(); }, 120000);
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => S && render(), 150); });
 </script>
 <script>
-// Visitor counter (GoatCounter, free, no cookies). Hidden if the count can't be loaded.
-fetch("https://nbbuswatch.goatcounter.com/counter/TOTAL.json")
-  .then(r => r.ok ? r.json() : Promise.reject())
-  .then(d => { if (d && d.count && d.count !== "0") { document.getElementById("visitCount").textContent = d.count; document.getElementById("visits").hidden = false; } })
-  .catch(() => {});
+// Visitor counter (GoatCounter, free, no cookies). Counts page visits only: the site total (TOTAL) also
+// included every tab tap, which are logged as events. Website "/" + home-screen app "/app".
+// Hidden if neither count can be loaded.
+Promise.all(["/", "/app"].map(p => fetch("https://nbbuswatch.goatcounter.com/counter/" + encodeURIComponent(p) + ".json")
+    .then(r => r.ok ? r.json() : null).then(d => d ? parseInt(String(d.count).replace(/\D/g, ""), 10) || 0 : null).catch(() => null)))
+  .then(([web, app]) => {
+    if (web === null && app === null) return;
+    const n = (web || 0) + (app || 0);
+    if (n > 0) { document.getElementById("visitCount").textContent = n.toLocaleString("en-AU"); document.getElementById("visits").hidden = false; }
+  });
 </script>
 <script>
 // Home-screen app opens are logged as "/app" so they show separately from website visits.

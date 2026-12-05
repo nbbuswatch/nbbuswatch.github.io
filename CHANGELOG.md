@@ -7,6 +7,13 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v2026.12.05-3: Fairer regions table, corrected 26 Nov wait, true visit count
+
+- **Counting change (all-Sydney regions table, from 6 Dec 2026):** for the other operators, a trip that was marked cancelled and then ran after all (reinstated) is now taken off their cancelled count, as Keolis's already was. Before, other regions kept counting those trips, which made them look slightly worse than Keolis. Earlier days are not recalculated.
+- **Corrected (26 Nov 2026):** the longest wait for 26 Nov was shown as 218 minutes (182 to Powderworks Rd). That came from an old bug that counted a normal break in the timetable as a wait caused by cancellations. The correct figure is 120 minutes (199 to Manly), worked out again from that day's saved trip records. 27 Nov was checked and was already right.
+- **Visit counter:** the visits number at the bottom of the page was also counting every tap on a tab. It now counts page visits only (website and home-screen app), so it reads lower. No bus figures change.
+- **Find a bus after midnight:** buses on late-night trips that run past midnight now stay on "Find a bus" instead of disappearing at 12am. No figures change.
+
 ## v2026.12.05-2: Fairer on-time figure, ghost buses counted overnight
 
 - **Counting change (from 6 Dec 2026):** on time and late now only count trips that a bus actually reported its position on. The live feed gives nearly every trip a "running on time" style reading, even when no bus is being tracked on it (it's then just the timetable), so those trips, including suspected ghost buses, were being counted as on time. They now count as neither on time nor late. Expect the on-time figure to read a little lower from 6 Dec. Days before 6 Dec are not recalculated. The all-Sydney regions table keeps the old basis, because bus positions are only checked for Northern Beaches routes, so every region is still measured the same way there.

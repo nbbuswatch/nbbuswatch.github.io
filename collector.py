@@ -748,8 +748,11 @@ def write_fleet(today):
     state = load_state(today)
     trips = state.setdefault("fleet", {})
     now = {}
+    yday_ = iso(dt.date.fromisoformat(today) - dt.timedelta(days=1))
     for (d, tid), (label, lat, lon, ts) in VEHICLES.items():
         if d != today:
+            if d == yday_ and now_syd().hour < NIGHT_GHOST_UNTIL_H and label not in now:
+                now[label] = [tid, lat, lon, ts]   # on last night's after-midnight trip: still show it
             continue
         trips[tid] = label
         old = now.get(label)
@@ -998,7 +1001,15 @@ def read_feed(hdr, prefix_to_code, home, school_routes, cross=None):
 
 # ---------------------------------------------------------------- state
 def load_state(date):
-    return read_json(os.path.join(STATE_DIR, f"{date}.json"), {"regions": {}})
+    # "created" says when this day's record was started: one started after 00:30 means the working cache
+    # was lost mid-day, so its counts are partial (see full_day_state).
+    return read_json(os.path.join(STATE_DIR, f"{date}.json"),
+                     {"regions": {}, "created": now_syd().isoformat(timespec="seconds")})
+
+
+def full_day_state(date, state):
+    """True if this day's record was started by 00:30 that day (so no counts were lost)."""
+    return state.get("created", "9")[:16] <= f"{date}T00:30"
 
 
 def save_state(date, state):
@@ -1031,7 +1042,12 @@ def apply_observations(seen):
                     reg["cxl"].append(s["trip_id"])
                 reg["delay"].pop(s["trip_id"], None)
                 start.pop(s["trip_id"], None)
-            elif s["trip_id"] not in reg["cxl"]:
+            elif s["trip_id"] in reg["cxl"] and (s["delay"] is not None or s["start_delay"] is not None):
+                # Marked cancelled earlier, now running after all: it was reinstated, so stop counting it
+                # (the Keolis log already did this; other regions now do too, so the regions table is fair).
+                reg["cxl"].remove(s["trip_id"])
+                reg.setdefault("reinstated", []).append(s["trip_id"])
+            if not s["cancelled"] and s["trip_id"] not in reg["cxl"]:
                 if s["delay"] is not None and s["delay"] > MAX_PLAUSIBLE_DELAY:
                     s["delay"] = None
                 if s["start_delay"] is not None and s["start_delay"] > MAX_PLAUSIBLE_DELAY:
@@ -1886,8 +1902,10 @@ def main():
         for r in reg_rows:   # Keolis: use the permanent log, which drops trips that ran after all
             if r["code"] == HOME_CODE:   # whole-day basis, same as the other regions in this table
                 r["cancelled"] = cxl_all_n
+        # Other regions: a full-day record can go down (a cancelled trip reinstated); a record started mid-day
+        # (cache lost) keeps the larger figure so history isn't cut.
         upsert_csv(REGIONS_DAILY, REGIONS_FIELDS, [r for r in reg_rows if r["code"] != HOME_CODE], ["date", "code"],
-                   keep_max=("cancelled",))
+                   keep_max=() if full_day_state(date, state) else ("cancelled",))
         upsert_csv(REGIONS_DAILY, REGIONS_FIELDS, [r for r in reg_rows if r["code"] == HOME_CODE], ["date", "code"])
         if date == iso(today):
             due = daily["cancelled"]
