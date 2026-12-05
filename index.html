@@ -735,7 +735,7 @@ function render() {
 
   seg($("leagueSeg"), [["cxl", "By cancellations"], ["late", "By lateness"]], state.league, v => { state.league = v; render(); });
   const byLate = state.league === "late", LG = (byLate ? S.league_late : S.league) || [];
-  $("leagueLede").textContent = byLate ? "Routes with at least 30 tracked trips, ranked by share leaving their first stop 6+ minutes late." : "Routes with at least 50 scheduled trips, ranked by share of trips cancelled.";
+  $("leagueLede").textContent = (byLate ? "Routes with at least 30 tracked trips, ranked by share leaving their first stop 6+ minutes late." : "Routes with at least 50 scheduled trips, ranked by share of trips cancelled.") + (PART_DAYS[S.first_date] ? ` Includes ${dfmt(S.first_date, {day: "numeric", month: "short"})}, which was only partly tracked, so totals can differ slightly from route pages (they start the day after).` : "");
   $("league").innerHTML = LG.length ? LG.slice(0, 10).map(r => `<tr><td><b>${rl(r.route)}</b></td><td class="sub">${byLate ? `${nf(r.late)} of ${nf(r.observed)} late` : `${nf(r.cancelled)} of ${nf(r.scheduled)} cancelled`}</td><td class="r">${byLate ? oneIn(r.cancelled, r.scheduled) : `<b>${oneIn(r.cancelled, r.scheduled)}</b>`}</td><td class="r">${byLate ? `<b>${pc(r.late_pct)}</b>` : pc(r.late_pct)}</td></tr>`).join("") : `<tr><td class="empty">Not enough data yet</td></tr>`;
 
   seg($("regSeg"), [["today", "Today"], ["d7", "7 days"], ["d30", "30 days"]], state.reg, v => { state.reg = v; render(); });
