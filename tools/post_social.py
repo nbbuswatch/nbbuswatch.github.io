@@ -654,9 +654,9 @@ def worst_since(daily, today):
 
 
 def daily_text():
-    """Text-led daily post (text posts get far more reach than photo cards on the Page).
+    """Text for the daily Facebook post (posted with the day's image every day).
     Leads with the interesting bit (biggest wait, worst route), short one-liner on quiet days.
-    Returns (text, big) where big=True means a bad day that's worth a card image as well."""
+    Returns (text, big) where big=True means a really bad day (level 3+)."""
     f = figures()
     now = dt.datetime.now(SYD)
     today = now.date()
@@ -1069,7 +1069,7 @@ def publish(kind="summary", dry=False):
             print("Facebook story failed:", LAST_ERROR)
             return False
     W = None
-    with_card = False   # Facebook: text-only post unless it's a really bad day (text posts get far more reach)
+    with_card = True   # Facebook: every daily and weekly post goes up with its image (owner's call, 5 Dec 2026: one uniform format)
     if kind == "weekly":   # Monday morning week in review
         f = weekly_figures()
         W = draw_weekly_new(f, img, ref)
@@ -1077,7 +1077,7 @@ def publish(kind="summary", dry=False):
     else:
         f = figures()
         ig_text = f["text"]   # Instagram keeps the full figures as the caption under the card
-        f["text"], with_card = daily_text()
+        f["text"], _big_day = daily_text()   # image goes on every day now, not just bad ones
         D = card_data()
         D["ref"] = ref
         print("Image style:", card_styles.draw_daily(D, img, dt.datetime.now(SYD).date()))

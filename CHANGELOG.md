@@ -7,6 +7,10 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v2026.12.05-4: Every Facebook post now has its image
+
+- **Same format every day on Facebook:** the daily summary and the Monday week-in-review now always go up on Facebook with their image. Before, Facebook only got the image on really bad days and was text-only the rest of the time, while Instagram always had it. The morning story and hand-made posts already had images. No figures change.
+
 ## v2026.12.05-3: Fairer regions table, corrected 26 Nov wait, true visit count
 
 - **Counting change (all-Sydney regions table, from 6 Dec 2026):** for the other operators, a trip that was marked cancelled and then ran after all (reinstated) is now taken off their cancelled count, as Keolis's already was. Before, other regions kept counting those trips, which made them look slightly worse than Keolis. Earlier days are not recalculated.
