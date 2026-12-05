@@ -1,5 +1,78 @@
 [
  {
+  "id": "BW-051226-D",
+  "ref": "BW-051226-D",
+  "kind": "summary",
+  "posted_at": "2026-12-05T17:32+11:00",
+  "facebook_text": "🚍 Northern Beaches buses, Saturday 5 December (as at 5:31 pm): 16 cancelled so far (about 1 in 112 trips).\n\n⏳ Longest wait today: 88 min for a 263 to City Gresham St (9:52am to 11:20am), when it's normally every 45 min.\n🚩 Worst route: B1, with 3 trips cancelled.\n👻 Suspected ghost buses*: 76 trips weren't cancelled, but no bus ever showed up on tracking. Most on the 199 (11).\n*No bus reported its position on these trips. Some may be real buses with a faulty tracker.\n\n📅 Last 7 days: 734 cancelled (about 1 in 29 trips).\n\n👉 Live times and every route: https://nbbuswatch.github.io/\n👍 Follow so you don't miss tomorrow's bus numbers 🚌\n🧾 Ref BW-051226-D\n\n#NorthernBeachesBusWatch #NorthernBeaches #NorthernBeachesBuses #BLine #SydneyBuses",
+  "facebook_has_image": false,
+  "instagram_caption": "🚍 Northern Beaches buses – Saturday 5 December, as at 5:31 pm 🌊\n\n🚌 Today: 16 cancelled (about 1 in 112 trips), 93.7% on time\n👻 Suspected ghost buses*: 76 trips weren't cancelled, but no bus ever showed up on tracking. Most on the 199 (11).\n*No bus reported its position on these trips. Some may be real buses with a faulty tracker.\n📅 Last 7 days: 734 cancelled (about 1 in 29 trips), 93.5% on time\n🗓️ Last 30 days: 991 cancelled (about 1 in 28 trips), 93.1% on time\n🚩 Worst route this week: 144 (100)\n\nℹ️ Keolis Region 8 only. School & charter services excluded.\n👉 Full figures: link in bio\n👍 Follow so you don't miss tomorrow's bus numbers 🚌\n🧾 Ref BW-051226-D\n\n#NorthernBeachesBusWatch #NorthernBeaches #NorthernBeachesBuses #BLine #SydneyBuses",
+  "instagram": "ok (reel, silent)",
+  "image": "BW-051226-D.png",
+  "figures": {
+   "when": "Saturday 5 December 2026",
+   "at": "5:31 pm",
+   "ticket_no": "009",
+   "wk_label": "Last 7 days (29 Nov – 5 Dec)",
+   "cxl": 16,
+   "sched": 1794,
+   "cxl_pct": "1 in 112",
+   "cxl_f": 0.008918617614269788,
+   "on_pct": 93.69724254361283,
+   "obs": 1777,
+   "am": [
+    "1 in 174",
+    2
+   ],
+   "pm": [
+    "1 in 62",
+    4
+   ],
+   "worst": [
+    "B1",
+    3
+   ],
+   "wk_cxl": 734,
+   "wk_pct": "1 in 29",
+   "wk_f": 0.034171322160148974,
+   "wk_on": "93.5%",
+   "wk_on_f": 0.9349169563538046,
+   "score": 1.3,
+   "rating": "Fair",
+   "rcol": "#f2c200",
+   "vs": [
+    "VS OTHER SATURDAYS",
+    "About usual (usually 1 in 124)",
+    "#0f2747"
+   ],
+   "ghosts": 76,
+   "ref": "BW-051226-D",
+   "gap": "88 min · 263 to City Gresham St"
+  },
+  "data_updated": "2026-12-05T17:31:41+11:00",
+  "daily_row": {
+   "date": "2026-12-05",
+   "scheduled": "1794",
+   "cancelled": "16",
+   "observed": "1777",
+   "late": "112",
+   "am_scheduled": "348",
+   "am_cancelled": "2",
+   "pm_scheduled": "249",
+   "pm_cancelled": "4",
+   "longest_gap_min": "88",
+   "longest_gap_route": "263 to City Gresham St",
+   "am_observed": "346",
+   "am_late": "12",
+   "pm_observed": "245",
+   "pm_late": "13",
+   "late_minutes": "1733",
+   "ontime": "1665",
+   "anywhere_observed": "1777",
+   "anywhere_late": "684"
+  }
+ },
+ {
   "id": "BW-051226-S",
   "ref": "BW-051226-S",
   "kind": "story",
