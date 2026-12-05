@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-06T04:14:46+11:00",
+ "updated": "2026-12-06T04:19:23+11:00",
  "status": "ok",
  "date": "2026-12-06",
  "count_due": 0,
@@ -28,7 +28,7 @@
    "route": "144",
    "headsign": "Manly",
    "start_time": "04:00",
-   "late_min": 6
+   "late_min": 7
   }
  ],
  "last_hour": {
@@ -102,7 +102,7 @@
   ],
   "2374008": [
    5,
-   6,
+   7,
    1
   ],
   "2374461": [
@@ -137,13 +137,13 @@
   ],
   "2375925": [
    0,
-   3,
+   5,
    1
   ],
   "2376084": [
    0,
    0,
-   null
+   1
   ],
   "2376104": [
    0,
@@ -151,6 +151,11 @@
    null
   ],
   "2376457": [
+   0,
+   0,
+   null
+  ],
+  "2377409": [
    0,
    0,
    null
@@ -183,10 +188,14 @@
   "2714032": [
    0,
    0,
-   null
+   1
   ]
  },
  "school_cancelled": [],
  "ghosts": [],
- "ghost_status": "paused: vehicle feed not available"
+ "ghost_count": 0,
+ "ghost_due": 5,
+ "ghost_routes": [],
+ "ghost_since": "00:00",
+ "cdc_ghost_count": 0
 }
