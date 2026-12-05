@@ -960,6 +960,27 @@ def write_depots(today, trips):
 
 
 HOME_TRIPS = {}
+FEED_ODD = {"added": set(), "unknown": set()}   # Keolis trip updates marked ADDED, or with a trip id not in our timetable
+FEED_CHECKS = os.path.join(HIST, "feed_checks.csv")   # daily counts of those, to check cancellations aren't replaced trips
+
+
+def record_feed_checks():
+    """Audit log: if Keolis often swaps a cancelled trip for an added one, or our timetable copy is out of
+    date, these counts show it. Adds no figure to the site."""
+    by_date = defaultdict(lambda: {"added": set(), "unknown": set()})
+    for kind in ("added", "unknown"):
+        for d, tid in FEED_ODD[kind]:
+            by_date[d][kind].add(tid)
+    rows = []
+    for d, kinds in by_date.items():
+        st = load_state(d)
+        fc = st.setdefault("feed_checks", {"added": [], "unknown": []})
+        for kind in ("added", "unknown"):
+            fc[kind] = sorted(set(fc.get(kind, [])) | kinds[kind])
+        save_state(d, st)
+        rows.append({"date": d, "added_trips": len(fc["added"]), "unknown_trips": len(fc["unknown"])})
+    if rows:
+        upsert_csv(FEED_CHECKS, ["date", "added_trips", "unknown_trips"], rows, ["date"], keep_max=("added_trips", "unknown_trips"))
 
 
 def read_feed(hdr, prefix_to_code, home, school_routes, cross=None):
@@ -990,6 +1011,12 @@ def read_feed(hdr, prefix_to_code, home, school_routes, cross=None):
             continue
         static_start = info[2] if info else ""
         sdate = service_date(td.start_date, td.start_time, static_start, today).replace("-", "")
+        if code == HOME_CODE and td.trip_id:   # audit: trips the timetable doesn't know, or added on the day
+            ADDED = gtfs_realtime_pb2.TripDescriptor.ADDED
+            if td.schedule_relationship == ADDED:
+                FEED_ODD["added"].add((f"{sdate[:4]}-{sdate[4:6]}-{sdate[6:8]}", td.trip_id))
+            if not info:
+                FEED_ODD["unknown"].add((f"{sdate[:4]}-{sdate[4:6]}-{sdate[6:8]}", td.trip_id))
         seen.append({
             "code": code,
             "date": f"{sdate[:4]}-{sdate[4:6]}-{sdate[6:8]}",
@@ -1845,6 +1872,10 @@ def main():
         seen = []
         status = f"feed error: {exc}"
         print(status)
+    try:   # audit only; never let it break tracking
+        record_feed_checks()
+    except Exception as exc:
+        print("feed checks not recorded:", exc)
 
     # home cancellations -> permanent trip-level log
     cxl_rows = read_csv(CXL_LOG)
