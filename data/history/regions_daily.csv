@@ -322,16 +322,16 @@ date,code,name,scheduled,cancelled,observed,late,ontime
 2026-12-05,agency:7060,Operator 7060,0,0,6,0,6
 2026-12-05,agency:7066,Operator 7066,0,0,230,10,220
 2026-12-05,agency:7077,Operator 7077,0,0,146,15,131
-2026-12-06,GSBC001,Busways R1,1993,0,99,1,98
-2026-12-06,GSBC002,Transit Systems NSW SW,1115,0,62,0,62
-2026-12-06,GSBC003,Transit Systems NSW,1486,1,104,4,100
-2026-12-06,GSBC004,CDC NSW R4,1807,0,222,6,216
-2026-12-06,GSBC007,Busways North West,1626,0,157,6,151
-2026-12-06,GSBC008,Keolis Downer Northern Beaches,2455,0,155,1,154
-2026-12-06,GSBC009,Transdev John Holland Buses,3820,1,410,34,376
-2026-12-06,GSBC010,U-Go Mobility,1341,0,70,3,67
+2026-12-06,GSBC001,Busways R1,1993,0,107,1,106
+2026-12-06,GSBC002,Transit Systems NSW SW,1115,0,65,0,65
+2026-12-06,GSBC003,Transit Systems NSW,1486,1,109,4,105
+2026-12-06,GSBC004,CDC NSW R4,1807,0,231,6,225
+2026-12-06,GSBC007,Busways North West,1626,0,163,6,157
+2026-12-06,GSBC008,Keolis Downer Northern Beaches,2455,0,167,1,166
+2026-12-06,GSBC009,Transdev John Holland Buses,3820,1,421,34,387
+2026-12-06,GSBC010,U-Go Mobility,1341,0,74,3,71
 2026-12-06,GSBC014,CDC NSW R14,654,0,24,0,24
-2026-12-06,SBSC006,Transit Systems,3256,1,225,7,218
+2026-12-06,SBSC006,Transit Systems,3256,1,233,7,226
 2026-12-06,agency:2447,Operator 2447,0,0,1,0,1
 2026-12-06,agency:2448,Operator 2448,0,0,5,0,5
 2026-12-06,agency:2449,Operator 2449,0,0,6,0,6
@@ -340,15 +340,15 @@ date,code,name,scheduled,cancelled,observed,late,ontime
 2026-12-06,agency:2456,Operator 2456,0,0,6,0,6
 2026-12-06,agency:2458,Operator 2458,0,0,3,0,3
 2026-12-06,agency:2606,Operator 2606,0,0,14,0,14
-2026-12-06,agency:2607,Operator 2607,0,0,24,0,24
-2026-12-06,agency:3000,Operator 3000,0,0,38,1,37
+2026-12-06,agency:2607,Operator 2607,0,0,26,0,26
+2026-12-06,agency:3000,Operator 3000,0,0,40,1,39
 2026-12-06,agency:700003,Operator 700003,0,0,54,0,54
 2026-12-06,agency:700004,Operator 700004,0,0,9,0,9
 2026-12-06,agency:700005,Operator 700005,0,0,16,0,16
-2026-12-06,agency:700011,Operator 700011,0,0,45,3,42
+2026-12-06,agency:700011,Operator 700011,0,0,47,3,44
 2026-12-06,agency:7030,Operator 7030,0,0,6,0,6
 2026-12-06,agency:7051,Operator 7051,0,0,8,0,8
-2026-12-06,agency:7056,Operator 7056,0,0,64,1,63
-2026-12-06,agency:7057,Operator 7057,0,0,36,3,33
+2026-12-06,agency:7056,Operator 7056,0,0,66,1,65
+2026-12-06,agency:7057,Operator 7057,0,0,37,2,35
 2026-12-06,agency:7066,Operator 7066,0,0,38,2,36
 2026-12-06,agency:7077,Operator 7077,0,0,29,6,23
