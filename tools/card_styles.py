@@ -1011,11 +1011,8 @@ def draw_morning_story(D, path):
     dr = ImageDraw.Draw(im)
     for y in range(0, W + H, 60):
         dr.line((0, y, y, 0), fill=mix(t["bg"], "#ffffff", .35), width=14)
-    title = f"As at {D['at']}"
-    dr.text((540, 125), title, font=F(72, "Black"), fill=NAVY, anchor="mm")
-    sub = f"{D['day']} · Northern Beaches buses this morning"
-    dr.text((540, 200), sub, font=fit(dr, sub, "SemiBold", 34, 960), fill=t["foot"], anchor="mm")
-    x0, y0, x1, y1 = 70, 260, 1010, 1700
+    # standard layout (5 Dec 2026, same as hand-made cards): title, subtitle and REF all inside the ticket
+    x0, y0, x1, y1 = 70, 60, 1010, 1700
     card(im, (x0, y0, x1, y1), 36, t["paper"], 22, 10, 60)
     dr = ImageDraw.Draw(im)
     dr.rounded_rectangle((x0, y0, x1, y0 + 120), 36, fill=t["acc"])
@@ -1024,8 +1021,13 @@ def draw_morning_story(D, path):
     head = "NORTHERN BEACHES BUSES"
     dr.text((x0 + 130, y0 + 60), head, font=fit(dr, head, "Black", 38, x1 - 40 - x0 - 130),
             fill="white", anchor="lm")
+    title = f"As at {D['at']}"
+    dr.text((540, y0 + 190), title, font=F(66, "Black"), fill=NAVY, anchor="mm")
+    sub = "Northern Beaches buses this morning"
+    dr.text((540, y0 + 255), sub, font=fit(dr, sub, "SemiBold", 32, 860), fill=GREY, anchor="mm")
+    dr.line((x0 + 55, y0 + 295, x1 - 55, y0 + 295), fill=mix(t["paper"], NAVY, .15), width=3)
     upto = D["at"]
-    rows = [("DAY & TIME", f"{D['day']} · {upto}", NAVY)] + ([("REF", D["ref"], t["muted"])] if D.get("ref") else []) + [
+    rows = [("DAY & TIME", f"{D['day']} · {upto}", NAVY)] + [
             ("section", "SO FAR TODAY", f"first bus to {upto}"),
             ("TRIPS CANCELLED", f"{D['cxl_due']:,} of {D['due']:,}", NAVY)]
     if D.get("on_pct") is not None:
@@ -1044,10 +1046,10 @@ def draw_morning_story(D, path):
             rows.append((lab, times, NAVY))
     else:
         rows.append(("STILL TO COME", "None cancelled yet", "#2e9e3e"))
-    y = y0 + 160
+    y = y0 + 335
     # tighten the rows on busy mornings so the dial and yesterday's line always fit below the perforation
     secs = sum(1 for r in rows if r[0] == "section")
-    step = max(58, min(76, int((1340 - y - 10 - (26 if D.get("ghosts") else 0) - secs * 62) / max(1, len(rows) - secs))))
+    step = max(54, min(76, int((1340 - (75 if D.get("ref") else 0) - y - 10 - (26 if D.get("ghosts") else 0) - secs * 62) / max(1, len(rows) - secs))))
     for r in rows:
         if r[0] == "section":
             dr.text((x0 + 55, y + 6), r[1], font=F(30, "Black"), fill=t["acc"])
@@ -1072,7 +1074,8 @@ def draw_morning_story(D, path):
         dr.line((x, py, x + 14, py), fill=t["muted"], width=3)
     dr.ellipse((x0 - 30, py - 30, x0 + 30, py + 30), fill=t["bg"])
     dr.ellipse((x1 - 30, py - 30, x1 + 30, py + 30), fill=t["bg"])
-    room = y1 - py
+    yb = y1 - (75 if D.get("ref") else 0)   # REF row sits at the bottom of the ticket
+    room = yb - py
     r = max(110, min(165, int((room - 230) * 0.75)))
     cy = py + 40 + r
     dial(im, 540, cy, r, D["score"], "", ring=t["paper"], show_name=False)
@@ -1080,7 +1083,11 @@ def draw_morning_story(D, path):
     dr.text((540, cy + 50), f"SERVICE RIGHT NOW (LAST 60 MIN TO {upto.upper()})", font=F(24, "Bold"), fill=t["muted"], anchor="mm")
     dr.text((540, cy + 100), D["rating"].upper(), font=F(58, "Black"), fill=D["rcol"], anchor="mm")
     if D.get("yline"):
-        dr.text((540, min(y1 - 40, cy + 160)), D["yline"], font=fit(dr, D["yline"], "SemiBold", 26, 880), fill=t["muted"], anchor="mm")
+        dr.text((540, min(yb - 40, cy + 160)), D["yline"], font=fit(dr, D["yline"], "SemiBold", 26, 880), fill=t["muted"], anchor="mm")
+    if D.get("ref"):
+        dr.line((x0 + 55, yb, x1 - 55, yb), fill=mix(t["paper"], NAVY, .15), width=3)
+        dr.text((x0 + 55, yb + 38), "REF", font=F(26, "Bold"), fill=t["muted"], anchor="lm")
+        dr.text((x1 - 55, yb + 38), D["ref"], font=F(34, "Black"), fill=t["muted"], anchor="rm")
     dr.rounded_rectangle((150, 1760, 930, 1850), 45, fill=t["acc"])
     dr.text((540, 1805), "Live all day: " + SITE, font=F(38, "ExtraBold"), fill="white", anchor="mm")
     dr.text((540, 1890), FOOT, font=fit(dr, FOOT, "SemiBold", 24, 1000), fill=t["foot"], anchor="mm")
