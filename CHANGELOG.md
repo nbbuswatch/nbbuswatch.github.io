@@ -10,6 +10,8 @@ after that date may not be directly comparable. Those are also noted on the site
 ## v2026.12.06: Ghost buses no longer over-counted
 
 - **Counting change (from 6 Dec 2026), corrected 5 Dec:** a trip only counted as "bus seen" when the bus reported both its fleet number and its position. Some buses report without one of those, so trips they actually ran were being counted as suspected ghost buses. Now any bus reporting on a trip counts as seen. On 5 Dec, 51 of the 137 Keolis trips counted as ghost buses had a bus reporting how full it was on that trip, so the 5 Dec Keolis figure is corrected from 137 to 86. That may still be a little high, as some buses report neither. 4 Dec and the CDC figures for 4 and 5 Dec could not be rechecked and are left as they were, so they are likely too high. The on-time figure from 6 Dec uses the same fix.
+- **Counting change (from 6 Dec 2026):** "trips checked" for ghost buses now only counts trips the bus-position feed was read often enough to judge (twice since departure). Before, trips that couldn't be judged were still counted as checked, which made the ghost-bus share look slightly lower than it was.
+- **Wording:** "How this is measured" now says suspected ghost buses "may not have run" rather than "probably didn't run", as some turned out to be buses that did. No figures change.
 
 ## v2026.12.05-4: Every Facebook post now has its image
 

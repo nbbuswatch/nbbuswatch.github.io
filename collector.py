@@ -1533,8 +1533,10 @@ def judge_ghost_day(home, cross, day, seen, cxl_rows, reads, fleet, now_m):
         for tid, rid, hs, m in sched:
             if m is None or m < reads[0] or m + GHOST_AFTER_MIN > now_m or tid in cancelled:
                 continue
-            due += 1
-            if pre + tid in bus_seen or sum(1 for r in reads if m <= r <= now_m) < 2:
+            if sum(1 for r in reads if m <= r <= now_m) < 2:
+                continue   # the bus-position feed wasn't read often enough since departure to judge this trip
+            due += 1       # trips checked: only those that could be judged, so the share isn't understated
+            if pre + tid in bus_seen:
                 continue
             ghosts += 1
             every.append(pre + tid)
