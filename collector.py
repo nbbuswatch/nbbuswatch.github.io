@@ -639,6 +639,8 @@ GHOSTS_FIELDS = ["date", "due", "ghosts", "since", "cdc_due", "cdc_ghosts"]
 NIGHT_GHOST_UNTIL_H = 4    # keep checking yesterday's late-night trips (incl. 24:xx ones) until 4am
 BUS_SEEN_ONTIME_FROM = "2026-12-06"   # from this day, on time / late only counts trips a bus reported its position on
 VEHICLES = {}   # (service date, trip id as used on the site) -> [fleet number, lat, lon, unix time], filled by read_occupancy
+SEEN_TRIPS = set()   # (service date, trip id as used on the site): any bus in the vehicle feed on that trip, even one
+                     # reporting no fleet number or position. Used so those trips are never counted as ghost buses.
 VEHMODEL = {}   # fleet number -> TfNSW vehicle details (make~chassis~body maker~body, air-con...), from buses on our trips
 VEHICLE_FILE = os.path.join(DATA, "vehicles.json")          # fleet number -> bus details for "Find a bus". Never pruned
 
@@ -728,6 +730,7 @@ def read_occupancy(hdr, home, cross=None):
                         DEPOT_SEEN.add((label, code))
             continue
         d = service_date(v.trip.start_date, v.trip.start_time, info[2], today)
+        SEEN_TRIPS.add((d, pre + tid))
         label = (v.vehicle.label or "").strip()
         if label and (v.vehicle.id or "").strip():
             VIDS[label] = v.vehicle.id.strip()
@@ -776,16 +779,18 @@ def write_fleet(today):
         elif label not in now:
             now[label] = ["" if p[3] < cutoff + (LASTPOS_MINUTES - 10) * 60 else p[0]] + p[1:]
     last.update(now)
+    state["seen"] = sorted(set(state.get("seen", [])) | {t for d, t in SEEN_TRIPS if d == today})
     save_state(today, state)
     # After midnight, buses still on yesterday's late-night trips (timetabled 24:xx) carry yesterday's
     # service date. Note them in yesterday's record too, so the ghost-bus check can see they ran.
     yday = iso(dt.date.fromisoformat(today) - dt.timedelta(days=1))
-    if now_syd().hour < NIGHT_GHOST_UNTIL_H and any(d == yday for d, _ in VEHICLES):
+    if now_syd().hour < NIGHT_GHOST_UNTIL_H and any(d == yday for d, _ in SEEN_TRIPS):
         ys = load_state(yday)
         yf = ys.setdefault("fleet", {})
         for (d, tid), (label, *_r) in VEHICLES.items():
             if d == yday:
                 yf[tid] = label
+        ys["seen"] = sorted(set(ys.get("seen", [])) | {t for d, t in SEEN_TRIPS if d == yday})
         save_state(yday, ys)
     write_json(FLEET_FILE, {"date": today, "updated": now_syd().isoformat(timespec="seconds"), "now": now, "trips": trips})
     if VEHMODEL:   # bus make / model / type for "Find a bus": kept for every bus ever seen
@@ -1152,7 +1157,8 @@ def home_day(home, date, cxl_rows, state):
     # or late; suspected ghost buses and untracked trips count as neither.
     if date >= BUS_SEEN_ONTIME_FROM:
         disk = load_state(date)
-        ok = lambda t: t in disk.get("fleet", {}) and t not in set(disk.get("ghost_ids", []))
+        seen_ids = set(disk.get("fleet", {})) | set(disk.get("seen", []))
+        ok = lambda t: t in seen_ids and t not in set(disk.get("ghost_ids", []))
     else:
         ok = lambda t: True
     anywhere = {t: d for t, d in home_state.get("delay", {}).items() if t not in cancelled and t in due_ids and ok(t) and d <= MAX_PLAUSIBLE_DELAY}
@@ -1517,6 +1523,7 @@ def judge_ghost_day(home, cross, day, seen, cxl_rows, reads, fleet, now_m):
     cancelled |= {r["trip_id"] for r in read_csv(CDC_CXL_LOG) if r["service_date"] == day and not r.get("reinstated")} if cross else set()
     cancelled |= {s["trip_id"] for s in seen if s["cancelled"] and s["date"] == day}
 
+    bus_seen = set(fleet) | set(load_state(day).get("seen", []))   # any bus on the trip, with or without a fleet number
     old = []   # ghosts due more than 3 hours ago: go to departed.json so they don't show as "Left on time"
     every = []
 
@@ -1527,7 +1534,7 @@ def judge_ghost_day(home, cross, day, seen, cxl_rows, reads, fleet, now_m):
             if m is None or m < reads[0] or m + GHOST_AFTER_MIN > now_m or tid in cancelled:
                 continue
             due += 1
-            if pre + tid in fleet or sum(1 for r in reads if m <= r <= now_m) < 2:
+            if pre + tid in bus_seen or sum(1 for r in reads if m <= r <= now_m) < 2:
                 continue
             ghosts += 1
             every.append(pre + tid)
@@ -1568,7 +1575,7 @@ def finalise_trips(home, cxl_rows):
     reg = st["regions"].get(HOME_CODE, {})
     start, occ = reg.get("start", {}), reg.get("occ", {})
     ghosts = set(st.get("ghost_ids", []))
-    bus_seen = set(st.get("fleet", {}))
+    bus_seen = set(st.get("fleet", {})) | set(st.get("seen", []))
     off = y >= BUS_SEEN_ONTIME_FROM
     cancelled = {r["trip_id"] for r in cxl_rows if r["service_date"] == y and not r.get("reinstated")}
     cutoff = hhmm_to_min(PARTIAL_DAYS.get(y, "00:00"))

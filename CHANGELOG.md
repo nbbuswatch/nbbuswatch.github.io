@@ -7,6 +7,10 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v2026.12.06: Ghost buses no longer over-counted
+
+- **Counting change (from 6 Dec 2026), corrected 5 Dec:** a trip only counted as "bus seen" when the bus reported both its fleet number and its position. Some buses report without one of those, so trips they actually ran were being counted as suspected ghost buses. Now any bus reporting on a trip counts as seen. On 5 Dec, 51 of the 137 Keolis trips counted as ghost buses had a bus reporting how full it was on that trip, so the 5 Dec Keolis figure is corrected from 137 to 86. That may still be a little high, as some buses report neither. 4 Dec and the CDC figures for 4 and 5 Dec could not be rechecked and are left as they were, so they are likely too high. The on-time figure from 6 Dec uses the same fix.
+
 ## v2026.12.05-4: Every Facebook post now has its image
 
 - **Same format every day on Facebook:** the daily summary and the Monday week-in-review now always go up on Facebook with their image. Before, Facebook only got the image on really bad days and was text-only the rest of the time, while Instagram always had it. The morning story and hand-made posts already had images. No figures change.
