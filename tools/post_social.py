@@ -764,7 +764,7 @@ def post_facebook(text, image_path):
 FB_NOTE = ""   # how the last daily went up on Facebook (reel / photo fallback), saved in posted.json
 
 
-def post_facebook_reel(mp4, text):
+def post_facebook_reel(mp4, text, cover=None):
     """Daily Reel on the Facebook Page (standard daily release from 6 Dec 2026). Returns True if posted,
     False if it clearly didn't (caller then posts the photo instead), None if unsure (don't post again)."""
     global LAST_ERROR
@@ -800,6 +800,14 @@ def post_facebook_reel(mp4, text):
         LAST_ERROR = f"FB reel finish unsure: {type(exc).__name__}"
         print(LAST_ERROR)
         return None
+    if cover and os.path.exists(cover):   # cover = finished card, not the opening "0" frame
+        try:
+            with open(cover, "rb") as fh:
+                t = requests.post(f"{FB_API}/{vid}/thumbnails", data={"is_preferred": "true", "access_token": token},
+                                  files={"source": ("cover.png", fh, "image/png")}, timeout=60)
+            print("Facebook: Reel cover", "set" if t.status_code < 400 else "not set: " + t.text[:150])
+        except requests.RequestException as exc:
+            print("Facebook: Reel cover not set:", type(exc).__name__)
     print("Facebook: daily Reel posted")
     return True
 
@@ -956,7 +964,9 @@ def post_instagram_reel(W, caption, make=None, label="weekly"):
             return False
         audio_id, music = None, "none"   # no audio on posts (owner's request, 4 Dec 2026); pick_music() left unused
         data = {"media_type": "REELS", "upload_type": "resumable", "caption": ig_caption(caption),
-                "share_to_feed": "true", "access_token": token}
+                "share_to_feed": "true", "access_token": token,
+                # cover = the finished card near the end, not the opening frame (which shows a "0" count)
+                "thumb_offset": "9000" if label == "daily" else "11000"}
         if audio_id:
             data["audio_configuration"] = json.dumps({"audio_id": audio_id, "audio_volume": 80, "video_volume": 0})
         r = requests.post(f"{FB_API}/{ig}/media", data=data, timeout=60)
@@ -1133,8 +1143,9 @@ def publish(kind="summary", dry=False):
     try:
         reel_mp4 = None
         if kind == "summary":   # standard daily release (6 Dec 2026): the same Reel on Facebook and Instagram
-            reel_mp4 = card_styles.daily_reel(D, os.path.join(OUT_DIR, "daily_reel.mp4"))
-        ok = post_facebook_reel(reel_mp4, f["text"]) if reel_mp4 else False
+            reel_cover = os.path.join(OUT_DIR, "daily_reel_cover.png")
+            reel_mp4 = card_styles.daily_reel(D, os.path.join(OUT_DIR, "daily_reel.mp4"), still=reel_cover)
+        ok = post_facebook_reel(reel_mp4, f["text"], reel_cover) if reel_mp4 else False
         fb_reel = ok is True
         global FB_NOTE
         FB_NOTE = "" if not reel_mp4 and kind != "summary" else ("reel" if ok is True else "reel (finish unsure)" if ok is None
