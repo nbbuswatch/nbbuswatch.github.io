@@ -237,5 +237,61 @@
   },
   "data_updated": "2026-12-05T07:50:16+11:00",
   "note": "Hand-made replacement for the deleted 7am FB post (new 'as at now' morning format), logged after the fact. Exact post text and image weren't kept by the session that made it; figures are the 7:50am data snapshot it was built from."
+ },
+ {
+  "id": "BW-051226-1106-H",
+  "ref": "BW-051226-1106-H",
+  "kind": "manual",
+  "posted_at": "2026-12-05T11:15+11:00",
+  "facebook_text": "🚌 Allambie Heights buses – how they've gone since 27 Nov\n\nSince Bus Watch started tracking on Fri 27 Nov, the three routes through Allambie Heights have had 88 trips cancelled out of 1,927. That's about 1 in every 22 trips, a bit worse than the Northern Beaches network as a whole (about 1 in 27).\n\n🚍 Route by route (27 Nov – 11:06am today):\n• 280 Warringah Mall – Chatswood: 30 cancelled of 714 (about 1 in 24)\n• 166 Frenchs Forest – Manly: 48 cancelled of 1,089 (about 1 in 23)\n• 174X express to the City: 10 cancelled of 124 (about 1 in 12) – 7 of those were morning trips to the City\n\n🔁 Same trips keep dropping out:\n• 280 2:38pm to Chatswood and 3:35pm to Warringah Mall – both cancelled Mon, Wed and Thu this week\n• 166 9:07am to Manly and 10:00am to Frenchs Forest – cancelled 3 times each\n\n📅 Worst day: Wed 2 Dec, 21 cancelled across the three routes. Today's good so far – 0 of 51 cancelled.\n\n⏰ 25 were in the morning peak (6–9am) and 23 in the evening peak (4–7pm). School and charter trips not counted.\n\nFigures are Keolis Downer's own, from Transport for NSW open data.\n\n👍 Follow Northern Beaches Bus Watch so you don't miss tomorrow's numbers 🚌\n\n🧾 Ref BW-051226-1106-H",
+  "first_comment": "Live times and cancellations for every route: https://nbbuswatch.github.io (official TfNSW open data)",
+  "facebook_has_image": true,
+  "instagram_caption": "",
+  "instagram": null,
+  "image": "BW-051226-1106-H.png",
+  "figures": {
+   "window": "2026-11-27 to 2026-12-05 11:06",
+   "routes": {
+    "280": [
+     30,
+     714
+    ],
+    "166": [
+     48,
+     1089
+    ],
+    "174X": [
+     10,
+     124
+    ]
+   },
+   "all3": [
+    88,
+    1927
+   ],
+   "network": [
+    982,
+    26454
+   ],
+   "worst_day": [
+    "2026-12-02",
+    21
+   ],
+   "today": [
+    0,
+    51
+   ],
+   "am_peak": 25,
+   "pm_peak": 23,
+   "repeats": [
+    "280 14:38 Chatswood x3",
+    "280 15:35 Warringah Mall x3",
+    "166 09:07 Manly x3",
+    "166 10:00 Frenchs Forest x3"
+   ],
+   "source": "data/history/r8_routes_daily.csv, r8_daily.csv, cancellations.csv (school + reinstated excluded)"
+  },
+  "data_updated": "2026-12-05T11:06:33+11:00",
+  "note": "Hand-made group post for Allambie Heights News & Community Group (routes with Allambie Rd stops: 280, 166, 174X)"
  }
 ]
