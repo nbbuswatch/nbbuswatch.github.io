@@ -7,6 +7,11 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v2026.12.05-2: Fairer on-time figure, ghost buses counted overnight
+
+- **Counting change (from 6 Dec 2026):** suspected ghost buses (trips that weren't cancelled but no bus ever showed up on tracking) are no longer counted as "on time". The live feed gives these trips a timetable-based reading, so they were being counted as on-time buses even though no bus was seen. They now count as neither on time nor late. Expect the on-time figure to read a little lower from 6 Dec. Days before 6 Dec are not recalculated. The all-Sydney regions table keeps the old basis, because ghost buses are only checked for Northern Beaches routes, so every region is still measured the same way there.
+- **Counting change (from the night of 5–6 Dec 2026):** suspected ghost buses are now checked on late-night trips too. Before, the check stopped at midnight, so the last few trips before midnight and every after-midnight night bus (timetabled as part of the previous day) were never checked. They are now checked until 4am and counted in the day they belong to. Daily ghost-bus totals from 6 Dec on will be a bit higher because of this. Earlier days are not recalculated.
+
 ## v2026.12.05: Cancelled trips in context, morning story shows today
 
 - **Contact email:** Bus Watch now has its own email, nbbuswatch@gmail.com, shown in the footer of every page and in a new Contact box at the top of the About tab. No figures change.

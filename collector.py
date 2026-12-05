@@ -636,6 +636,8 @@ VEH_FEED = {"ok": False}   # set True when this run read the vehicle positions f
 GHOST_AFTER_MIN = 5        # a trip this many minutes past departure, not cancelled, with no bus seen = ghost bus
 GHOSTS_DAILY = os.path.join(HIST, "ghosts_daily.csv")
 GHOSTS_FIELDS = ["date", "due", "ghosts", "since", "cdc_due", "cdc_ghosts"]
+NIGHT_GHOST_UNTIL_H = 4    # keep checking yesterday's late-night trips (incl. 24:xx ones) until 4am
+GHOSTS_OFF_ONTIME_FROM = "2026-12-06"   # from this day, suspected ghosts are left out of on-time / late counts
 VEHICLES = {}   # (service date, trip id as used on the site) -> [fleet number, lat, lon, unix time], filled by read_occupancy
 VEHMODEL = {}   # fleet number -> TfNSW vehicle details (make~chassis~body maker~body, air-con...), from buses on our trips
 VEHICLE_FILE = os.path.join(DATA, "vehicles.json")          # fleet number -> bus details for "Find a bus". Never pruned
@@ -772,6 +774,16 @@ def write_fleet(today):
             now[label] = ["" if p[3] < cutoff + (LASTPOS_MINUTES - 10) * 60 else p[0]] + p[1:]
     last.update(now)
     save_state(today, state)
+    # After midnight, buses still on yesterday's late-night trips (timetabled 24:xx) carry yesterday's
+    # service date. Note them in yesterday's record too, so the ghost-bus check can see they ran.
+    yday = iso(dt.date.fromisoformat(today) - dt.timedelta(days=1))
+    if now_syd().hour < NIGHT_GHOST_UNTIL_H and any(d == yday for d, _ in VEHICLES):
+        ys = load_state(yday)
+        yf = ys.setdefault("fleet", {})
+        for (d, tid), (label, *_r) in VEHICLES.items():
+            if d == yday:
+                yf[tid] = label
+        save_state(yday, ys)
     write_json(FLEET_FILE, {"date": today, "updated": now_syd().isoformat(timespec="seconds"), "now": now, "trips": trips})
     if VEHMODEL:   # bus make / model / type for "Find a bus": kept for every bus ever seen
         known = read_json(VEHICLE_FILE, {}).get("buses", {})
@@ -1119,8 +1131,11 @@ def home_day(home, date, cxl_rows, state):
     cancelled = {r["trip_id"] for r in cxl_due}
     due_ids = {t[0] for t in sched}   # on-time/late only for trips due by now (the feed also predicts upcoming trips)
     home_state = state["regions"].get(HOME_CODE, {})
-    anywhere = {t: d for t, d in home_state.get("delay", {}).items() if t not in cancelled and t in due_ids and d <= MAX_PLAUSIBLE_DELAY}
-    delays = {t: d for t, d in home_state.get("start", {}).items() if t not in cancelled and t in due_ids and d <= MAX_PLAUSIBLE_DELAY}
+    # Suspected ghost buses (no bus seen) only have a timetable-based reading, so from GHOSTS_OFF_ONTIME_FROM
+    # they count as neither on time nor late.
+    ghosts = set(load_state(date).get("ghost_ids", [])) if date >= GHOSTS_OFF_ONTIME_FROM else set()
+    anywhere = {t: d for t, d in home_state.get("delay", {}).items() if t not in cancelled and t in due_ids and t not in ghosts and d <= MAX_PLAUSIBLE_DELAY}
+    delays = {t: d for t, d in home_state.get("start", {}).items() if t not in cancelled and t in due_ids and t not in ghosts and d <= MAX_PLAUSIBLE_DELAY}
 
     def is_peak(m, rng):
         return m is not None and (m // 60) % 24 in rng
@@ -1451,17 +1466,38 @@ def record_ghosts(home, cross, today, seen, cxl_rows):
     now_m = now.hour * 60 + now.minute
     reads = st.setdefault("vehreads", [])
     fleet = st.get("fleet", {})
-    if VEH_FEED["ok"] and len([k for k in fleet if not k.startswith("c:")]) >= 5:
+    # A good read = the vehicle feed worked and showed our buses. Overnight the few buses out are on
+    # yesterday's 24:xx trips (not in today's fleet), so then one Keolis bus in this snapshot is enough.
+    on_road = sum(1 for _, t in VEHICLES if not t.startswith("c:"))
+    if VEH_FEED["ok"] and (len([k for k in fleet if not k.startswith("c:")]) >= 5
+                           or (now.hour < NIGHT_GHOST_UNTIL_H and on_road >= 1)):
         if not reads or reads[-1] != now_m:
             reads.append(now_m)
         save_state(today, st)
     if not reads or now_m - reads[-1] > 12:   # vehicle feed not working right now: don't guess
         return {"ghosts": [], "ghost_status": "paused: vehicle feed not available"}
-    cancelled = {r["trip_id"] for r in cxl_rows if r["service_date"] == today and not r.get("reinstated")}
-    cancelled |= {r["trip_id"] for r in read_csv(CDC_CXL_LOG) if r["service_date"] == today and not r.get("reinstated")} if cross else set()
-    cancelled |= {s["trip_id"] for s in seen if s["cancelled"] and s["date"] == today}
+    out = judge_ghost_day(home, cross, today, seen, cxl_rows, reads, fleet, now_m)
+    # Just after midnight: finish judging yesterday. Its last trips (23:55 on, and the 24:xx night trips)
+    # weren't 5 minutes overdue before the date changed, so without this they were never checked.
+    if now_m < NIGHT_GHOST_UNTIL_H * 60:
+        y = iso(dt.date.fromisoformat(today) - dt.timedelta(days=1))
+        yst = load_state(y)
+        if yst.get("vehreads"):
+            judge_ghost_day(home, cross, y, seen, cxl_rows, yst["vehreads"] + [r + 1440 for r in reads],
+                            yst.get("fleet", {}), now_m + 1440)
+    return out
+
+
+def judge_ghost_day(home, cross, day, seen, cxl_rows, reads, fleet, now_m):
+    """Judge one service day's trips. now_m and reads are minutes from that day's midnight (so after
+    midnight they run past 1440, matching 24:xx timetable times). Saves the day's ghost list in its state
+    (for the on-time figures) and its row in ghosts_daily.csv; returns fields for live.json."""
+    cancelled = {r["trip_id"] for r in cxl_rows if r["service_date"] == day and not r.get("reinstated")}
+    cancelled |= {r["trip_id"] for r in read_csv(CDC_CXL_LOG) if r["service_date"] == day and not r.get("reinstated")} if cross else set()
+    cancelled |= {s["trip_id"] for s in seen if s["cancelled"] and s["date"] == day}
 
     old = []   # ghosts due more than 3 hours ago: go to departed.json so they don't show as "Left on time"
+    every = []
 
     def judge(sched, pre, routes):
         due = ghosts = 0
@@ -1473,6 +1509,7 @@ def record_ghosts(home, cross, today, seen, cxl_rows):
             if pre + tid in fleet or sum(1 for r in reads if m <= r <= now_m) < 2:
                 continue
             ghosts += 1
+            every.append(pre + tid)
             by_route[routes.get(rid, rid)] += 1
             if now_m - m <= 180:
                 live.append(pre + tid)
@@ -1480,17 +1517,20 @@ def record_ghosts(home, cross, today, seen, cxl_rows):
                 old.append(pre + tid)
         return due, ghosts, live, by_route
 
-    due, n, live, by_route = judge(home_scheduled(home, today), "", home["routes"])
+    due, n, live, by_route = judge(home_scheduled(home, day), "", home["routes"])
     out = {"ghosts": live, "ghost_count": n, "ghost_due": due, "ghost_routes": by_route.most_common(5),
            "ghost_since": min_to_hhmm(reads[0])}
     if cross:
-        c_due, c_n, c_live, _ = judge(cross_scheduled(cross, today), "c:", cross["routes"])
+        c_due, c_n, c_live, _ = judge(cross_scheduled(cross, day), "c:", cross["routes"])
         out["ghosts"] += c_live
         out["cdc_ghost_count"] = c_n
     else:
         c_due = c_n = ""
     out["ghosts_old"] = old
-    upsert_csv(GHOSTS_DAILY, GHOSTS_FIELDS, [{"date": today, "due": due, "ghosts": n, "since": out["ghost_since"],
+    st = load_state(day)   # fresh copy: other steps may have saved this day's state since it was read
+    st["ghost_ids"] = sorted(t for t in every if not t.startswith("c:"))
+    save_state(day, st)
+    upsert_csv(GHOSTS_DAILY, GHOSTS_FIELDS, [{"date": day, "due": due, "ghosts": n, "since": out["ghost_since"],
                                               "cdc_due": c_due, "cdc_ghosts": c_n}], ["date"])
     return out
 
@@ -1506,6 +1546,8 @@ def finalise_trips(home, cxl_rows):
     st = load_state(y)
     reg = st["regions"].get(HOME_CODE, {})
     start, occ = reg.get("start", {}), reg.get("occ", {})
+    ghosts = set(st.get("ghost_ids", []))
+    off = y >= GHOSTS_OFF_ONTIME_FROM
     cancelled = {r["trip_id"] for r in cxl_rows if r["service_date"] == y and not r.get("reinstated")}
     cutoff = hhmm_to_min(PARTIAL_DAYS.get(y, "00:00"))
     rows = []
@@ -1515,8 +1557,8 @@ def finalise_trips(home, cxl_rows):
         info = home["trips"][tid]
         rows.append({"route": home["routes"].get(rid, rid), "headsign": hs, "start": info[2],
                      "first_stop": info[4] if len(info) > 4 else "", "cancelled": int(tid in cancelled),
-                     "start_delay": "" if tid in cancelled or tid not in start else start[tid],
-                     "occupancy": occ.get(tid, "")})
+                     "start_delay": "" if tid in cancelled or tid not in start or (off and tid in ghosts) else start[tid],
+                     "occupancy": occ.get(tid, ""), "ghost": int(tid in ghosts)})
     if not rows:
         return
     os.makedirs(TRIPS_HIST, exist_ok=True)
