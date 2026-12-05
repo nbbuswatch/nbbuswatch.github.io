@@ -842,9 +842,10 @@ def weekly_reel(W, out_mp4, seconds=12, fps=24):
     return out_mp4
 
 
-def daily_reel(D, out_mp4, seconds=10, fps=24):
-    """Daily Reel, 1080x1920: cancelled count ticks up, then each fact slides in, then holds.
-    Silent (no music). Returns the path, or None if it can't be made."""
+def daily_reel(D, out_mp4, seconds=10, fps=24, still=None):
+    """Daily Reel, 1080x1920, in the standard ticket layout (6 Dec 2026): blue NORTHERN BEACHES BUSES bar, title,
+    DAY & TIME row, cancelled count ticks up, each fact slides in, REF as the grey last row inside the ticket.
+    Silent (no music). still: also save the finished last frame as a PNG. Returns the mp4 path, or None."""
     import subprocess, tempfile
     exe = _ffmpeg()
     if not exe:
@@ -855,21 +856,36 @@ def daily_reel(D, out_mp4, seconds=10, fps=24):
     bd = ImageDraw.Draw(base)
     for y in range(0, Wd + Hd, 60):
         bd.line((0, y, y, 0), fill=mix(t["bg"], "#ffffff", .35), width=14)
-    bd.text((540, 150), "How are the Northern Beaches", font=fit(bd, "How are the Northern Beaches", "Black", 70, 980), fill=NAVY, anchor="mm")
-    bd.text((540, 240), "buses going today?", font=F(70, "Black"), fill=NAVY, anchor="mm")
-    sub = f"{D['when']} · as at {D['at']}"
-    bd.text((540, 320), sub, font=fit(bd, sub, "SemiBold", 36, 940), fill=t["foot"], anchor="mm")
-    x0, x1 = 70, 1010
-    card(base, (x0, 380, x1, 1640), 36, t["paper"], 22, 10, 60)
+    x0, y0, x1, y1 = 70, 60, 1010, 1690
+    card(base, (x0, y0, x1, y1), 36, t["paper"], 22, 10, 60)
     bd = ImageDraw.Draw(base)
-    bd.rounded_rectangle((150, 1700, 930, 1790), 45, fill=t["acc"])
-    bd.text((540, 1745), "Live times: " + SITE, font=fit(bd, "Live times: " + SITE, "ExtraBold", 38, 740), fill="white", anchor="mm")
-    bd.text((540, 1850), "Follow for daily Northern Beaches bus updates", font=F(32, "Bold"), fill=NAVY, anchor="mm")
-    bd.text((540, 1895), FOOT, font=fit(bd, FOOT, "SemiBold", 22, 1000), fill=t["foot"], anchor="mm")
-    stamp_ref(base, D.get("ref"), t["foot"], "top")
-    bd = ImageDraw.Draw(base)
+    bd.rounded_rectangle((x0, y0, x1, y0 + 120), 36, fill=t["acc"])
+    bd.rectangle((x0, y0 + 60, x1, y0 + 120), fill=t["acc"])
+    bus(bd, x0 + 45, y0 + 38, 30, "white", t["acc"], "white", None)
+    bd.text((x0 + 130, y0 + 60), "NORTHERN BEACHES BUSES", font=fit(bd, "NORTHERN BEACHES BUSES", "Black", 38, x1 - 40 - x0 - 130),
+            fill="white", anchor="lm")
+    title = "How are the buses going today?"
+    bd.text((540, y0 + 190), title, font=fit(bd, title, "Black", 62, 860), fill=NAVY, anchor="mm")
+    sub = "Northern Beaches buses so far today"
+    bd.text((540, y0 + 255), sub, font=fit(bd, sub, "SemiBold", 32, 860), fill=GREY, anchor="mm")
+    line = lambda yy, a=.15: bd.line((x0 + 55, yy, x1 - 55, yy), fill=mix(t["paper"], NAVY, a), width=3)
+    line(y0 + 295)
+    yd = y0 + 345
+    bd.text((x0 + 55, yd), "DAY & TIME", font=F(28, "Bold"), fill=t["muted"], anchor="lm")
+    dt_txt = f"{D['when']} · {D['at']}"
+    bd.text((x1 - 55, yd), dt_txt, font=fit(bd, dt_txt, "ExtraBold", 40, 600), fill=NAVY, anchor="rm")
+    line(yd + 45, .08)
+    yb = y1 - 80   # REF row at the bottom of the ticket
+    if D.get("ref"):
+        line(yb)
+        bd.text((x0 + 55, yb + 40), "REF", font=F(28, "Bold"), fill=t["muted"], anchor="lm")
+        bd.text((x1 - 55, yb + 40), D["ref"], font=F(36, "Black"), fill=t["muted"], anchor="rm")
     if D.get("ghosts"):
-        bd.text((540, 1671), "*No bus seen on tracking. Some may be faulty trackers.", font=F(24, "SemiBold"), fill=t["muted"], anchor="mm")
+        bd.text((x0 + 55, yb - 28), "*No bus seen on tracking. Some may be faulty trackers.", font=F(24, "SemiBold"), fill=t["muted"], anchor="lm")
+    bd.rounded_rectangle((150, 1730, 930, 1815), 43, fill=t["acc"])
+    bd.text((540, 1772), "Live times: " + SITE, font=fit(bd, "Live times: " + SITE, "ExtraBold", 38, 740), fill="white", anchor="mm")
+    bd.text((540, 1852), "Follow for daily Northern Beaches bus updates", font=F(30, "Bold"), fill=NAVY, anchor="mm")
+    bd.text((540, 1895), FOOT, font=fit(bd, FOOT, "SemiBold", 22, 1000), fill=t["foot"], anchor="mm")
 
     rows = [("SERVICE TODAY", D["rating"].upper(), D["rcol"])]
     if D.get("gap"):
@@ -881,14 +897,16 @@ def daily_reel(D, out_mp4, seconds=10, fps=24):
     if D.get("ghosts"):
         rows.append(("SUSPECTED GHOST BUSES*", f"{D['ghosts']} due, but no bus showed up", NAVY))
     rows.append((D.get("wk_label", "Last 7 days").upper(), f"{D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)", NAVY))
-    gframes = ghost_frames(104) if D.get("ghosts") else []
-    step = min(150, 720 // max(1, len(rows)))   # fit up to 6 facts on the card
+    gframes = ghost_frames(96) if D.get("ghosts") else []
+    top_rows, bottom_rows = 925, yb - (45 if D.get("ghosts") else 10)
+    step = min(130, (bottom_rows - top_rows) // max(1, len(rows)))
 
     count_f = int(fps * 1.4)          # number ticks up
     row_f = int(fps * 0.45)           # each fact slides in
     total_anim = count_f + row_f * len(rows) + 2
     if gframes:   # keep drawing frames so the ghost keeps bobbing through the hold
         total_anim = max(total_anim, int(seconds * fps) - fps)
+    last = None
     with tempfile.TemporaryDirectory() as tmp:
         for i in range(total_anim):
             fr = base.copy()
@@ -896,31 +914,34 @@ def daily_reel(D, out_mp4, seconds=10, fps=24):
             a = min(1.0, i / count_f)
             ease = 1 - (1 - a) ** 3
             shown = round(D["cxl"] * ease)
-            dr.text((540, 470), "TRIPS CANCELLED SO FAR", font=F(34, "Bold"), fill=t["muted"], anchor="mm")
-            dr.text((540, 640), f"{shown:,}", font=F(230, "Black"), fill=D["rcol"] if a >= 1 else NAVY, anchor="mm")
+            dr.text((540, 505), "TRIPS CANCELLED SO FAR", font=F(32, "Bold"), fill=t["muted"], anchor="mm")
+            dr.text((540, 640), f"{shown:,}", font=F(200, "Black"), fill=D["rcol"] if a >= 1 else NAVY, anchor="mm")
             if a >= 1:
-                dr.text((540, 800), f"about {D['cxl_pct']} trips", font=F(54, "ExtraBold"), fill=NAVY, anchor="mm")
-            dr.line((x0 + 55, 870, x1 - 55, 870), fill=mix(t["paper"], "#000000", .1), width=3)
-            y = 920
+                dr.text((540, 785), f"about {D['cxl_pct']} trips", font=F(50, "ExtraBold"), fill=NAVY, anchor="mm")
+            dr.line((x0 + 55, 855, x1 - 55, 855), fill=mix(t["paper"], NAVY, .15), width=3)
+            y = top_rows - 40
             for k, (lab, val, col) in enumerate(rows):
                 p = (i - count_f - k * row_f) / row_f
                 if p <= 0:
                     break
                 p = min(1.0, p)
                 e = 1 - (1 - p) ** 3
-                layer = Image.new("RGBA", (Wd, 140), (0, 0, 0, 0))
+                layer = Image.new("RGBA", (Wd, 130), (0, 0, 0, 0))
                 ld = ImageDraw.Draw(layer)
                 lab_main, rng = _split(lab)
-                ld.text((x0 + 55, 10), lab_main + (f"  ·  {rng}" if rng else ""), font=F(28, "Bold"), fill=t["muted"])
-                gw = 120 if lab.startswith("SUSPECTED GHOST") and gframes else 0
-                ld.text((x0 + 55, 50), val, font=fit(ld, val, "ExtraBold", 50, x1 - x0 - 110 - gw), fill=col)
+                ld.text((x0 + 55, 8), lab_main + (f"  ·  {rng}" if rng else ""), font=F(26, "Bold"), fill=t["muted"])
+                gw = 110 if lab.startswith("SUSPECTED GHOST") and gframes else 0
+                ld.text((x0 + 55, 44), val, font=fit(ld, val, "ExtraBold", 46, x1 - x0 - 110 - gw), fill=col)
                 if gw:
-                    layer.alpha_composite(gframes[i % len(gframes)], (x1 - 55 - 104, 14))
+                    layer.alpha_composite(gframes[i % len(gframes)], (x1 - 55 - 96, 10))
                 if p < 1:
                     layer.putalpha(layer.getchannel("A").point(lambda v, e=e: int(v * e)))
                 fr.alpha_composite(layer, (int(-80 * (1 - e)), y))
                 y += step
             fr.convert("RGB").save(os.path.join(tmp, f"f{i:03d}.png"))
+            last = fr
+        if still and last is not None:
+            last.convert("RGB").save(still, "PNG", optimize=True)
         hold = max(1, seconds - total_anim / fps)
         cmd = [exe, "-y", "-loglevel", "error", "-framerate", str(fps), "-i", os.path.join(tmp, "f%03d.png"),
                *_music_input(), "-af", f"afade=t=out:st={seconds - 1.2:.1f}:d=1.2",

@@ -761,6 +761,49 @@ def post_facebook(text, image_path):
     return True
 
 
+FB_NOTE = ""   # how the last daily went up on Facebook (reel / photo fallback), saved in posted.json
+
+
+def post_facebook_reel(mp4, text):
+    """Daily Reel on the Facebook Page (standard daily release from 6 Dec 2026). Returns True if posted,
+    False if it clearly didn't (caller then posts the photo instead), None if unsure (don't post again)."""
+    global LAST_ERROR
+    page, token = (os.environ.get("FB_PAGE_ID", "").strip() or PAGE_ID), os.environ.get("FB_PAGE_TOKEN", "").strip()
+    try:
+        r = requests.post(f"{FB_API}/{page}/video_reels", data={"upload_phase": "start", "access_token": token}, timeout=60)
+        vid = r.json().get("video_id") if r.status_code < 400 else None
+        if not vid:
+            LAST_ERROR = "FB reel start: " + re.sub(r"access_token=[^&\s]+", "access_token=***", r.text[:200])
+            print(LAST_ERROR)
+            return False
+        size = os.path.getsize(mp4)
+        with open(mp4, "rb") as fh:
+            u = requests.post(f"https://rupload.facebook.com/video-upload/{FB_API.rsplit('/', 1)[-1]}/{vid}",
+                              headers={"Authorization": f"OAuth {token}", "offset": "0", "file_size": str(size)},
+                              data=fh.read(), timeout=180)
+        if u.status_code >= 400:
+            LAST_ERROR = "FB reel upload: " + u.text[:200]
+            print(LAST_ERROR)
+            return False
+    except (requests.RequestException, ValueError, OSError) as exc:
+        LAST_ERROR = f"FB reel: {type(exc).__name__}"
+        print(LAST_ERROR)
+        return False
+    try:   # from here on the Reel may already be live, so never fall back to a second post
+        r = requests.post(f"{FB_API}/{page}/video_reels", data={"upload_phase": "finish", "video_id": vid,
+                          "video_state": "PUBLISHED", "description": text, "access_token": token}, timeout=120)
+        if r.status_code >= 400 or not r.json().get("success"):
+            LAST_ERROR = "FB reel finish: " + r.text[:200]
+            print(LAST_ERROR)
+            return False
+    except (requests.RequestException, ValueError) as exc:
+        LAST_ERROR = f"FB reel finish unsure: {type(exc).__name__}"
+        print(LAST_ERROR)
+        return None
+    print("Facebook: daily Reel posted")
+    return True
+
+
 def configured():
     return bool((os.environ.get("FB_PAGE_ID", "").strip() or PAGE_ID) and os.environ.get("FB_PAGE_TOKEN", "").strip())
 
@@ -1088,16 +1131,24 @@ def publish(kind="summary", dry=False):
     if dry:
         return True
     try:
-        if with_card:
-            ok = post_facebook(f["text"], img)
-        else:
-            ok = post_facebook_text(f["text"])
+        reel_mp4 = None
+        if kind == "summary":   # standard daily release (6 Dec 2026): the same Reel on Facebook and Instagram
+            reel_mp4 = card_styles.daily_reel(D, os.path.join(OUT_DIR, "daily_reel.mp4"))
+        ok = post_facebook_reel(reel_mp4, f["text"]) if reel_mp4 else False
+        fb_reel = ok is True
+        global FB_NOTE
+        FB_NOTE = "" if not reel_mp4 and kind != "summary" else ("reel" if ok is True else "reel (finish unsure)" if ok is None
+                   else f"photo (reel failed: {(LAST_ERROR or 'video not made')[:120]})")
+        if ok is None:   # Facebook may have taken the Reel: don't risk a double post
+            ok = True
+        elif not ok:     # Reel didn't go: the photo post as before
+            ok = post_facebook(f["text"], img) if with_card else post_facebook_text(f["text"])
 
         fb_text = f["text"]
         f["text"] = ig_text
         if ok:
             reel_ok = (post_instagram_reel(W, f["text"]) if kind == "weekly" and W else
-                       post_instagram_reel(None, f["text"], lambda out: card_styles.daily_reel(D, out), "daily")
+                       post_instagram_reel(None, f["text"], lambda out: reel_mp4 or card_styles.daily_reel(D, out), "daily")
                        if kind == "summary" else False)
             if not reel_ok:
                 note = IG_RESULT
@@ -1106,6 +1157,8 @@ def publish(kind="summary", dry=False):
                 post_instagram(kind, f["text"])   # daily post, or the Reel didn't work: plain photo instead
                 if note:
                     IG_RESULT = f"{IG_RESULT} (after {note})"
+            if kind == "summary":
+                D["facebook_format"] = "reel" if fb_reel else "photo"
             save_copy(kind, fb_text, with_card, ig_text, img, ref, W if kind == "weekly" else D)
         return ok
     except Exception as exc:
@@ -1380,6 +1433,8 @@ def auto():
             ok = False
         if ok:
             fb[kind] = today
+            if FB_NOTE:
+                fb[f"{kind}_format"] = f"{now.isoformat(timespec='minutes')} {FB_NOTE}"
             if IG_RESULT:
                 state.setdefault("instagram", {})[kind] = f"{now.isoformat(timespec='minutes')} {IG_RESULT}"
             if kind in forced:
