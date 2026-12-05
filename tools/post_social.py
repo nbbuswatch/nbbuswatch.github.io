@@ -275,7 +275,7 @@ def figures():
         + ([ghost_info()[1]] if ghost_info()[0] else [])
         + [f"📅 Last 7 days: {w['cxl']:,} cancelled (about {one_in(w['cxl'], w['sched'])} trips){ontime(w, 300)}"]
         + ([f"🗓️ Last 30 days: {m['cxl']:,} cancelled (about {one_in(m['cxl'], m['sched'])} trips){ontime(m, 300)}"] if show_month else [])
-        + ([f"🚩 Worst route this week: {w['worst'][0]} ({w['worst'][1]})"] if w["worst"] else [])
+        + ([f"🚩 Most cancelled route, last 7 days: {w['worst'][0]} ({w['worst'][1]} cancelled)"] if w["worst"] else [])
         + ["",
            "ℹ️ Keolis Region 8 only. School & charter services excluded.",
            f"👉 Full figures: {SITE}",
