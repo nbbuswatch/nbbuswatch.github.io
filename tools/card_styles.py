@@ -5,6 +5,7 @@ the Monday weekly post borrows a random style's colours on its own layout.
 
   python tools/card_styles.py   -> renders every style with today's figures into data/social/styles/
 """
+import re
 import math
 import os
 
@@ -798,59 +799,17 @@ def _music_input():
     return ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]
 
 
-def weekly_reel(W, out_mp4, seconds=12, fps=24):
-    """Monday Reel, 1080x1920: the weekly card animates in (bars rise, dial sweeps), then holds.
-    Silent (no music). Returns the path, or None if it can't be made."""
+TEAL_TICKET = dict(name="Weekly teal", bg="#cdeeea", paper="#fffdf7", acc="#0e7c86", muted="#6f8590", foot="#0b5d66")
+
+
+def _standard_reel(S, out_mp4, seconds, fps, still, t):
+    """Standard ticket Reel (6 Dec 2026), shared by the daily (Opal blue) and weekly (teal) drops: coloured
+    NORTHERN BEACHES BUSES bar, title + subtitle, DAY & TIME (+ PERIOD) rows, a big count that ticks up,
+    facts sliding in, REF as the grey last row inside the ticket; site link + source footer below."""
     import subprocess, tempfile
     exe = _ffmpeg()
     if not exe:
         return None
-    k, Wd, Hd = WK, 1080, 1920
-    anim = int(fps * 2.5)
-    with tempfile.TemporaryDirectory() as tmp:
-        base = Image.new("RGBA", (Wd, Hd), k["bg"])
-        vgrad(base, (0, 0, Wd, 380), k["h1"], k["h2"])
-        bd = ImageDraw.Draw(base)
-        bd.text((540, 150), "How did the Northern Beaches", font=fit(bd, "How did the Northern Beaches", "Black", 66, 980), fill="white", anchor="mm")
-        bd.text((540, 235), "buses go last week?", font=F(66, "Black"), fill="white", anchor="mm")
-        bd.text((540, 320), "Northern Beaches Bus Watch", font=F(32, "SemiBold"), fill=mix(k["h2"], "#ffffff", .7), anchor="mm")
-        bd.rounded_rectangle((150, 1560, 930, 1660), 50, fill=k["acc"])
-        bd.text((540, 1610), "Live all day: " + SITE, font=fit(bd, "Live all day: " + SITE, "ExtraBold", 40, 720), fill="white", anchor="mm")
-        bd.text((540, 1730), "Follow for daily bus updates", font=F(40, "Bold"), fill=NAVY, anchor="mm")
-        stamp_ref(base, W.get("ref"), "#ffffff", "top")
-        bd = ImageDraw.Draw(base)
-        bd.text((540, 1800), "Northern Beaches bus network · Keolis Region 8 · Data: TfNSW", font=fit(bd, "Northern Beaches bus network · Keolis Region 8 · Data: TfNSW", "SemiBold", 28, 980), fill=k["muted"], anchor="mm")
-        for i in range(anim + 1):
-            a = i / anim
-            fr = base.copy()
-            card_img = weekly_image(W, a)
-            fade = min(1.0, a * 3)
-            if fade < 1:
-                card_img.putalpha(card_img.getchannel("A").point(lambda v: int(v * fade)))
-            fr.alpha_composite(card_img, (0, 420 + int(40 * (1 - fade))))
-            fr.convert("RGB").save(os.path.join(tmp, f"f{i:03d}.png"))
-        hold = max(1, seconds - anim / fps)
-        cmd = [exe, "-y", "-loglevel", "error", "-framerate", str(fps), "-i", os.path.join(tmp, "f%03d.png"),
-               *_music_input(), "-af", f"afade=t=out:st={seconds - 1.2:.1f}:d=1.2",
-               "-vf", f"tpad=stop_mode=clone:stop_duration={hold:.2f},format=yuv420p",
-               "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-b:a", "128k",
-               "-shortest", "-movflags", "+faststart", out_mp4]
-        r = subprocess.run(cmd, capture_output=True, text=True)
-        if r.returncode != 0 or not os.path.exists(out_mp4):
-            print("reel not made:", (r.stderr or "")[-300:])
-            return None
-    return out_mp4
-
-
-def daily_reel(D, out_mp4, seconds=10, fps=24, still=None):
-    """Daily Reel, 1080x1920, in the standard ticket layout (6 Dec 2026): blue NORTHERN BEACHES BUSES bar, title,
-    DAY & TIME row, cancelled count ticks up, each fact slides in, REF as the grey last row inside the ticket.
-    Silent (no music). still: also save the finished last frame as a PNG. Returns the mp4 path, or None."""
-    import subprocess, tempfile
-    exe = _ffmpeg()
-    if not exe:
-        return None
-    t = TICKET[0]
     Wd, Hd = 1080, 1920
     base = Image.new("RGBA", (Wd, Hd), t["bg"])
     bd = ImageDraw.Draw(base)
@@ -862,45 +821,42 @@ def daily_reel(D, out_mp4, seconds=10, fps=24, still=None):
     bd.rounded_rectangle((x0, y0, x1, y0 + 120), 36, fill=t["acc"])
     bd.rectangle((x0, y0 + 60, x1, y0 + 120), fill=t["acc"])
     bus(bd, x0 + 45, y0 + 38, 30, "white", t["acc"], "white", None)
-    bd.text((x0 + 130, y0 + 60), "NORTHERN BEACHES BUSES", font=fit(bd, "NORTHERN BEACHES BUSES", "Black", 38, x1 - 40 - x0 - 130),
+    room_head = x1 - 40 - x0 - 130
+    if S.get("pill"):   # e.g. WEEK IN REVIEW, white pill at the right of the bar
+        pf = F(24, "Black")
+        pw = bd.textlength(S["pill"], font=pf) + 36
+        bd.rounded_rectangle((x1 - 40 - pw, y0 + 38, x1 - 40, y0 + 82), 22, fill="white")
+        bd.text((x1 - 40 - pw / 2, y0 + 60), S["pill"], font=pf, fill=t["acc"], anchor="mm")
+        room_head -= pw + 20
+    bd.text((x0 + 130, y0 + 60), "NORTHERN BEACHES BUSES", font=fit(bd, "NORTHERN BEACHES BUSES", "Black", 38, room_head),
             fill="white", anchor="lm")
-    title = "How are the buses going today?"
-    bd.text((540, y0 + 190), title, font=fit(bd, title, "Black", 62, 860), fill=NAVY, anchor="mm")
-    sub = "Northern Beaches buses so far today"
-    bd.text((540, y0 + 255), sub, font=fit(bd, sub, "SemiBold", 32, 860), fill=GREY, anchor="mm")
+    bd.text((540, y0 + 190), S["title"], font=fit(bd, S["title"], "Black", 62, 860), fill=NAVY, anchor="mm")
+    bd.text((540, y0 + 255), S["sub"], font=fit(bd, S["sub"], "SemiBold", 32, 860), fill=GREY, anchor="mm")
     line = lambda yy, a=.15: bd.line((x0 + 55, yy, x1 - 55, yy), fill=mix(t["paper"], NAVY, a), width=3)
     line(y0 + 295)
     yd = y0 + 345
-    bd.text((x0 + 55, yd), "DAY & TIME", font=F(28, "Bold"), fill=t["muted"], anchor="lm")
-    dt_txt = f"{D['when']} · {D['at']}"
-    bd.text((x1 - 55, yd), dt_txt, font=fit(bd, dt_txt, "ExtraBold", 40, 600), fill=NAVY, anchor="rm")
-    line(yd + 45, .08)
+    for lab, val in S["head_rows"]:
+        bd.text((x0 + 55, yd), lab, font=F(28, "Bold"), fill=t["muted"], anchor="lm")
+        bd.text((x1 - 55, yd), val, font=fit(bd, val, "ExtraBold", 40, 600), fill=NAVY, anchor="rm")
+        line(yd + 45, .08)
+        yd += 80
+    shift = yd - (y0 + 425)   # extra head rows push the count block down
     yb = y1 - 80   # REF row at the bottom of the ticket
-    if D.get("ref"):
+    if S.get("ref"):
         line(yb)
         bd.text((x0 + 55, yb + 40), "REF", font=F(28, "Bold"), fill=t["muted"], anchor="lm")
-        bd.text((x1 - 55, yb + 40), D["ref"], font=F(36, "Black"), fill=t["muted"], anchor="rm")
-    if D.get("ghosts"):
-        bd.text((x0 + 55, yb - 28), "*No bus seen on tracking. Some may be faulty trackers.", font=F(24, "SemiBold"), fill=t["muted"], anchor="lm")
+        bd.text((x1 - 55, yb + 40), S["ref"], font=F(36, "Black"), fill=t["muted"], anchor="rm")
+    if S.get("note"):
+        bd.text((x0 + 55, yb - 28), S["note"], font=F(24, "SemiBold"), fill=t["muted"], anchor="lm")
     bd.rounded_rectangle((150, 1730, 930, 1815), 43, fill=t["acc"])
     bd.text((540, 1772), "Live times: " + SITE, font=fit(bd, "Live times: " + SITE, "ExtraBold", 38, 740), fill="white", anchor="mm")
-    bd.text((540, 1852), "Follow for daily Northern Beaches bus updates", font=F(30, "Bold"), fill=NAVY, anchor="mm")
+    bd.text((540, 1852), S.get("follow", "Follow for daily Northern Beaches bus updates"), font=F(30, "Bold"), fill=NAVY, anchor="mm")
     bd.text((540, 1895), FOOT, font=fit(bd, FOOT, "SemiBold", 22, 1000), fill=t["foot"], anchor="mm")
 
-    rows = [("SERVICE TODAY", D["rating"].upper(), D["rcol"])]
-    if D.get("gap"):
-        rows.append(("LONGEST WAIT", D["gap"], NAVY))
-    if D.get("worst"):
-        rows.append(("WORST ROUTE", f"{D['worst'][0]}  ({D['worst'][1]} cancelled)", NAVY))
-    if D["pm"][1] or D["am"][1]:
-        rows.append(("CANCELLED IN PEAK HOURS", f"Morning {D['am'][1]}  ·  Evening {D['pm'][1]}", NAVY))
-    if D.get("ghosts"):
-        rows.append(("SUSPECTED GHOST BUSES*", f"{D['ghosts']} due, but no bus showed up", NAVY))
-    rows.append((D.get("wk_label", "Last 7 days").upper(), f"{D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)", NAVY))
-    gframes = ghost_frames(96) if D.get("ghosts") else []
-    top_rows, bottom_rows = 925, yb - (45 if D.get("ghosts") else 10)
+    rows = S["rows"]
+    gframes = ghost_frames(96) if any(lab.startswith("SUSPECTED GHOST") for lab, _, _ in rows) else []
+    top_rows, bottom_rows = 925 + shift, yb - (45 if S.get("note") else 10)
     step = min(130, (bottom_rows - top_rows) // max(1, len(rows)))
-
     count_f = int(fps * 1.4)          # number ticks up
     row_f = int(fps * 0.45)           # each fact slides in
     total_anim = count_f + row_f * len(rows) + 2
@@ -913,12 +869,12 @@ def daily_reel(D, out_mp4, seconds=10, fps=24, still=None):
             dr = ImageDraw.Draw(fr)
             a = min(1.0, i / count_f)
             ease = 1 - (1 - a) ** 3
-            shown = round(D["cxl"] * ease)
-            dr.text((540, 505), "TRIPS CANCELLED SO FAR", font=F(32, "Bold"), fill=t["muted"], anchor="mm")
-            dr.text((540, 640), f"{shown:,}", font=F(200, "Black"), fill=D["rcol"] if a >= 1 else NAVY, anchor="mm")
+            shown = round(S["count"] * ease)
+            dr.text((540, 505 + shift), S["count_label"], font=F(32, "Bold"), fill=t["muted"], anchor="mm")
+            dr.text((540, 640 + shift), f"{shown:,}", font=F(200, "Black"), fill=S["count_col"] if a >= 1 else NAVY, anchor="mm")
             if a >= 1:
-                dr.text((540, 785), f"about {D['cxl_pct']} trips", font=F(50, "ExtraBold"), fill=NAVY, anchor="mm")
-            dr.line((x0 + 55, 855, x1 - 55, 855), fill=mix(t["paper"], NAVY, .15), width=3)
+                dr.text((540, 785 + shift), S["count_sub"], font=F(50, "ExtraBold"), fill=NAVY, anchor="mm")
+            dr.line((x0 + 55, 855 + shift, x1 - 55, 855 + shift), fill=mix(t["paper"], NAVY, .15), width=3)
             y = top_rows - 40
             for k, (lab, val, col) in enumerate(rows):
                 p = (i - count_f - k * row_f) / row_f
@@ -953,6 +909,55 @@ def daily_reel(D, out_mp4, seconds=10, fps=24, still=None):
             print("reel not made:", (r.stderr or "")[-300:])
             return None
     return out_mp4
+
+
+def daily_reel(D, out_mp4, seconds=10, fps=24, still=None):
+    """Daily Reel, 1080x1920, standard Opal blue ticket: cancelled count ticks up, then each fact slides in.
+    Silent. still: also save the finished last frame as a PNG (used as the cover). Returns the mp4 path, or None."""
+    rows = [("SERVICE TODAY", D["rating"].upper(), D["rcol"])]
+    if D.get("gap"):
+        rows.append(("LONGEST WAIT", D["gap"], NAVY))
+    if D.get("worst"):
+        rows.append(("WORST ROUTE", f"{D['worst'][0]}  ({D['worst'][1]} cancelled)", NAVY))
+    if D["pm"][1] or D["am"][1]:
+        rows.append(("CANCELLED IN PEAK HOURS", f"Morning {D['am'][1]}  ·  Evening {D['pm'][1]}", NAVY))
+    if D.get("ghosts"):
+        rows.append(("SUSPECTED GHOST BUSES*", f"{D['ghosts']} due, but no bus showed up", NAVY))
+    rows.append((D.get("wk_label", "Last 7 days").upper(), f"{D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)", NAVY))
+    S = {"title": "How are the buses going today?", "sub": "Northern Beaches buses so far today",
+         "head_rows": [("DAY & TIME", f"{D['when']} · {D['at']}")],
+         "count_label": "TRIPS CANCELLED SO FAR", "count": D["cxl"], "count_col": D["rcol"],
+         "count_sub": f"about {D['cxl_pct']} trips", "rows": rows, "ref": D.get("ref"),
+         "note": "*No bus seen on tracking. Some may be faulty trackers." if D.get("ghosts") else ""}
+    return _standard_reel(S, out_mp4, seconds, fps, still, TICKET[0])
+
+
+def weekly_reel(W, out_mp4, seconds=12, fps=24, still=None):
+    """Monday Reel, 1080x1920: the same standard ticket as the daily, in teal, for the week just gone.
+    Silent. still: also save the finished last frame as a PNG. Returns the mp4 path, or None."""
+    t = W["total"]
+    nm, nc = RATINGS[min(int(W["score"]), 4)]
+    rows = [("SERVICE LAST WEEK", nm.upper(), nc)]
+    if W.get("on"):
+        rows.append(("ON TIME", W["on"], NAVY))
+    if W.get("bad_day"):
+        rows.append(("WORST DAY", re.sub(r"^Worst day:\s*", "", W["bad_day"]), NAVY))
+    if W.get("worst"):
+        rows.append(("MOST CANCELLED ROUTES", "   ".join(f"{rt} ({c})" for rt, c, _ in W["worst"]), NAVY))
+    if W.get("change"):
+        rows.append(("VS THE WEEK BEFORE", W["change"], NAVY))
+    if W.get("weekend"):
+        we = re.sub(r"^Weekend:\s*", "", W["weekend"])
+        we = re.sub(r"\(about (1 in \d+) trips\), vs about (1 in \d+) on other weekends", r"(\1) · other weekends \2", we)
+        rows.append(("WEEKEND", we, NAVY))
+    head = [("DAY & TIME", W.get("posted", ""))] if W.get("posted") else []
+    head.append(("PERIOD", W["when"]))
+    S = {"title": "How did the buses go last week?", "sub": "Northern Beaches buses, Monday to Sunday",
+         "pill": "WEEK IN REVIEW", "head_rows": head,
+         "count_label": "TRIPS CANCELLED LAST WEEK", "count": t["cxl"], "count_col": nc,
+         "count_sub": f"about {W['pct']} trips", "rows": rows, "ref": W.get("ref"),
+         "follow": "Follow for the 5:30pm daily numbers"}
+    return _standard_reel(S, out_mp4, seconds, fps, still, TEAL_TICKET)
 
 
 def draw_story(D, path):

@@ -340,7 +340,7 @@ def weekly_figures():
         + ([change] if change else [])
         + ([bd] if bd else [])
         + (["🏖️ " + weekend] if weekend else [])
-        + ([f"🚩 Worst routes: " + ", ".join(f"{rt} ({c})" for rt, c, _ in worst)] if worst else [])
+        + ([f"🚩 Most cancelled routes: " + ", ".join(f"{rt} ({c}{' cancelled' if i == 0 else ''})" for i, (rt, c, _) in enumerate(worst))] if worst else [])
         + ["",
            "ℹ️ Keolis Region 8 only. School & charter services excluded.",
            f"👉 Full figures: {SITE}",
@@ -424,7 +424,8 @@ def draw_weekly_new(f, path, ref=""):
     strip = lambda s: re.sub(r"^[^\w(]+", "", s) if s else ""
     W = {"when": f["when"], "total": t, "score": f["score"], "worst": f["worst"], "pct": one_in(t["cxl"], t["sched"]),
          "on": pct(t["on"], t["obs"]) if t["obs"] >= 300 else "", "bad_day": strip(f["bad_day"]), "change": strip(f["change"]),
-         "days": f.get("days"), "weekend": f.get("weekend"), "ref": ref}
+         "days": f.get("days"), "weekend": f.get("weekend"), "ref": ref,
+         "posted": dt.datetime.now(SYD).strftime("%A %-d %B %Y") + " · " + grabbed_at(dt.datetime.now(SYD))}
     card_styles.draw_weekly(W, path, dt.datetime.now(SYD).date())
     return W
 
@@ -809,7 +810,7 @@ def post_facebook_reel(mp4, text, cover=None):
             print("Facebook: Reel cover", "set" if t.status_code < 400 else "not set: " + t.text[:150])
         except requests.RequestException as exc:
             print("Facebook: Reel cover not set:", type(exc).__name__)
-    print("Facebook: daily Reel posted")
+    print("Facebook: Reel posted")
     return True
 
 
@@ -1143,13 +1144,15 @@ def publish(kind="summary", dry=False):
         return True
     try:
         reel_mp4 = None
-        if kind == "summary":   # standard daily release (6 Dec 2026): the same Reel on Facebook and Instagram
-            reel_cover = os.path.join(tempfile.gettempdir(), "bw_daily_reel_cover.png")   # cover only, not saved to the repo
+        reel_cover = os.path.join(tempfile.gettempdir(), f"bw_{kind}_reel_cover.png")   # cover only, not saved to the repo
+        if kind == "summary":   # standard release (6 Dec 2026): the same Reel on Facebook and Instagram
             reel_mp4 = card_styles.daily_reel(D, os.path.join(OUT_DIR, "daily_reel.mp4"), still=reel_cover)
+        elif kind == "weekly" and W:   # Monday: same standard Reel, teal ticket
+            reel_mp4 = card_styles.weekly_reel(W, os.path.join(OUT_DIR, "weekly_reel.mp4"), still=reel_cover)
         ok = post_facebook_reel(reel_mp4, f["text"], reel_cover) if reel_mp4 else False
         fb_reel = ok is True
         global FB_NOTE
-        FB_NOTE = "" if not reel_mp4 and kind != "summary" else ("reel" if ok is True else "reel (finish unsure)" if ok is None
+        FB_NOTE = "" if not reel_mp4 and kind not in ("summary", "weekly") else ("reel" if ok is True else "reel (finish unsure)" if ok is None
                    else f"photo (reel failed: {(LAST_ERROR or 'video not made')[:120]})")
         if ok is None:   # Facebook may have taken the Reel: don't risk a double post
             ok = True
@@ -1159,7 +1162,7 @@ def publish(kind="summary", dry=False):
         fb_text = f["text"]
         f["text"] = ig_text
         if ok:
-            reel_ok = (post_instagram_reel(W, f["text"]) if kind == "weekly" and W else
+            reel_ok = (post_instagram_reel(W, f["text"], lambda out: reel_mp4 or card_styles.weekly_reel(W, out)) if kind == "weekly" and W else
                        post_instagram_reel(None, f["text"], lambda out: reel_mp4 or card_styles.daily_reel(D, out), "daily")
                        if kind == "summary" else False)
             if not reel_ok:
@@ -1169,8 +1172,7 @@ def publish(kind="summary", dry=False):
                 post_instagram(kind, f["text"])   # daily post, or the Reel didn't work: plain photo instead
                 if note:
                     IG_RESULT = f"{IG_RESULT} (after {note})"
-            if kind == "summary":
-                D["facebook_format"] = "reel" if fb_reel else "photo"
+            (W if kind == "weekly" and W else D)["facebook_format"] = "reel" if fb_reel else "photo"
             save_copy(kind, fb_text, with_card, ig_text, img, ref, W if kind == "weekly" else D)
         return ok
     except Exception as exc:
