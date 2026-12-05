@@ -136,8 +136,15 @@ def wait_gap(rid, d, t, to, today, now):
     same = [x for x in trips if x[1] == me[1] and x[2] == me[2]]
     before = [x for x in same if x[0] < t and not x[3]]
     after = [x for x in same if x[0] > t and not x[3]]
-    if not before or not after:
-        return ""  # first/last of its kind, or a one-off part trip: no honest gap to show
+    if (not before and not after) or d in PART_DAYS:
+        return ""  # a one-off part trip, or a part-tracked day: no honest gap to show
+    if not after:   # last of its kind that day: say so rather than a bare dash
+        return f"{nice_time(before[-1][0])}, then none later that day"
+    if not before:  # first of its kind that day
+        b = after[0][0]
+        if d == today and trip_dt(d, b) > now:
+            return f"none earlier, next {nice_time(b)} (still to come)"
+        return f"none earlier, next {nice_time(b)}"
     a, b = before[-1][0], after[0][0]
     if d == today and trip_dt(d, b) > now:
         return f"{nice_time(a)} → {nice_time(b)} (still to come)"
