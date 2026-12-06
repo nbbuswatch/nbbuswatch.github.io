@@ -801,6 +801,33 @@ def _music_input():
     return ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]
 
 
+# NSW public holidays (nsw.gov.au, checked 7 Dec 2026; Bank Holiday not included). Extend each year.
+NSW_HOLIDAYS = {
+    "2026-12-25": "CHRISTMAS DAY", "2026-12-26": "BOXING DAY", "2026-12-28": "PUBLIC HOLIDAY",
+    "2027-01-01": "NEW YEAR'S DAY", "2027-01-26": "AUSTRALIA DAY", "2027-03-26": "GOOD FRIDAY",
+    "2027-03-27": "EASTER SATURDAY", "2027-03-28": "EASTER SUNDAY", "2027-03-29": "EASTER MONDAY",
+    "2027-04-25": "ANZAC DAY", "2027-04-26": "PUBLIC HOLIDAY", "2027-06-14": "PUBLIC HOLIDAY",
+    "2027-10-04": "PUBLIC HOLIDAY", "2027-12-25": "CHRISTMAS DAY", "2027-12-26": "BOXING DAY",
+    "2027-12-27": "PUBLIC HOLIDAY", "2027-12-28": "PUBLIC HOLIDAY",
+}
+
+
+def day_pill(when):
+    """Label for the bar pill on daily posts: holiday name, WEEKEND, or None on ordinary weekdays.
+    when: 'Saturday 12 December 2026' or 'Saturday 12 Dec 2026' (any trailing text ignored)."""
+    import datetime as _dt
+    m = re.match(r"\s*\w+\s+(\d{1,2})\s+([A-Za-z]{3})[A-Za-z]*\s+(\d{4})", when or "")
+    if not m:
+        return None
+    try:
+        d = _dt.datetime.strptime(f"{m.group(1)} {m.group(2)} {m.group(3)}", "%d %b %Y").date()
+    except ValueError:
+        return None
+    if d.isoformat() in NSW_HOLIDAYS:
+        return NSW_HOLIDAYS[d.isoformat()]
+    return "WEEKEND" if d.weekday() >= 5 else None
+
+
 TEAL_TICKET = dict(name="Weekly teal", bg="#cdeeea", paper="#fffdf7", acc="#0e7c86", muted="#6f8590", foot="#0b5d66")
 
 
@@ -1102,6 +1129,7 @@ def daily_reel(D, out_mp4, seconds=10, fps=24, still=None):
     rows.append((D.get("wk_label", "Last 7 days").upper(), f"{D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)", NAVY))
     S = {"title": "How are the buses going today?", "sub": "Northern Beaches buses so far today",
          "head_rows": [("DAY & TIME", f"{D['when']} · {D['at']}")],
+         "pill": day_pill(D.get("when")),
          "count_label": "TRIPS CANCELLED SO FAR", "count": D["cxl"], "count_col": D["rcol"], "face": True,
          "count_of": D.get("sched"),
          "count_sub": (f"{100 * D['cxl'] / D['sched']:.1f}% of trips cancelled" if D.get("sched") else f"about {D['cxl_pct']} trips"), "rows": rows, "ref": D.get("ref"),
@@ -1322,6 +1350,7 @@ def draw_morning_story(D, path):
         rows.append(("YESTERDAY · all day", f"{Y['cxl']:,} cancelled ({100 * Y['cxl'] / Y['sched']:.1f}%) · {Y['rating']}", NAVY))
     S = {"title": "How are the buses going this morning?", "sub": "Northern Beaches buses so far today",
          "head_rows": [("DAY & TIME", f"{D['day']} · {upto}")],
+         "pill": day_pill(D.get("day")),
          "count_label": "TRIPS CANCELLED SO FAR", "count": D["cxl_due"], "count_col": D["rcol"], "face": True,
          "count_of": D.get("due"),
          "count_sub": (f"{100 * D['cxl_due'] / D['due']:.1f}% of trips cancelled" if D.get("due") else ""),

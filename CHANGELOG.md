@@ -7,8 +7,9 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
-## v2026.12.07: Clearer "30 days" label in posts
+## v2026.12.07: Clearer "30 days" label in posts; weekend & public holiday label
 
+- Look: daily posts and the 7am story on weekends now carry a small "WEEKEND" label in the blue bar, and NSW public holidays show the holiday's name (e.g. "CHRISTMAS DAY"). No figures change.
 - Wording: while Bus Watch has less than 30 days of data, the Instagram caption's 30-day line now says where it starts ("Since 27 Nov: …") instead of "Last 30 days", which on 6 Dec covered only 10 days. No figures change.
 
 ## v2026.12.06-3: Data licence and detailed history
