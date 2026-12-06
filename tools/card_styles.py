@@ -873,7 +873,10 @@ def _standard_reel(S, out_mp4, seconds, fps, still, t):
             dr.text((540, 505 + shift), S["count_label"], font=F(32, "Bold"), fill=t["muted"], anchor="mm")
             dr.text((540, 640 + shift), f"{shown:,}", font=F(200, "Black"), fill=S["count_col"] if a >= 1 else NAVY, anchor="mm")
             if a >= 1:
-                dr.text((540, 785 + shift), S["count_sub"], font=F(50, "ExtraBold"), fill=NAVY, anchor="mm")
+                fs = 50   # shrink to fit the ticket on busy days ("of 3,453 trips · about 1 in 21")
+                while fs > 34 and dr.textlength(S["count_sub"], font=F(fs, "ExtraBold")) > 860:
+                    fs -= 2
+                dr.text((540, 785 + shift), S["count_sub"], font=F(fs, "ExtraBold"), fill=NAVY, anchor="mm")
             dr.line((x0 + 55, 855 + shift, x1 - 55, 855 + shift), fill=mix(t["paper"], NAVY, .15), width=3)
             y = top_rows - 40
             for k, (lab, val, col) in enumerate(rows):
@@ -927,7 +930,7 @@ def daily_reel(D, out_mp4, seconds=10, fps=24, still=None):
     S = {"title": "How are the buses going today?", "sub": "Northern Beaches buses so far today",
          "head_rows": [("DAY & TIME", f"{D['when']} · {D['at']}")],
          "count_label": "TRIPS CANCELLED SO FAR", "count": D["cxl"], "count_col": D["rcol"],
-         "count_sub": f"about {D['cxl_pct']} trips", "rows": rows, "ref": D.get("ref"),
+         "count_sub": (f"of {D['sched']:,} trips · about {D['cxl_pct']}" if D.get("sched") else f"about {D['cxl_pct']} trips"), "rows": rows, "ref": D.get("ref"),
          "note": "*No bus seen on tracking. Some may be faulty trackers." if D.get("ghosts") else ""}
     return _standard_reel(S, out_mp4, seconds, fps, still, TICKET[0])
 
@@ -955,7 +958,7 @@ def weekly_reel(W, out_mp4, seconds=12, fps=24, still=None):
     S = {"title": "How did the buses go last week?", "sub": "Northern Beaches buses, Monday to Sunday",
          "pill": "WEEK IN REVIEW", "head_rows": head,
          "count_label": "TRIPS CANCELLED LAST WEEK", "count": t["cxl"], "count_col": nc,
-         "count_sub": f"about {W['pct']} trips", "rows": rows, "ref": W.get("ref"),
+         "count_sub": (f"of {t['sched']:,} trips · about {W['pct']}" if t.get("sched") else f"about {W['pct']} trips"), "rows": rows, "ref": W.get("ref"),
          "follow": "Follow for the 5:30pm daily numbers"}
     return _standard_reel(S, out_mp4, seconds, fps, still, TEAL_TICKET)
 
