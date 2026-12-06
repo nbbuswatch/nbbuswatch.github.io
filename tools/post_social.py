@@ -231,8 +231,8 @@ def grabbed_at(now):
     return now.strftime("%-I:%M %p").lower()
 
 
-# Suspected ghost buses stay off the 5:30pm daily post (card, Reel, FB text, IG caption) until the ghost-bus
-# work is done (week of 11 Dec 2026): the count can include faulty trackers. The 7am story still shows them.
+# Suspected ghost buses stay off every auto post (5:30pm daily, Monday weekly, 7am story) until the ghost-bus
+# work is done (week of 11 Dec 2026): the count can include faulty trackers. The site still shows them.
 DAILY_GHOSTS = False
 
 
@@ -578,7 +578,7 @@ def story_figures():
         D["gap"] = (f"{g // 60}h {g % 60:02d}m" if g >= 60 else f"{g} min") + " \u00b7 " + row["longest_gap_route"].split(" to ")[0]
     # Yesterday's suspected ghost buses (Keolis only), from the daily record: live.json only holds today
     gr = next((r for r in rows("history/ghosts_daily.csv") if r["date"] == yday.isoformat()), None)
-    if gr and n(gr.get("ghosts")):
+    if DAILY_GHOSTS and gr and n(gr.get("ghosts")):
         D["ghosts"] = n(gr["ghosts"])
         since = gr.get("since") or ""
         D["ghost_since"] = fmt_time(since) if since > "05:30" else ""
@@ -632,7 +632,7 @@ def morning_figures():
     return {"mode": "morning", "at": upd.strftime("%-I:%M%p").lower(), "day": now.strftime("%A %-d %b %Y"),
             "ticket_no": ticket_no(now.date()), "due": due, "cxl_due": cxl_due,
             "on_pct": n(L.get("ontime")) * 100 / n(L.get("observed")) if n(L.get("observed")) >= 30 else None,
-            "obs": n(L.get("observed")), "gap": gap, "ghosts": n(L.get("ghost_count")),
+            "obs": n(L.get("observed")), "gap": gap, "ghosts": n(L.get("ghost_count")) if DAILY_GHOSTS else 0,
             "ghost_since": fmt_time(L["ghost_since"]) if L.get("ghost_since") else "",
             "ahead": len(ahead), "am_ahead": am_ahead, "am_ahead_open": hm < "09:00", "ahead_lines": ahead_lines,
             "lh_sched": p["sched"], "lh_cxl": p["cxl"], "score": score, "rating": name, "rcol": col,
