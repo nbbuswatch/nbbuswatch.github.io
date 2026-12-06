@@ -825,6 +825,28 @@ def write_fleet(today):
     # they are. The feed's vehicle id must match the one seen on its trips, so another operator's bus with
     # the same fleet number is never mixed up with it.
     vids = state.setdefault("vids", {})
+    try:   # ghost-bus check: note when a fleet number starts reporting with a different device id, or a device
+        # id moves to another fleet number (e.g. a driver console swapped over to another bus). Data only.
+        by_vid = {v: k for k, v in vids.items()}
+        swaps = []
+        for label, vid in VIDS.items():
+            old_vid, old_label = vids.get(label), by_vid.get(vid)
+            if (old_vid and old_vid != vid) or (old_label and old_label != label):
+                p = (VEHICLES.get(next((k for k, v in VEHICLES.items() if v[0] == label), None)) or [None, "", ""])
+                swaps.append({"time": now_syd().strftime("%H:%M:%S"), "bus": label, "device": vid,
+                              "bus_had_device": old_vid or "", "device_was_bus": old_label or "",
+                              "lat": p[1], "lon": p[2]})
+        if swaps:
+            os.makedirs(UNTRACKED_DIR, exist_ok=True)
+            path = os.path.join(UNTRACKED_DIR, f"{today}-swaps.csv")
+            new = not os.path.exists(path)
+            with open(path, "a", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=list(swaps[0]))
+                if new:
+                    w.writeheader()
+                w.writerows(swaps)
+    except Exception as exc:
+        print("swap log not written:", exc)
     vids.update(VIDS)
     ran = set(trips.values())
     for label, (vid, lat, lon, ts) in OFFTRIP.items():
