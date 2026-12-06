@@ -1,5 +1,81 @@
 [
  {
+  "id": "BW-071226-S",
+  "ref": "BW-071226-S",
+  "kind": "story",
+  "posted_at": "2026-12-07T07:03+11:00",
+  "facebook_text": "",
+  "facebook_has_image": true,
+  "instagram_caption": "",
+  "instagram": "ok",
+  "image": "BW-071226-S.png",
+  "figures": {
+   "mode": "morning",
+   "at": "7:03am",
+   "day": "Monday 7 Dec 2026",
+   "ticket_no": "011",
+   "due": 327,
+   "cxl_due": 5,
+   "on_pct": 98.36065573770492,
+   "obs": 305,
+   "gap": "166 · 5:20am–6:00am (40 min)",
+   "ghosts": 0,
+   "ghost_since": "12:03am",
+   "ahead": 13,
+   "am_ahead": 9,
+   "am_ahead_open": true,
+   "ahead_lines": [
+    [
+     "ROUTE 144",
+     "7:42am, 9:00am"
+    ],
+    [
+     "ROUTE 100",
+     "4:39pm, 5:55pm"
+    ],
+    [
+     "ROUTE 170X",
+     "7:24am"
+    ]
+   ],
+   "lh_sched": 215,
+   "lh_cxl": 3,
+   "score": 1.2,
+   "rating": "Fair",
+   "rcol": "#f2c200",
+   "yline": "Yesterday (Sun 6 Dec, all day): 10 cancelled (1 in 246 trips) · Fair",
+   "yesterday": {
+    "cxl": 10,
+    "sched": 2455,
+    "cxl_pct": "1 in 246",
+    "rating": "Fair"
+   },
+   "ref": "BW-071226-S"
+  },
+  "data_updated": "2026-12-07T07:03:17+11:00",
+  "daily_row": {
+   "date": "2026-12-07",
+   "scheduled": "327",
+   "cancelled": "5",
+   "observed": "305",
+   "late": "5",
+   "am_scheduled": "230",
+   "am_cancelled": "3",
+   "pm_scheduled": "0",
+   "pm_cancelled": "0",
+   "longest_gap_min": "40",
+   "longest_gap_route": "166 to Frenchs Forest",
+   "am_observed": "211",
+   "am_late": "5",
+   "pm_observed": "0",
+   "pm_late": "0",
+   "late_minutes": "68",
+   "ontime": "300",
+   "anywhere_observed": "305",
+   "anywhere_late": "43"
+  }
+ },
+ {
   "id": "BW-061226-D",
   "ref": "BW-061226-D",
   "kind": "summary",
