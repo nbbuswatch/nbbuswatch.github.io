@@ -857,10 +857,10 @@ def _standard_reel(S, out_mp4, seconds, fps, still, t):
     gframes = ghost_frames(96) if any(lab.startswith("SUSPECTED GHOST") for lab, _, _ in rows) else []
     top_rows, bottom_rows = 925 + shift, yb - (45 if S.get("note") else 10)
     step = min(130, (bottom_rows - top_rows) // max(1, len(rows)))
-    # Animation fills the first 70% of the Reel (count ~45% of that, facts the rest); last 30% is a still hold to read
-    anim_f = int(seconds * fps * 0.70)
-    count_f = max(int(fps * 1.4), int(anim_f * 0.45))           # number ticks up (face changes mood with it)
-    row_f = max(int(fps * 0.45), int((anim_f - count_f) / max(1, len(rows))))   # each fact slides in
+    # Big number ticks up over the first half of the Reel (face changes mood with it), then all the facts
+    # below roll in over 3 seconds; the rest is a still hold to read (daily 10s: 5s + 3s + 2s hold)
+    count_f = int(seconds * fps * 0.5)
+    row_f = max(1, int(fps * 3 / max(1, len(rows))))   # each fact slides in
     total_anim = count_f + row_f * len(rows) + 2
     if gframes:   # keep drawing frames so the ghost keeps bobbing through the hold
         total_anim = max(total_anim, int(seconds * fps) - fps)
