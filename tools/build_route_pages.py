@@ -276,7 +276,7 @@ def route_page(rid, r, since, updated, now, today, t_sched, t_cx):
 {ahead_block}
 <h2>Recently cancelled {html.escape(rid)} trips</h2>
 <p class="sub">Only the trips that didn't run are listed here – most trips did run (see the totals below).
-"Wait" is the gap between the last bus that ran before it and the next one that ran after, same direction.</p>
+"Wait" is the gap between the last bus that ran before it and the next one that ran after, to the same destination from the same first stop. Buses on this route to other destinations may have run in between.</p>
 {ran_note}
 <table class="cx"><tr><th>Date</th><th>Was due</th><th>Towards</th><th>Wait</th></tr>{recent}</table>
 <h2>Day by day</h2>
