@@ -1,19 +1,19 @@
 {
- "updated": "2026-12-07T04:35:19+11:00",
+ "updated": "2026-12-07T04:39:55+11:00",
  "status": "ok",
  "date": "2026-12-07",
  "count_due": 0,
- "count_ahead": 9,
+ "count_ahead": 10,
  "scheduled": 9,
  "count": 0,
  "cancel_pct": 0.0,
- "observed": 8,
+ "observed": 9,
  "late": 0,
  "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 8,
+ "ontime": 9,
  "ontime_pct": 100.0,
- "anywhere_late_pct": 0.0,
+ "anywhere_late_pct": 11.1,
  "am": {
   "scheduled": 0,
   "cancelled": 0
@@ -23,12 +23,19 @@
   "cancelled": 0
  },
  "gaps": [],
- "late_trips": [],
+ "late_trips": [
+  {
+   "route": "144",
+   "headsign": "Manly",
+   "start_time": "04:30",
+   "late_min": 8
+  }
+ ],
  "last_hour": {
   "scheduled": 9,
   "cancelled": 0,
-  "observed": 8,
-  "ontime": 8,
+  "observed": 9,
+  "ontime": 9,
   "late": 0
  },
  "trips": [
@@ -94,6 +101,13 @@
    "headsign": "RNS Hospital",
    "trip_id": "2714663",
    "from": "The Esplanade at Awaba St"
+  },
+  {
+   "start_time": "16:39",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2580239",
+   "from": "Neutral Bay Junction, Military Rd, Stand A"
   }
  ],
  "active": {
@@ -114,7 +128,7 @@
   ],
   "2087635": [
    0,
-   0,
+   1,
    1
   ],
   "2087725": [
@@ -135,7 +149,7 @@
   "2087950": [
    0,
    0,
-   null
+   1
   ],
   "2088134": [
    0,
@@ -167,7 +181,17 @@
    0,
    null
   ],
+  "2089643": [
+   0,
+   0,
+   null
+  ],
   "2147001": [
+   0,
+   0,
+   null
+  ],
+  "2298876": [
    0,
    0,
    null
@@ -227,6 +251,11 @@
    0,
    null
   ],
+  "2375871": [
+   0,
+   0,
+   null
+  ],
   "2375925": [
    0,
    1,
@@ -234,12 +263,12 @@
   ],
   "2376084": [
    0,
-   5,
+   8,
    1
   ],
   "2376104": [
    0,
-   0,
+   2,
    1
   ],
   "2376329": [
@@ -264,8 +293,8 @@
   ],
   "2377566": [
    0,
-   0,
-   null
+   3,
+   1
   ],
   "2377609": [
    0,
@@ -372,6 +401,11 @@
    2,
    1
   ],
+  "2714650": [
+   0,
+   0,
+   null
+  ],
   "2714658": [
    0,
    0,
@@ -392,6 +426,16 @@
    0,
    null
   ],
+  "c:2720411": [
+   0,
+   0,
+   null
+  ],
+  "c:2720531": [
+   0,
+   0,
+   null
+  ],
   "c:2720734": [
    0,
    0,
@@ -406,7 +450,7 @@
  "school_cancelled": [],
  "ghosts": [],
  "ghost_count": 0,
- "ghost_due": 6,
+ "ghost_due": 7,
  "ghost_routes": [],
  "ghost_since": "00:03",
  "cdc_ghost_count": 0
