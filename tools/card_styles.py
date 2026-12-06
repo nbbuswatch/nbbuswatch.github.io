@@ -881,15 +881,20 @@ def _standard_reel(S, out_mp4, seconds, fps, still, t):
                 num, of = f"{shown:,}", f" of {S['count_of']:,}"
                 wn, wo = dr.textlength(num, font=fb), dr.textlength(of, font=fo)
                 fz = 200
-                while wn + wo > 860 and fz > 120:   # big weekly totals ("1,234 of 21,600"): shrink to fit
+                while wn + wo > (860 - FACE_SZ - 20 if S.get("face") else 860) and fz > 120:   # big weekly totals ("1,234 of 21,600"): shrink to fit
                     fz -= 10
                     fb, fo = F(fz, "Black"), F(int(fz * .38), "ExtraBold")
                     wn, wo = dr.textlength(num, font=fb), dr.textlength(of, font=fo)
-                xs, bl = 540 - (wn + wo) / 2, 640 + shift + 72
+                gc = 540 - (FACE_SZ + 20) / 2 if S.get("face") else 540   # make room for the face on the right
+                xs, bl = gc - (wn + wo) / 2, 640 + shift + 72
                 dr.text((xs, bl), num, font=fb, fill=ncol, anchor="ls")
                 dr.text((xs + wn, bl), of, font=fo, fill=NAVY, anchor="ls")
             else:
                 dr.text((540, 640 + shift), f"{shown:,}", font=F(200, "Black"), fill=ncol, anchor="mm")
+            if S.get("face") and fi is not None:   # surfer face changes mood as the count climbs
+                fc = surfer_face(fi * ease, FACE_SZ)
+                fx = int(gc + (wn + wo) / 2 + 20) if S.get("count_of") else 540 + 160
+                fr.paste(fc, (fx, int(640 + shift - FACE_SZ / 2)), fc)
             if a >= 1:
                 fs = 50   # shrink to fit the ticket on busy days ("of 3,453 trips · about 1 in 21")
                 while fs > 34 and dr.textlength(S["count_sub"], font=F(fs, "ExtraBold")) > 860:
@@ -932,6 +937,82 @@ def _standard_reel(S, out_mp4, seconds, fps, still, t):
     return out_mp4
 
 
+FACE_SZ = 190
+
+
+def surfer_face(mood, size=200):
+    """Bus Watch's own surfer face (original design): sun-tanned, messy blonde fringe, zinc stripe on the nose.
+    mood is 0 (Good, big grin) .. 4 (Extremely bad, upset, with a tear); fractions blend smoothly, so the
+    face can change as the Reel's count ticks up. Returns an RGBA image size x size."""
+    m = max(0.0, min(4.0, mood))
+    k = 4   # draw big, shrink for smooth edges
+    W = size * k
+    im = Image.new("RGBA", (W, W), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    cx = cy = W / 2
+    r = W * 0.40
+    lw = int(W * 0.022)
+    skin = "#f3c08b"
+    # head
+    d.ellipse((cx - r, cy - r + W * .03, cx + r, cy + r + W * .03), fill=skin, outline=NAVY, width=lw)
+    # shaggy blonde surfer hair: covers the top of the head, swept fringe with wavy ends over the forehead
+    hair = "#f6cf4a"
+    hc = cy + W * .03
+    arc = [(cx + r * 1.08 * math.cos(math.radians(a)), hc + r * 1.08 * math.sin(math.radians(a)))
+           for a in range(165, 376, 5)]
+    fringe = []
+    for j in range(13):   # from right side back to left, swooping locks
+        f = j / 12
+        x = cx + r * (1.02 - 2.04 * f)
+        y = hc - r * (0.46 + 0.10 * math.sin(f * math.pi)) + (r * 0.15 if j % 2 else 0)
+        fringe.append((x, y))
+    pts = arc + fringe
+    d.polygon(pts, fill=hair)
+    d.line(pts + [pts[0]], fill=NAVY, width=lw, joint="curve")
+    # brows: relaxed and raised when happy, slanting up in the middle (worried) as things get worse
+    by = cy - r * 0.10
+    tilt = (m / 4) * r * 0.16
+    for sgn in (-1, 1):
+        x_out, x_in = cx + sgn * r * 0.62, cx + sgn * r * 0.18
+        lift = r * 0.08 * (1 - m / 4)
+        d.line((x_out, by - lift + tilt * 0.3, x_in, by - lift - tilt), fill=NAVY, width=int(lw * 1.1))
+    # eyes: happy closed arcs when Good, round eyes otherwise, getting droopier
+    ey = cy + r * 0.08
+    for sgn in (-1, 1):
+        ex = cx + sgn * r * 0.38
+        if m < 0.75:
+            d.arc((ex - r * .14, ey - r * .12, ex + r * .14, ey + r * .14), 200, 340, fill=NAVY, width=int(lw * 1.2))
+        else:
+            h = r * (0.13 - 0.03 * (m - 0.75) / 3.25)
+            d.ellipse((ex - r * .09, ey - h, ex + r * .09, ey + h), fill=NAVY)
+            d.ellipse((ex - r * .03, ey - h * .6, ex + r * .03, ey - h * .1), fill="white")
+    # nose with a dab of white zinc
+    d.rounded_rectangle((cx - r * .12, cy + r * .12, cx + r * .12, cy + r * .30), radius=int(r * .08), fill="white", outline=NAVY, width=int(lw * .7))
+    # cheeks
+    if m < 2:
+        for sgn in (-1, 1):
+            d.ellipse((cx + sgn * r * .62 - r * .1, cy + r * .28, cx + sgn * r * .62 + r * .1, cy + r * .40), fill="#f29a8a")
+    # mouth: curve goes from a wide grin (Good) through flat (Poor) to a frown (Extremely bad)
+    c = 1 - m / 2   # 1 smile .. -1 frown
+    mw, my = r * (0.42 - 0.08 * abs(c) * (c < 0)), cy + r * 0.52
+    n = 24
+    curve = [(cx - mw + 2 * mw * i / n, my + c * r * 0.20 * (1 - ((2 * i / n) - 1) ** 2)) for i in range(n + 1)]
+    if c > 0.55:   # open grin with teeth
+        d.polygon([(cx - mw, my)] + curve + [(cx + mw, my)], fill=NAVY)
+        d.polygon([(cx - mw * .8, my + r * .015), (cx + mw * .8, my + r * .015), (cx + mw * .7, my + r * .07), (cx - mw * .7, my + r * .07)], fill="white")
+    else:
+        d.line(curve, fill=NAVY, width=int(lw * 1.2), joint="curve")
+    # sweat drop (Poor and worse), tear (Bad and worse)
+    if m >= 2.2:
+        sx, sy = cx + r * .80, cy - r * .30
+        d.polygon([(sx, sy - r * .16), (sx - r * .08, sy + r * .02), (sx + r * .08, sy + r * .02)], fill="#7cc4f2")
+        d.ellipse((sx - r * .08, sy - r * .06, sx + r * .08, sy + r * .10), fill="#7cc4f2")
+    if m >= 3.2:
+        tx, ty = cx - r * .38, ey + r * .22
+        d.ellipse((tx - r * .05, ty, tx + r * .05, ty + r * .16), fill="#7cc4f2")
+    return im.resize((size, size), Image.LANCZOS)
+
+
 def cxl_colour(cxl, sched):
     """Colour for the big cancelled count: cancellations only, same bands as the rating dial
     (green under 1%, yellow 1-3%, orange 3-6%, red 6-10%, dark red 10%+). The SERVICE rating row
@@ -961,7 +1042,7 @@ def daily_reel(D, out_mp4, seconds=10, fps=24, still=None):
     rows.append((D.get("wk_label", "Last 7 days").upper(), f"{D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)", NAVY))
     S = {"title": "How are the buses going today?", "sub": "Northern Beaches buses so far today",
          "head_rows": [("DAY & TIME", f"{D['when']} · {D['at']}")],
-         "count_label": "TRIPS CANCELLED SO FAR", "count": D["cxl"], "count_col": D["rcol"],
+         "count_label": "TRIPS CANCELLED SO FAR", "count": D["cxl"], "count_col": D["rcol"], "face": True,
          "count_of": D.get("sched"),
          "count_sub": (f"{100 * D['cxl'] / D['sched']:.1f}% of trips cancelled" if D.get("sched") else f"about {D['cxl_pct']} trips"), "rows": rows, "ref": D.get("ref"),
          "note": "*No bus seen on tracking. Some may be faulty trackers." if D.get("ghosts") else ""}
@@ -990,7 +1071,7 @@ def weekly_reel(W, out_mp4, seconds=12, fps=24, still=None):
     head.append(("PERIOD", W["when"]))
     S = {"title": "How did the buses go last week?", "sub": "Northern Beaches buses, Monday to Sunday",
          "pill": "WEEK IN REVIEW", "head_rows": head,
-         "count_label": "TRIPS CANCELLED LAST WEEK", "count": t["cxl"], "count_col": nc,
+         "count_label": "TRIPS CANCELLED LAST WEEK", "count": t["cxl"], "count_col": nc, "face": True,
          "count_of": t.get("sched"),
          "count_sub": (f"{100 * t['cxl'] / t['sched']:.1f}% of trips cancelled" if t.get("sched") else f"about {W['pct']} trips"), "rows": rows, "ref": W.get("ref"),
          "follow": "Follow for the 5:30pm daily numbers"}
