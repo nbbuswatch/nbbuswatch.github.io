@@ -1,5 +1,126 @@
 [
  {
+  "id": "BW-071226-W",
+  "ref": "BW-071226-W",
+  "kind": "weekly",
+  "posted_at": "2026-12-07T09:05+11:00",
+  "facebook_text": "🗓️ Northern Beaches buses – week in review 🚍 30 Nov – 6 Dec 2026\n\n😞 Another disappointing week for Beaches bus users.\n\n🚌 Last week: 752 cancelled (about 1 in 30 trips), 93.2% on time\n📆 Worst day: Friday (165 cancelled, about 1 in 21 trips)\n🏖️ Weekend: 41 cancelled (about 1 in 123 trips), vs about 1 in 180 on other weekends\n🚩 Most cancelled routes: 144 (104 cancelled), B1 (88), 160X (77)\n\nℹ️ Keolis Region 8 only. School & charter services excluded.\n👉 Full figures: https://nbbuswatch.github.io/\n📲 Free app: https://nbbuswatch.github.io/install/\n👍 Follow for the 5:30pm daily numbers and next Monday's week in review 🚌\n🧾 Ref BW-071226-W\n\n#NorthernBeachesBusWatch #NorthernBeaches #SydneyCommute #PublicTransport #TransportNSW",
+  "facebook_has_image": true,
+  "instagram_caption": "🗓️ Northern Beaches buses – week in review 🚍 30 Nov – 6 Dec 2026\n\n😞 Another disappointing week for Beaches bus users.\n\n🚌 Last week: 752 cancelled (about 1 in 30 trips), 93.2% on time\n📆 Worst day: Friday (165 cancelled, about 1 in 21 trips)\n🏖️ Weekend: 41 cancelled (about 1 in 123 trips), vs about 1 in 180 on other weekends\n🚩 Most cancelled routes: 144 (104 cancelled), B1 (88), 160X (77)\n\nℹ️ Keolis Region 8 only. School & charter services excluded.\n👉 Full figures: link in bio\n👍 Follow for the 5:30pm daily numbers and next Monday's week in review 🚌\n🧾 Ref BW-071226-W\n\n#NorthernBeachesBusWatch #NorthernBeaches #SydneyCommute #PublicTransport #TransportNSW",
+  "instagram": "ok (reel, silent)",
+  "image": "BW-071226-W.png",
+  "figures": {
+   "when": "30 Nov – 6 Dec 2026",
+   "total": {
+    "days": 7,
+    "sched": 22282,
+    "cxl": 752,
+    "obs": 21446,
+    "on": 19990,
+    "peak": {
+     "am_scheduled": 4619,
+     "am_cancelled": 229,
+     "pm_scheduled": 4713,
+     "pm_cancelled": 166,
+     "am_observed": 4380,
+     "am_late": 190,
+     "pm_observed": 4528,
+     "pm_late": 448
+    },
+    "worst": [
+     "144",
+     104
+    ],
+    "first": "2026-11-30"
+   },
+   "score": 2.6666666666666665,
+   "worst": [
+    [
+     "144",
+     104,
+     1595
+    ],
+    [
+     "B1",
+     88,
+     2528
+    ],
+    [
+     "160X",
+     77,
+     1498
+    ]
+   ],
+   "pct": "1 in 30",
+   "on": "93.2%",
+   "bad_day": "Worst day: Friday (165 cancelled, about 1 in 21 trips)",
+   "change": "",
+   "days": [
+    [
+     "Mon",
+     104,
+     0.030118737329858095
+    ],
+    [
+     "Tue",
+     125,
+     0.03620040544454098
+    ],
+    [
+     "Wed",
+     160,
+     0.046336518969012454
+    ],
+    [
+     "Thu",
+     157,
+     0.04542824074074074
+    ],
+    [
+     "Fri",
+     165,
+     0.048302107728337235
+    ],
+    [
+     "Sat",
+     31,
+     0.011941448382126348
+    ],
+    [
+     "Sun",
+     10,
+     0.004073319755600814
+    ]
+   ],
+   "weekend": "Weekend: 41 cancelled (about 1 in 123 trips), vs about 1 in 180 on other weekends",
+   "ref": "BW-071226-W",
+   "posted": "Monday 7 December 2026 · 9:04 am",
+   "facebook_format": "reel"
+  },
+  "data_updated": "2026-12-07T09:04:29+11:00",
+  "daily_row": {
+   "date": "2026-12-07",
+   "scheduled": "914",
+   "cancelled": "19",
+   "observed": "854",
+   "late": "31",
+   "am_scheduled": "800",
+   "am_cancelled": "16",
+   "pm_scheduled": "0",
+   "pm_cancelled": "0",
+   "longest_gap_min": "59",
+   "longest_gap_route": "180 to Collaroy Plateau",
+   "am_observed": "744",
+   "am_late": "31",
+   "pm_observed": "0",
+   "pm_late": "0",
+   "late_minutes": "487",
+   "ontime": "823",
+   "anywhere_observed": "854",
+   "anywhere_late": "183"
+  }
+ },
+ {
   "id": "BW-071226-S",
   "ref": "BW-071226-S",
   "kind": "story",
