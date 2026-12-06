@@ -637,6 +637,10 @@ GHOST_AFTER_MIN = 5        # a trip this many minutes past departure, not cancel
 GHOSTS_DAILY = os.path.join(HIST, "ghosts_daily.csv")
 GHOSTS_FIELDS = ["date", "due", "ghosts", "since", "cdc_due", "cdc_ghosts"]
 NIGHT_GHOST_UNTIL_H = 4    # keep checking yesterday's late-night trips (incl. 24:xx ones) until 4am
+# Checked corrections to past ghosts_daily.csv rows, re-applied on every write so a collector run working from
+# an older copy of the file can't put the wrong figure back. 5 Dec: 51 of 137 "ghosts" had a bus reporting on
+# the trip (see CHANGELOG); the corrected per-trip file data/history/trips/2026-12-05.csv.gz has 86.
+GHOST_CORRECTIONS = {"2026-12-05": {"ghosts": 86}}
 BUS_SEEN_ONTIME_FROM = "2026-12-06"   # from this day, on time / late only counts trips a bus reported its position on
 VEHICLES = {}   # (service date, trip id as used on the site) -> [fleet number, lat, lon, unix time], filled by read_occupancy
 SEEN_TRIPS = set()   # (service date, trip id as used on the site): any bus in the vehicle feed on that trip, even one
@@ -1542,6 +1546,19 @@ def record_ghosts(home, cross, today, seen, cxl_rows):
     return out
 
 
+def apply_ghost_corrections():
+    """Put the checked corrections in GHOST_CORRECTIONS back into ghosts_daily.csv if anything undid them."""
+    rows = read_csv(GHOSTS_DAILY)
+    changed = False
+    for r in rows:
+        for f, v in GHOST_CORRECTIONS.get(r["date"], {}).items():
+            if str(r.get(f)) != str(v):
+                r[f] = v
+                changed = True
+    if changed:
+        write_csv(GHOSTS_DAILY, GHOSTS_FIELDS, rows)
+
+
 def judge_ghost_day(home, cross, day, seen, cxl_rows, reads, fleet, now_m):
     """Judge one service day's trips. now_m and reads are minutes from that day's midnight (so after
     midnight they run past 1440, matching 24:xx timetable times). Saves the day's ghost list in its state
@@ -1589,6 +1606,7 @@ def judge_ghost_day(home, cross, day, seen, cxl_rows, reads, fleet, now_m):
     save_state(day, st)
     upsert_csv(GHOSTS_DAILY, GHOSTS_FIELDS, [{"date": day, "due": due, "ghosts": n, "since": out["ghost_since"],
                                               "cdc_due": c_due, "cdc_ghosts": c_n}], ["date"])
+    apply_ghost_corrections()
     return out
 
 
