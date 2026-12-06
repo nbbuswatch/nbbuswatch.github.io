@@ -871,7 +871,21 @@ def _standard_reel(S, out_mp4, seconds, fps, still, t):
             ease = 1 - (1 - a) ** 3
             shown = round(S["count"] * ease)
             dr.text((540, 505 + shift), S["count_label"], font=F(32, "Bold"), fill=t["muted"], anchor="mm")
-            dr.text((540, 640 + shift), f"{shown:,}", font=F(200, "Black"), fill=S["count_col"] if a >= 1 else NAVY, anchor="mm")
+            ncol = S["count_col"] if a >= 1 else NAVY
+            if S.get("count_of"):   # "8 of 1,841" on one line: big count, smaller "of N" on the same baseline
+                fb, fo = F(200, "Black"), F(76, "ExtraBold")
+                num, of = f"{shown:,}", f" of {S['count_of']:,}"
+                wn, wo = dr.textlength(num, font=fb), dr.textlength(of, font=fo)
+                fz = 200
+                while wn + wo > 860 and fz > 120:   # big weekly totals ("1,234 of 21,600"): shrink to fit
+                    fz -= 10
+                    fb, fo = F(fz, "Black"), F(int(fz * .38), "ExtraBold")
+                    wn, wo = dr.textlength(num, font=fb), dr.textlength(of, font=fo)
+                xs, bl = 540 - (wn + wo) / 2, 640 + shift + 72
+                dr.text((xs, bl), num, font=fb, fill=ncol, anchor="ls")
+                dr.text((xs + wn, bl), of, font=fo, fill=NAVY, anchor="ls")
+            else:
+                dr.text((540, 640 + shift), f"{shown:,}", font=F(200, "Black"), fill=ncol, anchor="mm")
             if a >= 1:
                 fs = 50   # shrink to fit the ticket on busy days ("of 3,453 trips · about 1 in 21")
                 while fs > 34 and dr.textlength(S["count_sub"], font=F(fs, "ExtraBold")) > 860:
@@ -930,7 +944,8 @@ def daily_reel(D, out_mp4, seconds=10, fps=24, still=None):
     S = {"title": "How are the buses going today?", "sub": "Northern Beaches buses so far today",
          "head_rows": [("DAY & TIME", f"{D['when']} · {D['at']}")],
          "count_label": "TRIPS CANCELLED SO FAR", "count": D["cxl"], "count_col": D["rcol"],
-         "count_sub": (f"of {D['sched']:,} trips · about {D['cxl_pct']}" if D.get("sched") else f"about {D['cxl_pct']} trips"), "rows": rows, "ref": D.get("ref"),
+         "count_of": D.get("sched"),
+         "count_sub": (f"{100 * D['cxl'] / D['sched']:.1f}% of trips cancelled" if D.get("sched") else f"about {D['cxl_pct']} trips"), "rows": rows, "ref": D.get("ref"),
          "note": "*No bus seen on tracking. Some may be faulty trackers." if D.get("ghosts") else ""}
     return _standard_reel(S, out_mp4, seconds, fps, still, TICKET[0])
 
@@ -958,7 +973,8 @@ def weekly_reel(W, out_mp4, seconds=12, fps=24, still=None):
     S = {"title": "How did the buses go last week?", "sub": "Northern Beaches buses, Monday to Sunday",
          "pill": "WEEK IN REVIEW", "head_rows": head,
          "count_label": "TRIPS CANCELLED LAST WEEK", "count": t["cxl"], "count_col": nc,
-         "count_sub": (f"of {t['sched']:,} trips · about {W['pct']}" if t.get("sched") else f"about {W['pct']} trips"), "rows": rows, "ref": W.get("ref"),
+         "count_of": t.get("sched"),
+         "count_sub": (f"{100 * t['cxl'] / t['sched']:.1f}% of trips cancelled" if t.get("sched") else f"about {W['pct']} trips"), "rows": rows, "ref": W.get("ref"),
          "follow": "Follow for the 5:30pm daily numbers"}
     return _standard_reel(S, out_mp4, seconds, fps, still, TEAL_TICKET)
 
