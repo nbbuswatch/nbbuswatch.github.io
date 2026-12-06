@@ -272,13 +272,15 @@ def figures():
     when = today.strftime("%A %-d %B")
     mood = tone(d, today)
     show_month = m["days"] > w["days"]   # hide 30 days until there's more than a week of data
+    # Under 30 days of data, say where the figure starts rather than calling it "last 30 days"
+    month_label = f"Since {dt.date.fromisoformat(m['first']).strftime('%-d %b')}" if since(m, 30) else "Last 30 days"
     text = "\n".join(
         [f"🚍 Northern Beaches buses – {when}, as at {at} 🌊", ""]
         + ([mood, ""] if mood else [])
         + [f"🚌 Today: {d['cxl']} cancelled (about {one_in(d['cxl'], d['sched'])} trips){ontime(d, 100)}"]
         + ([ghost_info()[1]] if DAILY_GHOSTS and ghost_info()[0] else [])
         + [f"📅 Last 7 days: {w['cxl']:,} cancelled (about {one_in(w['cxl'], w['sched'])} trips){ontime(w, 300)}"]
-        + ([f"🗓️ Last 30 days: {m['cxl']:,} cancelled (about {one_in(m['cxl'], m['sched'])} trips){ontime(m, 300)}"] if show_month else [])
+        + ([f"🗓️ {month_label}: {m['cxl']:,} cancelled (about {one_in(m['cxl'], m['sched'])} trips){ontime(m, 300)}"] if show_month else [])
         + ([f"🚩 Most cancelled route, last 7 days: {w['worst'][0]} ({w['worst'][1]} cancelled)"] if w["worst"] else [])
         + ["",
            "ℹ️ Keolis Region 8 only. School & charter services excluded.",
@@ -289,7 +291,7 @@ def figures():
     if show_month:
         blocks.append(("Last 30 days", m, since(m, 30).strip(" ()")))
     alt = (f"Northern Beaches bus figures for {when} as at {at}: today {d['cxl']} cancelled, last 7 days {w['cxl']}, "
-           f"last 30 days {m['cxl']}.")
+           f"{month_label[0].lower() + month_label[1:]} {m['cxl']}.")
     return {"when": when, "short": today.strftime("%a %-d %b"), "at": at, "blocks": blocks, "text": text, "alt": alt,
             "worst": w["worst"], "score": rating(d)[0]}
 

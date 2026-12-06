@@ -7,6 +7,10 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v2026.12.07: Clearer "30 days" label in posts
+
+- Wording: while Bus Watch has less than 30 days of data, the Instagram caption's 30-day line now says where it starts ("Since 27 Nov: …") instead of "Last 30 days", which on 6 Dec covered only 10 days. No figures change.
+
 ## v2026.12.06-3: Data licence and detailed history
 
 - Licence: the figures and history Bus Watch calculates are now shared under CC BY-NC 4.0, so anyone can reuse them for non-commercial purposes with credit; commercial use needs permission. Transport for NSW's own open data is unaffected and stays available from Transport for NSW under CC BY 4.0. Noted on the site and route pages. No figures change.
