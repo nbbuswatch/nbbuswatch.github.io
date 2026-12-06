@@ -1154,6 +1154,11 @@ def publish(kind="summary", dry=False):
             reel_mp4 = card_styles.daily_reel(D, os.path.join(OUT_DIR, "daily_reel.mp4"), still=reel_cover)
         elif kind == "weekly" and W:   # Monday: same standard Reel, teal ticket
             reel_mp4 = card_styles.weekly_reel(W, os.path.join(OUT_DIR, "weekly_reel.mp4"), still=reel_cover)
+        if kind in ("summary", "weekly") and os.path.exists(reel_cover):
+            # one look everywhere: the post image (photo fallback, Instagram fallback, group copy) is the
+            # Reel's finished frame, not the older ticket card
+            import shutil
+            shutil.copyfile(reel_cover, img)
         ok = post_facebook_reel(reel_mp4, f["text"], reel_cover) if reel_mp4 else False
         fb_reel = ok is True
         global FB_NOTE
