@@ -634,6 +634,7 @@ OFFTRIP = {}                              # fleet number -> [vehicle id, lat, lo
 OFFTRIP_RAW = {}                          # fleet number -> (trip id, route id) as the feed gave them, for off-trip buses
 UNTRACKED_DIR = os.path.join(HIST, "untracked")   # daily log of Keolis buses moving on the road with no known trip
 UNTRACKED_EVERY_S = 180                   # log each bus at most every 3 minutes
+UNTRACKED_BOX = (-33.87, -33.56, 151.15, 151.36)   # lat min/max, lon min/max: Northern Beaches + Lower North Shore
 LASTPOS_MINUTES = 30                      # keep showing a bus's last known position for this long
 VEH_FEED = {"ok": False}   # set True when this run read the vehicle positions feed; ghost buses rely on it
 GHOST_AFTER_MIN = 5        # a trip this many minutes past departure, not cancelled, with no bus seen = ghost bus
@@ -755,37 +756,54 @@ def read_occupancy(hdr, home, cross=None):
 
 
 def log_untracked(today):
-    """Ghost-bus check (from 6 Dec 2026): log Keolis buses that are out on the road but not attached to any
-    known passenger trip (no trip, or a trip id missing from our timetable). If such a bus is moving along a
-    route at the time a "ghost" trip was due, the trip probably ran without being logged. Data only: nothing
-    published is worked out from this yet. Buses at a depot are skipped."""
+    """Ghost-bus check (from 6 Dec 2026): log buses that are out on the road in the Northern Beaches /
+    Lower North Shore area but not attached to any known passenger trip (no trip, or a trip id missing from
+    our timetable). If such a bus is moving along a route when a "ghost" trip was due, the trip probably ran
+    without being logged. Data only: nothing published is worked out from this yet.
+    Buses move between depots and regions, so nothing is assumed from one day's fleet: every off-trip bus in
+    the area is logged, with an "op" column saying what we know of it (k = ran a Keolis trip today, same
+    vehicle id; k? = Keolis in our bus memory but not seen on a trip today; c = CDC; ? = not known, e.g. a bus
+    just moved in from another region). Buses at a Keolis depot are skipped; a bus parked anywhere else is
+    logged at most every 30 minutes unless it moves."""
     state = load_state(today)
-    keolis = set(state.get("fleet", {}).values())   # fleet numbers seen on Keolis trips today
+    keolis_today = set(state.get("fleet", {}).values())
     vids = state.get("vids", {})
+    known = (read_json(VEHICLE_FILE, {}) or {}).get("buses", {})
     last = state.setdefault("untracked_last", {})
     rows = []
     for label, (vid, lat, lon, ts) in OFFTRIP.items():
-        if label not in keolis or not vid or vids.get(label) != vid:
-            continue   # only buses we know are Keolis Northern Beaches buses (same vehicle id as on their trips)
+        if not (UNTRACKED_BOX[0] <= lat <= UNTRACKED_BOX[1] and UNTRACKED_BOX[2] <= lon <= UNTRACKED_BOX[3]):
+            continue
         if any(km_between(lat, lon, dlat, dlon) <= 0.4 for _, dlat, dlon in DEPOTS.values()):
             continue
-        if ts - last.get(label, 0) < UNTRACKED_EVERY_S:
-            continue
-        last[label] = ts
+        key = f"{label}|{vid}"
+        p = last.get(key)
+        if p:
+            moved = km_between(lat, lon, p[1], p[2]) >= 0.15
+            if ts - p[0] < UNTRACKED_EVERY_S or (not moved and ts - p[0] < 1800):
+                continue
+        last[key] = [ts, lat, lon]
+        if label in keolis_today and vid and vids.get(label) == vid:
+            op = "k"
+        else:
+            op = {"k": "k?", "c": "c"}.get((known.get(label) or {}).get("op"), "?")
         tid, rid = OFFTRIP_RAW.get(label, ("", ""))
-        rows.append({"time": dt.datetime.fromtimestamp(ts, SYD).strftime("%H:%M:%S"), "bus": label,
+        rows.append({"time": dt.datetime.fromtimestamp(ts, SYD).strftime("%H:%M:%S"), "bus": label, "op": op,
                      "lat": lat, "lon": lon, "feed_trip": tid, "feed_route": rid})
     if rows:
         os.makedirs(UNTRACKED_DIR, exist_ok=True)
         path = os.path.join(UNTRACKED_DIR, f"{today}.csv")
+        if os.path.exists(path):   # a file started by the first version (no "op" column): keep it aside
+            with open(path) as f:
+                if "op" not in f.readline().split(","):
+                    os.replace(path, path.replace(".csv", "-v1.csv"))
         new = not os.path.exists(path)
         with open(path, "a", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=["time", "bus", "lat", "lon", "feed_trip", "feed_route"])
+            w = csv.DictWriter(f, fieldnames=["time", "bus", "op", "lat", "lon", "feed_trip", "feed_route"])
             if new:
                 w.writeheader()
             w.writerows(rows)
         save_state(today, state)
-
 
 def write_fleet(today):
     """data/fleet.json: buses on the road now (fleet number -> trip and position), and which bus ran
