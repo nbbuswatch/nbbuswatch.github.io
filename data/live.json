@@ -1,17 +1,17 @@
 {
- "updated": "2026-12-07T04:30:42+11:00",
+ "updated": "2026-12-07T04:35:19+11:00",
  "status": "ok",
  "date": "2026-12-07",
  "count_due": 0,
  "count_ahead": 9,
- "scheduled": 6,
+ "scheduled": 9,
  "count": 0,
  "cancel_pct": 0.0,
- "observed": 6,
+ "observed": 8,
  "late": 0,
  "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 6,
+ "ontime": 8,
  "ontime_pct": 100.0,
  "anywhere_late_pct": 0.0,
  "am": {
@@ -25,10 +25,10 @@
  "gaps": [],
  "late_trips": [],
  "last_hour": {
-  "scheduled": 6,
+  "scheduled": 9,
   "cancelled": 0,
-  "observed": 6,
-  "ontime": 6,
+  "observed": 8,
+  "ontime": 8,
   "late": 0
  },
  "trips": [
@@ -135,7 +135,7 @@
   "2087950": [
    0,
    0,
-   1
+   null
   ],
   "2088134": [
    0,
@@ -234,15 +234,25 @@
   ],
   "2376084": [
    0,
-   0,
-   null
+   5,
+   1
   ],
   "2376104": [
+   0,
+   0,
+   1
+  ],
+  "2376329": [
    0,
    0,
    null
   ],
   "2376820": [
+   0,
+   0,
+   null
+  ],
+  "2376847": [
    0,
    0,
    null
@@ -253,6 +263,11 @@
    null
   ],
   "2377566": [
+   0,
+   0,
+   null
+  ],
+  "2377609": [
    0,
    0,
    null
@@ -272,7 +287,17 @@
    0,
    null
   ],
+  "2378720": [
+   0,
+   0,
+   null
+  ],
   "2378727": [
+   0,
+   0,
+   null
+  ],
+  "2389193": [
    0,
    0,
    null
@@ -282,7 +307,17 @@
    0,
    null
   ],
+  "2392779": [
+   0,
+   0,
+   null
+  ],
   "2415586": [
+   0,
+   0,
+   null
+  ],
+  "2415745": [
    0,
    0,
    null
@@ -327,6 +362,11 @@
    0,
    null
   ],
+  "2626886": [
+   0,
+   0,
+   null
+  ],
   "2714032": [
    0,
    2,
@@ -366,7 +406,7 @@
  "school_cancelled": [],
  "ghosts": [],
  "ghost_count": 0,
- "ghost_due": 5,
+ "ghost_due": 6,
  "ghost_routes": [],
  "ghost_since": "00:03",
  "cdc_ghost_count": 0
