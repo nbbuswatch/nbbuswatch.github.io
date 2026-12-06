@@ -7,6 +7,11 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v2026.12.06-3: Data licence and detailed history
+
+- Licence: the figures and history Bus Watch calculates are now shared under CC BY-NC 4.0, so anyone can reuse them for non-commercial purposes with credit; commercial use needs permission. Transport for NSW's own open data is unaffected and stays available from Transport for NSW under CC BY 4.0. Noted on the site and route pages. No figures change.
+- The detailed per-trip history behind the route pages is moving to a private store. The site, route pages and every published figure stay exactly the same. No figures change.
+
 ## v2026.12.06-2: Fairer longest waits; ghost buses off the daily post
 
 - **Counting change (from 7 Dec 2026):** "longest wait" (posts, site, route pages' Wait column) now ends when the next bus on the same route leaves the same first stop, whatever its destination. Before, only buses to the same destination counted, which overstated some waits: on 6 Dec the 155 to Bayview Gardens showed 239 min, but 155s to Mona Vale left the same stop at 10:22am and 12:21pm. Grouping by stop also stops buses leaving a different stop from hiding real waits (e.g. 4 Dec, 172X to Wynyard at Warringah Mall: 81 min, previously hidden by 172Xs starting at Seaforth). Earlier days were not recalculated.

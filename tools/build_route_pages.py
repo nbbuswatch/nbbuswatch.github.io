@@ -285,7 +285,7 @@ def route_page(rid, r, since, updated, now, today, t_sched, t_cx):
 <table><tr><th>Date</th><th>Due</th><th>Cancelled</th><th>Rate</th></tr>{days}</table>
 <p class="sub">Today only counts buses that were due to have left by the time the page was updated.
 *On time = left its first stop no more than 59 seconds early or 5 minutes 59 seconds late (TfNSW definition), out of trips with live tracking.
-Figures are calculated from Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), checked about every 5 minutes. Independent, not affiliated
+Figures are calculated from Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>); our figures <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>, checked about every 5 minutes. Independent, not affiliated
 with Keolis Downer or Transport for NSW. Page updated {now.strftime('%-d %b %Y, %-I:%M%p').replace('AM', 'am').replace('PM', 'pm')}.</p>
 <p class="sub" style="font-size:11px">© 2026 <a href="/">Northern Beaches Bus Watch</a></p>
 </main><script type="application/ld+json">{ld}</script>{GC}</body></html>"""
@@ -327,7 +327,7 @@ def main():
 <p class="sub">Keolis Downer Northern Beaches (Region 8), trips due to have left since {since} (26 Nov was only part-tracked, so it's left out of the totals). School services and charters excluded.</p>
 <div class="chips">{chips}</div><h2>Most cancelled routes</h2>
 <table><tr><th>Route</th><th>Cancelled</th><th>Rate</th></tr>{rows}</table>
-<p class="sub">Routes with at least {MIN_TRIPS} trips so far. Today only counts buses due to have left. Figures calculated from Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Independent; not affiliated with Keolis Downer or Transport for NSW.</p><p class="sub" style="font-size:11px">© 2026 <a href="/">Northern Beaches Bus Watch</a></p></main>{GC}</body></html>"""
+<p class="sub">Routes with at least {MIN_TRIPS} trips so far. Today only counts buses due to have left. Figures calculated from Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>); our figures <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Independent; not affiliated with Keolis Downer or Transport for NSW.</p><p class="sub" style="font-size:11px">© 2026 <a href="/">Northern Beaches Bus Watch</a></p></main>{GC}</body></html>"""
     with open(os.path.join(OUT, "index.html"), "w") as f:
         f.write(idx)
     lastmod = updated[:10] or date.today().isoformat()

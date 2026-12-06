@@ -26,6 +26,41 @@ jobs:
           path: cache
           key: tfnsw-${{ github.run_id }}
           restore-keys: tfnsw-
+      - name: Private history (detailed history kept out of the public repo)
+        # If the DATA_REPO_TOKEN secret is set, the detailed history (per-trip files, untracked-bus log,
+        # site snapshots) lives in the private repo nbbuswatch/nbbuswatch-data instead of this public one.
+        # Those folders are linked into data/history/ so the collector and route pages work as before.
+        # First run: anything still in the public repo is copied across, then removed from it.
+        # Without the secret nothing changes.
+        env:
+          DATA_REPO_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+        run: |
+          [ -z "$DATA_REPO_TOKEN" ] && { echo "No DATA_REPO_TOKEN; history stays in this repo"; exit 0; }
+          url="https://x-access-token:${DATA_REPO_TOKEN}@github.com/nbbuswatch/nbbuswatch-data.git"
+          ok=""
+          for try in 1 2 3; do
+            rm -rf .private
+            if git clone -q --depth 1 "$url" .private 2>/dev/null; then ok=1; break; fi
+            sleep $((try * 15))
+          done
+          if [ -z "$ok" ]; then
+            echo "::warning::private history repo unreachable; this run keeps history in the public repo"
+            rm -rf .private; exit 0
+          fi
+          git -C .private config user.name tracker-bot
+          git -C .private config user.email actions@users.noreply.github.com
+          printf '.private\n' >> .git/info/exclude
+          for d in trips untracked snapshots; do
+            mkdir -p ".private/$d"
+            if [ -d "data/history/$d" ] && [ ! -L "data/history/$d" ]; then
+              cp -a --update=none "data/history/$d/." ".private/$d/"   # copy across without overwriting the private copy
+              git rm -r -q --cached "data/history/$d" 2>/dev/null || true
+              rm -rf "data/history/$d"
+            fi
+            ln -sfn "../../.private/$d" "data/history/$d"
+            printf 'data/history/%s\n' "$d" >> .git/info/exclude
+          done
+          echo "PRIVATE_HISTORY=1" >> "$GITHUB_ENV"
       - run: pip install requests gtfs-realtime-bindings pillow cryptography
       - name: Collect every 5 minutes
         env:
@@ -37,8 +72,21 @@ jobs:
           echo "STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
           git config user.name tracker-bot
           git config user.email actions@users.noreply.github.com
+          push_private() {
+            [ -n "${PRIVATE_HISTORY:-}" ] || return 0
+            git -C .private add -A
+            git -C .private diff --cached --quiet && return 0
+            git -C .private commit -q -m "update history"
+            for try in 1 2 3; do
+              git -C .private pull -q --rebase -X theirs origin HEAD >/dev/null 2>&1 || git -C .private rebase --abort >/dev/null 2>&1 || true
+              git -C .private push -q origin HEAD && return 0
+              sleep $((try * 10))
+            done
+            echo "::warning::private history push failed; will retry next update"
+          }
           publish() {
             python tools/build_route_pages.py || echo "route pages reported a problem"
+            push_private
             git add -A data route sitemap.xml robots.txt
             if ! git diff --cached --quiet; then
               git commit -q -m "update data"
@@ -111,6 +159,7 @@ jobs:
           if [ -n "${PUSH_FAILS:-}" ] || [ -n "$(git log origin/main..HEAD --oneline 2>/dev/null)" ]; then
             push_data || echo "::error::unpushed data lost at end of run"
           fi
+          push_private
       - name: Save working cache
         if: always()
         uses: actions/cache/save@v4

@@ -8,8 +8,16 @@ whole or in part, without prior written permission.
 Viewing this repository on GitHub does not grant any rights beyond those
 required by the GitHub Terms of Service.
 
-Exception: bus data published in data/ is derived from Transport for NSW
-open data, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
-Reuse of that data must credit Transport for NSW and Northern Beaches Bus Watch.
+Data: the figures, tables and history that Northern Beaches Bus Watch
+calculates and publishes (in data/ and on the site) are licensed under
+Creative Commons Attribution-NonCommercial 4.0 (CC BY-NC 4.0,
+https://creativecommons.org/licenses/by-nc/4.0/). You may share and reuse them
+for non-commercial purposes, crediting "Northern Beaches Bus Watch, from
+Transport for NSW open data". Commercial use (including selling, reselling or
+packaging the data or analysis) needs prior written permission.
 
-Contact: via the Northern Beaches Bus Watch Facebook Page.
+The underlying Transport for NSW open data remains available from Transport
+for NSW under its own licence (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/);
+nothing here restricts use of that source data obtained directly from Transport for NSW.
+
+Contact: nbbuswatch@gmail.com
