@@ -418,7 +418,7 @@ body:not([data-tab=home]) #installBar{display:none!important}
     <div class="seg" id="shareSeg"></div>
     <button class="btn primary" id="makeShare">Create image</button>
     <div class="share-out" id="shareOut" hidden>
-      <canvas id="shareCanvas" width="1080" height="1080"></canvas>
+      <canvas id="shareCanvas" width="1080" height="1350"></canvas>
       <div style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap"><button class="btn" id="dlShare">Download image</button><button class="btn" id="copyShare">Copy text</button></div>
       <textarea id="shareText" readonly></textarea>
     </div>
@@ -1644,26 +1644,96 @@ function shareRef() {
   const u = L.updated || "";
   return `BW-${u.slice(8, 10)}${u.slice(5, 7)}${u.slice(2, 4)}-${u.slice(11, 13)}${u.slice(14, 16)}-SITE-${state.share === "today" ? "T" : state.share}`;
 }
-function drawShare() {
-  const d = shareData(), c = $("shareCanvas"), x = c.getContext("2d"), ref = shareRef();
-  x.fillStyle = "#0f2747"; x.fillRect(0, 0, 1080, 1080);
-  x.fillStyle = "#ffffff"; x.font = "600 46px system-ui, sans-serif"; x.fillText("Northern Beaches buses", 80, 130);
-  x.fillStyle = "#9fc3f0"; x.font = "36px system-ui, sans-serif"; x.fillText(`${d.title} · ${d.when}`, 80, 190);
-  x.fillStyle = "#ffffff"; x.font = "700 230px system-ui, sans-serif"; x.fillText(nf(d.cancelled), 70, 440);
-  x.font = "500 48px system-ui, sans-serif"; x.fillText("services cancelled", 80, 510);
-  x.fillStyle = "#cfe0f5"; x.font = "40px system-ui, sans-serif";
-  const lines = [d.scheduled ? `${oneIn(d.cancelled, d.scheduled)} of ${nf(d.scheduled)} trips cancelled` : "", d.late != null ? `${pc(d.late)} left their first stop 6+ minutes late` : "", d.extra].filter(Boolean);
-  lines.forEach((l, i) => x.fillText(l, 80, 620 + i * 70));
-  x.fillStyle = "#6f8fb8"; x.font = "30px system-ui, sans-serif";
-  x.font = "28px system-ui, sans-serif";
-  x.fillText("Keolis Northern Beaches (Region 8) only · Data: Transport for NSW", 80, 950);
-  x.fillText(location.host + location.pathname.replace(/index\.html$/, ""), 80, 995, 920);
-  x.font = "700 24px system-ui, sans-serif";
-  const rt = "REF " + ref, rw = x.measureText(rt).width + 36;
-  x.strokeStyle = "#9fc3f0"; x.lineWidth = 2;
-  x.beginPath(); (x.roundRect ? x.roundRect(1000 - rw, 30, rw, 40, 20) : x.rect(1000 - rw, 30, rw, 40)); x.stroke();
-  x.fillStyle = "#9fc3f0"; x.textAlign = "center"; x.fillText(rt, 1000 - rw / 2, 58); x.textAlign = "left";
-  $("shareText").value = `Northern Beaches buses, ${d.title.toLowerCase()} (${d.when}): ${nf(d.cancelled)} Keolis services cancelled${d.scheduled ? ` (${oneIn(d.cancelled, d.scheduled)} of ${nf(d.scheduled)} trips${state.share === "today" ? " due so far" : ""})` : ""}${d.late != null ? `, and ${pc(d.late)} of buses left their first stop 6+ minutes late` : ""}.${d.extra ? " " + d.extra + "." : ""} Data from Transport for NSW: ${location.href.split("?")[0]} (Ref ${ref})`;
+// Same standard ticket look as the daily/weekly Reels and the 7am story (6 Dec 2026): blue bar, title inside
+// the ticket, DAY & TIME (+ PERIOD), big "N of M" coloured by the service rating with the surfer face,
+// % line, fact rows, grey REF row; site link + source line below.
+let shareAssets = null;
+function loadShareAssets() {
+  if (shareAssets) return shareAssets;
+  const fonts = [["900", "Inter-Black"], ["800", "Inter-ExtraBold"], ["700", "Inter-Bold"], ["600", "Inter-SemiBold"]]
+    .map(([w, f]) => new FontFace("BWInter", `url(fonts/${f}.otf)`, {weight: w}).load().then(ff => document.fonts.add(ff)).catch(() => {}));
+  const faces = [0, 1, 2, 3, 4].map(i => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = `assets/face${i}.png`; }));
+  shareAssets = Promise.all([Promise.all(fonts), Promise.all(faces)]).then(([, f]) => f);
+  return shareAssets;
+}
+const SHARE_RATINGS = [["Good", "#2e9e3e"], ["Fair", "#f2c200"], ["Poor", "#f08a00"], ["Bad", "#d62d20"], ["Extremely bad", "#8e0e0e"]];
+function shareRating(rate, late) {
+  // Same bands as the posts' dial: worse of % cancelled (1/3/6/10) and % on time (95/90/85/75)
+  const band = (v, edges, up) => { let i = 0; while (i < 4 && (up ? v > edges[i] : v < edges[i])) i++; return i; };
+  let i = band(Math.round(rate * 10) / 10, [1, 3, 6, 10], true);
+  if (late != null) i = Math.max(i, band(100 - late, [95, 90, 85, 75], false));
+  return i;
+}
+async function drawShare() {
+  const faces = await loadShareAssets();
+  const d = shareData(), c = $("shareCanvas"), x = c.getContext("2d"), ref = shareRef(), today = state.share === "today";
+  const W = 1080, H = 1350, NAVY = "#0f2747", GREY = "#4a5a6e", MUTED = "#7c8a9a", ACC = "#1f5fbf", PAPER = "#fffdf7";
+  c.width = W; c.height = H;
+  const F = (w, px) => `${w} ${px}px BWInter, system-ui, sans-serif`;
+  const fit = (t, w, px, max) => { x.font = F(w, px); while (px > 16 && x.measureText(t).width > max) { px -= 2; x.font = F(w, px); } return px; };
+  const txt = (t, X, Y, w, px, col, align = "left", max = 9999) => { fit(t, w, px, max); x.fillStyle = col; x.textAlign = align; x.textBaseline = "middle"; x.fillText(t, X, Y); };
+  const line = (Y, a = .15) => { x.strokeStyle = `rgba(15,39,71,${a})`; x.lineWidth = 3; x.beginPath(); x.moveTo(115, Y); x.lineTo(965, Y); x.stroke(); };
+  const rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect ? x.roundRect(X, Y, w, h, r) : x.rect(X, Y, w, h); };
+  // background stripes
+  x.fillStyle = "#cfe4ff"; x.fillRect(0, 0, W, H);
+  x.strokeStyle = "rgba(255,255,255,.35)"; x.lineWidth = 14;
+  for (let y = 0; y < W + H; y += 60) { x.beginPath(); x.moveTo(0, y); x.lineTo(y, 0); x.stroke(); }
+  // ticket
+  const x0 = 60, y0 = 50, x1 = 1020, y1 = 1150;
+  x.save(); x.shadowColor = "rgba(15,39,71,.18)"; x.shadowBlur = 30; x.shadowOffsetY = 10;
+  x.fillStyle = PAPER; rr(x0, y0, x1 - x0, y1 - y0, 36); x.fill(); x.restore();
+  x.save(); rr(x0, y0, x1 - x0, y1 - y0, 36); x.clip(); x.fillStyle = ACC; x.fillRect(x0, y0, x1 - x0, 110); x.restore();
+  // bus icon + header
+  x.fillStyle = "#fff"; rr(x0 + 45, y0 + 33, 62, 38, 9); x.fill();
+  x.fillStyle = ACC; for (let k = 0; k < 4; k++) { rr(x0 + 51 + k * 14, y0 + 39, 11, 13, 2); x.fill(); }
+  x.fillStyle = "#fff"; x.beginPath(); x.arc(x0 + 60, y0 + 74, 6, 0, 7); x.arc(x0 + 93, y0 + 74, 6, 0, 7); x.fill();
+  txt("NORTHERN BEACHES BUSES", x0 + 130, y0 + 55, "900", 38, "#fff", "left", 760);
+  const title = today ? "How are the buses going today?" : "How have the buses gone?";
+  txt(title, 540, y0 + 170, "900", 52, NAVY, "center", 860);
+  txt(today ? "Northern Beaches buses so far today" : `Northern Beaches buses, ${d.title.toLowerCase()}`, 540, y0 + 228, "600", 30, GREY, "center", 860);
+  line(y0 + 265);
+  const upd = L.updated ? new Date(L.updated) : new Date();
+  const dayTime = upd.toLocaleDateString("en-AU", {weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Australia/Sydney"}).replace(",", "")
+    + " · " + upd.toLocaleTimeString("en-AU", {hour: "numeric", minute: "2-digit", timeZone: "Australia/Sydney"}).replace(" ", "").toLowerCase();
+  let yd = y0 + 310;
+  const head = [["DAY & TIME", dayTime]];
+  if (!today) {
+    const n = Math.min(+state.share, S.days_tracked || +state.share), end = new Date(L.date + "T12:00:00"), st = new Date(end - (n - 1) * 864e5);
+    const f = (dt, y) => dt.toLocaleDateString("en-AU", Object.assign({day: "numeric", month: "short"}, y ? {year: "numeric"} : {}));
+    head.push(["PERIOD", `${f(st)} – ${f(end, true)}${n < +state.share ? ` (${n} days tracked)` : ""}`]);
+  }
+  for (const [lab, val] of head) { txt(lab, 115, yd, "700", 26, MUTED); txt(val, 965, yd, "800", 34, NAVY, "right", 600); line(yd + 38, .08); yd += 72; }
+  // big count + "of N" + face, coloured by the service rating
+  const ri = shareRating(d.rate || 0, d.late), [rname, rcol] = SHARE_RATINGS[ri];
+  txt(today ? "TRIPS CANCELLED SO FAR" : "TRIPS CANCELLED", 540, yd + 10, "700", 30, MUTED, "center");
+  const num = nf(d.cancelled), of = d.scheduled ? ` of ${nf(d.scheduled)}` : "", face = faces[ri], fs = today ? 170 : 140;
+  let bp = today ? 180 : 145, op = Math.round(bp * .38);
+  const meas = () => { x.font = F("900", bp); const a = x.measureText(num).width; x.font = F("800", op); return [a, x.measureText(of).width]; };
+  let [wn, wo] = meas();
+  while (wn + wo > 860 - fs - 20 && bp > 100) { bp -= 10; op = Math.round(bp * .38); [wn, wo] = meas(); }
+  let gx = 540 - (fs + 20) / 2 - (wn + wo) / 2; let base = yd + (today ? 175 : 145);
+  x.textBaseline = "alphabetic"; x.textAlign = "left";
+  x.font = F("900", bp); x.fillStyle = rcol; x.fillText(num, gx, base);
+  x.font = F("800", op); x.fillStyle = NAVY; x.fillText(of, gx + wn, base);
+  if (face) x.drawImage(face, gx + wn + wo + 20, base - fs + 18, fs, fs);
+  if (d.scheduled) txt(`${(100 * d.cancelled / d.scheduled).toFixed(1)}% of trips cancelled`, 540, base + (today ? 60 : 50), "800", today ? 46 : 40, NAVY, "center", 860);
+  if (!today) base -= 20;
+  line(base + 110);
+  // fact rows
+  const rows = [[today ? "SERVICE TODAY" : "SERVICE", rname.toUpperCase(), rcol]];
+  if (d.extra) { const [lab, ...rest] = d.extra.split(": "); rows.push([lab.toUpperCase(), rest.join(": "), NAVY]); }
+  if (d.late != null) rows.push(["ON TIME", `${pc(100 - d.late)} of buses`, NAVY]);
+  const step = Math.min(118, Math.floor((y1 - 95 - (base + 140)) / rows.length));
+  let yr = base + 150;
+  for (const [lab, val, col] of rows) { txt(lab, 115, yr, "700", 26, MUTED); txt(val, 115, yr + 46, "800", 44, col, "left", 850); yr += step; }
+  // REF row at the bottom of the ticket
+  line(y1 - 80); txt("REF", 115, y1 - 40, "700", 28, MUTED); txt(ref, 965, y1 - 40, "900", 32, MUTED, "right", 700);
+  // below the ticket
+  x.fillStyle = ACC; rr(150, 1180, 780, 80, 40); x.fill();
+  txt("Live times: " + location.host, 540, 1220, "800", 36, "#fff", "center", 720);
+  txt("Northern Beaches bus network (Keolis Region 8) · School & charter excluded · Data: TfNSW", 540, 1300, "600", 22, "#2a4a7a", "center", 1000);
+  x.textAlign = "left"; x.textBaseline = "alphabetic";
+  $("shareText").value = `Northern Beaches buses, ${d.title.toLowerCase()} (${d.when}): ${nf(d.cancelled)} Keolis services cancelled${d.scheduled ? ` (${oneIn(d.cancelled, d.scheduled)} of ${nf(d.scheduled)} trips${today ? " due so far" : ""})` : ""}${d.late != null ? `, and ${pc(d.late)} of buses left their first stop 6+ minutes late` : ""}.${d.extra ? " " + d.extra + "." : ""} Data from Transport for NSW: ${location.href.split("?")[0]} (Ref ${ref})`;
   $("shareOut").hidden = false;
 }
 $("makeShare").onclick = drawShare;
