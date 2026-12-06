@@ -1,19 +1,19 @@
 {
- "updated": "2026-12-07T04:44:32+11:00",
+ "updated": "2026-12-07T04:49:10+11:00",
  "status": "ok",
  "date": "2026-12-07",
  "count_due": 0,
- "count_ahead": 10,
- "scheduled": 11,
+ "count_ahead": 12,
+ "scheduled": 13,
  "count": 0,
  "cancel_pct": 0.0,
- "observed": 11,
+ "observed": 13,
  "late": 0,
  "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 11,
+ "ontime": 13,
  "ontime_pct": 100.0,
- "anywhere_late_pct": 9.1,
+ "anywhere_late_pct": 7.7,
  "am": {
   "scheduled": 0,
   "cancelled": 0
@@ -28,14 +28,14 @@
    "route": "144",
    "headsign": "Manly",
    "start_time": "04:30",
-   "late_min": 9
+   "late_min": 10
   }
  ],
  "last_hour": {
-  "scheduled": 11,
+  "scheduled": 13,
   "cancelled": 0,
-  "observed": 11,
-  "ontime": 11,
+  "observed": 13,
+  "ontime": 13,
   "late": 0
  },
  "trips": [
@@ -54,6 +54,13 @@
    "from": "Manly Wharf, Belgrave St, Stand G"
   },
   {
+   "start_time": "06:44",
+   "route": "166",
+   "headsign": "Manly",
+   "trip_id": "2626889",
+   "from": "Forestway Shopping Centre, Forest Way"
+  },
+  {
    "start_time": "07:24",
    "route": "170X",
    "headsign": "City Wynyard",
@@ -66,6 +73,13 @@
    "headsign": "City Wynyard",
    "trip_id": "2374934",
    "from": "Wakehurst Pkwy opp Seaforth Oval"
+  },
+  {
+   "start_time": "07:38",
+   "route": "174X",
+   "headsign": "City Wynyard",
+   "trip_id": "2590718",
+   "from": "Warringah Rd after Pine Ave"
   },
   {
    "start_time": "07:42",
@@ -126,9 +140,14 @@
    0,
    null
   ],
+  "1973507": [
+   0,
+   0,
+   null
+  ],
   "2087635": [
    0,
-   1,
+   2,
    1
   ],
   "2087725": [
@@ -144,11 +163,11 @@
   "2087946": [
    0,
    0,
-   null
+   1
   ],
   "2087950": [
    0,
-   1,
+   3,
    1
   ],
   "2087963": [
@@ -191,6 +210,11 @@
    0,
    null
   ],
+  "2089511": [
+   0,
+   0,
+   null
+  ],
   "2089643": [
    0,
    0,
@@ -219,7 +243,7 @@
   "2373735": [
    0,
    0,
-   null
+   1
   ],
   "2374088": [
    0,
@@ -244,7 +268,7 @@
   "2374637": [
    0,
    0,
-   null
+   1
   ],
   "2374804": [
    0,
@@ -278,7 +302,7 @@
   ],
   "2376084": [
    0,
-   9,
+   10,
    1
   ],
   "2376104": [
@@ -306,9 +330,19 @@
    0,
    null
   ],
+  "2377014": [
+   0,
+   0,
+   null
+  ],
+  "2377301": [
+   0,
+   0,
+   null
+  ],
   "2377566": [
    0,
-   3,
+   4,
    1
   ],
   "2377609": [
@@ -322,6 +356,11 @@
    null
   ],
   "2378100": [
+   0,
+   0,
+   null
+  ],
+  "2378182": [
    0,
    0,
    null
@@ -342,6 +381,11 @@
    null
   ],
   "2378727": [
+   0,
+   0,
+   null
+  ],
+  "2378793": [
    0,
    0,
    null
@@ -371,10 +415,15 @@
    0,
    null
   ],
+  "2415759": [
+   0,
+   0,
+   null
+  ],
   "2420803": [
    0,
    2,
-   1
+   null
   ],
   "2420888": [
    0,
@@ -401,6 +450,11 @@
    0,
    null
   ],
+  "2589970": [
+   0,
+   0,
+   null
+  ],
   "2590066": [
    0,
    0,
@@ -412,6 +466,16 @@
    null
   ],
   "2626830": [
+   0,
+   0,
+   null
+  ],
+  "2626861": [
+   0,
+   0,
+   null
+  ],
+  "2626884": [
    0,
    0,
    null
@@ -439,9 +503,14 @@
   "2714658": [
    0,
    0,
-   null
+   1
   ],
   "2714698": [
+   0,
+   0,
+   null
+  ],
+  "c:2719494": [
    0,
    0,
    null
@@ -485,12 +554,17 @@
    0,
    0,
    null
+  ],
+  "c:2721157": [
+   0,
+   0,
+   null
   ]
  },
  "school_cancelled": [],
  "ghosts": [],
  "ghost_count": 0,
- "ghost_due": 9,
+ "ghost_due": 11,
  "ghost_routes": [],
  "ghost_since": "00:03",
  "cdc_ghost_count": 0
