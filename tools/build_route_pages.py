@@ -133,7 +133,9 @@ def wait_gap(rid, d, t, to, today, now):
     me = next((x for x in trips if x[0] == t and x[1] == to), None)
     if not me:
         return ""
-    same = [x for x in trips if x[1] == me[1] and x[2] == me[2]]
+    # From 7 Dec 2026 any bus on the route from the same first stop counts, whatever its destination
+    # (matches collector.find_gaps); before that, same destination and first stop.
+    same = [x for x in trips if x[2] == me[2] and (d >= "2026-12-07" or x[1] == me[1])]
     before = [x for x in same if x[0] < t and not x[3]]
     after = [x for x in same if x[0] > t and not x[3]]
     if (not before and not after) or d in PART_DAYS:
@@ -276,7 +278,7 @@ def route_page(rid, r, since, updated, now, today, t_sched, t_cx):
 {ahead_block}
 <h2>Recently cancelled {html.escape(rid)} trips</h2>
 <p class="sub">Only the trips that didn't run are listed here – most trips did run (see the totals below).
-"Wait" is the gap between the last bus that ran before it and the next one that ran after, to the same destination from the same first stop. Buses on this route to other destinations may have run in between.</p>
+"Wait" is the gap between the last bus on this route that ran before it from the same first stop and the next one that ran after, whatever its destination (from 7 Dec 2026; before that, same destination only).</p>
 {ran_note}
 <table class="cx"><tr><th>Date</th><th>Was due</th><th>Towards</th><th>Wait</th></tr>{recent}</table>
 <h2>Day by day</h2>

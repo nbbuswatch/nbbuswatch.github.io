@@ -642,6 +642,7 @@ NIGHT_GHOST_UNTIL_H = 4    # keep checking yesterday's late-night trips (incl. 2
 # the trip (see CHANGELOG); the corrected per-trip file data/history/trips/2026-12-05.csv.gz has 86.
 GHOST_CORRECTIONS = {"2026-12-05": {"ghosts": 86}}
 BUS_SEEN_ONTIME_FROM = "2026-12-06"   # from this day, on time / late only counts trips a bus reported its position on
+GAPS_BY_STOP_FROM = "2026-12-07"      # from this day, "longest wait" counts any bus on the route from the same first stop
 VEHICLES = {}   # (service date, trip id as used on the site) -> [fleet number, lat, lon, unix time], filled by read_occupancy
 SEEN_TRIPS = set()   # (service date, trip id as used on the site): any bus in the vehicle feed on that trip, even one
                      # reporting no fleet number or position. Used so those trips are never counted as ghost buses.
@@ -1111,14 +1112,24 @@ def home_scheduled(home, date):
     return out
 
 
-def find_gaps(sched, cancelled, routes):
-    """Longest waits created by cancellations, per route + direction."""
+def find_gaps(sched, cancelled, routes, trip_info=None):
+    """Longest waits created by cancellations, per route + starting stop.
+
+    From 7 Dec 2026 (GAPS_BY_STOP_FROM) trips are grouped by route and first stop, so any bus on the same
+    route leaving the same stop counts as "the next bus", whatever its destination (e.g. a 155 to Mona Vale
+    fills a gap in 155s to Bayview Gardens). Falls back to route + destination when the first stop is unknown.
+    """
+    trip_info = trip_info or {}
+    hs_of = {}
     groups = defaultdict(list)
     for tid, rid, hs, m in sched:
         if m is not None:
-            groups[(rid, hs)].append((m, tid))
+            info = trip_info.get(tid) or []
+            stop = info[4] if len(info) > 4 and info[4] else None
+            hs_of[tid] = hs
+            groups[(rid, ("stop", stop) if stop else ("hs", hs))].append((m, tid))
     gaps = []
-    for (rid, hs), trips in groups.items():
+    for (rid, _key), trips in groups.items():
         trips.sort()
         if len(trips) < 2:
             continue
@@ -1133,6 +1144,7 @@ def find_gaps(sched, cancelled, routes):
                 prev_run = trips[i - 1][0] if i > 0 else None
                 next_run = trips[j][0] if j < len(trips) else None
                 n = j - i
+                hs = hs_of.get(trips[i][1], "")
                 # A cancelled trip next to a timetable break (e.g. last AM-peak-only trip before the PM run)
                 # doesn't create a real wait of hours: report it like "end of service" instead of a huge gap.
                 block = [t[0] for t in trips[max(i - 1, 0):j + 1]]
@@ -1202,7 +1214,7 @@ def home_day(home, date, cxl_rows, state):
     pm_s = [t for t in sched if is_peak(t[3], PM_PEAK)]
     am_c = sum(1 for r in cxl_due if is_peak(hhmm_to_min(r["start_time"]), AM_PEAK))
     pm_c = sum(1 for r in cxl_due if is_peak(hhmm_to_min(r["start_time"]), PM_PEAK))
-    gaps = find_gaps(sched_all, cancelled, routes)   # full timetable so the next bus after a gap is known
+    gaps = find_gaps(sched_all, cancelled, routes, home["trips"] if date >= GAPS_BY_STOP_FROM else None)   # full timetable so the next bus after a gap is known
     longest = next((g for g in gaps if g["gap_min"]), None)
 
     # per route
@@ -1784,7 +1796,7 @@ def cross_day(cross, date, cxl_rows, state, start_stamp):
     st = state["regions"].get(CROSS_CODE, {})
     due_ids = {t[0] for t in sched}
     delays = {t: d for t, d in st.get("start", {}).items() if t in due_ids and t not in cancelled and d <= MAX_PLAUSIBLE_DELAY}
-    gaps = find_gaps(sched_all, cancelled, routes)
+    gaps = find_gaps(sched_all, cancelled, routes, cross["trips"] if date >= GAPS_BY_STOP_FROM else None)
     longest = next((g for g in gaps if g["gap_min"]), None)
     daily = {"date": date, "scheduled": len(sched), "cancelled": len(cancelled), "observed": len(delays),
              "late": sum(1 for d in delays.values() if d > LATE_SECONDS),

@@ -7,6 +7,11 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v2026.12.06-2: Fairer longest waits; ghost buses off the daily post
+
+- **Counting change (from 7 Dec 2026):** "longest wait" (posts, site, route pages' Wait column) now ends when the next bus on the same route leaves the same first stop, whatever its destination. Before, only buses to the same destination counted, which overstated some waits: on 6 Dec the 155 to Bayview Gardens showed 239 min, but 155s to Mona Vale left the same stop at 10:22am and 12:21pm. Grouping by stop also stops buses leaving a different stop from hiding real waits (e.g. 4 Dec, 172X to Wynyard at Warringah Mall: 81 min, previously hidden by 172Xs starting at Seaforth). Earlier days were not recalculated.
+- **Daily post:** suspected ghost buses are left off the 5:30pm daily (Sunday 6pm) Reel, card, Facebook text and Instagram caption until the ghost-bus check is improved, because the count can include faulty trackers. The 7am story and the site still show them. No figures change.
+
 ## v2026.12.06: Ghost buses no longer over-counted
 
 - Wording: "longest wait" and the route pages' "Wait" column now say they are measured to the same destination, not just the same direction. Buses on the same route to a different destination may have run in between (e.g. 6 Dec, 155: no bus to Bayview Gardens 9:22am–1:21pm, but 155s to Mona Vale ran at 10:22am and 12:21pm). No figures changed.

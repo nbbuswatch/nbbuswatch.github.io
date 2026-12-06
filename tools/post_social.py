@@ -231,6 +231,11 @@ def grabbed_at(now):
     return now.strftime("%-I:%M %p").lower()
 
 
+# Suspected ghost buses stay off the 5:30pm daily post (card, Reel, FB text, IG caption) until the ghost-bus
+# work is done (week of 11 Dec 2026): the count can include faulty trackers. The 7am story still shows them.
+DAILY_GHOSTS = False
+
+
 def ghost_info():
     """Today's ghost buses from live.json: trips due 5+ min ago, not cancelled, no bus seen on tracking.
     Returns (count, line for posts) or (0, "")."""
@@ -272,7 +277,7 @@ def figures():
         [f"🚍 Northern Beaches buses – {when}, as at {at} 🌊", ""]
         + ([mood, ""] if mood else [])
         + [f"🚌 Today: {d['cxl']} cancelled (about {one_in(d['cxl'], d['sched'])} trips){ontime(d, 100)}"]
-        + ([ghost_info()[1]] if ghost_info()[0] else [])
+        + ([ghost_info()[1]] if DAILY_GHOSTS and ghost_info()[0] else [])
         + [f"📅 Last 7 days: {w['cxl']:,} cancelled (about {one_in(w['cxl'], w['sched'])} trips){ontime(w, 300)}"]
         + ([f"🗓️ Last 30 days: {m['cxl']:,} cancelled (about {one_in(m['cxl'], m['sched'])} trips){ontime(m, 300)}"] if show_month else [])
         + ([f"🚩 Most cancelled route, last 7 days: {w['worst'][0]} ({w['worst'][1]} cancelled)"] if w["worst"] else [])
@@ -416,7 +421,7 @@ def card_data(day=None):
             "wk_f": w["cxl"] / w["sched"] if w["sched"] else 0,
             "wk_on": pct(w["on"], w["obs"]) if w["obs"] >= 300 else "", "wk_on_f": w["on"] / w["obs"] if w["obs"] >= 300 else 0,
             "score": score, "rating": name, "rcol": col, "vs": like_for_like(today, daily, routes),
-            "ghosts": 0 if day else ghost_info()[0]}
+            "ghosts": 0 if day or not DAILY_GHOSTS else ghost_info()[0]}
 
 
 def draw_weekly_new(f, path, ref=""):
@@ -671,7 +676,7 @@ def daily_text():
     today_line = f"{d['cxl']:,} cancelled so far (about {one_in(d['cxl'], d['sched'])} trips)"
     tail = ["", f"👉 Live times and every route: {SITE}", FOLLOW]
     if lvl == 0:   # quiet day: keep it short so bad days stand out
-        gl = ghost_info()[1]
+        gl = ghost_info()[1] if DAILY_GHOSTS else ""
         text = "\n".join([f"✅ A quiet one on the Beaches buses today ({when}, as at {at}): {today_line}."] + (["", gl] if gl else []) + tail)
         return text, False
     try:
@@ -689,7 +694,7 @@ def daily_text():
     if rt and rt[0][1] >= 3:
         lead.append(f"🚩 Worst route: {rt[0][0]}, with {rt[0][1]} trips cancelled." if "&" not in rt[0][0]
                     else f"🚩 Worst routes: {rt[0][0]}, with {rt[0][1]} trips cancelled each.")
-    if ghost_info()[0]:
+    if DAILY_GHOSTS and ghost_info()[0]:
         lead.append(ghost_info()[1])
     since = worst_since(daily, today) if lvl >= 2 else ""
     head = f"🚍 Northern Beaches buses, {when} (as at {at}): {today_line}"
