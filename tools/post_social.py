@@ -676,7 +676,9 @@ def daily_text():
     when, at = today.strftime("%A %-d %B"), f["at"]
     today_line = f"{d['cxl']:,} cancelled so far (about {one_in(d['cxl'], d['sched'])} trips)"
     tail = ["", f"👉 Live times and every route: {SITE}", FOLLOW]
+    global HOOK
     if lvl == 0:   # quiet day: keep it short so bad days stand out
+        HOOK = "Quiet day on the Beaches buses"
         gl = ghost_info()[1] if DAILY_GHOSTS else ""
         text = "\n".join([f"✅ A quiet one on the Beaches buses today ({when}, as at {at}): {today_line}."] + (["", gl] if gl else []) + tail)
         return text, False
@@ -707,8 +709,26 @@ def daily_text():
         head += "."
     mood = tone(d, today)
     week = f"📅 Last 7 days: {w['cxl']:,} cancelled (about {one_in(w['cxl'], w['sched'])} trips)."
-    text = "\n".join(([mood, ""] if mood else []) + [head, ""] + lead + ([""] if lead else []) + [week] + tail)
+    HOOK = hook_line(d, since, g, rt[0] if rt else None)
+    text = "\n".join([f"🚨 {HOOK}", ""] + ([mood, ""] if mood else []) + [head, ""] + lead + ([""] if lead else []) + [week] + tail)
     return text, lvl >= 3
+
+
+HOOK = ""   # the day's one-line hook (7 Dec 2026): first line of the captions and the Reel's opening banner
+
+
+def hook_line(d, since, gap, worst):
+    """The single most striking fact of the day, short enough to read in the first second of the Reel.
+    Same figures as the post below it (no new claims). Order: worst day since X, long wait, worst route, total."""
+    if since == "start":
+        return "Worst day on the Beaches buses since tracking began"
+    if since:
+        return f"Worst day on the Beaches buses since {since}"
+    if gap and gap["gap_min"] >= 45:
+        return f"{gap['gap_min']} min wait for a {gap['route']} today"
+    if worst and worst[1] >= 5:
+        return f"{worst[0]}: {worst[1]} trips cancelled today" if "&" not in worst[0] else f"{worst[0]}: {worst[1]} trips cancelled each today"
+    return f"{d['cxl']:,} Beaches bus trips cancelled today"
 
 
 def reel_gap():
@@ -1139,8 +1159,11 @@ def publish(kind="summary", dry=False):
         f = figures()
         ig_text = f["text"]   # Instagram keeps the full figures as the caption under the card
         f["text"], _big_day = daily_text()   # image goes on every day now, not just bad ones
+        if HOOK:   # same hook leads the Instagram caption
+            ig_text = f"{'✅' if HOOK.startswith('Quiet') else '🚨'} {HOOK}\n\n{ig_text}"
         D = card_data()
         D["ref"] = ref
+        D["hook"] = HOOK
         print("Image style:", card_styles.draw_daily(D, img, dt.datetime.now(SYD).date()))
         D["gap"] = reel_gap()
     f["text"] = with_hashtags(f["text"], kind, f.get("score", 0), ref)

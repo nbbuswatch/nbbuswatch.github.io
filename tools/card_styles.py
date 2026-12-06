@@ -831,6 +831,34 @@ def day_pill(when):
 TEAL_TICKET = dict(name="Weekly teal", bg="#cdeeea", paper="#fffdf7", acc="#0e7c86", muted="#6f8590", foot="#0b5d66")
 
 
+def _hook_banner(text, col, box, Wd, Hd):
+    """Navy banner with the day's hook in big white type (one or two lines), a rating-coloured strip on the
+    left. Drawn over the ticket's title and subtitle for the Reel's opening seconds. Returns a full-size RGBA layer."""
+    x0, y0, x1, y1 = box
+    x0, x1, y0, y1 = x0 + 20, x1 - 20, y0 + 5, y1 - 5
+    im = Image.new("RGBA", (Wd, Hd), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((x0, y0, x1, y1), 26, fill=NAVY)
+    d.rounded_rectangle((x0, y0, x0 + 26, y1), 13, fill=col)
+    d.rectangle((x0 + 13, y0, x0 + 26, y1), fill=col)
+    maxw = x1 - x0 - 90
+    cx, cy = (x0 + 26 + x1) / 2, (y0 + y1) / 2
+    for size in (64, 60, 56, 52):   # one line if it fits big
+        if d.textlength(text, font=F(size, "Black")) <= maxw:
+            d.text((cx, cy), text, font=F(size, "Black"), fill="white", anchor="mm")
+            return im
+    words = text.split()   # otherwise two balanced lines
+    best = min(range(1, len(words)), key=lambda k: abs(len(" ".join(words[:k])) - len(" ".join(words[k:]))), default=1)
+    l1, l2 = " ".join(words[:best]), " ".join(words[best:])
+    size = 56
+    while size > 34 and max(d.textlength(l, font=F(size, "Black")) for l in (l1, l2)) > maxw:
+        size -= 2
+    gap = size * 0.62
+    d.text((cx, cy - gap), l1, font=F(size, "Black"), fill="white", anchor="mm")
+    d.text((cx, cy + gap), l2, font=F(size, "Black"), fill="white", anchor="mm")
+    return im
+
+
 def _standard_reel(S, out_mp4, seconds, fps, still, t):
     """Standard ticket Reel (6 Dec 2026), shared by the daily (Opal blue) and weekly (teal) drops: coloured
     NORTHERN BEACHES BUSES bar, title + subtitle, DAY & TIME (+ PERIOD) rows, a big count that ticks up,
@@ -897,6 +925,9 @@ def _standard_reel(S, out_mp4, seconds, fps, still, t):
     total_anim = max(count_f, row_start + row_f * (len(rows) - 1) + flip_f) + 2
     if gframes:   # keep drawing frames so the ghost keeps bobbing through the hold
         total_anim = max(total_anim, int(seconds * fps) - fps)
+    hook_img, hook_f, hook_fade = None, int(fps * 2.6), int(fps * 0.4)
+    if S.get("hook"):   # 7 Dec 2026: the day's hook in big type for the first ~2.5s (Reels are silent)
+        hook_img = _hook_banner(S["hook"], S["count_col"], (x0, y0 + 130, x1, y0 + 300), Wd, Hd)
     last = None
     with tempfile.TemporaryDirectory() as tmp:
         for i in ([total_anim - 1] if S.get("still_only") else range(total_anim)):
@@ -957,6 +988,13 @@ def _standard_reel(S, out_mp4, seconds, fps, still, t):
                     layer.putalpha(layer.getchannel("A").point(lambda v, e=e: int(v * e)))
                 fr.alpha_composite(layer, (0, y))
                 y += step
+            if hook_img is not None and i < hook_f:   # opening hook banner over the title, fades out by ~2.6s
+                hb = hook_img
+                if i >= hook_f - hook_fade:
+                    e = (hook_f - i) / hook_fade
+                    hb = hook_img.copy()
+                    hb.putalpha(hb.getchannel("A").point(lambda v, e=e: int(v * e)))
+                fr.alpha_composite(hb, (0, 0))
             fr.convert("RGB").save(os.path.join(tmp, f"f{i:03d}.png"))
             last = fr
         if still and last is not None:
@@ -1133,6 +1171,7 @@ def daily_reel(D, out_mp4, seconds=10, fps=24, still=None):
          "count_label": "TRIPS CANCELLED SO FAR", "count": D["cxl"], "count_col": D["rcol"], "face": True,
          "count_of": D.get("sched"),
          "count_sub": (f"{100 * D['cxl'] / D['sched']:.1f}% of trips cancelled" if D.get("sched") else f"about {D['cxl_pct']} trips"), "rows": rows, "ref": D.get("ref"),
+         "hook": D.get("hook", ""),
          "note": "*No bus seen on tracking. Some may be faulty trackers." if D.get("ghosts") else ""}
     return _standard_reel(S, out_mp4, seconds, fps, still, TICKET[0])
 
