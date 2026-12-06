@@ -776,14 +776,17 @@ def log_untracked(today):
             continue
         if any(km_between(lat, lon, dlat, dlon) <= 0.4 for _, dlat, dlon in DEPOTS.values()):
             continue
-        key = f"{label}|{vid}"
+        tid0, rid0 = OFFTRIP_RAW.get(label, ("", ""))
+        if rid0 and not rid0.startswith("2508_"):
+            continue   # another operator's bus in service on its own route (e.g. passing through North Sydney): not ours
+        key = label
         p = last.get(key)
         if p:
             moved = km_between(lat, lon, p[1], p[2]) >= 0.15
             if ts - p[0] < UNTRACKED_EVERY_S or (not moved and ts - p[0] < 1800):
                 continue
         last[key] = [ts, lat, lon]
-        if label in keolis_today and vid and vids.get(label) == vid:
+        if label in keolis_today:   # device ids change from trip to trip, so match on fleet number only
             op = "k"
         else:
             op = {"k": "k?", "c": "c"}.get((known.get(label) or {}).get("op"), "?")
@@ -836,7 +839,7 @@ def write_fleet(today):
                 swaps.append({"time": now_syd().strftime("%H:%M:%S"), "bus": label, "device": vid,
                               "bus_had_device": old_vid or "", "device_was_bus": old_label or "",
                               "lat": p[1], "lon": p[2]})
-        if swaps:
+        if swaps and False:   # switched off 7 Dec 2026: the feed's device id changes on every trip, so this only made noise
             os.makedirs(UNTRACKED_DIR, exist_ok=True)
             path = os.path.join(UNTRACKED_DIR, f"{today}-swaps.csv")
             new = not os.path.exists(path)
