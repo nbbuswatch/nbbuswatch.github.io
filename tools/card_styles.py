@@ -871,7 +871,8 @@ def _standard_reel(S, out_mp4, seconds, fps, still, t):
             ease = 1 - (1 - a) ** 3
             shown = round(S["count"] * ease)
             dr.text((540, 505 + shift), S["count_label"], font=F(32, "Bold"), fill=t["muted"], anchor="mm")
-            ncol = S["count_col"] if a >= 1 else NAVY
+            # colour climbs with the count (green -> yellow -> orange -> red) as it ticks up, landing on the final band
+            ncol = cxl_colour(shown, S["count_of"]) if S.get("count_of") else (S["count_col"] if a >= 1 else NAVY)
             if S.get("count_of"):   # "8 of 1,841" on one line: big count, smaller "of N" on the same baseline
                 fb, fo = F(200, "Black"), F(76, "ExtraBold")
                 num, of = f"{shown:,}", f" of {S['count_of']:,}"
