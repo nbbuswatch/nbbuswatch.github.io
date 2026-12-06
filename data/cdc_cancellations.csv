@@ -27,3 +27,7 @@ service_date,trip_id,route,start_time,headsign,first_seen,school,reinstated
 2026-12-07,2720624,284,07:30,"Chatswood Station, Stand C",2026-12-07T07:36:08+11:00,,
 2026-12-07,2721220,193,08:30,Warringah Mall,2026-12-07T07:36:08+11:00,,
 2026-12-07,2721297,284,08:30,Terrey Hills,2026-12-07T07:36:08+11:00,,
+2026-12-07,2720041,270,08:13,QVB York St,2026-12-07T07:54:38+11:00,,
+2026-12-07,2719513,279,07:40,Chatswood via Frenchs Forest,2026-12-07T07:54:38+11:00,,
+2026-12-07,2720653,271,07:50,QVB York St,2026-12-07T07:54:38+11:00,,
+2026-12-07,2719591,141,07:30,"Manly Wharf, West Promenade, Stand J",2026-12-07T07:54:38+11:00,,
