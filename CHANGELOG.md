@@ -10,6 +10,7 @@ after that date may not be directly comparable. Those are also noted on the site
 ## v2026.12.06-2: Fairer longest waits; ghost buses off the daily post
 
 - **Counting change (from 7 Dec 2026):** "longest wait" (posts, site, route pages' Wait column) now ends when the next bus on the same route leaves the same first stop, whatever its destination. Before, only buses to the same destination counted, which overstated some waits: on 6 Dec the 155 to Bayview Gardens showed 239 min, but 155s to Mona Vale left the same stop at 10:22am and 12:21pm. Grouping by stop also stops buses leaving a different stop from hiding real waits (e.g. 4 Dec, 172X to Wynyard at Warringah Mall: 81 min, previously hidden by 172Xs starting at Seaforth). Earlier days were not recalculated.
+- **New audit log (ghost-bus check):** data/history/untracked/<date>.csv logs, every few minutes, Keolis Northern Beaches buses that are out on the road (not at a depot) but not attached to any known passenger trip, with where they are and any trip/route the feed gave. It will be used to tell suspected ghost buses that ran without being logged from trips that never ran. No figures change.
 - **Daily post:** suspected ghost buses are left off the 5:30pm daily (Sunday 6pm) Reel, card, Facebook text and Instagram caption until the ghost-bus check is improved, because the count can include faulty trackers. From 6 Dec evening they are also left off the 7am story; the site still shows them, with its note on faulty trackers. No figures change.
 
 ## v2026.12.06: Ghost buses no longer over-counted

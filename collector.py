@@ -631,6 +631,9 @@ def check_network(regions):
 DEPOT_SEEN = set()                        # (fleet number, depot code) seen parked at / leaving a depot this run
 VIDS = {}                                 # fleet number -> feed vehicle id, from buses on Keolis / CDC trips
 OFFTRIP = {}                              # fleet number -> [vehicle id, lat, lon, unix time] for buses reporting no passenger trip
+OFFTRIP_RAW = {}                          # fleet number -> (trip id, route id) as the feed gave them, for off-trip buses
+UNTRACKED_DIR = os.path.join(HIST, "untracked")   # daily log of Keolis buses moving on the road with no known trip
+UNTRACKED_EVERY_S = 180                   # log each bus at most every 3 minutes
 LASTPOS_MINUTES = 30                      # keep showing a bus's last known position for this long
 VEH_FEED = {"ok": False}   # set True when this run read the vehicle positions feed; ghost buses rely on it
 GHOST_AFTER_MIN = 5        # a trip this many minutes past departure, not cancelled, with no bus seen = ghost bus
@@ -730,6 +733,7 @@ def read_occupancy(hdr, home, cross=None):
             if label and v.HasField("position"):   # a bus not on a passenger trip (layover, running dead, depot)
                 OFFTRIP[label] = [(v.vehicle.id or "").strip(), round(v.position.latitude, 5),
                                   round(v.position.longitude, 5), int(v.timestamp or 0)]
+                OFFTRIP_RAW[label] = ((v.trip.trip_id or "").strip(), (v.trip.route_id or "").strip())
                 for code, (_, dlat, dlon) in DEPOTS.items():
                     if km_between(v.position.latitude, v.position.longitude, dlat, dlon) <= 0.25:
                         DEPOT_SEEN.add((label, code))
@@ -748,6 +752,39 @@ def read_occupancy(hdr, home, cross=None):
         if not pre and v.HasField("occupancy_status"):
             out[(d, tid)] = int(v.occupancy_status)
     return out
+
+
+def log_untracked(today):
+    """Ghost-bus check (from 6 Dec 2026): log Keolis buses that are out on the road but not attached to any
+    known passenger trip (no trip, or a trip id missing from our timetable). If such a bus is moving along a
+    route at the time a "ghost" trip was due, the trip probably ran without being logged. Data only: nothing
+    published is worked out from this yet. Buses at a depot are skipped."""
+    state = load_state(today)
+    keolis = set(state.get("fleet", {}).values())   # fleet numbers seen on Keolis trips today
+    vids = state.get("vids", {})
+    last = state.setdefault("untracked_last", {})
+    rows = []
+    for label, (vid, lat, lon, ts) in OFFTRIP.items():
+        if label not in keolis or not vid or vids.get(label) != vid:
+            continue   # only buses we know are Keolis Northern Beaches buses (same vehicle id as on their trips)
+        if any(km_between(lat, lon, dlat, dlon) <= 0.4 for _, dlat, dlon in DEPOTS.values()):
+            continue
+        if ts - last.get(label, 0) < UNTRACKED_EVERY_S:
+            continue
+        last[label] = ts
+        tid, rid = OFFTRIP_RAW.get(label, ("", ""))
+        rows.append({"time": dt.datetime.fromtimestamp(ts, SYD).strftime("%H:%M:%S"), "bus": label,
+                     "lat": lat, "lon": lon, "feed_trip": tid, "feed_route": rid})
+    if rows:
+        os.makedirs(UNTRACKED_DIR, exist_ok=True)
+        path = os.path.join(UNTRACKED_DIR, f"{today}.csv")
+        new = not os.path.exists(path)
+        with open(path, "a", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=["time", "bus", "lat", "lon", "feed_trip", "feed_route"])
+            if new:
+                w.writeheader()
+            w.writerows(rows)
+        save_state(today, state)
 
 
 def write_fleet(today):
@@ -1945,6 +1982,10 @@ def main():
     try:   # "Find a bus" is an extra; never let it break tracking
         write_fleet(iso(now_syd().date()))
         fleet_ok = True
+        try:
+            log_untracked(iso(now_syd().date()))
+        except Exception as exc:
+            print("untracked-bus log not written:", exc)
     except Exception as exc:
         print("fleet data not written:", exc)
     ghost_live = {}
