@@ -1,5 +1,79 @@
 [
  {
+  "id": "BW-061226-D",
+  "ref": "BW-061226-D",
+  "kind": "summary",
+  "posted_at": "2026-12-06T18:02+11:00",
+  "facebook_text": "🚍 Northern Beaches buses, Sunday 6 December (as at 6:01 pm): 8 cancelled so far (about 1 in 224 trips).\n\n⏳ Longest wait today: 239 min for a 155 to Bayview Gardens (9:22am to 1:21pm), when it's normally every 120 min.\n🚩 Worst route: 160X, with 4 trips cancelled.\n👻 Suspected ghost buses*: 57 trips weren't cancelled, but no bus ever showed up on tracking. Most on the 199 (14).\n*No bus reported its position on these trips. Some may be real buses with a faulty tracker.\n\n📅 Last 7 days: 750 cancelled (about 1 in 29 trips).\n\n👉 Live times and every route: https://nbbuswatch.github.io/\n👍 Follow so you don't miss tomorrow's bus numbers 🚌\n🧾 Ref BW-061226-D\n\n#NorthernBeachesBusWatch #NorthernBeaches #NorthernBeachesBuses #BLine #SydneyBuses",
+  "facebook_has_image": true,
+  "instagram_caption": "🚍 Northern Beaches buses – Sunday 6 December, as at 6:01 pm 🌊\n\n🚌 Today: 8 cancelled (about 1 in 224 trips), 93.7% on time\n👻 Suspected ghost buses*: 57 trips weren't cancelled, but no bus ever showed up on tracking. Most on the 199 (14).\n*No bus reported its position on these trips. Some may be real buses with a faulty tracker.\n📅 Last 7 days: 750 cancelled (about 1 in 29 trips), 93.2% on time\n🗓️ Last 30 days: 1,014 cancelled (about 1 in 30 trips), 93.1% on time\n🚩 Most cancelled route, last 7 days: 144 (104 cancelled)\n\nℹ️ Keolis Region 8 only. School & charter services excluded.\n👉 Full figures: link in bio\n👍 Follow so you don't miss tomorrow's bus numbers 🚌\n🧾 Ref BW-061226-D\n\n#NorthernBeachesBusWatch #NorthernBeaches #NorthernBeachesBuses #BLine #SydneyBuses",
+  "instagram": "ok (reel, silent)",
+  "image": "BW-061226-D.png",
+  "figures": {
+   "when": "Sunday 6 December 2026",
+   "at": "6:01 pm",
+   "ticket_no": "010",
+   "wk_label": "Last 7 days (30 Nov – 6 Dec)",
+   "cxl": 8,
+   "sched": 1794,
+   "cxl_pct": "1 in 224",
+   "cxl_f": 0.004459308807134894,
+   "on_pct": 93.68847712796757,
+   "obs": 1727,
+   "am": [
+    "1 in 311",
+    1
+   ],
+   "pm": [
+    "1 in 315",
+    1
+   ],
+   "worst": [
+    "160X",
+    4
+   ],
+   "wk_cxl": 750,
+   "wk_pct": "1 in 29",
+   "wk_f": 0.03468849729429721,
+   "wk_on": "93.2%",
+   "wk_on_f": 0.9317012168726853,
+   "score": 1.519999999999999,
+   "rating": "Fair",
+   "rcol": "#f2c200",
+   "vs": [
+    "VS OTHER SUNDAYS",
+    "About usual (usually 1 in 351)",
+    "#0f2747"
+   ],
+   "ghosts": 57,
+   "ref": "BW-061226-D",
+   "gap": "239 min · 155 to Bayview Gardens",
+   "facebook_format": "reel"
+  },
+  "data_updated": "2026-12-06T18:01:04+11:00",
+  "daily_row": {
+   "date": "2026-12-06",
+   "scheduled": "1794",
+   "cancelled": "8",
+   "observed": "1727",
+   "late": "109",
+   "am_scheduled": "311",
+   "am_cancelled": "1",
+   "pm_scheduled": "315",
+   "pm_cancelled": "1",
+   "longest_gap_min": "239",
+   "longest_gap_route": "155 to Bayview Gardens",
+   "am_observed": "306",
+   "am_late": "6",
+   "pm_observed": "301",
+   "pm_late": "23",
+   "late_minutes": "1799",
+   "ontime": "1618",
+   "anywhere_observed": "1728",
+   "anywhere_late": "552"
+  }
+ },
+ {
   "id": "BW-061226-S",
   "ref": "BW-061226-S",
   "kind": "story",
