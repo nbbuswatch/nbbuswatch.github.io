@@ -92,20 +92,21 @@ def card(im, box, radius=28, fill="white", blur=16, off=7, alpha=50):
 
 
 def dial(im, cx, cy, r, score, label, ring="#ffffff", needle=NAVY, sub=GREY, show_name=True):
+    """Speedo dial: five-colour arc band with small gaps, slim needle and round pivot (chosen 6 Dec 2026).
+    `ring` is kept for callers but no longer draws a backing disc; gaps show the card behind."""
     dr = ImageDraw.Draw(im)
-    ro = r + 12
-    dr.pieslice((cx - ro, cy - ro, cx + ro, cy + ro), 180, 360, fill=ring)
+    w = max(8, int(r * .26))
+    ro = r + 8
+    gap = 1.2
     for i, (_, col) in enumerate(RATINGS):
-        dr.pieslice((cx - r, cy - r, cx + r, cy + r), 180 + 36 * i, 216 + 36 * i, fill=col, outline=ring, width=max(3, r // 20))
-    hr = r * .45
-    dr.pieslice((cx - hr, cy - hr, cx + hr, cy + hr), 180, 360, fill=ring)
+        dr.arc((cx - ro, cy - ro, cx + ro, cy + ro), 180 + 36 * i + (gap if i else 0), 216 + 36 * i - (gap if i < 4 else 0), fill=col, width=w)
     a = math.radians(180 - score * 36)
-    k = max(8, r // 10)
-    tip = (cx + (r - 6) * math.cos(a), cy - (r - 6) * math.sin(a))
-    b1 = (cx + k * math.cos(a + math.pi / 2), cy - k * math.sin(a + math.pi / 2))
-    b2 = (cx + k * math.cos(a - math.pi / 2), cy - k * math.sin(a - math.pi / 2))
-    dr.polygon([tip, b1, b2], fill=needle)
-    dr.ellipse((cx - k * 1.4, cy - k * 1.4, cx + k * 1.4, cy + k * 1.4), fill=needle)
+    k = max(5, r // 12)
+    tip = (cx + (ro - w * .3) * math.cos(a), cy - (ro - w * .3) * math.sin(a))
+    dr.line((cx, cy, *tip), fill=needle, width=k)
+    dr.ellipse((tip[0] - k / 2, tip[1] - k / 2, tip[0] + k / 2, tip[1] + k / 2), fill=needle)
+    p = k * 1.6
+    dr.ellipse((cx - p, cy - p, cx + p, cy + p), fill=needle)
     name, col = RATINGS[min(int(score), 4)]
     if show_name:
         dr.text((cx, cy + 30), label.upper(), font=F(22, "SemiBold"), fill=sub, anchor="mm")

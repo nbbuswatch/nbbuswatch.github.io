@@ -198,20 +198,19 @@ def tone(d, today, pools=None):
 
 
 def draw_dial(im, cx, cy, r, score, label):
-    """Corner dial: five coloured wedges, needle, and the rating underneath."""
+    """Corner dial (speedo style): five-colour arc band, slim needle, and the rating underneath."""
     import math
     d = ImageDraw.Draw(im)
-    ro = r + 14
-    d.pieslice((cx - ro, cy - ro, cx + ro, cy + ro), 180, 360, fill="#0b1a30")
+    w = max(8, int(r * .26))
+    ro = r + 8
     for i, (_, col) in enumerate(RATINGS):
-        d.pieslice((cx - r, cy - r, cx + r, cy + r), 180 + 36 * i, 216 + 36 * i, fill=col, outline="#0b1a30", width=3)
-    d.rectangle((cx - ro, cy, cx + ro, cy + 8), fill="#0b1a30")
+        d.arc((cx - ro, cy - ro, cx + ro, cy + ro), 180 + 36 * i + (1.2 if i else 0), 216 + 36 * i - (1.2 if i < 4 else 0), fill=col, width=w)
     ang = math.radians(180 - score * 36)
-    tip = (cx + (r - 8) * math.cos(ang), cy - (r - 8) * math.sin(ang))
-    b1 = (cx + 9 * math.cos(ang + math.pi / 2), cy - 9 * math.sin(ang + math.pi / 2))
-    b2 = (cx + 9 * math.cos(ang - math.pi / 2), cy - 9 * math.sin(ang - math.pi / 2))
-    d.polygon([tip, b1, b2], fill="white", outline="#0b1a30", width=3)
-    d.ellipse((cx - 13, cy - 13, cx + 13, cy + 13), fill="white", outline="#0b1a30", width=3)
+    k = max(5, r // 12)
+    tip = (cx + (ro - w * .3) * math.cos(ang), cy - (ro - w * .3) * math.sin(ang))
+    d.line((cx, cy, *tip), fill="white", width=k)
+    d.ellipse((tip[0] - k / 2, tip[1] - k / 2, tip[0] + k / 2, tip[1] + k / 2), fill="white")
+    d.ellipse((cx - k * 1.6, cy - k * 1.6, cx + k * 1.6, cy + k * 1.6), fill="white")
     name, col = RATINGS[int(score)]
     txt_col = {"Fair": "#ffd84d", "Poor": "#ffa53d", "Bad": "#ff7b6e", "Extremely bad": "#ff4d4d"}.get(name, "#5fd36f")
     f1, f2 = font(22), font(30, True)

@@ -647,26 +647,23 @@ function renderDial() {
     cxl = L.cancel_pct || 0; otr = L.observed >= 20 ? L.ontime_pct : null; basis = "Today so far";
     why = `Today so far: ${oneIn(L.count, L.scheduled)} trips cancelled` + (otr != null ? ` · ${pc(otr)} on time` : "");
   } else { grey = true; why = "Not enough buses running right now to rate the service."; }
-  const C = 160, Y = 165, R = 128, RO = 152;
+  // Speedo style: five-colour arc band with small gaps, slim needle and pivot (chosen 6 Dec 2026).
+  const C = 160, Y = 158, R = 124, W = 30, GAP = 1.2;
   const pt = (deg, r) => [C + r * Math.cos(deg * Math.PI / 180), Y - r * Math.sin(deg * Math.PI / 180)];
-  let svg = `<svg viewBox="0 0 320 180" role="img" aria-label="Service status dial">
-    <path d="M${C - RO} ${Y} A${RO} ${RO} 0 0 1 ${C + RO} ${Y} Z" fill="#141414"/>`;
+  let svg = `<svg viewBox="0 0 320 175" role="img" aria-label="Service status dial"><g fill="none" stroke-width="${W}">`;
   DIAL.forEach(([name, col], i) => {
-    const a0 = 180 - i * 36, a1 = a0 - 36, [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R);
-    svg += `<path d="M${C} ${Y} L${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1} Z" fill="${grey ? "#9a9a9a" : col}" stroke="#141414" stroke-width="2"/>`;
-    const [lx0, ly0] = pt(a0 - 1, 140), [lx1, ly1] = pt(a1 + 1, 140);
-    svg += `<path id="dl${i}" d="M${lx0} ${ly0} A140 140 0 0 1 ${lx1} ${ly1}" fill="none"/>
-      <text font-size="${name.length > 6 ? 9.5 : 11}" font-weight="800" fill="#fff" letter-spacing=".5"><textPath href="#dl${i}" startOffset="50%" text-anchor="middle">${name.toUpperCase()}</textPath></text>`;
+    const a0 = 180 - i * 36 - (i ? GAP : 0), a1 = 180 - (i + 1) * 36 + (i < 4 ? GAP : 0);
+    const [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R);
+    svg += `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" stroke="${grey ? "#9a9a9a" : col}"><title>${name}</title></path>`;
   });
-  svg += `<rect x="${C - RO}" y="${Y}" width="${RO * 2}" height="10" fill="#141414"/>`;
+  svg += `</g>`;
   let lvl = null;
   if (!grey) {
-    const s = dialScore(cxl, otr), ang = 180 - s * 36, [nx, ny] = pt(ang, R - 8);
-    const [bx1, by1] = pt(ang + 90, 7), [bx2, by2] = pt(ang - 90, 7);
-    svg += `<polygon points="${nx},${ny} ${bx1},${by1} ${bx2},${by2}" fill="#fff" stroke="#141414" stroke-width="2.5" stroke-linejoin="round"/>`;
+    const s = dialScore(cxl, otr), ang = 180 - s * 36, [nx, ny] = pt(ang, R + 4);
+    svg += `<line x1="${C}" y1="${Y}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="var(--text-primary)" stroke-width="7" stroke-linecap="round"/>`;
     lvl = DIAL[Math.floor(s)];
   }
-  svg += `<circle cx="${C}" cy="${Y}" r="14" fill="#fff" stroke="#141414" stroke-width="2.5"/></svg>`;
+  svg += `<circle cx="${C}" cy="${Y}" r="13" fill="var(--text-primary)"/></svg>`;
   const reason = lvl ? (dialScore.by === "otr" ? `${pc(otr)} on time` : `${pc(cxl)} cancelled`) : "";
   el.innerHTML = `<div class="dlab">Keolis buses right now</div>` + svg + (lvl
     ? `<div class="lvl" style="color:${lvl[0] === "Fair" ? "#9a7a00" : lvl[1]}">${lvl[0]}</div><div class="act">${lvl[2]}</div><div class="dsub">${basis}: ${reason}</div>`
