@@ -928,6 +928,20 @@ def _standard_reel(S, out_mp4, seconds, fps, still, t):
     return out_mp4
 
 
+def cxl_colour(cxl, sched):
+    """Colour for the big cancelled count: cancellations only, same bands as the rating dial
+    (green under 1%, yellow 1-3%, orange 3-6%, red 6-10%, dark red 10%+). The SERVICE rating row
+    keeps the overall colour, which also counts late buses."""
+    if not sched:
+        return NAVY
+    v = round(100 * cxl / sched, 1)
+    cols = [c for _, c in RATINGS]
+    for i, edge in enumerate([1, 3, 6, 10]):
+        if v <= edge:
+            return cols[i]
+    return cols[4]
+
+
 def daily_reel(D, out_mp4, seconds=10, fps=24, still=None):
     """Daily Reel, 1080x1920, standard Opal blue ticket: cancelled count ticks up, then each fact slides in.
     Silent. still: also save the finished last frame as a PNG (used as the cover). Returns the mp4 path, or None."""
@@ -943,7 +957,7 @@ def daily_reel(D, out_mp4, seconds=10, fps=24, still=None):
     rows.append((D.get("wk_label", "Last 7 days").upper(), f"{D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)", NAVY))
     S = {"title": "How are the buses going today?", "sub": "Northern Beaches buses so far today",
          "head_rows": [("DAY & TIME", f"{D['when']} · {D['at']}")],
-         "count_label": "TRIPS CANCELLED SO FAR", "count": D["cxl"], "count_col": D["rcol"],
+         "count_label": "TRIPS CANCELLED SO FAR", "count": D["cxl"], "count_col": cxl_colour(D["cxl"], D.get("sched")),
          "count_of": D.get("sched"),
          "count_sub": (f"{100 * D['cxl'] / D['sched']:.1f}% of trips cancelled" if D.get("sched") else f"about {D['cxl_pct']} trips"), "rows": rows, "ref": D.get("ref"),
          "note": "*No bus seen on tracking. Some may be faulty trackers." if D.get("ghosts") else ""}
@@ -972,7 +986,7 @@ def weekly_reel(W, out_mp4, seconds=12, fps=24, still=None):
     head.append(("PERIOD", W["when"]))
     S = {"title": "How did the buses go last week?", "sub": "Northern Beaches buses, Monday to Sunday",
          "pill": "WEEK IN REVIEW", "head_rows": head,
-         "count_label": "TRIPS CANCELLED LAST WEEK", "count": t["cxl"], "count_col": nc,
+         "count_label": "TRIPS CANCELLED LAST WEEK", "count": t["cxl"], "count_col": cxl_colour(t["cxl"], t.get("sched")),
          "count_of": t.get("sched"),
          "count_sub": (f"{100 * t['cxl'] / t['sched']:.1f}% of trips cancelled" if t.get("sched") else f"about {W['pct']} trips"), "rows": rows, "ref": W.get("ref"),
          "follow": "Follow for the 5:30pm daily numbers"}
