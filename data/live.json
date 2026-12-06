@@ -1,17 +1,17 @@
 {
- "updated": "2026-12-07T04:16:54+11:00",
+ "updated": "2026-12-07T04:21:30+11:00",
  "status": "ok",
  "date": "2026-12-07",
  "count_due": 0,
  "count_ahead": 1,
- "scheduled": 3,
+ "scheduled": 4,
  "count": 0,
  "cancel_pct": 0.0,
- "observed": 3,
+ "observed": 4,
  "late": 0,
  "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 3,
+ "ontime": 4,
  "ontime_pct": 100.0,
  "anywhere_late_pct": 0.0,
  "am": {
@@ -25,10 +25,10 @@
  "gaps": [],
  "late_trips": [],
  "last_hour": {
-  "scheduled": 3,
+  "scheduled": 4,
   "cancelled": 0,
-  "observed": 3,
-  "ontime": 3,
+  "observed": 4,
+  "ontime": 4,
   "late": 0
  },
  "trips": [
@@ -41,6 +41,16 @@
   }
  ],
  "active": {
+  "1890166": [
+   0,
+   0,
+   null
+  ],
+  "1890543": [
+   0,
+   0,
+   null
+  ],
   "2087635": [
    0,
    0,
@@ -77,6 +87,11 @@
    null
   ],
   "2088156": [
+   0,
+   0,
+   null
+  ],
+  "2088357": [
    0,
    0,
    null
@@ -134,7 +149,7 @@
   "2376084": [
    0,
    0,
-   null
+   1
   ],
   "2376104": [
    0,
@@ -193,10 +208,15 @@
   ],
   "2714032": [
    0,
-   0,
+   1,
    1
   ],
   "2714658": [
+   0,
+   0,
+   null
+  ],
+  "2714698": [
    0,
    0,
    null
@@ -215,9 +235,18 @@
    0,
    0,
    null
+  ],
+  "c:2721035": [
+   0,
+   0,
+   null
   ]
  },
  "school_cancelled": [],
  "ghosts": [],
- "ghost_status": "paused: vehicle feed not available"
+ "ghost_count": 0,
+ "ghost_due": 0,
+ "ghost_routes": [],
+ "ghost_since": "00:03",
+ "cdc_ghost_count": 0
 }
