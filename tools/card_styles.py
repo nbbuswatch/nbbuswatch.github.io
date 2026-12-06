@@ -857,11 +857,12 @@ def _standard_reel(S, out_mp4, seconds, fps, still, t):
     gframes = ghost_frames(96) if any(lab.startswith("SUSPECTED GHOST") for lab, _, _ in rows) else []
     top_rows, bottom_rows = 925 + shift, yb - (45 if S.get("note") else 10)
     step = min(130, (bottom_rows - top_rows) // max(1, len(rows)))
-    # Big number ticks up over the first half of the Reel (face changes mood with it), then all the facts
-    # below roll in over 3 seconds; the rest is a still hold to read (daily 10s: 5s + 3s + 2s hold)
+    # Facts below roll in quickly (all in by 3s) while the big number ticks up slowly over the first half of
+    # the Reel with the face changing mood; then it holds still to read (daily 10s: facts 0-3s, number 0-5s)
     count_f = int(seconds * fps * 0.5)
     row_f = max(1, int(fps * 3 / max(1, len(rows))))   # each fact slides in
-    total_anim = count_f + row_f * len(rows) + 2
+    row_start = int(fps * 0.3)
+    total_anim = max(count_f, row_start + row_f * len(rows)) + 2
     if gframes:   # keep drawing frames so the ghost keeps bobbing through the hold
         total_anim = max(total_anim, int(seconds * fps) - fps)
     last = None
@@ -905,7 +906,7 @@ def _standard_reel(S, out_mp4, seconds, fps, still, t):
             dr.line((x0 + 55, 855 + shift, x1 - 55, 855 + shift), fill=mix(t["paper"], NAVY, .15), width=3)
             y = top_rows - 40
             for k, (lab, val, col) in enumerate(rows):
-                p = (i - count_f - k * row_f) / row_f
+                p = (i - row_start - k * row_f) / row_f
                 if p <= 0:
                     break
                 p = min(1.0, p)
