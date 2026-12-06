@@ -871,7 +871,7 @@ def _standard_reel(S, out_mp4, seconds, fps, still, t):
         total_anim = max(total_anim, int(seconds * fps) - fps)
     last = None
     with tempfile.TemporaryDirectory() as tmp:
-        for i in range(total_anim):
+        for i in ([total_anim - 1] if S.get("still_only") else range(total_anim)):
             fr = base.copy()
             dr = ImageDraw.Draw(fr)
             a = min(1.0, i / count_f)
@@ -933,6 +933,8 @@ def _standard_reel(S, out_mp4, seconds, fps, still, t):
             last = fr
         if still and last is not None:
             last.convert("RGB").save(still, "PNG", optimize=True)
+        if S.get("still_only"):
+            return still
         hold = max(1, seconds - total_anim / fps)
         cmd = [exe, "-y", "-loglevel", "error", "-framerate", str(fps), "-i", os.path.join(tmp, "f%03d.png"),
                *_music_input(), "-af", f"afade=t=out:st={seconds - 1.2:.1f}:d=1.2",
@@ -1203,7 +1205,7 @@ def draw_story(D, path):
     im.convert("RGB").save(path, "PNG", optimize=True)
 
 
-def draw_morning_story(D, path):
+def draw_morning_story_old(D, path):
     """Morning story, 1080x1920: the network right now, trips already cancelled for later today, and one line on
     yesterday. Every figure says which time window it covers."""
     t = TICKET[0]
@@ -1293,6 +1295,40 @@ def draw_morning_story(D, path):
     dr.text((540, 1805), "Live all day: " + SITE, font=F(38, "ExtraBold"), fill="white", anchor="mm")
     dr.text((540, 1890), FOOT, font=fit(dr, FOOT, "SemiBold", 24, 1000), fill=t["foot"], anchor="mm")
     im.convert("RGB").save(path, "PNG", optimize=True)
+
+
+def draw_morning_story(D, path):
+    """7am story, 1080x1920, in the same standard layout as the daily/weekly Reels (6 Dec 2026): big
+    "N of M" cancelled so far with the surfer face, % line, then the facts. The colour and face follow the
+    SERVICE RIGHT NOW rating (last 60 min), as the daily follows SERVICE TODAY."""
+    upto = D["at"]
+    rows = [("SERVICE RIGHT NOW · last 60 min", D["rating"].upper(), D["rcol"])]
+    if D.get("on_pct") is not None:
+        rows.append(("ON TIME SO FAR", f"{D['on_pct']:.0f}% of buses", NAVY))
+    if D.get("gap"):
+        rows.append(("LONGEST WAIT", D["gap"], NAVY))
+    if D.get("ghosts"):
+        rows.append(("SUSPECTED GHOST BUSES*", f"{D['ghosts']} due, but no bus showed up", NAVY))
+    if D.get("ahead"):
+        later = f"{D['ahead']:,} still to come"
+        if D.get("am_ahead_open") and D.get("am_ahead"):
+            later += f" · {D['am_ahead']:,} in 6–9am peak"
+        rows.append((f"CANCELLED FOR LATER · {upto} to last bus", later, "#d62d20"))
+    else:
+        rows.append((f"CANCELLED FOR LATER · {upto} to last bus", "None cancelled yet", "#2e9e3e"))
+    Y = D.get("yesterday") or {}
+    if Y.get("sched"):
+        rows.append(("YESTERDAY · all day", f"{Y['cxl']:,} cancelled ({100 * Y['cxl'] / Y['sched']:.1f}%) · {Y['rating']}", NAVY))
+    S = {"title": "How are the buses going this morning?", "sub": "Northern Beaches buses so far today",
+         "head_rows": [("DAY & TIME", f"{D['day']} · {upto}")],
+         "count_label": "TRIPS CANCELLED SO FAR", "count": D["cxl_due"], "count_col": D["rcol"], "face": True,
+         "count_of": D.get("due"),
+         "count_sub": (f"{100 * D['cxl_due'] / D['due']:.1f}% of trips cancelled" if D.get("due") else ""),
+         "rows": rows, "ref": D.get("ref"), "still_only": True,
+         "note": "*No bus seen on tracking. Some may be faulty trackers." if D.get("ghosts") else "",
+         "follow": "Follow for the 5:30pm daily numbers"}
+    import tempfile
+    return _standard_reel(S, os.path.join(tempfile.gettempdir(), "bw_story_unused.mp4"), 10, 24, path, TICKET[0])
 
 
 if __name__ == "__main__":
