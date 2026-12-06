@@ -7,6 +7,7 @@ the Monday weekly post borrows a random style's colours on its own layout.
 """
 import re
 import math
+import random
 import os
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -860,9 +861,12 @@ def _standard_reel(S, out_mp4, seconds, fps, still, t):
     # Facts below roll in quickly (all in by 3s) while the big number ticks up slowly over the first half of
     # the Reel with the face changing mood; then it holds still to read (daily 10s: facts 0-3s, number 0-5s)
     count_f = int(seconds * fps * 0.5)
-    row_f = max(1, int(fps * 3 / max(1, len(rows))))   # each fact slides in
+    # Facts arrive like an old split-flap arrivals board: each value's characters flick through random
+    # letters/digits and settle left to right; rows start one after another, all settled by ~3.3 s
+    flip_f = int(fps * 1.6)
     row_start = int(fps * 0.3)
-    total_anim = max(count_f, row_start + row_f * len(rows)) + 2
+    row_f = max(1, int((fps * 3 - flip_f) / max(1, len(rows) - 1)))   # stagger between rows
+    total_anim = max(count_f, row_start + row_f * (len(rows) - 1) + flip_f) + 2
     if gframes:   # keep drawing frames so the ghost keeps bobbing through the hold
         total_anim = max(total_anim, int(seconds * fps) - fps)
     last = None
@@ -906,11 +910,13 @@ def _standard_reel(S, out_mp4, seconds, fps, still, t):
             dr.line((x0 + 55, 855 + shift, x1 - 55, 855 + shift), fill=mix(t["paper"], NAVY, .15), width=3)
             y = top_rows - 40
             for k, (lab, val, col) in enumerate(rows):
-                p = (i - row_start - k * row_f) / row_f
+                p = (i - row_start - k * row_f) / flip_f
                 if p <= 0:
                     break
                 p = min(1.0, p)
-                e = 1 - (1 - p) ** 3
+                e = min(1.0, p * 4)   # quick fade-in; the flapping does the rest
+                if p < 1:
+                    val = _flap(val, p, i, k)
                 layer = Image.new("RGBA", (Wd, 130), (0, 0, 0, 0))
                 ld = ImageDraw.Draw(layer)
                 lab_main, rng = _split(lab)
@@ -921,7 +927,7 @@ def _standard_reel(S, out_mp4, seconds, fps, still, t):
                     layer.alpha_composite(gframes[i % len(gframes)], (x1 - 55 - 96, 10))
                 if p < 1:
                     layer.putalpha(layer.getchannel("A").point(lambda v, e=e: int(v * e)))
-                fr.alpha_composite(layer, (int(-80 * (1 - e)), y))
+                fr.alpha_composite(layer, (0, y))
                 y += step
             fr.convert("RGB").save(os.path.join(tmp, f"f{i:03d}.png"))
             last = fr
@@ -938,6 +944,24 @@ def _standard_reel(S, out_mp4, seconds, fps, still, t):
             print("reel not made:", (r.stderr or "")[-300:])
             return None
     return out_mp4
+
+
+_FLAP_UP, _FLAP_DIG = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "0123456789"
+
+
+def _flap(text, p, frame, row):
+    """Split-flap board look: characters settle left to right as p goes 0 -> 1; unsettled letters/digits show
+    a random character of the same kind, changing every 2 frames. Spaces and punctuation stay put."""
+    out = []
+    n = max(1, len(text))
+    for j, ch in enumerate(text):
+        if p >= 0.25 + 0.75 * (j + 1) / n or not ch.isalnum():
+            out.append(ch)
+            continue
+        pool = _FLAP_DIG if ch.isdigit() else _FLAP_UP
+        c = random.Random(f"{row}-{j}-{frame // 2}").choice(pool)
+        out.append(c if ch.isupper() or ch.isdigit() else c.lower())
+    return "".join(out)
 
 
 FACE_SZ = 190
