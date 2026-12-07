@@ -1,19 +1,19 @@
 {
- "updated": "2026-12-08T04:44:30+11:00",
+ "updated": "2026-12-08T04:49:07+11:00",
  "status": "ok",
  "date": "2026-12-08",
  "count_due": 0,
- "count_ahead": 11,
- "scheduled": 11,
+ "count_ahead": 12,
+ "scheduled": 13,
  "count": 0,
  "cancel_pct": 0.0,
- "observed": 11,
+ "observed": 13,
  "late": 0,
  "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 11,
+ "ontime": 13,
  "ontime_pct": 100.0,
- "anywhere_late_pct": 27.3,
+ "anywhere_late_pct": 23.1,
  "am": {
   "scheduled": 0,
   "cancelled": 0
@@ -28,7 +28,7 @@
    "route": "144",
    "headsign": "Manly",
    "start_time": "04:30",
-   "late_min": 7
+   "late_min": 10
   },
   {
    "route": "BN1",
@@ -44,10 +44,10 @@
   }
  ],
  "last_hour": {
-  "scheduled": 11,
+  "scheduled": 13,
   "cancelled": 0,
-  "observed": 11,
-  "ontime": 11,
+  "observed": 13,
+  "ontime": 13,
   "late": 0
  },
  "trips": [
@@ -127,6 +127,13 @@
    "headsign": "Taronga Zoo via City QVB",
    "trip_id": "2376465",
    "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "16:46",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2580158",
+   "from": "Neutral Bay Junction, Military Rd, Stand A"
   }
  ],
  "active": {
@@ -150,6 +157,11 @@
    0,
    null
   ],
+  "1973507": [
+   0,
+   0,
+   null
+  ],
   "2087635": [
    0,
    2,
@@ -167,8 +179,8 @@
   ],
   "2087946": [
    0,
-   0,
-   null
+   1,
+   1
   ],
   "2087950": [
    0,
@@ -215,6 +227,11 @@
    0,
    null
   ],
+  "2089511": [
+   0,
+   0,
+   null
+  ],
   "2089643": [
    0,
    0,
@@ -243,7 +260,7 @@
   "2373735": [
    0,
    0,
-   null
+   1
   ],
   "2374088": [
    0,
@@ -271,8 +288,8 @@
    null
   ],
   "2374804": [
-   0,
-   0,
+   1,
+   1,
    null
   ],
   "2375070": [
@@ -302,7 +319,7 @@
   ],
   "2376084": [
    0,
-   7,
+   10,
    1
   ],
   "2376104": [
@@ -330,6 +347,16 @@
    0,
    null
   ],
+  "2377014": [
+   0,
+   0,
+   null
+  ],
+  "2377301": [
+   0,
+   0,
+   null
+  ],
   "2377566": [
    0,
    3,
@@ -350,6 +377,11 @@
    0,
    null
   ],
+  "2378182": [
+   0,
+   0,
+   null
+  ],
   "2378306": [
    0,
    0,
@@ -366,6 +398,11 @@
    null
   ],
   "2378727": [
+   0,
+   0,
+   null
+  ],
+  "2378793": [
    0,
    0,
    null
@@ -391,6 +428,11 @@
    null
   ],
   "2415745": [
+   0,
+   0,
+   null
+  ],
+  "2415759": [
    0,
    0,
    null
@@ -425,6 +467,11 @@
    0,
    null
   ],
+  "2589970": [
+   0,
+   0,
+   null
+  ],
   "2590066": [
    0,
    0,
@@ -436,6 +483,16 @@
    null
   ],
   "2626830": [
+   0,
+   0,
+   null
+  ],
+  "2626861": [
+   0,
+   0,
+   null
+  ],
+  "2626884": [
    0,
    0,
    null
@@ -463,9 +520,14 @@
   "2714658": [
    0,
    0,
-   null
+   1
   ],
   "2714698": [
+   0,
+   0,
+   null
+  ],
+  "c:2719494": [
    0,
    0,
    null
@@ -509,12 +571,17 @@
    0,
    0,
    null
+  ],
+  "c:2721157": [
+   0,
+   0,
+   null
   ]
  },
  "school_cancelled": [],
  "ghosts": [],
  "ghost_count": 0,
- "ghost_due": 9,
+ "ghost_due": 11,
  "ghost_routes": [],
  "ghost_since": "00:02",
  "cdc_ghost_count": 0
