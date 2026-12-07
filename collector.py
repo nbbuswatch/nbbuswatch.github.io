@@ -647,6 +647,21 @@ NIGHT_GHOST_UNTIL_H = 4    # keep checking yesterday's late-night trips (incl. 2
 GHOST_CORRECTIONS = {"2026-12-05": {"ghosts": 86}}
 BUS_SEEN_ONTIME_FROM = "2026-12-06"   # from this day, on time / late only counts trips a bus reported its position on
 GAPS_BY_STOP_FROM = "2026-12-07"      # from this day, "longest wait" counts any bus on the route from the same first stop
+# From this service day, a past day's Keolis rows (r8_daily, r8_routes_daily, regions_daily) are locked once its
+# per-trip file data/history/trips/<day>.csv.gz has been saved (after 4am next morning). Before, yesterday was
+# re-worked on every run until midnight from the *current* timetable, so a new TfNSW timetable could drop trips
+# that had already run (6 Dec lost 7 night trips that ran when the 2:54pm 7 Dec job loaded a new timetable).
+FREEZE_DAYS_FROM = "2026-12-07"
+# Checked corrections to past Keolis rows, re-applied after every run (same idea as GHOST_CORRECTIONS).
+# 6 Dec: the rows as they stood before 2:54pm 7 Dec, matching data/history/trips/2026-12-06.csv.gz (2,455 trips).
+ROW_CORRECTIONS = [
+    ("r8_daily", {"date": "2026-12-06"}, {"scheduled": "2455", "observed": "2382", "ontime": "2237",
+                                          "anywhere_observed": "2383", "anywhere_late": "741"}),
+    ("r8_routes", {"date": "2026-12-06", "route": "144"}, {"scheduled": "246", "observed": "238", "ontime": "217"}),
+    ("r8_routes", {"date": "2026-12-06", "route": "199"}, {"scheduled": "209", "observed": "193", "ontime": "182"}),
+    ("r8_routes", {"date": "2026-12-06", "route": "BN1"}, {"scheduled": "20", "observed": "19", "ontime": "19"}),
+    ("regions", {"date": "2026-12-06", "code": "GSBC008"}, {"scheduled": "2455"}),
+]
 VEHICLES = {}   # (service date, trip id as used on the site) -> [fleet number, lat, lon, unix time], filled by read_occupancy
 SEEN_TRIPS = set()   # (service date, trip id as used on the site): any bus in the vehicle feed on that trip, even one
                      # reporting no fleet number or position. Used so those trips are never counted as ghost buses.
@@ -1638,6 +1653,32 @@ def record_ghosts(home, cross, today, seen, cxl_rows):
     return out
 
 
+def day_frozen(date, today):
+    """True once a past day's per-trip file is saved (from FREEZE_DAYS_FROM): its Keolis rows are then final."""
+    return (FREEZE_DAYS_FROM <= date < iso(today)
+            and os.path.exists(os.path.join(TRIPS_HIST, f"{date}.csv.gz")))
+
+
+def apply_row_corrections():
+    """Put the checked corrections in ROW_CORRECTIONS back if a collector run overwrote them."""
+    files = {"r8_daily": (R8_DAILY, R8_DAILY_FIELDS), "r8_routes": (R8_ROUTES, R8_ROUTES_FIELDS),
+             "regions": (REGIONS_DAILY, REGIONS_FIELDS)}
+    for name, (path, fields) in files.items():
+        fixes = [(k, v) for n, k, v in ROW_CORRECTIONS if n == name]
+        if not fixes or not os.path.exists(path):
+            continue
+        rows, changed = read_csv(path), False
+        for r in rows:
+            for key, vals in fixes:
+                if all(r.get(f) == v for f, v in key.items()):
+                    for f, v in vals.items():
+                        if str(r.get(f)) != v:
+                            r[f] = v
+                            changed = True
+        if changed:
+            write_csv(path, fields, rows)
+
+
 def apply_ghost_corrections():
     """Put the checked corrections in GHOST_CORRECTIONS back into ghosts_daily.csv if anything undid them."""
     rows = read_csv(GHOSTS_DAILY)
@@ -2045,6 +2086,8 @@ def main():
     dates = [d for d in dates if d >= iso(today - dt.timedelta(days=1))]
     live_extra = {}
     for date in dates:
+        if day_frozen(date, today):   # yesterday's rows are final once its per-trip file is saved
+            continue
         state = touched.get(date) or load_state(date)
         daily, route_rows, gaps, late_trips, cxl_today, school_cxl = home_day(home, date, cxl_rows, state)
         hour = daily.pop("_hour", None)
@@ -2082,6 +2125,10 @@ def main():
                 "school_cancelled": [{k: r[k] for k in ("start_time", "route", "headsign")}
                                      for r in sorted(school_cxl, key=lambda r: r["start_time"] or "99")],
             }
+    try:
+        apply_row_corrections()
+    except Exception as exc:
+        print("row corrections not applied:", exc)
     if live_extra:
         live_extra.update(ghost_live)
     try:  # CDC tracking is an extra; never let it break the Keolis figures
