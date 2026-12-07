@@ -1,0 +1,321 @@
+{
+ "note": "Bus Watch Facebook polls. status: draft (card made, not seen on the Page yet) -> open (found on the Page by its ref, counted by tools/poll_tally.py) -> closed (set by hand; tally frozen). Reaction polls: LIKE=👍 LOVE=❤️ WOW=😮 HAHA=😆 SAD=😢 ANGRY=😡.",
+ "polls": [
+  {
+   "ref": "BW-081226-0755-H",
+   "question": "Smaller timetable that actually runs, or the full one with cancellations?",
+   "mode": "reactions",
+   "options": [
+    {
+     "reaction": "LIKE",
+     "label": "Smaller timetable, but reliable"
+    },
+    {
+     "reaction": "LOVE",
+     "label": "Keep the full timetable"
+    },
+    {
+     "reaction": "WOW",
+     "label": "Don't mind, just keep the app right"
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "ref": "BW-081226-0755-H2",
+   "question": "Which route lets you down the most?",
+   "mode": "comments",
+   "options": [
+    {
+     "key": "100",
+     "label": "Route 100"
+    },
+    {
+     "key": "111",
+     "label": "Route 111"
+    },
+    {
+     "key": "114",
+     "label": "Route 114"
+    },
+    {
+     "key": "144",
+     "label": "Route 144"
+    },
+    {
+     "key": "145",
+     "label": "Route 145"
+    },
+    {
+     "key": "150X",
+     "label": "Route 150X"
+    },
+    {
+     "key": "154X",
+     "label": "Route 154X"
+    },
+    {
+     "key": "155",
+     "label": "Route 155"
+    },
+    {
+     "key": "156",
+     "label": "Route 156"
+    },
+    {
+     "key": "160X",
+     "label": "Route 160X"
+    },
+    {
+     "key": "161",
+     "label": "Route 161"
+    },
+    {
+     "key": "162",
+     "label": "Route 162"
+    },
+    {
+     "key": "165X",
+     "label": "Route 165X"
+    },
+    {
+     "key": "166",
+     "label": "Route 166"
+    },
+    {
+     "key": "167",
+     "label": "Route 167"
+    },
+    {
+     "key": "168X",
+     "label": "Route 168X"
+    },
+    {
+     "key": "170X",
+     "label": "Route 170X"
+    },
+    {
+     "key": "171X",
+     "label": "Route 171X"
+    },
+    {
+     "key": "172X",
+     "label": "Route 172X"
+    },
+    {
+     "key": "173X",
+     "label": "Route 173X"
+    },
+    {
+     "key": "174X",
+     "label": "Route 174X"
+    },
+    {
+     "key": "176X",
+     "label": "Route 176X"
+    },
+    {
+     "key": "177",
+     "label": "Route 177"
+    },
+    {
+     "key": "177X",
+     "label": "Route 177X"
+    },
+    {
+     "key": "178",
+     "label": "Route 178"
+    },
+    {
+     "key": "179",
+     "label": "Route 179"
+    },
+    {
+     "key": "180",
+     "label": "Route 180"
+    },
+    {
+     "key": "180X",
+     "label": "Route 180X"
+    },
+    {
+     "key": "181X",
+     "label": "Route 181X"
+    },
+    {
+     "key": "182",
+     "label": "Route 182"
+    },
+    {
+     "key": "185",
+     "label": "Route 185"
+    },
+    {
+     "key": "190X",
+     "label": "Route 190X"
+    },
+    {
+     "key": "191",
+     "label": "Route 191"
+    },
+    {
+     "key": "192",
+     "label": "Route 192"
+    },
+    {
+     "key": "199",
+     "label": "Route 199"
+    },
+    {
+     "key": "201",
+     "label": "Route 201"
+    },
+    {
+     "key": "225",
+     "label": "Route 225"
+    },
+    {
+     "key": "228",
+     "label": "Route 228"
+    },
+    {
+     "key": "229",
+     "label": "Route 229"
+    },
+    {
+     "key": "230",
+     "label": "Route 230"
+    },
+    {
+     "key": "238",
+     "label": "Route 238"
+    },
+    {
+     "key": "243",
+     "label": "Route 243"
+    },
+    {
+     "key": "246",
+     "label": "Route 246"
+    },
+    {
+     "key": "249",
+     "label": "Route 249"
+    },
+    {
+     "key": "263",
+     "label": "Route 263"
+    },
+    {
+     "key": "280",
+     "label": "Route 280"
+    },
+    {
+     "key": "B1",
+     "label": "Route B1"
+    },
+    {
+     "key": "BN1",
+     "label": "Route BN1"
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "ref": "BW-081226-0755-H3",
+   "question": "Longest you've waited for a bus this month?",
+   "mode": "reactions",
+   "options": [
+    {
+     "reaction": "LIKE",
+     "label": "Under 15 min"
+    },
+    {
+     "reaction": "LOVE",
+     "label": "15 to 30 min"
+    },
+    {
+     "reaction": "WOW",
+     "label": "30 to 60 min"
+    },
+    {
+     "reaction": "SAD",
+     "label": "Over an hour"
+    },
+    {
+     "reaction": "ANGRY",
+     "label": "Gave up and drove or got an Uber"
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "ref": "BW-081226-0755-H4",
+   "question": "Has a bus not turned up, without showing as cancelled in your app?",
+   "mode": "reactions",
+   "options": [
+    {
+     "reaction": "LIKE",
+     "label": "Never"
+    },
+    {
+     "reaction": "WOW",
+     "label": "Once or twice"
+    },
+    {
+     "reaction": "ANGRY",
+     "label": "Regularly"
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "ref": "BW-081226-0755-H5",
+   "question": "What would fix your bus trip the most?",
+   "mode": "reactions",
+   "options": [
+    {
+     "reaction": "LIKE",
+     "label": "More drivers, fewer cancellations"
+    },
+    {
+     "reaction": "LOVE",
+     "label": "Live times you can trust"
+    },
+    {
+     "reaction": "WOW",
+     "label": "More express and B-Line trips"
+    },
+    {
+     "reaction": "HAHA",
+     "label": "It's fine as it is"
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "ref": "BW-081226-0755-H6",
+   "question": "What did your last cancelled bus cost you?",
+   "mode": "reactions",
+   "options": [
+    {
+     "reaction": "LIKE",
+     "label": "Nothing, the next one came soon"
+    },
+    {
+     "reaction": "WOW",
+     "label": "Late for work or school"
+    },
+    {
+     "reaction": "SAD",
+     "label": "Missed an appointment"
+    },
+    {
+     "reaction": "ANGRY",
+     "label": "Paid for an Uber or taxi"
+    }
+   ],
+   "status": "draft"
+  }
+ ]
+}

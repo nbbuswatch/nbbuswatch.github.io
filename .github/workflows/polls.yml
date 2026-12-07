@@ -1,0 +1,39 @@
+name: poll-tally
+# Counts votes on Bus Watch Facebook polls (reactions or comments) listed in data/social/polls.json and saves
+# data/social/poll_results.json. Times are UTC: about 7am, 10am, 1pm, 4pm, 5:45pm and 9pm Sydney (AEDT).
+# Run by hand from the Actions tab for a count now.
+on:
+  schedule:
+    - cron: "17 20,23,2,5,10 * * *"
+    - cron: "45 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: poll-tally
+  cancel-in-progress: false
+jobs:
+  tally:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python tools/poll_tally.py
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+      - name: Save results
+        run: |
+          git config user.name "Northern Beaches Bus Watch"
+          git config user.email "nbbuswatch@users.noreply.github.com"
+          git add data/social/polls.json data/social/poll_results.json
+          git diff --cached --quiet && exit 0
+          git commit -q -m "update poll tally"
+          for try in 1 2 3 4; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            sleep $((try * 15))
+          done
+          exit 1
