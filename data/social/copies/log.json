@@ -1,5 +1,81 @@
 [
  {
+  "id": "BW-081226-S",
+  "ref": "BW-081226-S",
+  "kind": "story",
+  "posted_at": "2026-12-08T07:03+11:00",
+  "facebook_text": "",
+  "facebook_has_image": true,
+  "instagram_caption": "",
+  "instagram": "ok",
+  "image": "BW-081226-S.png",
+  "figures": {
+   "mode": "morning",
+   "at": "7:03am",
+   "day": "Tuesday 8 Dec 2026",
+   "ticket_no": "012",
+   "due": 327,
+   "cxl_due": 3,
+   "on_pct": 96.6996699669967,
+   "obs": 303,
+   "gap": "170X · 6:00am–6:40am (40 min)",
+   "ghosts": 0,
+   "ghost_since": "12:02am",
+   "ahead": 10,
+   "am_ahead": 9,
+   "am_ahead_open": true,
+   "ahead_lines": [
+    [
+     "ROUTE 100",
+     "7:33am, 7:54am, 8:03am, 8:16am +2 more"
+    ],
+    [
+     "ROUTE 246",
+     "7:13am"
+    ],
+    [
+     "ROUTE 172X",
+     "7:34am"
+    ]
+   ],
+   "lh_sched": 215,
+   "lh_cxl": 3,
+   "score": 1.2,
+   "rating": "Fair",
+   "rcol": "#f2c200",
+   "yline": "Yesterday (Mon 7 Dec, all day): 51 cancelled (1 in 68 trips) · Fair",
+   "yesterday": {
+    "cxl": 51,
+    "sched": 3453,
+    "cxl_pct": "1 in 68",
+    "rating": "Fair"
+   },
+   "ref": "BW-081226-S"
+  },
+  "data_updated": "2026-12-08T07:03:34+11:00",
+  "daily_row": {
+   "date": "2026-12-08",
+   "scheduled": "327",
+   "cancelled": "3",
+   "observed": "303",
+   "late": "10",
+   "am_scheduled": "230",
+   "am_cancelled": "3",
+   "pm_scheduled": "0",
+   "pm_cancelled": "0",
+   "longest_gap_min": "40",
+   "longest_gap_route": "170X to City Wynyard",
+   "am_observed": "208",
+   "am_late": "7",
+   "pm_observed": "0",
+   "pm_late": "0",
+   "late_minutes": "149",
+   "ontime": "293",
+   "anywhere_observed": "303",
+   "anywhere_late": "55"
+  }
+ },
+ {
   "id": "BW-071226-D",
   "ref": "BW-071226-D",
   "kind": "summary",
