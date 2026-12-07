@@ -1,5 +1,80 @@
 [
  {
+  "id": "BW-071226-D",
+  "ref": "BW-071226-D",
+  "kind": "summary",
+  "posted_at": "2026-12-07T17:33+11:00",
+  "facebook_text": "🚨 140 min wait for a 162 today\n\n🚍 Northern Beaches buses, Monday 7 December (as at 5:32 pm): 39 cancelled so far (about 1 in 64 trips).\n\n⏳ Longest wait today: 140 min for a 162 to Seaforth (12:40pm to 3:00pm), when it's normally every 60 min.\n🚩 Worst route: 144, with 8 trips cancelled.\n\n📅 Last 7 days: 687 cancelled (about 1 in 31 trips).\n\n👉 Live times and every route: https://nbbuswatch.github.io/\n👍 Follow so you don't miss tomorrow's bus numbers 🚌\n🧾 Ref BW-071226-D\n\n#NorthernBeachesBusWatch #NorthernBeaches #NorthernBeachesBuses #BLine #SydneyBuses",
+  "facebook_has_image": true,
+  "instagram_caption": "🚨 140 min wait for a 162 today\n\n🚍 Northern Beaches buses – Monday 7 December, as at 5:32 pm 🌊\n\n🚌 Today: 39 cancelled (about 1 in 64 trips), 95.8% on time\n📅 Last 7 days: 687 cancelled (about 1 in 31 trips), 93.1% on time\n🗓️ Since 27 Nov: 1,055 cancelled (about 1 in 32 trips), 93.3% on time\n🚩 Most cancelled route, last 7 days: 144 (99 cancelled)\n\nℹ️ Keolis Region 8 only. School & charter services excluded.\n👉 Full figures: link in bio\n👍 Follow so you don't miss tomorrow's bus numbers 🚌\n🧾 Ref BW-071226-D\n\n#NorthernBeachesBusWatch #NorthernBeaches #NorthernBeachesBuses #BLine #SydneyBuses",
+  "instagram": "ok (reel, silent)",
+  "image": "BW-071226-D.png",
+  "figures": {
+   "when": "Monday 7 December 2026",
+   "at": "5:32 pm",
+   "ticket_no": "011",
+   "wk_label": "Last 7 days (1 Dec – 7 Dec)",
+   "cxl": 39,
+   "sched": 2507,
+   "cxl_pct": "1 in 64",
+   "cxl_f": 0.015556441962504986,
+   "on_pct": 95.83508624316366,
+   "obs": 2377,
+   "am": [
+    "1 in 50",
+    16
+   ],
+   "pm": [
+    "1 in 85",
+    5
+   ],
+   "worst": [
+    "144",
+    8
+   ],
+   "wk_cxl": 687,
+   "wk_pct": "1 in 31",
+   "wk_f": 0.03219910011248594,
+   "wk_on": "93.1%",
+   "wk_on_f": 0.9313510082515503,
+   "score": 1.5,
+   "rating": "Fair",
+   "rcol": "#f2c200",
+   "vs": [
+    "VS USUAL WEEKDAY",
+    "Better ▼ (usually 1 in 22)",
+    "#2e9e3e"
+   ],
+   "ghosts": 0,
+   "ref": "BW-071226-D",
+   "hook": "140 min wait for a 162 today",
+   "gap": "140 min · 162 to Seaforth",
+   "facebook_format": "reel"
+  },
+  "data_updated": "2026-12-07T17:32:44+11:00",
+  "daily_row": {
+   "date": "2026-12-07",
+   "scheduled": "2507",
+   "cancelled": "39",
+   "observed": "2377",
+   "late": "99",
+   "am_scheduled": "800",
+   "am_cancelled": "16",
+   "pm_scheduled": "423",
+   "pm_cancelled": "5",
+   "longest_gap_min": "140",
+   "longest_gap_route": "162 to Seaforth",
+   "am_observed": "745",
+   "am_late": "32",
+   "pm_observed": "403",
+   "pm_late": "21",
+   "late_minutes": "1692",
+   "ontime": "2278",
+   "anywhere_observed": "2377",
+   "anywhere_late": "626"
+  }
+ },
+ {
   "id": "BW-071226-W",
   "ref": "BW-071226-W",
   "kind": "weekly",

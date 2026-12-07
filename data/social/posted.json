@@ -1,6 +1,6 @@
 {
  "facebook": {
-  "summary": "2026-12-06",
+  "summary": "2026-12-07",
   "summary_tries": {
    "2026-11-28": 3
   },
@@ -25,12 +25,12 @@
    "today": "Facebook today: 0 stories, 0 posts, 1 reel",
    "issues": []
   },
-  "summary_format": "2026-12-06T18:01+11:00 reel",
+  "summary_format": "2026-12-07T17:32+11:00 reel",
   "weekly_format": "2026-12-07T09:04+11:00 reel"
  },
  "instagram": {
   "story": "2026-12-07T07:03+11:00 ok",
-  "summary": "2026-12-06T18:01+11:00 ok (reel, silent)",
+  "summary": "2026-12-07T17:32+11:00 ok (reel, silent)",
   "weekly": "2026-12-07T09:04+11:00 ok (reel, silent)"
  }
 }
