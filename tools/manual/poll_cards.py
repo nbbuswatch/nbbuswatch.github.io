@@ -27,14 +27,26 @@ def make(p):
     y = y0 + 170
     for ln in lines:
         dr.text((540, y), ln, font=F(56, "Black"), fill=NAVY, anchor="mm"); y += 66
-    sub = "Vote with a reaction on the post 👇".replace(" 👇", "") if p["mode"] == "reactions" else "Comment your route number on the post"
+    keys = [o.get("key", "") for o in p["options"]]
+    numbered = all(k.isdigit() and len(k) == 1 for k in keys)
+    if p["mode"] == "reactions":
+        sub = "Vote with a reaction on the post"
+    elif numbered:
+        sub = "Comment " + ", ".join(keys[:-1]) + " or " + keys[-1] + " on the post"
+    else:
+        sub = "Comment your route number on the post"
     dr.text((540, y + 10), sub, font=F(32, "SemiBold"), fill=GREY, anchor="mm")
     y += 55
     dr.line((x0 + 50, y, x1 - 50, y), fill=mix(t["paper"], NAVY, .15), width=3); y += 50
 
-    def row(l, v, c=NAVY, s=40, dot=None):
+    def row(l, v, c=NAVY, s=40, dot=None, num=None):
         nonlocal y
         lx = x0 + 50
+        if num:
+            dr.ellipse((lx, y - 30, lx + 60, y + 30), fill=t["acc"])
+            dr.text((lx + 30, y), num, font=F(38, "Black"), fill="white", anchor="mm")
+            dr.text((x1 - 50, y), v, font=fit(dr, v, "Black", s, 720), fill=c, anchor="rm"); y += 84
+            return
         if dot:
             dr.ellipse((lx, y - 16, lx + 32, y + 16), fill=dot); lx += 46
         dr.text((lx, y), l, font=F(30, "Bold"), fill=t["muted"], anchor="lm")
@@ -44,6 +56,10 @@ def make(p):
     if p["mode"] == "reactions":
         for o in p["options"]:
             row(NAME[o["reaction"]], o["label"], NAVY, 38, COL[o["reaction"]])
+    elif numbered:
+        for o in p["options"]:
+            row("", o["label"], NAVY, 40, num=o["key"])
+        row("ONE VOTE EACH", "Your latest comment counts", GREY, 34)
     else:
         row("HOW", "Comment e.g. 199, B1, 155")
         row("ONE VOTE EACH", "Your latest comment counts")

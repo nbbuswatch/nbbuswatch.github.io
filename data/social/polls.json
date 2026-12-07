@@ -1,21 +1,21 @@
 {
- "note": "Bus Watch Facebook polls. status: draft (card made, not seen on the Page yet) -> open (found on the Page by its ref, counted by tools/poll_tally.py) -> closed (set by hand; tally frozen). Reaction polls: LIKE=👍 LOVE=❤️ WOW=😮 HAHA=😆 SAD=😢 ANGRY=😡.",
+ "note": "Bus Watch Facebook polls. Vote by commenting a number (or route number for the route poll); one vote per person, latest comment counts. status: draft (card made, not seen on the Page yet) -> open (found on the Page by its '🧾 Ref' line, counted by tools/poll_tally.py) -> closed (set by hand; tally frozen).",
  "polls": [
   {
    "ref": "BW-081226-0755-H",
    "question": "Smaller timetable that actually runs, or the full one with cancellations?",
-   "mode": "reactions",
+   "mode": "comments",
    "options": [
     {
-     "reaction": "LIKE",
+     "key": "1",
      "label": "Smaller timetable, but reliable"
     },
     {
-     "reaction": "LOVE",
+     "key": "2",
      "label": "Keep the full timetable"
     },
     {
-     "reaction": "WOW",
+     "key": "3",
      "label": "Don't mind, just keep the app right"
     }
    ],
@@ -224,26 +224,26 @@
   {
    "ref": "BW-081226-0755-H3",
    "question": "Longest you've waited for a bus this month?",
-   "mode": "reactions",
+   "mode": "comments",
    "options": [
     {
-     "reaction": "LIKE",
+     "key": "1",
      "label": "Under 15 min"
     },
     {
-     "reaction": "LOVE",
+     "key": "2",
      "label": "15 to 30 min"
     },
     {
-     "reaction": "WOW",
+     "key": "3",
      "label": "30 to 60 min"
     },
     {
-     "reaction": "SAD",
+     "key": "4",
      "label": "Over an hour"
     },
     {
-     "reaction": "ANGRY",
+     "key": "5",
      "label": "Gave up and drove or got an Uber"
     }
    ],
@@ -252,18 +252,18 @@
   {
    "ref": "BW-081226-0755-H4",
    "question": "Has a bus not turned up, without showing as cancelled in your app?",
-   "mode": "reactions",
+   "mode": "comments",
    "options": [
     {
-     "reaction": "LIKE",
+     "key": "1",
      "label": "Never"
     },
     {
-     "reaction": "WOW",
+     "key": "2",
      "label": "Once or twice"
     },
     {
-     "reaction": "ANGRY",
+     "key": "3",
      "label": "Regularly"
     }
    ],
@@ -272,22 +272,22 @@
   {
    "ref": "BW-081226-0755-H5",
    "question": "What would fix your bus trip the most?",
-   "mode": "reactions",
+   "mode": "comments",
    "options": [
     {
-     "reaction": "LIKE",
+     "key": "1",
      "label": "More drivers, fewer cancellations"
     },
     {
-     "reaction": "LOVE",
+     "key": "2",
      "label": "Live times you can trust"
     },
     {
-     "reaction": "WOW",
+     "key": "3",
      "label": "More express and B-Line trips"
     },
     {
-     "reaction": "HAHA",
+     "key": "4",
      "label": "It's fine as it is"
     }
    ],
@@ -296,22 +296,22 @@
   {
    "ref": "BW-081226-0755-H6",
    "question": "What did your last cancelled bus cost you?",
-   "mode": "reactions",
+   "mode": "comments",
    "options": [
     {
-     "reaction": "LIKE",
+     "key": "1",
      "label": "Nothing, the next one came soon"
     },
     {
-     "reaction": "WOW",
+     "key": "2",
      "label": "Late for work or school"
     },
     {
-     "reaction": "SAD",
+     "key": "3",
      "label": "Missed an appointment"
     },
     {
-     "reaction": "ANGRY",
+     "key": "4",
      "label": "Paid for an Uber or taxi"
     }
    ],

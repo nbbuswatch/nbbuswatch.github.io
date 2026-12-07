@@ -1,7 +1,8 @@
 """Facebook Page poll tally for Northern Beaches Bus Watch (added 8 Dec 2026).
 
 Facebook doesn't let apps read votes on its built-in Page polls, so Bus Watch polls are ordinary posts where
-people vote with a reaction (👍 = option A, ❤️ = option B, ...) or by commenting (e.g. a route number).
+people vote by commenting a number (1, 2, 3...) or a route number. (Reaction polls are supported too, but a
+plain "like" of the post would count as a vote, so numbered comments are the default.)
 
 data/social/polls.json lists the polls (ref, question, mode, options, status). This script:
   - finds each poll's Page post by its ref (the "🧾 Ref ..." line at the end of the post text), so nothing has
@@ -83,13 +84,15 @@ def comment_votes(comments, options):
     """One vote per person (their latest comment that names an option). options: {key: label}; a comment
     votes for a key if it contains that key as a whole word (case-insensitive), e.g. "199" or "B1".
     Comments with no from (Facebook hides it for some users) count as separate people."""
-    keys = sorted(options, key=len, reverse=True)
     latest, anon = {}, []
-    for i, c in enumerate(comments):
+    for c in comments:
         msg = c.get("message", "")
-        hit = next((k for k in keys if re.search(r"(?<![\w])" + re.escape(k) + r"(?![\w])", msg, re.I)), None)
-        if not hit:
+        # the option named first in the comment wins ("3, waited over an hour" -> 3)
+        found = [(m.start(), k) for k in options
+                 for m in [re.search(r"(?<![\w.])" + re.escape(k) + r"(?![\w.])", msg, re.I)] if m]
+        if not found:
             continue
+        hit = min(found)[1]
         who = (c.get("from") or {}).get("id")
         if who:
             latest[who] = hit
