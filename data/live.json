@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-08T03:16:44+11:00",
+ "updated": "2026-12-08T03:21:21+11:00",
  "status": "ok",
  "date": "2026-12-08",
  "count_due": 0,
- "count_ahead": 4,
+ "count_ahead": 8,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -59,6 +59,34 @@
    "headsign": "City Wynyard",
    "trip_id": "2374934",
    "from": "Wakehurst Pkwy opp Seaforth Oval"
+  },
+  {
+   "start_time": "07:54",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2580134",
+   "from": "Taronga Zoo, Bradleys Head Rd"
+  },
+  {
+   "start_time": "08:03",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2376377",
+   "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "08:16",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2374171",
+   "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "08:53",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2376465",
+   "from": "Spofforth St after Cabramatta Rd"
   }
  ],
  "active": {
@@ -73,6 +101,11 @@
    null
   ],
   "2375925": [
+   0,
+   0,
+   null
+  ],
+  "2714032": [
    0,
    0,
    null
