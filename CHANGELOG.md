@@ -10,6 +10,7 @@ after that date may not be directly comparable. Those are also noted on the site
 ## v2026.12.07: Clearer "30 days" label in posts; weekend & public holiday label
 
 - Look: daily posts and the 7am story on weekends now carry a small "WEEKEND" label in the blue bar, and NSW public holidays show the holiday's name (e.g. "CHRISTMAS DAY"). No figures change.
+- Wording: on the site's "Share these numbers" image for the last 7 days, the "Worst route" line now says the period it covers ("Worst route since 26 Nov"), because that route comes from the longer worst-routes table, not just the last 7 days. No figures change.
 - Wording: while Bus Watch has less than 30 days of data, the Instagram caption's 30-day line now says where it starts ("Since 27 Nov: …") instead of "Last 30 days", which on 6 Dec covered only 10 days. No figures change.
 
 ## v2026.12.06-3: Data licence and detailed history

@@ -1633,7 +1633,9 @@ function shareData() {
   const t = S.totals[state.share], days = Math.min(+state.share, S.days_tracked || 1), worst = S.league[0];
   return {title: `Last ${state.share} days`, when: days < +state.share ? `${days} day${days === 1 ? "" : "s"} tracked` : `to ${dfmt(L.date, {day: "numeric", month: "long", year: "numeric"})}`,
     cancelled: t.cancelled, scheduled: t.scheduled, rate: t.cancel_pct, late: t.late_pct,
-    extra: worst ? `Worst route: ${worst.route} (${oneIn(worst.cancelled, worst.scheduled)} trips cancelled)` : ""};
+    // The worst-route table covers the last 30 days (since tracking began while that's under 30 days),
+    // so say so on the 7-day card rather than implying it's this week's worst route.
+    extra: worst ? `Worst route${state.share === "7" ? ((S.days_tracked || 0) < 30 && S.first_date ? " since " + dfmt(S.first_date, {day: "numeric", month: "short"}) : " (last 30 days)") : ""}: ${worst.route} (${oneIn(worst.cancelled, worst.scheduled)} trips cancelled)` : ""};
 }
 function shareRef() {
   // Receipt number for a site-made image: data update date + time (Sydney, as in live.json) + period.
