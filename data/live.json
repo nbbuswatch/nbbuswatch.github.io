@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-08T03:12:08+11:00",
+ "updated": "2026-12-08T03:16:44+11:00",
  "status": "ok",
  "date": "2026-12-08",
  "count_due": 0,
- "count_ahead": 0,
+ "count_ahead": 4,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -31,8 +31,42 @@
   "ontime": 0,
   "late": 0
  },
- "trips": [],
+ "trips": [
+  {
+   "start_time": "06:14",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2088907",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "06:50",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2089682",
+   "from": "Chatswood Station, Stand A"
+  },
+  {
+   "start_time": "07:33",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2375639",
+   "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "07:34",
+   "route": "172X",
+   "headsign": "City Wynyard",
+   "trip_id": "2374934",
+   "from": "Wakehurst Pkwy opp Seaforth Oval"
+  }
+ ],
  "active": {
+  "2087725": [
+   0,
+   0,
+   null
+  ],
   "2088134": [
    0,
    0,
