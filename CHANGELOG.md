@@ -7,6 +7,11 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v2026.12.08: Replacement buses no longer counted as ghosts; "No GPS seen" label
+
+- **Counting change (from 9 Dec 2026):** a trip with no bus seen is no longer counted as a suspected ghost bus when Keolis ran a replacement for it. The live feed shows a replacement under a new trip number (a timetabled trip's number with "_2" added), so the trip it stood in for looked like it never ran. A replacement bus on the same route and direction, first seen from 5 minutes before to 20 minutes after the trip was due, now clears that trip (one trip per replacement, the closest in time). On 7 Dec this would have cleared 3 of 140 suspected ghosts (174X 7:54am, 114 4:16pm, 100 5:44pm). Days before 9 Dec were not recalculated.
+- Wording: live times now say "No GPS seen" instead of "No bus seen" / "Suspected ghost bus" for these trips, because some are buses running with their tracker off. No figures change.
+
 ## v2026.12.07: Clearer "30 days" label in posts; weekend & public holiday label
 
 - **Counting change (from 7 Dec 2026):** each day's totals are now locked once the day is finished and its trip-by-trip record is saved (after 4am the next morning). Before, the previous day was re-worked all through the next day from the latest Transport for NSW timetable, and when a new timetable came out it could drop trips that had already run. That happened to Sunday 6 Dec, which lost 7 late-night trips that ran (BN1, 144 and 199) at 2:54pm on 7 Dec. Sunday 6 Dec has been put back to its correct figures, 10 cancelled out of 2,455 trips, which match the trip record and the 7 Dec morning story and weekly post. No cancellations changed and no other past day was affected. 7 Dec is the first day locked this way, on the morning of 8 Dec.

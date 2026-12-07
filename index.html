@@ -487,6 +487,7 @@ body:not([data-tab=home]) #installBar{display:none!important}
       <ul class="sub" style="padding-left:18px">
         <li><b>What's covered.</b> The headline figures are services run by Keolis Downer Northern Beaches under Sydney bus contract Region 8. CDC NSW (Region 14) routes with at least one stop in the Northern Beaches council area are tracked separately with the same method, and never added into the Keolis figures. Other CDC routes, and other operators, aren't included except in the region comparison.</li>
         <li><b>Source.</b> Transport for NSW open data: the live bus trip-updates feed (GTFS-realtime) and the published timetables. The data is checked about every 5 minutes.</li>
+        <li><b>Changed 9 Dec 2026 (ghost buses).</b> When Keolis runs a replacement for a timetabled trip, the live feed shows it under a new trip number that isn't in the timetable. From 9 Dec, a trip with no bus seen isn't counted as a ghost if a replacement bus on the same route and direction appeared from 5 minutes before to 20 minutes after it was due. Each replacement clears one trip at most. On 7 Dec this would have cleared 3 of 140. Earlier days were not recalculated. Ghost trips are now labelled "No GPS seen" on live times, as some are buses running with their tracker off.</li>
         <li><b>Changed 7 Dec 2026 (finished days locked).</b> Each day's totals are now locked once the day's trip-by-trip record is saved, after 4am the next morning. Before, a new timetable could still change the previous day's trip count. Sunday 6 Dec was put back to 2,455 trips (10 cancelled); no other day changed.</li>
         <li><b>Changed 7 Dec 2026 (longest waits).</b> A wait now ends when the next bus on the same route leaves the same stop, whatever its destination. Before, only buses to the same destination counted, which overstated some waits (6 Dec: 155 to Bayview Gardens showed 239 min, though 155s to Mona Vale left the same stop at 10:22am and 12:21pm). It also catches some real waits that were hidden by buses leaving a different stop. Earlier days were not recalculated.</li>
         <li><b>Changed 6 Dec 2026 (ghost buses).</b> A trip now counts as "bus seen" if any bus reports on it, even without a fleet number or position. Before, those trips were wrongly counted as suspected ghost buses. "Trips checked" now only counts trips the bus-position feed was read often enough to judge. 5 Dec (Keolis) was corrected from 137 to 86. 4 Dec and CDC figures for 4 and 5 Dec could not be rechecked and are likely too high.</li>
@@ -505,7 +506,7 @@ body:not([data-tab=home]) #installBar{display:none!important}
         <li><b>Longest waits.</b> The gap between the scheduled start of the bus before and the bus after a cancelled trip, counting any bus on the same route leaving the same first stop, whatever its destination.</li>
         <li><b>Privacy.</b> This site has no logins and no tracking cookies. Visits are counted with GoatCounter, which stores no personal data and doesn't follow you to other sites. In the School bus tab, a home address you type is looked up with OpenStreetMap's free address search and never stored. "Save as my bus" is stored only on your own phone. If Telegram alerts are switched on, they store only your chat number and chosen buses, encrypted, so the bot can message you; send /stop to delete them.</li>
         <li><b>Comparisons.</b> Every Sydney contract region is measured with exactly the same method. Operators may differ in how promptly they mark trips as cancelled in the live feed, so treat region comparisons alongside the official Transport for NSW figures.</li>
-        <li><b>Ghost buses (new 4 Dec 2026).</b> A trip that's 5+ minutes past its departure time, isn't cancelled, but no bus has reported its position on it. Live times show these as "No bus seen" with a little ghost. Some will be real buses with a broken tracker, so treat it as "may not have run", not proof. Only checked while the bus-position feed is working, and only from 4 Dec 2026 (part of that day). From 6 Dec 2026 they're left out of the on-time figure, along with any trip no bus reported on, and late-night trips are checked too.</li>
+        <li><b>Ghost buses (new 4 Dec 2026).</b> A trip that's 5+ minutes past its departure time, isn't cancelled, but no bus has reported its position on it. Live times show these as "No GPS seen" with a little ghost. Some will be real buses with a broken tracker, so treat it as "may not have run", not proof. Only checked while the bus-position feed is working, and only from 4 Dec 2026 (part of that day). From 6 Dec 2026 they're left out of the on-time figure, along with any trip no bus reported on, and late-night trips are checked too.</li>
         <li><b>Changes to the method.</b> How the figures are counted was fine-tuned in the first days of tracking (26–30 Nov 2026), so figures from those days may not match the current method exactly. Every change is dated in the <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md">changelog</a>.</li>
         <li><b>Limits.</b> If the live feed is down, nothing is recorded for that time. Tracking began on <span id="mStart"></span>. Marked days (strikes, storms) are shown on the charts so they can be read in context.</li>
       </ul>
@@ -547,8 +548,8 @@ const dfmt = (d, o) => new Date(d + "T12:00:00").toLocaleDateString("en-AU", o |
 
 // "Due 12 min ago" while recent; "Was due at 08:40" once it's over an hour old
 const dueAgo = (m, now) => now - m <= 60 ? `Due ${now - m} min ago` : `Was due at ${hhmm(m)}`;
-const GHOST_TIP = "It isn't cancelled, but no bus has reported its position on this trip. It may not be running, or its tracker may be off.";
-const ghostTag = (txt = "No bus seen") => `<img class="gh" src="assets/ghost.gif" alt="Ghost bus">${txt}`;
+const GHOST_TIP = "It isn't cancelled, but no GPS has shown on this trip. The bus may be running with its tracker off, or may not be running.";
+const ghostTag = (txt = "No GPS seen") => `<img class="gh" src="assets/ghost.gif" alt="Ghost bus">${txt}`;
 const ghostSet = () => new Set([...((L && L.ghosts) || []), ...(DONE && L && DONE.date === L.date ? DONE.ghosts || [] : [])]);
 // Live files: cache key changes each minute (data updates every ~5 min), so repeat
 // visits inside a minute hit the browser/CDN cache. Slow-changing files: hourly key,
@@ -1158,7 +1159,7 @@ function tripState(t, dirTrips, now, cset, gset, act) {
     const nx = dirTrips.find(u => tmin(u[1]) > m && !cset.has(u[0]));
     return {t, m, k: "bad", txt: "Cancelled", exp: null, note: nx ? `Next bus ${fmtT(nx[1])} (${tmin(nx[1]) - m} min later)` : "No later bus today", next: nx};
   }
-  if (gset.has(t[0])) return {t, m, k: "ghost", txt: ghostTag("Suspected ghost bus"), exp: m, note: `${dueAgo(m, now)}, but no bus has shown up on tracking.`};
+  if (gset.has(t[0])) return {t, m, k: "ghost", txt: ghostTag("No GPS seen"), exp: m, note: `${dueAgo(m, now)}, but no GPS has shown on this trip.`};
   if (a && a[0] != null) {
     const d = a[0], up = m + Math.max(d, 0) >= now;
     if (d > 5) return {t, m, k: "late", txt: up ? `${d} min late` : `Left ${d} min late`, exp: m + d, note: up ? `Now expected ${hhmm(m + d)}` : ""};
@@ -1216,7 +1217,7 @@ function homeList(all) {
   const when = x => x.t ? fmtT(x.t[1]) : x.s.time ? fmtT(x.s.time) : "–";
   const minsTo = x => { if (x.done || x.k === "bad" || x.k === "ghost" || x.k === "none" || x.exp == null) return ""; const d = x.exp - now; return d < -1 ? "" : d <= 0 ? "Due" : d < 90 ? `${d} min` : ""; };
   $("hmHead").innerHTML = `<div class="hmtop"><span class="hmlab">MY BUSES</span><button type="button" class="linkbtn" id="hmEditBtn">${hmEdit ? "Done" : "Edit"}</button></div>` +
-    warn.map(x => `<div class="hmwarn ${x.k}">${x.k === "ghost" ? `<img class="gh" src="assets/ghost.gif" alt="">` : "⚠️"} <b>Your ${when(x)} ${esc(x.s.route)} ${x.k === "bad" ? "is cancelled" : x.k === "ghost" ? "may not have turned up" : `is running ${x.exp - x.m} min late`}.</b> ${esc(x.note || "")}</div>`).join("");
+    warn.map(x => `<div class="hmwarn ${x.k}">${x.k === "ghost" ? `<img class="gh" src="assets/ghost.gif" alt="">` : "⚠️"} <b>Your ${when(x)} ${esc(x.s.route)} ${x.k === "bad" ? "is cancelled" : x.k === "ghost" ? "has no GPS showing" : `is running ${x.exp - x.m} min late`}.</b> ${esc(x.note || "")}</div>`).join("");
   $("hmEditBtn").onclick = () => { hmEdit = !hmEdit; homeView(); };
   $("hmPick").innerHTML = "";
   let lastPart = null;

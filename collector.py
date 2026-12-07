@@ -639,6 +639,13 @@ LASTPOS_MINUTES = 30                      # keep showing a bus's last known posi
 VEH_FEED = {"ok": False}   # set True when this run read the vehicle positions feed; ghost buses rely on it
 GHOST_AFTER_MIN = 5        # a trip this many minutes past departure, not cancelled, with no bus seen = ghost bus
 GHOSTS_DAILY = os.path.join(HIST, "ghosts_daily.csv")
+# From this service day, a ghost trip isn't counted if Keolis ran a replacement for it: the feed shows a bus on
+# a trip id the timetable doesn't have, made of a timetabled trip's id plus "_2" (e.g. 2590075_2), on the same
+# route and direction, first seen from 5 min before to 20 min after the ghost trip was due. Each replacement
+# clears at most one ghost (the closest in time). 7 Dec 2026 had 3 such cases out of 140 ghosts.
+REPLACED_FROM = "2026-12-09"
+REPLACE_BEFORE_MIN, REPLACE_AFTER_MIN = 5, 20
+REPLACEMENTS = {}   # (service date, feed trip id) -> [timetabled base trip id, fleet number, unix time], this run
 GHOSTS_FIELDS = ["date", "due", "ghosts", "since", "cdc_due", "cdc_ghosts"]
 NIGHT_GHOST_UNTIL_H = 4    # keep checking yesterday's late-night trips (incl. 24:xx ones) until 4am
 # Checked corrections to past ghosts_daily.csv rows, re-applied on every write so a collector run working from
@@ -746,6 +753,11 @@ def read_occupancy(hdr, home, cross=None):
             info, pre = cross_trips[tid], "c:"
         if not info:
             label = (v.vehicle.label or "").strip()
+            base = tid.rsplit("_", 1)[0] if "_" in (tid or "") else ""
+            if base and base in home["trips"] and label and v.HasField("position"):
+                # replacement run of a timetabled trip (e.g. 2590075_2): may stand in for a ghost trip
+                d = service_date(v.trip.start_date, v.trip.start_time, home["trips"][base][2], today)
+                REPLACEMENTS[(d, tid)] = [base, label, int(v.timestamp or 0)]
             if label and v.HasField("position"):   # a bus not on a passenger trip (layover, running dead, depot)
                 OFFTRIP[label] = [(v.vehicle.id or "").strip(), round(v.position.latitude, 5),
                                   round(v.position.longitude, 5), int(v.timestamp or 0)]
@@ -1623,7 +1635,7 @@ def record_ghosts(home, cross, today, seen, cxl_rows):
     """Ghost buses: trips due GHOST_AFTER_MIN+ minutes ago that aren't cancelled, but no bus has reported
     its position on them. The trip-updates feed still gives these a timetable-based "on time" reading, so
     without this they look like they ran. Some will be real buses with a broken tracker, so the site calls
-    them "No bus seen". Only judged while the vehicle feed is working: every run that reads it OK is noted
+    them "No GPS seen". Only judged while the vehicle feed is working: every run that reads it OK is noted
     (state["vehreads"], minutes of the day), and a trip needs 2+ good reads since its departure.
     Returns fields for live.json."""
     st = load_state(today)
@@ -1641,6 +1653,17 @@ def record_ghosts(home, cross, today, seen, cxl_rows):
         save_state(today, st)
     if not reads or now_m - reads[-1] > 12:   # vehicle feed not working right now: don't guess
         return {"ghosts": [], "ghost_status": "paused: vehicle feed not available"}
+    try:   # note replacement runs (first time seen) in each service day's record
+        for (d, tid), (base, label, ts) in REPLACEMENTS.items():
+            dst = st if d == today else load_state(d)
+            reps = dst.setdefault("replacements", {})
+            if tid not in reps and ts:
+                t = dt.datetime.fromtimestamp(ts, SYD)
+                fm = t.hour * 60 + t.minute + (1440 if iso(t.date()) > d else 0)
+                reps[tid] = [base, label, fm]
+                save_state(d, dst)
+    except Exception as exc:
+        print("replacement runs not noted:", exc)
     out = judge_ghost_day(home, cross, today, seen, cxl_rows, reads, fleet, now_m)
     # Just after midnight: finish judging yesterday. Its last trips (23:55 on, and the 24:xx night trips)
     # weren't 5 minutes overdue before the date changed, so without this they were never checked.
@@ -1692,6 +1715,29 @@ def apply_ghost_corrections():
         write_csv(GHOSTS_DAILY, GHOSTS_FIELDS, rows)
 
 
+def replaced_ghosts(home, day, reps, bus_seen, cancelled):
+    """Timetabled Keolis trips with no bus seen that a replacement run (see REPLACED_FROM) stood in for.
+    Pairs are matched closest-in-time first, so one replacement clears at most one trip."""
+    if not reps:
+        return set()
+    sched = [(tid, rid, hs, m) for tid, rid, hs, m in home_scheduled(home, day)
+             if m is not None and tid not in bus_seen and tid not in cancelled]
+    pairs = []
+    for rtid, (base, _label, fm) in reps.items():
+        info = home["trips"].get(base)
+        if not info:
+            continue
+        for tid, rid, hs, m in sched:
+            if rid == info[0] and hs == info[1] and m - REPLACE_BEFORE_MIN <= fm <= m + REPLACE_AFTER_MIN:
+                pairs.append((abs(fm - m), rtid, tid))
+    used, out = set(), set()
+    for _, rtid, tid in sorted(pairs):
+        if rtid not in used and tid not in out:
+            used.add(rtid)
+            out.add(tid)
+    return out
+
+
 def judge_ghost_day(home, cross, day, seen, cxl_rows, reads, fleet, now_m):
     """Judge one service day's trips. now_m and reads are minutes from that day's midnight (so after
     midnight they run past 1440, matching 24:xx timetable times). Saves the day's ghost list in its state
@@ -1704,6 +1750,10 @@ def judge_ghost_day(home, cross, day, seen, cxl_rows, reads, fleet, now_m):
     old = []   # ghosts due more than 3 hours ago: go to departed.json so they don't show as "Left on time"
     every = []
 
+    replaced = set()
+    if day >= REPLACED_FROM:
+        replaced = replaced_ghosts(home, day, load_state(day).get("replacements", {}), bus_seen, cancelled)
+
     def judge(sched, pre, routes):
         due = ghosts = 0
         live, by_route = [], Counter()
@@ -1713,7 +1763,7 @@ def judge_ghost_day(home, cross, day, seen, cxl_rows, reads, fleet, now_m):
             if sum(1 for r in reads if m <= r <= now_m) < 2:
                 continue   # the bus-position feed wasn't read often enough since departure to judge this trip
             due += 1       # trips checked: only those that could be judged, so the share isn't understated
-            if pre + tid in bus_seen:
+            if pre + tid in bus_seen or (not pre and tid in replaced):
                 continue
             ghosts += 1
             every.append(pre + tid)
