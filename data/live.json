@@ -1,17 +1,17 @@
 {
- "updated": "2026-12-09T04:44:25+11:00",
+ "updated": "2026-12-09T04:49:02+11:00",
  "status": "ok",
  "date": "2026-12-09",
  "count_due": 0,
- "count_ahead": 22,
- "scheduled": 11,
+ "count_ahead": 23,
+ "scheduled": 13,
  "count": 0,
  "cancel_pct": 0.0,
- "observed": 11,
+ "observed": 12,
  "late": 0,
  "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 11,
+ "ontime": 12,
  "ontime_pct": 100.0,
  "anywhere_late_pct": 0.0,
  "am": {
@@ -25,10 +25,10 @@
  "gaps": [],
  "late_trips": [],
  "last_hour": {
-  "scheduled": 11,
+  "scheduled": 13,
   "cancelled": 0,
-  "observed": 11,
-  "ontime": 11,
+  "observed": 12,
+  "ontime": 12,
   "late": 0
  },
  "trips": [
@@ -185,6 +185,13 @@
    "headsign": "Balmoral Beach",
    "trip_id": "2392954",
    "from": "Royal North Shore Hospital, Reserve Rd"
+  },
+  {
+   "start_time": "16:46",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2580158",
+   "from": "Neutral Bay Junction, Military Rd, Stand A"
   }
  ],
  "active": {
@@ -230,7 +237,7 @@
   ],
   "2087950": [
    0,
-   0,
+   2,
    1
   ],
   "2087963": [
@@ -246,7 +253,7 @@
   "2088143": [
    0,
    0,
-   null
+   1
   ],
   "2088156": [
    0,
@@ -269,6 +276,11 @@
    null
   ],
   "2089472": [
+   0,
+   0,
+   null
+  ],
+  "2089511": [
    0,
    0,
    null
@@ -301,7 +313,7 @@
   "2373735": [
    0,
    0,
-   null
+   1
   ],
   "2374088": [
    0,
@@ -388,6 +400,16 @@
    0,
    null
   ],
+  "2377014": [
+   0,
+   0,
+   null
+  ],
+  "2377301": [
+   0,
+   0,
+   null
+  ],
   "2377566": [
    0,
    1,
@@ -408,6 +430,11 @@
    0,
    null
   ],
+  "2378182": [
+   0,
+   0,
+   null
+  ],
   "2378306": [
    0,
    0,
@@ -424,6 +451,11 @@
    null
   ],
   "2378727": [
+   0,
+   0,
+   null
+  ],
+  "2378793": [
    0,
    0,
    null
@@ -453,10 +485,15 @@
    0,
    null
   ],
+  "2415759": [
+   0,
+   0,
+   null
+  ],
   "2420803": [
    1,
    3,
-   1
+   null
   ],
   "2420888": [
    0,
@@ -483,6 +520,11 @@
    0,
    null
   ],
+  "2589970": [
+   0,
+   0,
+   null
+  ],
   "2590066": [
    0,
    0,
@@ -494,6 +536,16 @@
    null
   ],
   "2626830": [
+   0,
+   0,
+   null
+  ],
+  "2626861": [
+   0,
+   0,
+   null
+  ],
+  "2626884": [
    0,
    0,
    null
@@ -521,9 +573,14 @@
   "2714658": [
    0,
    0,
-   null
+   1
   ],
   "2714698": [
+   0,
+   0,
+   null
+  ],
+  "c:2719494": [
    0,
    0,
    null
@@ -572,7 +629,7 @@
  "school_cancelled": [],
  "ghosts": [],
  "ghost_count": 0,
- "ghost_due": 9,
+ "ghost_due": 11,
  "ghost_routes": [],
  "ghost_since": "00:02",
  "cdc_ghost_count": 0
