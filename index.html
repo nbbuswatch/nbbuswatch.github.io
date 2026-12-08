@@ -497,7 +497,7 @@ body:not([data-tab=home]) #installBar{display:none!important}
         <li><b>Changed 5 Dec 2026.</b> Route pages' totals ("X cancelled since…", the "1 in N" rate and on time) now start from 27 Nov, leaving out 26 Nov, which was only partly tracked, to match the posts. 26 Nov still shows, labelled, in each route's day-by-day table. All route pages were rebuilt this way, so every route uses the same start date.</li>
         <li><b>Changed 4 Dec 2026.</b> In Facebook and Instagram posts, "last 7 days" and "last 30 days" figures no longer include 26 Nov, which was only partly tracked; they start from 27 Nov. Only posts from 4 Dec on use this; the site's own figures are unchanged.</li>
         <li><b>Cancelled.</b> A trip the live feed marks as cancelled. Each trip is counted once per day.</li>
-        <li><b>Cancellation rate.</b> Cancelled trips out of trips scheduled in the published timetable, shown as "1 in N trips". For today, only trips due to have left by now are counted; trips Transport for NSW has already cancelled for later in the day are listed separately as "already cancelled for later".</li>
+        <li><b>Cancellation rate.</b> Cancelled trips out of trips scheduled in the published timetable, shown as a count with the percentage on the main cards (e.g. "32 out of 2,884 trips due (1.1%)"), and as "1 in N trips" in tables. For today, only trips due to have left by now are counted; trips Transport for NSW has already cancelled for later in the day are listed separately as "already cancelled for later".</li>
         <li><b>Announced for later.</b> Keolis often marks trips as cancelled hours before they're due. Today's count includes these, shown separately from trips whose time has already passed. A trip that later runs after all is removed from the count.</li>
         <li><b>Glitch filter.</b> Readings showing a bus more than 90 minutes behind are almost always feed errors, so they're ignored.</li>
         <li><b>School services excluded.</b> School routes (numbered like 560n, or marked as school buses in the timetable) are left out of every figure, including the comparison with other regions. Any cancelled school service is listed separately under the headline figures. Charter work isn't in the public timetable, so it's never counted.</li>
@@ -543,6 +543,7 @@ const pc = v => v == null ? "–" : v.toFixed(1) + "%";
 const pct = (a, b) => b ? 100 * a / b : null;
 // Cancellation rate in plain words ("1 in 22") instead of a percentage.
 const oneIn = (c, s) => !s ? "–" : !c ? "none" : `1 in ${nf(Math.max(1, Math.round(s / c)))}`;
+const pcOf = (c, s) => !s ? "–" : (c / s * 100).toFixed(1) + "%";
 const nf = n => (n ?? 0).toLocaleString("en-AU");
 const dfmt = (d, o) => new Date(d + "T12:00:00").toLocaleDateString("en-AU", o || {weekday: "short", day: "numeric", month: "short"});
 
@@ -693,9 +694,9 @@ function render() {
   const g0 = (L.gaps || []).find(g => g.gap_min);
   const peakS = (L.am?.scheduled || 0) + (L.pm?.scheduled || 0), peakC = (L.am?.cancelled || 0) + (L.pm?.cancelled || 0);
   $("tiles").innerHTML = [
-    ["Cancelled today so far", nf(L.count), (L.scheduled ? `${oneIn(L.count, L.scheduled)} of the ${nf(L.scheduled)} trips due so far` : "No trips due yet") + (L.count_ahead ? ` · ${nf(L.count_ahead)} more already cancelled for later today` : "") + (peakC ? ` · ${nf(peakC)} in peak hours` : "")],
+    ["Cancelled today so far", nf(L.count), (L.scheduled ? `out of ${nf(L.scheduled)} trips due (${pcOf(L.count, L.scheduled)})` : "No trips due yet") + ((L.count_ahead || peakC) ? "<br>" + [L.count_ahead ? `+${nf(L.count_ahead)} already cancelled for later` : "", peakC ? `${nf(peakC)} in peak hours` : ""].filter(Boolean).join(" · ") : "")],
     ["Buses on time", pc(L.ontime_pct), L.observed ? `${pc(L.late_pct)} left 6+ min late${officialOtr() ? ` · TfNSW's official 12-month figure: ${officialOtr()}%` : ""}` : "No departures tracked yet"],
-    ["Last 7 days", S.totals["7"] ? oneIn(S.totals["7"].cancelled, S.totals["7"].scheduled) : "–", S.totals["7"] ? `trips cancelled (${nf(S.totals["7"].cancelled)} of ${nf(S.totals["7"].scheduled)})` : ""],
+    ["Cancelled last 7 days", S.totals["7"] ? nf(S.totals["7"].cancelled) : "–", S.totals["7"] ? `out of ${nf(S.totals["7"].scheduled)} trips (${pcOf(S.totals["7"].cancelled, S.totals["7"].scheduled)})` : ""],
     ["Longest wait caused", g0 ? g0.gap_min + " min" : "–", g0 ? `Route ${rl(g0.route)}, ${g0.from}–${g0.to}` : "No gaps yet today"],
   ].map(([l, n, s]) => `<div class="tile"><div class="l">${l}</div><div class="n">${n}</div><div class="s">${s}</div></div>`).join("");
 
@@ -844,9 +845,9 @@ function cdcSection() {
   $("cdcNote").hidden = days >= 7;
   $("cdcNote").textContent = since ? `CDC tracking started ${since.toLocaleString("en-AU", {weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Australia/Sydney"})}. Trips before then aren't counted, and weekly figures become meaningful after the first week.` : "";
   $("cdcTiles").innerHTML = [
-    ["Cancelled today so far", nf(t.cancelled), (t.scheduled ? `${oneIn(t.cancelled, t.scheduled)} of the ${nf(t.scheduled)} trips due so far` : "No trips due yet") + (t.ahead ? ` · ${nf(t.ahead)} more already cancelled for later today` : "")],
+    ["Cancelled today so far", nf(t.cancelled), (t.scheduled ? `out of ${nf(t.scheduled)} trips due (${pcOf(t.cancelled, t.scheduled)})` : "No trips due yet") + (t.ahead ? `<br>+${nf(t.ahead)} already cancelled for later` : "")],
     ["Buses on time", pc(t.ontime_pct), t.observed ? `${pc(t.late_pct)} left 6+ min late` : "No departures tracked yet"],
-    ["Last 7 days", T7 ? oneIn(T7.cancelled, T7.scheduled) : "–", T7 ? `trips cancelled (${nf(T7.cancelled)} of ${nf(T7.scheduled)})` : ""],
+    ["Cancelled last 7 days", T7 ? nf(T7.cancelled) : "–", T7 ? `out of ${nf(T7.scheduled)} trips (${pcOf(T7.cancelled, T7.scheduled)})` : ""],
     ["Longest wait caused", t.longest_gap_min ? t.longest_gap_min + " min" : "–", (t.gaps || []).find(g => g.gap_min) ? `Route ${esc(t.gaps.find(g => g.gap_min).route)}` : "No gaps yet today"],
   ].map(([l, n, x]) => `<div class="tile"><div class="l">${l}</div><div class="n">${n}</div><div class="s">${x}</div></div>`).join("");
   $("cdcTop").innerHTML = topRoutes(tr);
@@ -1734,7 +1735,7 @@ async function drawShare() {
   txt("Live times: " + location.host, 540, 1220, "800", 36, "#fff", "center", 720);
   txt("Northern Beaches bus network (Keolis Region 8) · School & charter excluded · Data: TfNSW", 540, 1300, "600", 22, "#2a4a7a", "center", 1000);
   x.textAlign = "left"; x.textBaseline = "alphabetic";
-  $("shareText").value = `Northern Beaches buses, ${d.title.toLowerCase()} (${d.when}): ${nf(d.cancelled)} Keolis services cancelled${d.scheduled ? ` (${oneIn(d.cancelled, d.scheduled)} of ${nf(d.scheduled)} trips${today ? " due so far" : ""})` : ""}${d.late != null ? `, and ${pc(d.late)} of buses left their first stop 6+ minutes late` : ""}.${d.extra ? " " + d.extra + "." : ""} Data from Transport for NSW: ${location.href.split("?")[0]} (Ref ${ref})`;
+  $("shareText").value = `Northern Beaches buses, ${d.title.toLowerCase()} (${d.when}): ${nf(d.cancelled)} Keolis services cancelled${d.scheduled ? ` (out of ${nf(d.scheduled)} trips${today ? " due so far" : ""}, ${pcOf(d.cancelled, d.scheduled)})` : ""}${d.late != null ? `, and ${pc(d.late)} of buses left their first stop 6+ minutes late` : ""}.${d.extra ? " " + d.extra + "." : ""} Data from Transport for NSW: ${location.href.split("?")[0]} (Ref ${ref})`;
   $("shareOut").hidden = false;
 }
 $("makeShare").onclick = drawShare;
