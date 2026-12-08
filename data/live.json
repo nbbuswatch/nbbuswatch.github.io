@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-09T03:25:56+11:00",
+ "updated": "2026-12-09T03:30:33+11:00",
  "status": "ok",
  "date": "2026-12-09",
  "count_due": 0,
- "count_ahead": 18,
+ "count_ahead": 19,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -157,6 +157,13 @@
    "headsign": "Mosman HS",
    "trip_id": "2424442",
    "from": "Milsons Point Wharf, Alfred St Sth"
+  },
+  {
+   "start_time": "15:26",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2580242",
+   "from": "Neutral Bay Junction, Military Rd, Stand A"
   }
  ],
  "active": {
@@ -171,6 +178,11 @@
    null
   ],
   "2375925": [
+   0,
+   0,
+   null
+  ],
+  "2376084": [
    0,
    0,
    null
