@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-09T03:16:40+11:00",
+ "updated": "2026-12-09T03:21:17+11:00",
  "status": "ok",
  "date": "2026-12-09",
  "count_due": 0,
- "count_ahead": 17,
+ "count_ahead": 18,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -150,6 +150,13 @@
    "headsign": "Milsons Point",
    "trip_id": "2421279",
    "from": "Spit Junction, Military Rd"
+  },
+  {
+   "start_time": "15:18",
+   "route": "230",
+   "headsign": "Mosman HS",
+   "trip_id": "2424442",
+   "from": "Milsons Point Wharf, Alfred St Sth"
   }
  ],
  "active": {
@@ -164,6 +171,11 @@
    null
   ],
   "2375925": [
+   0,
+   0,
+   null
+  ],
+  "2714032": [
    0,
    0,
    null
