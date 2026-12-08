@@ -635,6 +635,8 @@ OFFTRIP_RAW = {}                          # fleet number -> (trip id, route id) 
 UNTRACKED_DIR = os.path.join(HIST, "untracked")   # daily log of Keolis buses moving on the road with no known trip
 UNTRACKED_EVERY_S = 180                   # log each bus at most every 3 minutes
 UNTRACKED_BOX = (-33.87, -33.56, 151.15, 151.36)   # lat min/max, lon min/max: Northern Beaches + Lower North Shore
+POSITIONS_DIR = os.path.join(HIST, "positions")   # every Keolis bus's GPS each run, for the depot tracker time-lapse
+POSITIONS_KEEP_DAYS = 7
 LASTPOS_MINUTES = 30                      # keep showing a bus's last known position for this long
 VEH_FEED = {"ok": False}   # set True when this run read the vehicle positions feed; ghost buses rely on it
 GHOST_AFTER_MIN = 5        # a trip this many minutes past departure, not cancelled, with no bus seen = ghost bus
@@ -834,6 +836,51 @@ def log_untracked(today):
                 w.writeheader()
             w.writerows(rows)
         save_state(today, state)
+
+def log_positions(today):
+    """Depot time-lapse (from 8 Dec 2026): one row per Keolis bus seen in the feed this run, on a trip or not,
+    with its depot and how old its GPS fix is. A bus whose tracker goes dark simply stops appearing, or its fix
+    goes stale. Data only: nothing published is worked out from this. Kept for POSITIONS_KEEP_DAYS days."""
+    state = load_state(today)
+    keolis = set(state.get("fleet", {}).values())
+    known = (read_json(VEHICLE_FILE, {}) or {}).get("buses", {})
+    depots = (read_json(DEPOT_FILE, {}) or {}).get("buses", {})
+    now = now_syd()
+    nowts = int(now.timestamp())
+    seen = {}
+    for (d, tid), (label, lat, lon, ts) in VEHICLES.items():
+        if tid.startswith("c:"):
+            continue
+        if label not in seen or ts > seen[label][2]:
+            seen[label] = (lat, lon, ts, 1)
+    for label, (vid, lat, lon, ts) in OFFTRIP.items():
+        if label in seen:
+            continue
+        rid = OFFTRIP_RAW.get(label, ("", ""))[1]
+        if rid and not rid.startswith("2508_"):
+            continue
+        if label in keolis or (known.get(label) or {}).get("op") == "k":
+            seen[label] = (lat, lon, ts, 0)
+    if not seen:
+        return
+    os.makedirs(POSITIONS_DIR, exist_ok=True)
+    path = os.path.join(POSITIONS_DIR, f"{today}.csv")
+    new = not os.path.exists(path)
+    stamp = now.strftime("%H:%M:%S")
+    with open(path, "a", newline="") as f:
+        w = csv.writer(f)
+        if new:
+            w.writerow(["time", "bus", "depot", "lat", "lon", "gps_age_s", "on_trip"])
+        for label in sorted(seen):
+            lat, lon, ts, on = seen[label]
+            dep = (depots.get(label) or [""])[0]
+            w.writerow([stamp, label, dep, lat, lon, max(nowts - ts, 0) if ts else "", on])
+    if new:   # first file of a day: drop old days
+        cutoff = iso(dt.date.fromisoformat(today) - dt.timedelta(days=POSITIONS_KEEP_DAYS))
+        for fn in os.listdir(POSITIONS_DIR):
+            if fn.endswith(".csv") and fn[:10] < cutoff:
+                os.remove(os.path.join(POSITIONS_DIR, fn))
+
 
 def write_fleet(today):
     """data/fleet.json: buses on the road now (fleet number -> trip and position), and which bus ran
@@ -2121,6 +2168,10 @@ def main():
             log_untracked(iso(now_syd().date()))
         except Exception as exc:
             print("untracked-bus log not written:", exc)
+        try:
+            log_positions(iso(now_syd().date()))
+        except Exception as exc:
+            print("position log not written:", exc)
     except Exception as exc:
         print("fleet data not written:", exc)
     ghost_live = {}

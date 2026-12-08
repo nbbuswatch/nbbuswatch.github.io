@@ -50,7 +50,7 @@ jobs:
           git -C .private config user.name tracker-bot
           git -C .private config user.email actions@users.noreply.github.com
           printf '.private\n' >> .git/info/exclude
-          for d in trips untracked snapshots; do
+          for d in trips untracked snapshots positions; do
             mkdir -p ".private/$d"
             if [ -d "data/history/$d" ] && [ ! -L "data/history/$d" ]; then
               cp -a --update=none "data/history/$d/." ".private/$d/"   # copy across without overwriting the private copy
