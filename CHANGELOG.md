@@ -11,6 +11,7 @@ after that date may not be directly comparable. Those are also noted on the site
 
 - **Counting change (from 9 Dec 2026):** a trip with no bus seen is no longer counted as a suspected ghost bus when Keolis ran a replacement for it. The live feed shows a replacement under a new trip number (a timetabled trip's number with "_2" added), so the trip it stood in for looked like it never ran. A replacement bus on the same route and direction, first seen from 5 minutes before to 20 minutes after the trip was due, now clears that trip (one trip per replacement, the closest in time). On 7 Dec this would have cleared 3 of 140 suspected ghosts (174X 7:54am, 114 4:16pm, 100 5:44pm). Days before 9 Dec were not recalculated.
 - Wording: live times now say "No GPS seen" instead of "No bus seen" / "Suspected ghost bus" for these trips, because some are buses running with their tracker off. No figures change.
+- Fix: each evening, once the live feed started listing the next day's trips, an empty "tomorrow" row was saved. That halved the next weekday's average on the Stats page and added a day to "Tracking since". Future days are now skipped. No actual counts were affected.
 
 ## v2026.12.07: Clearer "30 days" label in posts; weekend & public holiday label
 

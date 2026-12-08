@@ -1412,9 +1412,10 @@ SCHOOL_ROUTE_NAMES_CACHE = set()
 
 def build_outputs(today, live_extra, status):
     school_names = set(SCHOOL_ROUTE_NAMES_CACHE)
-    r8 = read_csv(R8_DAILY)
+    r8 = [r for r in read_csv(R8_DAILY) if r["date"] <= iso(today)]   # never a future (all-zero) day
     routes_hist = [r for r in read_csv(R8_ROUTES) if r["route"] not in school_names and not SCHOOL_NAME.match(r["route"])]
-    regions_hist = read_csv(REGIONS_DAILY)
+    routes_hist = [r for r in routes_hist if r["date"] <= iso(today)]
+    regions_hist = [r for r in read_csv(REGIONS_DAILY) if r["date"] <= iso(today)]
     cxl = [r for r in read_csv(CXL_LOG) if r["route"] not in school_names and not SCHOOL_NAME.match(r["route"])
            and not r.get("reinstated")]
     tstr = iso(today)
@@ -1988,8 +1989,8 @@ def cross_day(cross, date, cxl_rows, state, start_stamp):
 
 
 def build_cross_outputs(cross, today, today_detail):
-    rows = read_csv(CDC_DAILY)
     tstr = iso(today)
+    rows = [r for r in read_csv(CDC_DAILY) if r["date"] <= tstr]   # never a future (all-zero) day
 
     def window(rs, days):
         start = iso(today - dt.timedelta(days=days - 1))
@@ -2133,7 +2134,9 @@ def main():
     write_timetable(home, iso(today), cross)
     finalise_trips(home, cxl_rows)
     dates = sorted(set(touched) | {iso(today), iso(today - dt.timedelta(days=1))})
-    dates = [d for d in dates if d >= iso(today - dt.timedelta(days=1))]
+    # Only yesterday and today: once the feed starts showing tomorrow's trips, a "tomorrow" row would be all zeros
+    # and drag down the Stats averages and day count.
+    dates = [d for d in dates if iso(today - dt.timedelta(days=1)) <= d <= iso(today)]
     live_extra = {}
     for date in dates:
         if day_frozen(date, today):   # yesterday's rows are final once its per-trip file is saved
