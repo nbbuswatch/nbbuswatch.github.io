@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-09T03:53:36+11:00",
+ "updated": "2026-12-09T03:58:16+11:00",
  "status": "ok",
  "date": "2026-12-09",
  "count_due": 0,
- "count_ahead": 20,
+ "count_ahead": 21,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -171,6 +171,13 @@
    "headsign": "Milsons Point",
    "trip_id": "2421430",
    "from": "Mosman Bay Wharf, Avenue Rd"
+  },
+  {
+   "start_time": "15:57",
+   "route": "114",
+   "headsign": "RNS Hospital",
+   "trip_id": "2714715",
+   "from": "The Esplanade at Awaba St"
   }
  ],
  "active": {
@@ -182,7 +189,7 @@
   "2087725": [
    0,
    0,
-   null
+   1
   ],
   "2087946": [
    0,
@@ -214,6 +221,11 @@
    0,
    null
   ],
+  "2374637": [
+   0,
+   0,
+   null
+  ],
   "2375925": [
    0,
    0,
@@ -229,6 +241,11 @@
    0,
    null
   ],
+  "2377010": [
+   0,
+   0,
+   null
+  ],
   "2377566": [
    0,
    0,
@@ -239,12 +256,27 @@
    0,
    null
   ],
+  "2420888": [
+   0,
+   0,
+   null
+  ],
+  "2424315": [
+   0,
+   0,
+   null
+  ],
   "2714032": [
    0,
    0,
    null
   ],
   "2714658": [
+   0,
+   0,
+   null
+  ],
+  "c:2720734": [
    0,
    0,
    null
