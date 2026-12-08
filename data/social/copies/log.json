@@ -1,5 +1,81 @@
 [
  {
+  "id": "BW-091226-S",
+  "ref": "BW-091226-S",
+  "kind": "story",
+  "posted_at": "2026-12-09T07:03+11:00",
+  "facebook_text": "",
+  "facebook_has_image": true,
+  "instagram_caption": "",
+  "instagram": "ok",
+  "image": "BW-091226-S.png",
+  "figures": {
+   "mode": "morning",
+   "at": "7:03am",
+   "day": "Wednesday 9 Dec 2026",
+   "ticket_no": "013",
+   "due": 327,
+   "cxl_due": 4,
+   "on_pct": 97.43589743589743,
+   "obs": 312,
+   "gap": "",
+   "ghosts": 0,
+   "ghost_since": "12:02am",
+   "ahead": 25,
+   "am_ahead": 13,
+   "am_ahead_open": true,
+   "ahead_lines": [
+    [
+     "ROUTE 100",
+     "7:33am, 8:03am, 8:16am, 8:53am +2 more"
+    ],
+    [
+     "ROUTE 230",
+     "8:52am, 2:56pm, 3:04pm, 3:18pm +1 more"
+    ],
+    [
+     "ROUTE 144",
+     "7:50am, 8:12am, 9:13am"
+    ]
+   ],
+   "lh_sched": 215,
+   "lh_cxl": 3,
+   "score": 1.2,
+   "rating": "Fair",
+   "rcol": "#f2c200",
+   "yline": "Yesterday (Tue 8 Dec, all day): 35 cancelled (1 in 99 trips) · Fair",
+   "yesterday": {
+    "cxl": 35,
+    "sched": 3453,
+    "cxl_pct": "1 in 99",
+    "rating": "Fair"
+   },
+   "ref": "BW-091226-S"
+  },
+  "data_updated": "2026-12-09T07:03:17+11:00",
+  "daily_row": {
+   "date": "2026-12-09",
+   "scheduled": "327",
+   "cancelled": "4",
+   "observed": "312",
+   "late": "8",
+   "am_scheduled": "230",
+   "am_cancelled": "3",
+   "pm_scheduled": "0",
+   "pm_cancelled": "0",
+   "longest_gap_min": "20",
+   "longest_gap_route": "144 to Chatswood",
+   "am_observed": "217",
+   "am_late": "7",
+   "pm_observed": "0",
+   "pm_late": "0",
+   "late_minutes": "138",
+   "ontime": "304",
+   "anywhere_observed": "312",
+   "anywhere_late": "39"
+  }
+ },
+ {
   "id": "BW-081226-D",
   "ref": "BW-081226-D",
   "kind": "summary",
