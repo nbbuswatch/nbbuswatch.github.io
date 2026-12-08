@@ -1,5 +1,80 @@
 [
  {
+  "id": "BW-081226-D",
+  "ref": "BW-081226-D",
+  "kind": "summary",
+  "posted_at": "2026-12-08T17:32+11:00",
+  "facebook_text": "🚨 80 min wait for a 243 today\n\n🚍 Northern Beaches buses, Tuesday 8 December (as at 5:30 pm): 29 cancelled so far (about 1 in 86 trips).\n\n⏳ Longest wait today: 80 min for a 243 to Neutral Bay Jn (9:50am to 11:10am), when it's normally every 40 min.\n🚩 Worst route: 100, with 8 trips cancelled.\n\n📅 Last 7 days: 603 cancelled (about 1 in 35 trips).\n\n👉 Live times and every route: https://nbbuswatch.github.io/\n👍 Follow so you don't miss tomorrow's bus numbers 🚌\n🧾 Ref BW-081226-D\n\n#NorthernBeachesBusWatch #NorthernBeaches #NorthernBeachesBuses #BLine #SydneyBuses",
+  "facebook_has_image": true,
+  "instagram_caption": "🚨 80 min wait for a 243 today\n\n🚍 Northern Beaches buses – Tuesday 8 December, as at 5:30 pm 🌊\n\n🚌 Today: 29 cancelled (about 1 in 86 trips), 94.2% on time\n📅 Last 7 days: 603 cancelled (about 1 in 35 trips), 93.2% on time\n🗓️ Since 27 Nov: 1,096 cancelled (about 1 in 33 trips), 93.5% on time\n🚩 Most cancelled route, last 7 days: 144 (82 cancelled)\n\nℹ️ Keolis Region 8 only. School & charter services excluded.\n👉 Full figures: link in bio\n👍 Follow so you don't miss tomorrow's bus numbers 🚌\n🧾 Ref BW-081226-D\n\n#NorthernBeachesBusWatch #NorthernBeaches #NorthernBeachesBuses #BLine #SydneyBuses",
+  "instagram": "ok (reel, silent)",
+  "image": "BW-081226-D.png",
+  "figures": {
+   "when": "Tuesday 8 December 2026",
+   "at": "5:30 pm",
+   "ticket_no": "012",
+   "wk_label": "Last 7 days (2 Dec – 8 Dec)",
+   "cxl": 29,
+   "sched": 2501,
+   "cxl_pct": "1 in 86",
+   "cxl_f": 0.011595361855257898,
+   "on_pct": 94.1747572815534,
+   "obs": 2369,
+   "am": [
+    "1 in 67",
+    12
+   ],
+   "pm": [
+    "1 in 46",
+    9
+   ],
+   "worst": [
+    "100",
+    8
+   ],
+   "wk_cxl": 603,
+   "wk_pct": "1 in 35",
+   "wk_f": 0.028270042194092827,
+   "wk_on": "93.2%",
+   "wk_on_f": 0.9323860852523272,
+   "score": 1.6,
+   "rating": "Fair",
+   "rcol": "#f2c200",
+   "vs": [
+    "VS USUAL WEEKDAY",
+    "Better ▼ (usually 1 in 24)",
+    "#2e9e3e"
+   ],
+   "ghosts": 0,
+   "ref": "BW-081226-D",
+   "hook": "80 min wait for a 243 today",
+   "gap": "80 min · 243 to Neutral Bay Jn",
+   "facebook_format": "reel"
+  },
+  "data_updated": "2026-12-08T17:30:50+11:00",
+  "daily_row": {
+   "date": "2026-12-08",
+   "scheduled": "2501",
+   "cancelled": "29",
+   "observed": "2369",
+   "late": "138",
+   "am_scheduled": "800",
+   "am_cancelled": "12",
+   "pm_scheduled": "417",
+   "pm_cancelled": "9",
+   "longest_gap_min": "80",
+   "longest_gap_route": "243 to Neutral Bay Jn",
+   "am_observed": "752",
+   "am_late": "45",
+   "pm_observed": "389",
+   "pm_late": "31",
+   "late_minutes": "1759",
+   "ontime": "2231",
+   "anywhere_observed": "2369",
+   "anywhere_late": "855"
+  }
+ },
+ {
   "id": "BW-081226-S",
   "ref": "BW-081226-S",
   "kind": "story",
