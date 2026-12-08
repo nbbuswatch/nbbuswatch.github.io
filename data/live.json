@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-09T03:07:27+11:00",
+ "updated": "2026-12-09T03:12:03+11:00",
  "status": "ok",
  "date": "2026-12-09",
  "count_due": 0,
- "count_ahead": 8,
+ "count_ahead": 17,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -33,6 +33,13 @@
  },
  "trips": [
   {
+   "start_time": "07:00",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2550280",
+   "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
    "start_time": "07:33",
    "route": "100",
    "headsign": "Taronga Zoo via City QVB",
@@ -54,6 +61,13 @@
    "from": "Ocean Pl at Ocean Rd"
   },
   {
+   "start_time": "07:50",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2550460",
+   "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
    "start_time": "07:53",
    "route": "199",
    "headsign": "Manly",
@@ -68,11 +82,25 @@
    "from": "Dee Why B-Line, Pittwater Rd"
   },
   {
+   "start_time": "07:55",
+   "route": "165X",
+   "headsign": "City Wynyard",
+   "trip_id": "2378990",
+   "from": "Carrington Pde after Gardere Ave"
+  },
+  {
    "start_time": "08:03",
    "route": "100",
    "headsign": "Taronga Zoo via City QVB",
    "trip_id": "2376377",
    "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "08:12",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2379041",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
   },
   {
    "start_time": "08:16",
@@ -82,14 +110,54 @@
    "from": "Spofforth St after Cabramatta Rd"
   },
   {
+   "start_time": "08:52",
+   "route": "230",
+   "headsign": "Milsons Point",
+   "trip_id": "2421335",
+   "from": "Mosman High School, Military Rd"
+  },
+  {
    "start_time": "08:53",
    "route": "100",
    "headsign": "Taronga Zoo via City QVB",
    "trip_id": "2376465",
    "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "09:13",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2379106",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
+   "start_time": "14:30",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2089362",
+   "from": "Chatswood Station, Stand A"
+  },
+  {
+   "start_time": "14:56",
+   "route": "230",
+   "headsign": "Mosman Bay Wharf",
+   "trip_id": "2424416",
+   "from": "Milsons Point Wharf, Alfred St Sth"
+  },
+  {
+   "start_time": "15:04",
+   "route": "230",
+   "headsign": "Milsons Point",
+   "trip_id": "2421279",
+   "from": "Spit Junction, Military Rd"
   }
  ],
  "active": {
+  "2088134": [
+   0,
+   0,
+   null
+  ],
   "2375925": [
    0,
    0,
