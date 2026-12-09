@@ -1,5 +1,81 @@
 [
  {
+  "id": "BW-101226-S",
+  "ref": "BW-101226-S",
+  "kind": "story",
+  "posted_at": "2026-12-10T07:01+11:00",
+  "facebook_text": "",
+  "facebook_has_image": true,
+  "instagram_caption": "",
+  "instagram": "ok",
+  "image": "BW-101226-S.png",
+  "figures": {
+   "mode": "morning",
+   "at": "7:00am",
+   "day": "Thursday 10 Dec 2026",
+   "ticket_no": "014",
+   "due": 316,
+   "cxl_due": 2,
+   "on_pct": 98.63945578231292,
+   "obs": 294,
+   "gap": "",
+   "ghosts": 0,
+   "ghost_since": "12:04am",
+   "ahead": 18,
+   "am_ahead": 12,
+   "am_ahead_open": true,
+   "ahead_lines": [
+    [
+     "ROUTE 100",
+     "7:12am, 7:26am, 7:46am, 7:59am +3 more"
+    ],
+    [
+     "ROUTE 181X",
+     "7:26am, 7:55am"
+    ],
+    [
+     "ROUTE 167",
+     "9:16am, 9:58am"
+    ]
+   ],
+   "lh_sched": 210,
+   "lh_cxl": 1,
+   "score": 0.5,
+   "rating": "Good",
+   "rcol": "#2e9e3e",
+   "yline": "Yesterday (Wed 9 Dec, all day): 72 cancelled (1 in 48 trips) · Bad",
+   "yesterday": {
+    "cxl": 72,
+    "sched": 3453,
+    "cxl_pct": "1 in 48",
+    "rating": "Bad"
+   },
+   "ref": "BW-101226-S"
+  },
+  "data_updated": "2026-12-10T07:00:48+11:00",
+  "daily_row": {
+   "date": "2026-12-10",
+   "scheduled": "316",
+   "cancelled": "2",
+   "observed": "294",
+   "late": "4",
+   "am_scheduled": "219",
+   "am_cancelled": "1",
+   "pm_scheduled": "0",
+   "pm_cancelled": "0",
+   "longest_gap_min": "20",
+   "longest_gap_route": "100 to Taronga Zoo via City QVB",
+   "am_observed": "201",
+   "am_late": "4",
+   "pm_observed": "0",
+   "pm_late": "0",
+   "late_minutes": "42",
+   "ontime": "290",
+   "anywhere_observed": "295",
+   "anywhere_late": "35"
+  }
+ },
+ {
   "id": "BW-091226-D",
   "ref": "BW-091226-D",
   "kind": "summary",
