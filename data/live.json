@@ -1,19 +1,19 @@
 {
- "updated": "2026-12-10T04:37:40+11:00",
+ "updated": "2026-12-10T04:42:16+11:00",
  "status": "ok",
  "date": "2026-12-10",
  "count_due": 0,
- "count_ahead": 15,
- "scheduled": 9,
+ "count_ahead": 16,
+ "scheduled": 10,
  "count": 0,
  "cancel_pct": 0.0,
- "observed": 8,
+ "observed": 10,
  "late": 0,
  "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 8,
+ "ontime": 10,
  "ontime_pct": 100.0,
- "anywhere_late_pct": 12.5,
+ "anywhere_late_pct": 10.0,
  "am": {
   "scheduled": 0,
   "cancelled": 0
@@ -32,13 +32,20 @@
   }
  ],
  "last_hour": {
-  "scheduled": 9,
+  "scheduled": 10,
   "cancelled": 0,
-  "observed": 8,
-  "ontime": 8,
+  "observed": 10,
+  "ontime": 10,
   "late": 0
  },
  "trips": [
+  {
+   "start_time": "05:37",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2375871",
+   "from": "Taronga Zoo, Bradleys Head Rd"
+  },
   {
    "start_time": "07:12",
    "route": "100",
@@ -151,6 +158,11 @@
    0,
    null
   ],
+  "1890230": [
+   0,
+   0,
+   null
+  ],
   "1890543": [
    0,
    0,
@@ -163,7 +175,7 @@
   ],
   "2087635": [
    0,
-   0,
+   1,
    1
   ],
   "2087725": [
@@ -186,6 +198,11 @@
    0,
    1
   ],
+  "2087963": [
+   0,
+   0,
+   null
+  ],
   "2088134": [
    0,
    2,
@@ -199,7 +216,7 @@
   "2088156": [
    0,
    0,
-   null
+   1
   ],
   "2088357": [
    0,
@@ -212,6 +229,16 @@
    null
   ],
   "2088944": [
+   0,
+   0,
+   null
+  ],
+  "2089472": [
+   0,
+   0,
+   null
+  ],
+  "2089643": [
    0,
    0,
    null
@@ -276,12 +303,12 @@
    0,
    null
   ],
-  "2375517": [
+  "2375488": [
    0,
    0,
    null
   ],
-  "2375871": [
+  "2375517": [
    0,
    0,
    null
@@ -298,8 +325,8 @@
   ],
   "2376104": [
    0,
-   0,
-   null
+   6,
+   1
   ],
   "2376329": [
    0,
@@ -327,6 +354,11 @@
    1
   ],
   "2377609": [
+   0,
+   0,
+   null
+  ],
+  "2377665": [
    0,
    0,
    null
@@ -411,6 +443,11 @@
    0,
    null
   ],
+  "2590066": [
+   0,
+   0,
+   null
+  ],
   "2590152": [
    0,
    0,
@@ -431,6 +468,11 @@
    2,
    1
   ],
+  "2714644": [
+   0,
+   0,
+   null
+  ],
   "2714650": [
    0,
    0,
@@ -446,12 +488,32 @@
    0,
    null
   ],
+  "c:2719686": [
+   0,
+   0,
+   null
+  ],
   "c:2719814": [
    0,
    0,
    null
   ],
   "c:2719920": [
+   0,
+   0,
+   null
+  ],
+  "c:2720332": [
+   0,
+   0,
+   null
+  ],
+  "c:2720411": [
+   0,
+   0,
+   null
+  ],
+  "c:2720531": [
    0,
    0,
    null
@@ -470,7 +532,7 @@
  "school_cancelled": [],
  "ghosts": [],
  "ghost_count": 0,
- "ghost_due": 6,
+ "ghost_due": 9,
  "ghost_routes": [],
  "ghost_since": "00:04",
  "cdc_ghost_count": 0
