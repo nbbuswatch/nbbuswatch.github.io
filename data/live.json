@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-10T03:37:08+11:00",
+ "updated": "2026-12-10T03:41:45+11:00",
  "status": "ok",
  "date": "2026-12-10",
  "count_due": 0,
- "count_ahead": 11,
+ "count_ahead": 14,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -68,11 +68,25 @@
    "from": "Manly Wharf, Belgrave St, Stand E"
   },
   {
+   "start_time": "07:46",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2374843",
+   "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
    "start_time": "07:55",
    "route": "181X",
    "headsign": "City Wynyard",
    "trip_id": "2379158",
    "from": "Dee Why B-Line, Pittwater Rd"
+  },
+  {
+   "start_time": "08:32",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2376110",
+   "from": "Spofforth St after Cabramatta Rd"
   },
   {
    "start_time": "08:37",
@@ -103,6 +117,13 @@
    "from": "Manly Wharf, West Esplanade, Stand A"
   },
   {
+   "start_time": "14:43",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2580209",
+   "from": "Taronga Zoo, Bradleys Head Rd"
+  },
+  {
    "start_time": "15:09",
    "route": "230",
    "headsign": "Mosman Bay Wharf",
@@ -117,6 +138,11 @@
    null
   ],
   "2087725": [
+   0,
+   0,
+   null
+  ],
+  "2087950": [
    0,
    0,
    null
