@@ -1,5 +1,80 @@
 [
  {
+  "id": "BW-091226-D",
+  "ref": "BW-091226-D",
+  "kind": "summary",
+  "posted_at": "2026-12-09T17:34+11:00",
+  "facebook_text": "🚨 Worst day on the Beaches buses since Fri 4 Dec\n\n😞 Timetable? More of a suggestion today.\n\n🚍 Northern Beaches buses, Wednesday 9 December (as at 5:33 pm): 54 cancelled so far (about 1 in 47 trips). The worst day since Fri 4 Dec.\n\n⏳ Longest wait today: 128 min for a 177 to Warringah Mall (12:22pm to 2:30pm), when it's normally every 68 min.\n🚩 Worst route: 144, with 10 trips cancelled.\n\n📅 Last 7 days: 503 cancelled (about 1 in 42 trips).\n\n👉 Live times and every route: https://nbbuswatch.github.io/\n👍 Follow so you don't miss tomorrow's bus numbers 🚌\n🧾 Ref BW-091226-D\n\n#NorthernBeachesBusWatch #NorthernBeaches #BusCancellations #SydneyCommute #BLine",
+  "facebook_has_image": true,
+  "instagram_caption": "🚨 Worst day on the Beaches buses since Fri 4 Dec\n\n🚍 Northern Beaches buses – Wednesday 9 December, as at 5:33 pm 🌊\n\n😞 Timetable? More of a suggestion today.\n\n🚌 Today: 54 cancelled (about 1 in 47 trips), 91.6% on time\n📅 Last 7 days: 503 cancelled (about 1 in 42 trips), 93.2% on time\n🗓️ Since 27 Nov: 1,156 cancelled (about 1 in 35 trips), 93.5% on time\n🚩 Most cancelled route, last 7 days: 144 (69 cancelled)\n\nℹ️ Keolis Region 8 only. School & charter services excluded.\n👉 Full figures: link in bio\n👍 Follow so you don't miss tomorrow's bus numbers 🚌\n🧾 Ref BW-091226-D\n\n#NorthernBeachesBusWatch #NorthernBeaches #BusCancellations #SydneyCommute #BLine",
+  "instagram": "ok (reel, silent)",
+  "image": "BW-091226-D.png",
+  "figures": {
+   "when": "Wednesday 9 December 2026",
+   "at": "5:33 pm",
+   "ticket_no": "013",
+   "wk_label": "Last 7 days (3 Dec – 9 Dec)",
+   "cxl": 54,
+   "sched": 2512,
+   "cxl_pct": "1 in 47",
+   "cxl_f": 0.021496815286624203,
+   "on_pct": 91.63481953290871,
+   "obs": 2355,
+   "am": [
+    "1 in 31",
+    26
+   ],
+   "pm": [
+    "1 in 54",
+    8
+   ],
+   "worst": [
+    "144",
+    10
+   ],
+   "wk_cxl": 503,
+   "wk_pct": "1 in 42",
+   "wk_f": 0.023569654655358232,
+   "wk_on": "93.2%",
+   "wk_on_f": 0.9321426819096217,
+   "score": 3.2700000000000005,
+   "rating": "Bad",
+   "rcol": "#d62d20",
+   "vs": [
+    "VS USUAL WEEKDAY",
+    "Better ▼ (usually 1 in 27)",
+    "#2e9e3e"
+   ],
+   "ghosts": 0,
+   "ref": "BW-091226-D",
+   "hook": "Worst day on the Beaches buses since Fri 4 Dec",
+   "gap": "128 min · 177 to Warringah Mall",
+   "facebook_format": "reel"
+  },
+  "data_updated": "2026-12-09T17:33:03+11:00",
+  "daily_row": {
+   "date": "2026-12-09",
+   "scheduled": "2512",
+   "cancelled": "54",
+   "observed": "2355",
+   "late": "197",
+   "am_scheduled": "800",
+   "am_cancelled": "26",
+   "pm_scheduled": "428",
+   "pm_cancelled": "8",
+   "longest_gap_min": "128",
+   "longest_gap_route": "177 to Warringah Mall",
+   "am_observed": "739",
+   "am_late": "25",
+   "pm_observed": "407",
+   "pm_late": "72",
+   "late_minutes": "2575",
+   "ontime": "2158",
+   "anywhere_observed": "2357",
+   "anywhere_late": "955"
+  }
+ },
+ {
   "id": "BW-091226-S",
   "ref": "BW-091226-S",
   "kind": "story",
