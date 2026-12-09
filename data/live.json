@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-10T03:55:43+11:00",
+ "updated": "2026-12-10T04:00:20+11:00",
  "status": "ok",
  "date": "2026-12-10",
  "count_due": 0,
- "count_ahead": 14,
+ "count_ahead": 15,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -129,6 +129,13 @@
    "headsign": "Mosman Bay Wharf",
    "trip_id": "2424382",
    "from": "Milsons Point Wharf, Alfred St Sth"
+  },
+  {
+   "start_time": "15:55",
+   "route": "230",
+   "headsign": "Milsons Point",
+   "trip_id": "2421239",
+   "from": "Mosman Bay Wharf, Avenue Rd"
   }
  ],
  "active": {
@@ -155,7 +162,7 @@
   "2088134": [
    0,
    0,
-   1
+   null
   ],
   "2088143": [
    0,
@@ -168,6 +175,11 @@
    null
   ],
   "2373735": [
+   0,
+   0,
+   null
+  ],
+  "2374637": [
    0,
    0,
    null
@@ -187,6 +199,11 @@
    0,
    null
   ],
+  "2377010": [
+   0,
+   0,
+   null
+  ],
   "2377566": [
    0,
    0,
@@ -202,12 +219,22 @@
    0,
    null
   ],
+  "2424315": [
+   0,
+   0,
+   null
+  ],
   "2714032": [
    0,
    0,
    null
   ],
   "2714658": [
+   0,
+   0,
+   null
+  ],
+  "c:2720734": [
    0,
    0,
    null
