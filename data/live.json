@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-10T00:41:21+11:00",
+ "updated": "2026-12-10T00:45:58+11:00",
  "status": "ok",
  "date": "2026-12-10",
  "count_due": 0,
- "count_ahead": 0,
+ "count_ahead": 2,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -31,7 +31,22 @@
   "ontime": 0,
   "late": 0
  },
- "trips": [],
+ "trips": [
+  {
+   "start_time": "07:34",
+   "route": "172X",
+   "headsign": "City Wynyard",
+   "trip_id": "2374934",
+   "from": "Wakehurst Pkwy opp Seaforth Oval"
+  },
+  {
+   "start_time": "07:45",
+   "route": "170X",
+   "headsign": "City Wynyard",
+   "trip_id": "2383446",
+   "from": "Manly Wharf, Belgrave St, Stand E"
+  }
+ ],
  "active": {},
  "school_cancelled": [],
  "ghosts": [],
