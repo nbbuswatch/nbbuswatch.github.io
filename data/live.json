@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10T04:14:12+11:00",
+ "updated": "2026-12-10T04:18:52+11:00",
  "status": "ok",
  "date": "2026-12-10",
  "count_due": 0,
@@ -139,6 +139,11 @@
   }
  ],
  "active": {
+  "1890543": [
+   0,
+   0,
+   null
+  ],
   "2087635": [
    0,
    0,
@@ -166,7 +171,7 @@
   ],
   "2088134": [
    0,
-   0,
+   1,
    1
   ],
   "2088143": [
@@ -185,6 +190,11 @@
    null
   ],
   "2317888": [
+   0,
+   0,
+   null
+  ],
+  "2373614": [
    0,
    0,
    null
@@ -287,7 +297,7 @@
   "2714032": [
    0,
    0,
-   null
+   1
   ],
   "2714658": [
    0,
@@ -312,5 +322,9 @@
  },
  "school_cancelled": [],
  "ghosts": [],
- "ghost_status": "paused: vehicle feed not available"
+ "ghost_count": 0,
+ "ghost_due": 0,
+ "ghost_routes": [],
+ "ghost_since": "00:04",
+ "cdc_ghost_count": 0
 }
