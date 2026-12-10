@@ -53,3 +53,6 @@ service_date,trip_id,route,start_time,headsign,first_seen,school,reinstated
 2026-12-10,2720988,260,07:50,"North Sydney Station, Blue St",2026-12-10T07:42:49+11:00,,
 2026-12-10,2719619,270,09:30,Terrey Hills,2026-12-10T09:33:43+11:00,,
 2026-12-10,2720691,278,16:05,Chatswood via Killarney Heights,2026-12-10T14:22:15+11:00,,2026-12-10T15:09:08+11:00
+2026-12-11,2719744,270,07:39,QVB York St,2026-12-11T07:41:22+11:00,,
+2026-12-11,2720041,270,08:13,QVB York St,2026-12-11T07:41:22+11:00,,
+2026-12-11,2720988,260,07:50,"North Sydney Station, Blue St",2026-12-11T07:41:22+11:00,,
