@@ -830,7 +830,7 @@ function routeReport(route, per) {
   trips.sort((a, b) => b.cxl / b.days - a.cxl / a.days || b.cxl - a.cxl);
   return {route, per, dd, t, worst, trips: trips.slice(0, 5), first: dd.length ? dd[0][0] : null, last: dd.length ? dd[dd.length - 1][0] : null,
     hasToday: dd.length && dd[dd.length - 1][0] === today,
-    label: per === "all" || dd.length < n ? `since tracking began (${dd.length} days)` : `last ${per} days`};
+    label: per === "all" || dd.length < n ? `since tracking began, ${dd.length} days` : `last ${per} days`};
 }
 const t12 = tm => { const [h, m] = tm.split(":").map(Number); return `${(h % 12) || 12}:${String(m).padStart(2, "0")}${h < 12 || h >= 24 ? "am" : "pm"}`; };
 function routeDetail() {
