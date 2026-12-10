@@ -273,8 +273,10 @@ if STILLS:
     print("drops", len(drops), "cancelled", len(cxl_times), "max on road", max(CH))
     sys.exit()
 
-music = sorted(f for f in os.listdir(os.path.join(REPO, "assets/music")) if f.endswith(".m4a"))
-track = os.path.join(REPO, "assets/music", random.choice(music))
+# random backing track: the Reel pack plus the soft "wheels on the bus" tune (11 Dec 2026)
+tracks = [os.path.join(REPO, "assets/music", f) for f in os.listdir(os.path.join(REPO, "assets/music")) if f.endswith(".m4a")]
+tracks += [os.path.join(REPO, "assets/music_special", f) for f in os.listdir(os.path.join(REPO, "assets/music_special")) if f.endswith(".m4a")]
+track = random.choice(sorted(tracks))
 tmp = OUT[:-4] + ".part.mp4"
 p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                       "-stream_loop", "-1", "-i", track, "-af", f"afade=t=out:st={TOTAL - 1.5}:d=1.5",
