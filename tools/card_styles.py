@@ -973,7 +973,7 @@ def _standard_reel(S, out_mp4, seconds, fps, still, t):
                 dr.text((540, 640 + shift), f"{shown:,}", font=F(200, "Black"), fill=ncol, anchor="mm")
             if S.get("face") and fi is not None:   # surfer face changes mood as the count climbs
                 # new record (count beats every earlier day/week): face climbs past wailing to steam + screaming
-                fc = surfer_face((5 if S.get("record") else fi) * ease, FACE_SZ)
+                fc = surfer_face((5 if S.get("record") else fi) * ease, FACE_SZ, S.get("weather"))
                 fx = int(gc + (wn + wo) / 2 + 20) if S.get("count_of") else 540 + 160
                 fr.paste(fc, (fx, int(640 + shift - FACE_SZ / 2)), fc)
             if a >= 1:
@@ -1050,7 +1050,7 @@ def _flap(text, p, frame, row):
 FACE_SZ = 190
 
 
-def surfer_face(mood, size=200):
+def surfer_face(mood, size=200, weather=None):
     """Bus Watch's own beach-bum face (original design): tanned, blonde hair, backwards Bus Watch-blue cap,
     zinc on the nose. mood 0..4 = Good (laughing), Fair (big smile), Poor (gritted-teeth grimace),
     Bad (shouting frown, sweating), Extremely bad (wailing, streaming tears), 5 = NEW RECORD (11 Dec 2026: only
@@ -1065,6 +1065,9 @@ def surfer_face(mood, size=200):
     r = W * 0.36
     lw = int(W * 0.022)
     skin, hair, cap, tear = "#e9a96f", "#f6cf4a", "#1f5fbf", "#5bb8f0"
+    wet = weather in ("rain", "storm")   # 11 Dec 2026: live weather on the face (context only)
+    if wet:
+        hair = "#c39a2e"   # soaked, darker hair
     if st == 5:   # record: red-faced (steam puffs are drawn last, over the hair)
         skin = "#e5553f"
     # cap brim sticking out the back, seen behind the head (backwards cap)
@@ -1173,6 +1176,43 @@ def surfer_face(mood, size=200):
             d.ellipse((x - q, y - q, x + q, y + q), fill="white")
         for x, y, q in puffs[1::2]:   # soft grey shading low on some puffs
             d.chord((x - q * .8, y - q * .1, x + q * .8, y + q * .85), 20, 160, fill="#dde3e9")
+    if weather == "hot":   # sun in the corner, sweat and red cheeks
+        sx, sy, sr = cx - r * 1.08, cy - r * 1.1, r * .2
+        for a_ in range(8):
+            ang = a_ * math.pi / 4
+            d.line((sx + sr * 1.35 * math.cos(ang), sy + sr * 1.35 * math.sin(ang), sx + sr * 1.9 * math.cos(ang),
+                    sy + sr * 1.9 * math.sin(ang)), fill="#ffb300", width=int(lw * 1.1))
+        d.ellipse((sx - sr, sy - sr, sx + sr, sy + sr), fill="#ffc83d", outline="#f08a00", width=int(lw * .6))
+        for sgn in (-1, 1):
+            d.ellipse((cx + sgn * r * .64 - r * .14, cy + r * .26, cx + sgn * r * .64 + r * .14, cy + r * .46), fill="#f26b5b")
+        drop(cx + r * .80, cy - r * .02, r * .09)
+        drop(cx - r * .84, cy + r * .12, r * .08)
+    if wet:
+        # rain over everything, on its own layer so it's see-through
+        rain = Image.new("RGBA", (W, W), (0, 0, 0, 0))
+        rd = ImageDraw.Draw(rain)
+        rr = random.Random(11)
+        for _ in range(26 if weather == "rain" else 38):
+            x, y = rr.uniform(-W * .1, W), rr.uniform(W * .18, W)
+            ln = rr.uniform(.05, .09) * W
+            rd.line((x, y, x - ln * .3, y + ln), fill=(120, 190, 240, 150), width=int(lw * .7))
+        im.alpha_composite(rain)
+        d = ImageDraw.Draw(im)
+        # drips off the hair and chin
+        for x_, y_ in ((cx - r * 1.0, cy + r * .28), (cx + r * 1.02, cy + r * .22), (cx - r * .25, cy + r * 1.08), (cx + r * .3, cy + r * 1.04)):
+            drop(x_, y_, r * .075)
+        # cloud sitting on top of the cap
+        cc = "#5b6675" if weather == "storm" else "#b9c3cf"
+        for ox, oy, rad in ((-.42, -1.06, .26), (-.12, -1.2, .33), (.24, -1.12, .29), (.5, -1.0, .22), (0, -.98, .3)):
+            x_, y_, q = cx + r * ox, cy + r * oy, r * rad
+            d.ellipse((x_ - q, y_ - q, x_ + q, y_ + q), fill=cc, outline=NAVY, width=int(lw * .7))
+        for ox, oy, rad in ((-.42, -1.06, .26), (-.12, -1.2, .33), (.24, -1.12, .29), (.5, -1.0, .22), (0, -.98, .3)):
+            x_, y_, q = cx + r * ox, cy + r * oy, r * rad * .82   # fill over inner outlines so it reads as one cloud
+            d.ellipse((x_ - q, y_ - q, x_ + q, y_ + q), fill=cc)
+        if weather == "storm":   # lightning bolt
+            bx, by = cx + r * .62, cy - r * .9
+            d.polygon([(bx, by), (bx - r * .16, by + r * .34), (bx - r * .02, by + r * .34), (bx - r * .14, by + r * .66),
+                       (bx + r * .14, by + r * .24), (bx, by + r * .24), (bx + r * .1, by)], fill="#ffd23f", outline=NAVY)
     return im.resize((size, size), Image.LANCZOS)
 
 def cxl_colour(cxl, sched):
@@ -1202,7 +1242,9 @@ def daily_reel(D, out_mp4, seconds=10, fps=24, still=None):
     if D.get("ghosts"):
         rows.append(("SUSPECTED GHOST BUSES*", f"{D['ghosts']} due, but no bus showed up", NAVY))
     rows.append((D.get("wk_label", "Last 7 days").upper(), f"{D['wk_cxl']:,} cancelled (about {D['wk_pct']} trips)", NAVY))
-    S = {"title": "How are the buses going today?", "sub": "Northern Beaches buses so far today",
+    if D.get("weather"):   # context only (11 Dec 2026)
+        rows.append(("WEATHER", D['weather']['label'], NAVY))
+    S = {"title": "How are the buses going today?", "weather": (D.get("weather") or {}).get("kind"), "sub": "Northern Beaches buses so far today",
          "head_rows": [("DAY & TIME", f"{D['when']} · {D['at']}")],
          "pill": day_pill(D.get("when")),
          "count_label": "TRIPS CANCELLED SO FAR", "count": D["cxl"], "count_col": D["rcol"], "face": True,
@@ -1424,7 +1466,9 @@ def draw_morning_story(D, path):
     Y = D.get("yesterday") or {}
     if Y.get("sched"):
         rows.append(("YESTERDAY · all day", f"{Y['cxl']:,} cancelled ({100 * Y['cxl'] / Y['sched']:.1f}%) · {Y['rating']}", NAVY))
-    S = {"title": "How are the buses going this morning?", "sub": "Northern Beaches buses so far today",
+    if D.get("weather"):
+        rows.append(("WEATHER", D['weather']['label'], NAVY))
+    S = {"title": "How are the buses going this morning?", "weather": (D.get("weather") or {}).get("kind"), "sub": "Northern Beaches buses so far today",
          "head_rows": [("DAY & TIME", f"{D['day']} · {upto}")],
          "pill": day_pill(D.get("day")),
          "count_label": "TRIPS CANCELLED SO FAR", "count": D["cxl_due"], "count_col": D["rcol"], "face": True,

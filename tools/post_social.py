@@ -24,6 +24,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import card_styles  # noqa: E402  pool of 20 post image designs
+import weather  # noqa: E402  live weather for the post images (11 Dec 2026)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
@@ -702,13 +703,15 @@ def daily_text():
     today_line = (f"{d['cxl']:,} cancelled so far (about {one_in(d['cxl'], d['sched'])} trips)" if d["cxl"]
                   else "no trips cancelled so far 🙌")
     tail = ["", f"👉 Live times and every route: {SITE}", FOLLOW]
-    global HOOK, QUESTION
+    global HOOK, QUESTION, WEATHER
+    WEATHER = weather.now()
+    wx = [f"{WEATHER['emoji']} Weather: {WEATHER['label']}"] if WEATHER and WEATHER["kind"] != "fine" else []
     QUESTION = question_line(today, d, routes, {today.isoformat()}) if lvl == 0 else ""
     if lvl == 0:   # quiet day: keep it short so bad days stand out
         HOOK = "Quiet day on the Beaches buses"
         gl = ghost_info()[1] if DAILY_GHOSTS else ""
         text = "\n".join([f"✅ A quiet one on the Beaches buses today ({when}, as at {at}): {today_line}."] + (["", gl] if gl else [])
-                         + ["", QUESTION] + tail)
+                         + (["", *wx] if wx else []) + ["", QUESTION] + tail)
         return text, False
     try:
         gaps = [g for g in (load_json(os.path.join(DATA, "live.json")).get("gaps") or []) if g.get("gap_min")]
@@ -741,10 +744,11 @@ def daily_text():
     QUESTION = question_line(today, d, routes, {today.isoformat()}, rt[0] if rt and rt[0][1] >= 3 else None,
                              g if g and g["gap_min"] >= 30 else None)
     text = "\n".join([f"🚨 {HOOK}", ""] + ([mood, ""] if mood else []) + [head, ""] + lead + ([""] if lead else []) + [week]
-                      + ["", QUESTION] + tail)
+                      + wx + ["", QUESTION] + tail)
     return text, lvl >= 3
 
 
+WEATHER = None   # 11 Dec 2026: weather at post time (tools/weather.py), context only
 QUESTION = ""   # 11 Dec 2026: one question line in the daily caption to get comments going
 
 
@@ -1217,6 +1221,7 @@ def build(kind):
         story_day = dt.datetime.now(SYD).date().isoformat()
         if SD:
             SD["ref"] = ref
+            SD["weather"] = weather.now()
             card_styles.draw_morning_story(SD, img)
         else:   # live data stale: fall back to yesterday's full result rather than show old "right now" figures
             print("Live data not current; story shows yesterday instead")
@@ -1242,6 +1247,7 @@ def build(kind):
         D = card_data()
         D["ref"] = ref
         D["hook"] = HOOK
+        D["weather"] = WEATHER
         print("Image style:", card_styles.draw_daily(D, img, dt.datetime.now(SYD).date()))
         D["gap"] = reel_gap()
     text = with_hashtags(f["text"], kind, f.get("score", 0), ref)

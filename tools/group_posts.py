@@ -18,6 +18,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from card_styles import F, fit, card, bus, mix, NAVY, GREY, TICKET, RATINGS, surfer_face   # noqa: E402
 from PIL import Image, ImageDraw   # noqa: E402
+import weather   # noqa: E402
 
 try:
     from zoneinfo import ZoneInfo
@@ -144,7 +145,7 @@ def question(g, A, i):
     return opts[i % len(opts)]
 
 
-def draw(g, A, day, ref, path):
+def draw(g, A, day, ref, path, wx=None):
     t = TICKET[0]
     W, H = 1080, 1350
     im = Image.new("RGBA", (W, H), t["bg"])
@@ -188,7 +189,7 @@ def draw(g, A, day, ref, path):
     word = nm.upper()
     fw = fit(dr, word, "Black", 76, 470)
     dr.text((x1 - 50, yb), word, font=fw, fill=col, anchor="rm")
-    face = surfer_face(min(int(sc), 4), 150)   # same stage as the rating word (5 = record face, not used here)
+    face = surfer_face(min(int(sc), 4), 150, (wx or {}).get("kind"))   # same stage as the rating word (5 = record face, not used here)
     im.alpha_composite(face, (int(x1 - 50 - dr.textlength(word, font=fw) - 165), int(yb - 82)))
     dr = ImageDraw.Draw(im)
     st["y"] += 170
@@ -208,6 +209,8 @@ def draw(g, A, day, ref, path):
         ot = 100 * x["on"] / x["o"]
         if ot < 95:
             row("MOST OFTEN LATE", f"Route {rt} · {ot:.0f}% on time", NAVY, 40)
+    if wx:   # yesterday's weather, context only (11 Dec 2026)
+        row("WEATHER", f"{wx['label']}", NAVY, 40)
     line()
     row("LAST 7 DAYS", f"{w['c']:,} cancelled · {one_in(w['c'], w['s'])}", GREY, 40)
     row("REF", ref, t["muted"], 34)
@@ -217,7 +220,7 @@ def draw(g, A, day, ref, path):
     im.convert("RGB").save(path)
 
 
-def text_for(g, A, day, ref, i):
+def text_for(g, A, day, ref, i, wx=None):
     d, w = A["day"], A["week"]
     dd = day.strftime("%a %-d %b")
     where = "on the Beaches" if g["routes"] is None else f"on {g['area']} routes"
@@ -236,6 +239,8 @@ def text_for(g, A, day, ref, i):
         rt, x = A["worst_l"]
         lines.append(f"🐢 Most often late: the {rt}, {100 * x['on'] / x['o']:.0f}% on time.")
     lines.append(f"📅 Last 7 days: {w['c']:,} cancelled {where} (about {one_in(w['c'], w['s'])} trips).")
+    if wx and wx["kind"] != "fine":
+        lines.append(f"{wx['emoji']} Weather yesterday: {wx['label']}")
     if g["routes"] is not None:
         lines += ["", "Routes counted: " + ", ".join(A["routes"])]
     lines += ["", question(g, A, i), "",
@@ -255,14 +260,15 @@ def make_all(now=None):
     base = f"BW-{now:%d%m%y}-{hhmm}-H"
     os.makedirs(COPIES, exist_ok=True)
     out = []
+    wx = weather.day(day)
     for k, g in enumerate(GROUPS):
         ref = base if k == 0 else f"{base}{k + 1}"
         A = area_figures(g, routes_rows, day)
         if not A["day"]["s"]:
             continue
         img = os.path.join(COPIES, f"{ref}.png")
-        draw(g, A, day, ref, img)
-        txt = text_for(g, A, day, ref, day.toordinal() + k)
+        draw(g, A, day, ref, img, wx)
+        txt = text_for(g, A, day, ref, day.toordinal() + k, wx)
         out.append({"group": g["group"], "ref": ref, "image": img, "text": txt,
                     "comment": f"Live times and every route 👉 {SITE}",
                     "figures": {"day": day.isoformat(), **{f"day_{a}": b for a, b in A["day"].items()},
