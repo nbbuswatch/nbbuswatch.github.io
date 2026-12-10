@@ -10,6 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 REPO, DAY, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 D0 = dt.date.fromisoformat(DAY)
 LONG_DAY = f"{D0:%A} {D0.day} {D0:%B}"
+REF = sys.argv[sys.argv.index("--ref") + 1] if "--ref" in sys.argv else ""   # receipt ref, on the end card (11 Dec 2026)
 STILLS = [float(x) for x in sys.argv[sys.argv.index("--stills") + 1].split(",")] if "--stills" in sys.argv else None
 W, H, FPS = 1080, 1920, 30
 HOOK_S, DAY_S, END_S = 2.5, 24.0, 4.5
@@ -226,7 +227,7 @@ def overlay(img, t, phase, k):
     if phase == "end":
         a = min(1, k / 15)
         ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
-        od.rounded_rectangle((60, 560, 1020, 1240), 36, fill=(255, 255, 255, int(245 * a)))
+        od.rounded_rectangle((60, 560, 1020, 1240), 36, fill=(255, 255, 255, int(255 * a)))
         A = lambda c: c + (int(255 * a),)
         od.text((W / 2, 650), LONG_DAY, font=F(56, "Black"), fill=A(NAVY), anchor="mm")
         rows = [(f"{n_trips:,}", "trips due"), (f"{len(cxl_times)}", "cancelled"), (f"{100 * len(cxl_times) / n_trips:.1f}%", "of trips cancelled")]
@@ -234,7 +235,11 @@ def overlay(img, t, phase, k):
             y = 770 + i * 120
             od.text((140, y), v, font=F(72, "Black"), fill=A((214, 45, 32) if i == 1 else (31, 95, 191) if i == 2 else NAVY), anchor="lm")
             od.text((420, y), l, font=F(40, "SemiBold"), fill=A(NAVY), anchor="lm")
-        od.text((W / 2, 1150), "Follow for the daily numbers", font=F(42, "Bold"), fill=A((31, 95, 191)), anchor="mm")
+        od.text((W / 2, 1130), "Follow for the daily numbers", font=F(42, "Bold"), fill=A((31, 95, 191)), anchor="mm")
+        if REF:   # standard REF row, grey, last line inside the card
+            od.line((120, 1172, 960, 1172), fill=A((220, 225, 232)), width=2)
+            od.text((120, 1206), "REF", font=F(26, "SemiBold"), fill=A((120, 130, 145)), anchor="lm")
+            od.text((960, 1206), REF, font=F(30, "Black"), fill=A((120, 130, 145)), anchor="rm")
         img.alpha_composite(ov)
 
 def frame(k):

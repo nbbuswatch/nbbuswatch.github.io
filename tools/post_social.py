@@ -1831,7 +1831,8 @@ def post_timelapse(now):
     sched, cxl = n(r["scheduled"]), n(r["cancelled"])
     out = os.path.join(tempfile.gettempdir(), f"bw_timelapse_{day}.mp4")
     root = os.path.dirname(DATA)
-    res = subprocess.run([sys.executable, os.path.join(root, "tools", "manual", "timelapse.py"), root, day, out],
+    ref = new_ref("timelapse", now)   # made before rendering so it goes on the end card too
+    res = subprocess.run([sys.executable, os.path.join(root, "tools", "manual", "timelapse.py"), root, day, out, "--ref", ref],
                          capture_output=True, text=True, timeout=900)
     if res.returncode != 0 or not os.path.exists(out):
         LAST_ERROR = "timelapse render: " + (res.stderr or res.stdout)[-200:]
@@ -1841,7 +1842,6 @@ def post_timelapse(now):
     subprocess.run([card_styles._ffmpeg() or "ffmpeg", "-y", "-loglevel", "error", "-ss", "29", "-i", out, "-frames:v", "1", cover])
     d = dt.date.fromisoformat(day)
     wd = d.strftime("%A")
-    ref = new_ref("timelapse", now)
     text = "\n".join([
         f"🎬 Watch last {wd}'s buses, all 24 hours",
         "",
