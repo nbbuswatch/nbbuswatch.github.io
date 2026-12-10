@@ -8,6 +8,13 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.11: Reports
+- Stats tab: one **Reports** card with clear steps: 1 what (whole network / one route / one trip), 2 which route,
+  3 which trip, then the period, then **Download PDF**, **Make an image** or **Copy link**. Trip reports cover one
+  timetabled service (e.g. the 7:49am 199 to Manly) on every day it ran since tracking began: days cancelled and which,
+  left late, standing room or fuller, and the trips either side (refs `...-SITE-J<route>-<HHMM>`).
+  Links: `#report=net&p=<today|7|30|all>`, `#report=<route>&p=<7|30|all>`, `#report=<route>&t=<towards>@<HH:MM>`.
+
 ## v2026.12.11: Route reports
 - Stats tab: new **Route report** card near the top. Pick any route and 7 days, 30 days or since tracking began:
   cancelled, rate, on time, worst day, day-by-day chart, the trips most often cancelled, and recent cancellations.

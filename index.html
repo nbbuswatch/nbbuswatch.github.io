@@ -37,6 +37,7 @@ h2{font-size:16px;margin:0 0 4px}
 .sub{color:var(--text-secondary);font-size:13px}
 .card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:14px}
 .rowh{font-size:15px;margin:16px 2px 0}
+.rstep{font-weight:700;margin:14px 0 6px;font-size:15px}
 .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
 @media(min-width:680px){.tiles{grid-template-columns:repeat(4,1fr)}}
 .tile{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:12px}
@@ -321,24 +322,26 @@ body:not([data-tab=home]) #installBar{display:none!important}
     <div class="tiles" id="cdcTiles" style="margin-top:6px"></div>
   </div>
   <p class="sub" style="margin:8px 2px 0">All figures exclude school services. Charter work isn't in the public timetable, so it's never counted. <span id="schoolNote"></span></p>
-  <div class="card opk" id="netReport">
-    <h2>📄 Download a report (PDF)</h2>
-    <p class="lede">All the Keolis Northern Beaches figures, charts and tables for a period, ready to print or send.</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-pdf="today">Today so far</button><button class="btn" data-pdf="7">Last 7 days</button><button class="btn" data-pdf="30">Last 30 days</button><button class="btn" data-pdf="all">Since tracking began</button></div>
-    <p class="sub" style="margin:8px 0 0">For one route, use the Route report below.</p>
-  </div>
   <div class="card opk" id="routeReport">
-    <h2>📋 Route report</h2>
-    <p class="lede">Pick a route and a period for its own report. Make an image to share it.</p>
-    <select id="routeSel" aria-label="Choose a route"></select>
-    <div class="seg" id="rrSeg" style="margin-top:10px"></div>
-    <div id="routeOut"></div>
-    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn primary" id="rrShare">Create image of this report</button><button class="btn" id="rrPdf">Download PDF report</button></div>
+    <h2>📄 Reports</h2>
+    <p class="lede">A report on the whole network, one route or one trip. See it here, download it as a PDF, or make an image to share.</p>
+    <div class="rstep">1 · What's the report on?</div>
+    <div class="seg" id="rpWhat"></div>
+    <div id="rpRouteRow" hidden><div class="rstep">2 · Which route?</div><select id="routeSel" aria-label="Choose a route"></select></div>
+    <div id="rpTripRow" hidden><div class="rstep">3 · Which trip?</div><select id="tripSel" aria-label="Choose a trip"></select>
+      <p class="sub" style="margin:4px 0 0">A trip is one timetabled service, e.g. the 7:42am 199 to Manly, on every day it runs.</p></div>
+    <div class="rstep" id="rpPerHead">2 · What period?</div>
+    <div class="seg" id="rrSeg"></div>
+    <p class="sub" id="rpPerNote" style="margin:4px 0 0" hidden></p>
+    <div class="rstep" id="rpGetHead">3 · Get the report</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="rrPdf">Download PDF</button><button class="btn" id="rrShare">Make an image</button><button class="btn" id="rrLink">Copy link</button></div>
     <div class="share-out" id="rrOut" hidden>
       <canvas id="rrCanvas" width="1080" height="1350"></canvas>
-      <div style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap"><button class="btn" id="rrDl">Download image</button><button class="btn" id="rrCopy">Copy text</button><button class="btn" id="rrLink">Copy link to this report</button></div>
+      <div style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap"><button class="btn" id="rrDl">Download image</button><button class="btn" id="rrCopy">Copy text</button></div>
       <textarea id="rrText" readonly></textarea>
     </div>
+    <h2 style="margin-top:16px" id="rpPrevHead">Preview</h2>
+    <div id="routeOut"></div>
   </div>
   <div class="card opk">
     <h2>Worst routes (last 30 days)</h2>
@@ -548,7 +551,7 @@ body:not([data-tab=home]) #installBar{display:none!important}
 let S, L, R, G, O, TT, TS, CD = null, E = [], BOT = null, F = null, DEP = null, VEH = null;
 let rangeInit = false;
 const PART_DAYS = {"2026-11-26": "Part day: tracking started part-way through, so not comparable with full days"};
-let state = {op: "k", off: 60, metric: "rate", range: 30, peak: "30", reg: "d30", share: "today", route: null, league: "cxl", rr: "30"};
+let state = {op: "k", off: 60, metric: "rate", range: 30, peak: "30", reg: "d30", share: "today", route: null, league: "cxl", rr: "30", rw: "net", trip: null};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const rslug = r => String(r).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -747,7 +750,7 @@ function render() {
   if (!$("routeList").children.length) $("routeList").innerHTML = names.map(n => `<option value="${esc(n)}">`).join("");
   $("routeSel").innerHTML = names.map(n => `<option ${n === state.route ? "selected" : ""}>${esc(n)}</option>`).join("");
   $("routeSel").onchange = e => { state.route = e.target.value; render(); };
-  routeDetail();
+  reportsView();
 
   seg($("leagueSeg"), [["cxl", "By cancellations"], ["late", "By lateness"]], state.league, v => { state.league = v; render(); });
   const byLate = state.league === "late", LG = (byLate ? S.league_late : S.league) || [];
@@ -839,8 +842,7 @@ function routeReport(route, per) {
     label: per === "all" || dd.length < n ? `since tracking began, ${dd.length} days` : `last ${per} days`};
 }
 const t12 = tm => { const [h, m] = tm.split(":").map(Number); return `${(h % 12) || 12}:${String(m).padStart(2, "0")}${h < 12 || h >= 24 ? "am" : "pm"}`; };
-function routeDetail() {
-  seg($("rrSeg"), [["7", "7 days"], ["30", "30 days"], ["all", "Since tracking began"]], state.rr, v => { state.rr = v; render(); });
+function routePreview() {
   const q = routeReport(state.route, state.rr);
   if (!q || !q.dd.length) { $("routeOut").innerHTML = `<p class="empty">No data for this route yet.</p>`; return; }
   const {t, dd, worst, trips} = q;
@@ -862,6 +864,85 @@ function routeDetail() {
     i => `<b>${dfmt(dd[i][0])}</b><br>${dd[i][2]} cancelled of ${dd[i][1]}<br>Left 6+ min late: ${dd[i][4]} of ${dd[i][3]}`, Math.max(1, Math.ceil(dd.length / 6)));
 }
 
+// Reports card (11 Dec 2026): 1 what (whole network / one route / one trip), 2 which, 3 period, then PDF / image / link
+let CXROWS = null, cxP = null;
+function loadCx() {
+  return cxP || (cxP = fetch("data/cancellations.csv?v=" + Math.floor(Date.now() / 600000)).then(r => r.ok ? r.text() : "").then(t => {
+    const [h, ...ls] = t.trim().split("\n"), k = h.split(",");
+    CXROWS = ls.map(l => { const v = l.split(","); const o = {}; k.forEach((n, i) => o[n] = v[i] || ""); return o; });
+    if (state.rw === "trip") render();
+  }).catch(() => { CXROWS = []; }));
+}
+function tripList(route) {
+  const out = [];
+  for (const [dir, times] of Object.entries((TS && TS.slots && TS.slots[route]) || {})) for (const tm of Object.keys(times)) out.push([dir, tm]);
+  return out.sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]));
+}
+function tripReport(route, key) {
+  const [dir, tm] = (key || "").split("@"), v = TS && TS.slots && ((TS.slots[route] || {})[dir] || {})[tm];
+  if (!v) return null;
+  const dates = (CXROWS || []).filter(c => c.route === route && c.headsign.startsWith(dir) && c.start_time.slice(0, 5) === tm && !c.school && !c.reinstated).map(c => c.service_date).sort().reverse();
+  const all = Object.entries(TS.slots[route][dir]).sort((a, b) => a[0].localeCompare(b[0])), ix = all.findIndex(([t2]) => t2 === tm);
+  const near = all.slice(Math.max(0, ix - 4), ix + 5);   // 4 trips before and 4 after
+  return {route, dir, tm, days: v[0], cxl: v[1], tracked: v[2], late: v[3], occ: v[4], crowded: v[5], dates, near, name: `${t12(tm)} ${route} to ${dir}`};
+}
+function reportsView() {
+  seg($("rpWhat"), [["net", "Whole network"], ["route", "One route"], ["trip", "One trip"]], state.rw, v => { state.rw = v; render(); });
+  const w = state.rw, pers = w === "net" ? [["today", "Today so far"], ["7", "Last 7 days"], ["30", "Last 30 days"], ["all", "Since tracking began"]]
+    : w === "route" ? [["7", "Last 7 days"], ["30", "Last 30 days"], ["all", "Since tracking began"]] : [["all", "Since tracking began"]];
+  if (!pers.some(p => p[0] === state.rr)) state.rr = w === "trip" ? "all" : "30";
+  $("rpRouteRow").hidden = w === "net"; $("rpTripRow").hidden = w !== "trip";
+  if (w === "trip") {
+    if (!CXROWS) loadCx();
+    const tl = tripList(state.route);
+    if (tl.length && (!state.trip || !tl.some(([d, t]) => `${d}@${t}` === state.trip))) {   // (keep a linked trip until trip data has loaded)
+      // default: the next trip in the route's busiest direction
+      const cnt = {}; tl.forEach(([d]) => cnt[d] = (cnt[d] || 0) + 1);
+      const main = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0], nowM = nowMin() % 1440, mt = tl.filter(([d]) => d === main);
+      const nx = mt.find(([, t]) => hm(t) >= nowM) || mt[0]; state.trip = `${nx[0]}@${nx[1]}`;
+    }
+    let last = "";
+    $("tripSel").innerHTML = tl.map(([d, t]) => { const g = d !== last ? (last ? "</optgroup>" : "") + `<optgroup label="To ${esc(d)}">` : ""; last = d; return g + `<option value="${esc(d + "@" + t)}" ${d + "@" + t === state.trip ? "selected" : ""}>${t12(t)} to ${esc(d)}</option>`; }).join("") + (last ? "</optgroup>" : "");
+    $("tripSel").onchange = e => { state.trip = e.target.value; render(); };
+  }
+  const n0 = w === "net" ? 2 : w === "route" ? 3 : 4;
+  $("rpPerHead").textContent = `${n0} · What period?`; $("rpGetHead").textContent = `${n0 + 1} · Get the report`;
+  seg($("rrSeg"), pers, state.rr, v => { state.rr = v; render(); });
+  $("rpPerNote").hidden = w !== "trip";
+  $("rpPerNote").textContent = "A trip report covers every day the trip has run since tracking began.";
+  if (w === "route") return routePreview();
+  if (w === "net") {
+    const sp = networkPdfSpec(state.rr);
+    $("routeOut").innerHTML = `<p class="sub" style="margin:0">${esc(sp.subtitle.split(" · Made")[0])}</p><div class="tiles" style="margin-top:8px">${sp.boxes.map(([l, v, sub]) => `<div class="tile"><div class="l">${esc(l)}</div><div class="n">${esc(v)}</div><div class="s">${esc(sub)}</div></div>`).join("")}</div>
+      <p class="sub" style="margin:8px 0 0">The PDF adds the charts, day-by-day table, peak hours and worst routes.</p>`;
+    return;
+  }
+  const q = tripReport(state.route, state.trip);
+  if (!q) { $("routeOut").innerHTML = `<p class="empty">No trip history for route ${esc(state.route)} yet.</p>`; return; }
+  $("routeOut").innerHTML = `<p class="sub" style="margin:0">The <b>${esc(q.name)}</b>, since tracking began (${q.days} day${q.days === 1 ? "" : "s"} it was timetabled)</p>
+    <div class="tiles" style="margin-top:8px">
+    <div class="tile"><div class="l">Cancelled</div><div class="n">${q.cxl} of ${q.days}</div><div class="s">days (${pcOf(q.cxl, q.days)})</div></div>
+    <div class="tile"><div class="l">Left 6+ min late</div><div class="n">${q.tracked ? `${q.late} of ${q.tracked}` : "–"}</div><div class="s">tracked days${q.tracked ? ` (${pcOf(q.late, q.tracked)})` : ""}</div></div>
+    <div class="tile"><div class="l">Standing room or fuller</div><div class="n">${q.occ ? `${q.crowded} of ${q.occ}` : "–"}</div><div class="s">${q.occ ? "days with a passenger count" : "no passenger counts"}</div></div>
+    <div class="tile"><div class="l">Last cancelled</div><div class="n">${q.dates[0] ? dfmt(q.dates[0], {day: "numeric", month: "short"}) : "–"}</div><div class="s">${CXROWS ? (q.dates[0] ? dfmt(q.dates[0], {weekday: "long"}) : "not cancelled since tracking began") : "loading…"}</div></div></div>
+    <h2 style="margin-top:12px">Days it was cancelled</h2>
+    <p class="sub" style="margin:0 0 4px">${CXROWS ? (q.dates.length ? q.dates.map(d => dfmt(d)).join(" · ") : "None since tracking began.") : "Loading…"}</p>
+    <h2 style="margin-top:12px">Trips either side (to ${esc(q.dir)})</h2>
+    <table><tbody>${q.near.map(([t2, v]) => `<tr${t2 === q.tm ? ' style="font-weight:700"' : ""}><td style="width:90px">${t12(t2)}</td><td>cancelled ${v[1]} of ${v[0]} days</td><td class="r">${v[2] ? pcOf(v[3], v[2]) + " late" : ""}</td></tr>`).join("")}</tbody></table>`;
+}
+function tripPdfSpec() {
+  const q = tripReport(state.route, state.trip), ref = refFor(`J${String(state.route).replace(/[^A-Za-z0-9]/g, "")}-${q.tm.replace(":", "")}`);
+  return {ref, file: `trip-${String(state.route).toLowerCase()}-${q.tm.replace(":", "")}-report-${ref}.pdf`, title: `The ${q.name}`,
+    subtitle: `Every day it was timetabled since tracking began (${q.days} days) · Made ${madeAt()}`,
+    boxes: [["Cancelled", `${q.cxl} of ${q.days}`, `days (${pcOf(q.cxl, q.days)})`], ["Cancellation rate", oneIn(q.cxl, q.days), "days cancelled"],
+      ["Left 6+ min late", q.tracked ? `${q.late} of ${q.tracked}` : "–", q.tracked ? `tracked days (${pcOf(q.late, q.tracked)})` : "not tracked"],
+      ["Standing room or fuller", q.occ ? `${q.crowded} of ${q.occ}` : "–", q.occ ? "days with a passenger count" : "no passenger counts"]],
+    charts: [{labels: q.near.map(([t2]) => t12(t2)), vals: q.near.map(([, v]) => v[1]), opts: {title: `Cancellations on the trips either side (route ${state.route} to ${q.dir})`, colour: () => "#d62d20"}}],
+    sections: [{h: "Days it was cancelled", empty: "Not cancelled since tracking began.", head: ["Date", "Day"], widths: [60, 120], rows: q.dates.map(d => [dfmt(d, {day: "numeric", month: "short", year: "numeric"}), dfmt(d, {weekday: "long"})])},
+      {h: "Trips either side", note: "The 4 trips before and after it on the same route and direction, since tracking began.", head: ["Time", "Cancelled", "Left 6+ min late", "Standing room+"], widths: [30, 50, 55, 45],
+        rows: q.near.map(([t2, v]) => [t12(t2) + (t2 === q.tm ? "  ◀" : ""), `${v[1]} of ${v[0]} days`, v[2] ? `${v[3]} of ${v[2]} (${pcOf(v[3], v[2])})` : "–", v[4] ? `${v[5]} of ${v[4]}` : "–"])}],
+    measured: "Keolis Downer Northern Beaches (Region 8) trips from Transport for NSW open data. A trip counts as cancelled when the official real-time feed marks it cancelled. 'Late' means leaving the first stop 6 or more minutes after the timetable, on days the bus was tracked. 'Standing room or fuller' uses the passenger load the bus reports on days it reports one. Figures are Keolis's own as published to TfNSW; Northern Beaches Bus Watch is an independent local page."};
+}
 function cancelRows(trips) {
   const nowM = nowMin() % 1440, isDue = t => hm(t.start_time) != null && hm(t.start_time) <= nowM;
   const tRow = t => `<tr><td>${esc(t.start_time)}</td><td><b>${rl(t.route)}</b></td><td>${esc(t.headsign)}${t.from ? `<div class="sub">from ${esc(t.from)}</div>` : ""}</td></tr>`;
@@ -942,8 +1023,10 @@ function officialSection() {
 let MBR = null, HMR = null, RR_WANT = null;
 function showTab(name) {
   const bm = /^bus=(\d+)$/.exec(name || "");
-  const rp = /^report=([^&]+)(?:&p=(7|30|all))?$/.exec(name || "");
-  if (rp) { name = "stats"; state.route = RR_WANT = decodeURIComponent(rp[1]).toUpperCase(); if (rp[2]) state.rr = rp[2]; setTimeout(() => { if (S) render(); $("routeReport").scrollIntoView({behavior: "smooth", block: "start"}); }, 400); }
+  const rp = /^report=([^&]+)(?:&p=(today|7|30|all))?(?:&t=([^&]+))?$/.exec(name || "");
+  if (rp) { name = "stats"; const who = decodeURIComponent(rp[1]);
+    if (who === "net") state.rw = "net"; else { state.route = RR_WANT = who.toUpperCase(); state.rw = rp[3] ? "trip" : "route"; if (rp[3]) state.trip = decodeURIComponent(rp[3]); }
+    if (rp[2]) state.rr = rp[2]; setTimeout(() => { if (S) render(); $("routeReport").scrollIntoView({behavior: "smooth", block: "start"}); }, 400); }
   const rm = /^route=([^&]+)$/.exec(name || "");
   if (rm) { name = "home"; HMR = decodeURIComponent(rm[1]).toUpperCase(); }
   if (bm) { name = "near"; setTimeout(() => { $("busQ").value = bm[1]; if (L) busLookup(bm[1], false); else BUS.q = bm[1]; }, 0); }
@@ -1668,6 +1751,18 @@ function makeReport() {
 
 // ---------- share card
 function shareData() {
+  if (state.share === "trip") {
+    const q = tripReport(state.route, state.trip);
+    return {title: `The ${q.name}, since tracking began`, big: `How has the ${t12(q.tm)} ${state.route} gone?`, sub: `${t12(q.tm)} to ${q.dir}, every day since tracking began`,
+      period: `${q.days} days timetabled`, when: `${q.days} days since tracking began`, unit: "DAYS CANCELLED",
+      cancelled: q.cxl, scheduled: q.days, rate: q.days ? 100 * q.cxl / q.days : 0, late: q.tracked ? 100 * q.late / q.tracked : null,
+      extra: q.dates[0] ? `Last cancelled: ${dfmt(q.dates[0], {weekday: "long", day: "numeric", month: "short"})}` : ""};
+  }
+  if (state.share === "all") {
+    const sp = networkPdfSpec("all"), t = S.totals.all;
+    return {title: "Since tracking began", sub: "Northern Beaches buses since tracking began", period: sp.subtitle.split(" (")[0], when: sp.subtitle.split(" (")[0],
+      cancelled: t.cancelled, scheduled: t.scheduled, rate: t.cancel_pct, late: t.late_pct, extra: S.league[0] ? `Worst route (last 30 days): ${S.league[0].route} (${oneIn(S.league[0].cancelled, S.league[0].scheduled)} trips cancelled)` : ""};
+  }
   if (state.share === "route") {
     const q = routeReport(state.route, state.rr), t = q.t, f = (d, y) => dfmt(d, Object.assign({day: "numeric", month: "short"}, y ? {year: "numeric"} : {}));
     const top = q.trips[0];
@@ -1692,7 +1787,8 @@ function shareRef() {
   // Receipt number for a site-made image: data update date + time (Sydney, as in live.json) + period.
   // Matches the 'ref_stamp' column in data/history/snapshots/YYYY-MM.csv, so the figures can be checked later.
   const u = L.updated || "";
-  const kind = state.share === "today" ? "T" : state.share === "route" ? `R${String(state.route).replace(/[^A-Za-z0-9]/g, "")}-${state.rr === "all" ? "A" : state.rr}` : state.share;
+  if (state.share === "trip") { const q = tripReport(state.route, state.trip); return refFor(`J${String(state.route).replace(/[^A-Za-z0-9]/g, "")}-${q.tm.replace(":", "")}`); }
+  const kind = state.share === "today" ? "T" : state.share === "all" ? "A" : state.share === "route" ? `R${String(state.route).replace(/[^A-Za-z0-9]/g, "")}-${state.rr === "all" ? "A" : state.rr}` : state.share;
   return `BW-${u.slice(8, 10)}${u.slice(5, 7)}${u.slice(2, 4)}-${u.slice(11, 13)}${u.slice(14, 16)}-SITE-${kind}`;
 }
 // Same standard ticket look as the daily/weekly Reels and the 7am story (6 Dec 2026): blue bar, title inside
@@ -1757,7 +1853,7 @@ async function drawShare(canvasId = "shareCanvas") {
   for (const [lab, val] of head) { txt(lab, 115, yd, "700", 26, MUTED); txt(val, 965, yd, "800", 34, NAVY, "right", 600); line(yd + 38, .08); yd += 72; }
   // big count + "of N" + face, coloured by the service rating
   const ri = shareRating(d.rate || 0, d.late), [rname, rcol] = SHARE_RATINGS[ri];
-  txt(today ? "TRIPS CANCELLED SO FAR" : "TRIPS CANCELLED", 540, yd + 10, "700", 30, MUTED, "center");
+  txt(d.unit || (today ? "TRIPS CANCELLED SO FAR" : "TRIPS CANCELLED"), 540, yd + 10, "700", 30, MUTED, "center");
   const num = nf(d.cancelled), of = d.scheduled ? ` of ${nf(d.scheduled)}` : "", face = faces[ri], fs = today ? 170 : 140;
   let bp = today ? 180 : 145, op = Math.round(bp * .38);
   const meas = () => { x.font = F("900", bp); const a = x.measureText(num).width; x.font = F("800", op); return [a, x.measureText(of).width]; };
@@ -1768,7 +1864,7 @@ async function drawShare(canvasId = "shareCanvas") {
   x.font = F("900", bp); x.fillStyle = rcol; x.fillText(num, gx, base);
   x.font = F("800", op); x.fillStyle = NAVY; x.fillText(of, gx + wn, base);
   if (face) x.drawImage(face, gx + wn + wo + 20, base - fs + 18, fs, fs);
-  if (d.scheduled) txt(`${(100 * d.cancelled / d.scheduled).toFixed(1)}% of trips cancelled`, 540, base + (today ? 60 : 50), "800", today ? 46 : 40, NAVY, "center", 860);
+  if (d.scheduled) txt(`${(100 * d.cancelled / d.scheduled).toFixed(1)}% of ${d.unit ? "days" : "trips"} cancelled`, 540, base + (today ? 60 : 50), "800", today ? 46 : 40, NAVY, "center", 860);
   if (!today) base -= 20;
   line(base + 110);
   // fact rows
@@ -1785,8 +1881,16 @@ async function drawShare(canvasId = "shareCanvas") {
   txt("Live times: " + location.host, 540, 1220, "800", 36, "#fff", "center", 720);
   txt("Northern Beaches bus network (Keolis Region 8) · School & charter excluded · Data: TfNSW", 540, 1300, "600", 22, "#2a4a7a", "center", 1000);
   x.textAlign = "left"; x.textBaseline = "alphabetic";
+  if (canvasId === "rrCanvas" && state.share !== "route") {
+    const link = reportLink();
+    $("rrText").value = state.share === "trip"
+      ? `The ${tripReport(state.route, state.trip).name} on the Northern Beaches was cancelled on ${nf(d.cancelled)} of the ${nf(d.scheduled)} days it was timetabled since tracking began (${pcOf(d.cancelled, d.scheduled)})${d.late != null ? `, and left its first stop 6+ minutes late ${pc(d.late)} of the time` : ""}.${d.extra ? " " + d.extra + "." : ""} Keolis's own figures from Transport for NSW open data. Full report: ${link} (Ref ${ref})`
+      : `Northern Beaches buses, ${d.title.toLowerCase()} (${d.when}): ${nf(d.cancelled)} Keolis services cancelled${d.scheduled ? ` (out of ${nf(d.scheduled)} trips, ${pcOf(d.cancelled, d.scheduled)})` : ""}${d.late != null ? `, and ${pc(d.late)} of buses left their first stop 6+ minutes late` : ""}.${d.extra ? " " + d.extra + "." : ""} Data from Transport for NSW. Full report: ${link} (Ref ${ref})`;
+    $("rrOut").hidden = false;
+    return;
+  }
   if (state.share === "route") {
-    $("rrText").value = `Route ${state.route} on the Northern Beaches, ${d.title.split(", ").slice(1).join(", ")} (${d.when}): ${nf(d.cancelled)} of ${nf(d.scheduled)} trips cancelled (about ${oneIn(d.cancelled, d.scheduled)})${d.late != null ? `, and ${pc(d.late)} of buses left their first stop 6+ minutes late` : ""}.${d.extra ? " " + d.extra + "." : ""} Keolis's own figures from Transport for NSW open data. Full report: ${location.href.split("#")[0].split("?")[0]}#report=${encodeURIComponent(state.route)}&p=${state.rr} (Ref ${ref})`;
+    $("rrText").value = `Route ${state.route} on the Northern Beaches, ${d.title.split(", ").slice(1).join(", ")} (${d.when}): ${nf(d.cancelled)} of ${nf(d.scheduled)} trips cancelled (about ${oneIn(d.cancelled, d.scheduled)})${d.late != null ? `, and ${pc(d.late)} of buses left their first stop 6+ minutes late` : ""}.${d.extra ? " " + d.extra + "." : ""} Keolis's own figures from Transport for NSW open data. Full report: ${reportLink()} (Ref ${ref})`;
     $("rrOut").hidden = false;
     return;
   }
@@ -1794,8 +1898,13 @@ async function drawShare(canvasId = "shareCanvas") {
   $("shareOut").hidden = false;
 }
 $("makeShare").onclick = () => drawShare();
-$("rrShare").onclick = async () => { const keep = state.share; state.share = "route"; try { await drawShare("rrCanvas"); } finally { state.share = keep; } $("rrOut").scrollIntoView({behavior: "smooth", block: "start"}); };
-$("rrDl").onclick = () => { const keep = state.share; state.share = "route"; const a = document.createElement("a"); a.download = `nb-buses-${shareRef()}.png`; state.share = keep; a.href = $("rrCanvas").toDataURL("image/png"); a.click(); };
+const reportKind = () => state.rw === "route" ? "route" : state.rw === "trip" ? "trip" : state.rr;
+function reportLink() {
+  const base = location.href.split("#")[0].split("?")[0];
+  return state.rw === "net" ? `${base}#report=net&p=${state.rr}` : state.rw === "trip" ? `${base}#report=${encodeURIComponent(state.route)}&t=${encodeURIComponent(state.trip)}` : `${base}#report=${encodeURIComponent(state.route)}&p=${state.rr}`;
+}
+$("rrShare").onclick = async () => { if (state.rw === "trip") await loadCx(); const keep = state.share; state.share = reportKind(); try { await drawShare("rrCanvas"); } finally { state.share = keep; } $("rrOut").scrollIntoView({behavior: "smooth", block: "start"}); };
+$("rrDl").onclick = () => { const keep = state.share; state.share = reportKind(); const a = document.createElement("a"); a.download = `nb-buses-${shareRef()}.png`; state.share = keep; a.href = $("rrCanvas").toDataURL("image/png"); a.click(); };
 $("rrCopy").onclick = async () => { try { await navigator.clipboard.writeText($("rrText").value); $("rrCopy").textContent = "Copied"; setTimeout(() => $("rrCopy").textContent = "Copy text", 1500); } catch (e) { $("rrText").select(); } };
 // PDF route report (11 Dec 2026): made in the browser with jsPDF (self-hosted in assets/vendor, MIT licence).
 // Ref in the header, on every footer and on every chart.
@@ -1858,7 +1967,7 @@ async function buildPdf(spec) {
 }
 async function pdfButton(btn, make) {
   const was = btn.textContent; btn.textContent = "Making PDF…"; btn.disabled = true;
-  try { await buildPdf(make()); } catch (e) { console.error(e); alert("Sorry, the PDF couldn't be made: " + e.message); }
+  try { await buildPdf(await make()); } catch (e) { console.error(e); alert("Sorry, the PDF couldn't be made: " + e.message); }
   finally { btn.textContent = was; btn.disabled = false; }
 }
 const madeAt = () => (L.updated ? new Date(L.updated) : new Date()).toLocaleString("en-AU", {weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Australia/Sydney"});
@@ -1929,10 +2038,10 @@ function networkPdfSpec(per) {
       {h: "Worst routes (last 30 days)", note: "Routes with at least 50 scheduled trips, ranked by share of trips cancelled.", head: ["Route", "Cancelled", "Rate", "Late"], widths: [30, 60, 50, 40], rows: lg(S.league, 15)},
       {h: "Latest-running routes (last 30 days)", note: "Routes with at least 30 tracked trips, ranked by share leaving their first stop 6+ minutes late.", head: ["Route", "Cancelled", "Rate", "Late"], widths: [30, 60, 50, 40], rows: lg(S.league_late, 10)}]};
 }
-$("rrPdf").onclick = () => pdfButton($("rrPdf"), routePdfSpec);
+$("rrPdf").onclick = () => pdfButton($("rrPdf"), async () => state.rw === "net" ? networkPdfSpec(state.rr) : state.rw === "route" ? routePdfSpec() : (await loadCx(), tripPdfSpec()));
 $("sharePdf").onclick = () => pdfButton($("sharePdf"), () => networkPdfSpec(state.share));
 document.querySelectorAll("[data-pdf]").forEach(b => b.onclick = () => pdfButton(b, () => networkPdfSpec(b.dataset.pdf)));
-$("rrLink").onclick = async () => { const u = `${location.href.split("#")[0].split("?")[0]}#report=${encodeURIComponent(state.route)}&p=${state.rr}`; try { await navigator.clipboard.writeText(u); $("rrLink").textContent = "Link copied"; setTimeout(() => $("rrLink").textContent = "Copy link to this report", 1500); } catch (e) { prompt("Copy this link", u); } };
+$("rrLink").onclick = async () => { const u = reportLink(); try { await navigator.clipboard.writeText(u); $("rrLink").textContent = "Link copied"; setTimeout(() => $("rrLink").textContent = "Copy link", 1500); } catch (e) { prompt("Copy this link", u); } };
 $("dlShare").onclick = () => { const a = document.createElement("a"); a.download = `nb-buses-${shareRef()}.png`; a.href = $("shareCanvas").toDataURL("image/png"); a.click(); };
 $("copyShare").onclick = async () => { try { await navigator.clipboard.writeText($("shareText").value); $("copyShare").textContent = "Copied"; setTimeout(() => $("copyShare").textContent = "Copy text", 1500); } catch (e) { $("shareText").select(); } };
 
