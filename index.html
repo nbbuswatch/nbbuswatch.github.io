@@ -321,6 +321,19 @@ body:not([data-tab=home]) #installBar{display:none!important}
     <div class="tiles" id="cdcTiles" style="margin-top:6px"></div>
   </div>
   <p class="sub" style="margin:8px 2px 0">All figures exclude school services. Charter work isn't in the public timetable, so it's never counted. <span id="schoolNote"></span></p>
+  <div class="card opk" id="routeReport">
+    <h2>📋 Route report</h2>
+    <p class="lede">Pick a route and a period for its own report. Make an image to share it.</p>
+    <select id="routeSel" aria-label="Choose a route"></select>
+    <div class="seg" id="rrSeg" style="margin-top:10px"></div>
+    <div id="routeOut"></div>
+    <button class="btn primary" id="rrShare" style="margin-top:12px">Create image of this report</button>
+    <div class="share-out" id="rrOut" hidden>
+      <canvas id="rrCanvas" width="1080" height="1350"></canvas>
+      <div style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap"><button class="btn" id="rrDl">Download image</button><button class="btn" id="rrCopy">Copy text</button><button class="btn" id="rrLink">Copy link to this report</button></div>
+      <textarea id="rrText" readonly></textarea>
+    </div>
+  </div>
   <div class="card opk">
     <h2>Worst routes (last 30 days)</h2>
     <div class="seg" id="leagueSeg"></div>
@@ -366,7 +379,7 @@ body:not([data-tab=home]) #installBar{display:none!important}
     <table><thead><tr><th>Operator</th><th>Cancelled</th><th class="r">Rate</th><th class="r">Late start</th></tr></thead><tbody id="regions"></tbody></table>
     <div id="regEmpty" class="empty" hidden>Other regions' timetables are still loading (this takes about an hour after setup).</div>
   </div>
-  <details class="morestats opk" id="moreStats"><summary>More stats: day by day, peak hours, look up a route, official figures, totals</summary>
+  <details class="morestats opk" id="moreStats"><summary>More stats: day by day, peak hours, official figures, totals</summary>
   <div class="card opk">
     <h2>Day by day</h2>
     <div class="seg" id="metricSeg"></div>
@@ -380,11 +393,6 @@ body:not([data-tab=home]) #installBar{display:none!important}
     <div class="seg" id="peakSeg"></div>
     <table><thead><tr><th></th><th class="r">Cancelled</th><th class="r">Left 6+ min late</th></tr></thead><tbody id="peak"></tbody></table>
     <div class="sub" id="avgLate" style="margin-top:6px"></div>
-  </div>
-  <div class="card opk">
-    <h2>Look up your route</h2>
-    <select id="routeSel" aria-label="Choose a route"></select>
-    <div id="routeOut"></div>
   </div>
   <div class="grid2">
     <div class="card opk" style="margin-top:14px">
@@ -534,7 +542,7 @@ body:not([data-tab=home]) #installBar{display:none!important}
 let S, L, R, G, O, TT, TS, CD = null, E = [], BOT = null, F = null, DEP = null, VEH = null;
 let rangeInit = false;
 const PART_DAYS = {"2026-11-26": "Part day: tracking started part-way through, so not comparable with full days"};
-let state = {op: "k", off: 60, metric: "rate", range: 30, peak: "30", reg: "d30", share: "today", route: null, league: "cxl"};
+let state = {op: "k", off: 60, metric: "rate", range: 30, peak: "30", reg: "d30", share: "today", route: null, league: "cxl", rr: "30"};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const rslug = r => String(r).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -728,6 +736,7 @@ function render() {
 
   // route lookup
   const names = Object.keys(R).sort((a, b) => a.localeCompare(b, "en", {numeric: true}));
+  if (RR_WANT && R[RR_WANT]) { state.route = RR_WANT; RR_WANT = null; }   // #report= deep link, once routes have loaded
   if (!state.route || !R[state.route]) state.route = (S.league[0] && S.league[0].route) || names[0];
   if (!$("routeList").children.length) $("routeList").innerHTML = names.map(n => `<option value="${esc(n)}">`).join("");
   $("routeSel").innerHTML = names.map(n => `<option ${n === state.route ? "selected" : ""}>${esc(n)}</option>`).join("");
@@ -807,19 +816,42 @@ function hourChart() {
   bars($("hours"), $("tip2"), [...Array(24)].map((_, i) => i), S.by_hour, i => `<b>${String(i).padStart(2, "0")}:00–${String(i).padStart(2, "0")}:59</b><br>${nf(S.by_hour[i])} cancelled`, 3);
 }
 
+// Route report (11 Dec 2026): any route, 7 days / 30 days / since tracking, with its most-often-cancelled trips
+// and a shareable image in the standard ticket layout.
+function routeReport(route, per) {
+  const r = R[route]; if (!r) return null;
+  const today = L && L.date, full = (r.daily || []).filter(d => !PART_DAYS[d[0]]);
+  const n = per === "all" ? full.length : +per, dd = full.slice(-n);
+  const t = dd.reduce((a, d) => { a.s += d[1]; a.c += d[2]; a.o += d[3]; a.l += d[4]; return a; }, {s: 0, c: 0, o: 0, l: 0});
+  const worst = dd.filter(d => d[0] !== today).reduce((w, d) => (!w || d[2] > w[2]) ? d : w, null);
+  const trips = [];
+  const sl = (TS && TS.slots && TS.slots[route]) || {};
+  for (const [to, times] of Object.entries(sl)) for (const [tm, v] of Object.entries(times)) if (v[1] >= 2) trips.push({to, tm, days: v[0], cxl: v[1]});
+  trips.sort((a, b) => b.cxl / b.days - a.cxl / a.days || b.cxl - a.cxl);
+  return {route, per, dd, t, worst, trips: trips.slice(0, 5), first: dd.length ? dd[0][0] : null, last: dd.length ? dd[dd.length - 1][0] : null,
+    hasToday: dd.length && dd[dd.length - 1][0] === today,
+    label: per === "all" || dd.length < n ? `since tracking began (${dd.length} days)` : `last ${per} days`};
+}
+const t12 = tm => { const [h, m] = tm.split(":").map(Number); return `${(h % 12) || 12}:${String(m).padStart(2, "0")}${h < 12 || h >= 24 ? "am" : "pm"}`; };
 function routeDetail() {
-  const r = R[state.route];
-  if (!r) { $("routeOut").innerHTML = `<p class="empty">No route data yet.</p>`; return; }
-  const t = r.d30;
-  $("routeOut").innerHTML = `<div class="tiles" style="margin-top:10px">
-    <div class="tile"><div class="l">Cancelled (30 days)</div><div class="n">${nf(t.cancelled)}</div><div class="s">of ${nf(t.scheduled)} scheduled</div></div>
-    <div class="tile"><div class="l">Cancellation rate</div><div class="n">${oneIn(t.cancelled, t.scheduled)}</div><div class="s">trips cancelled · all time: ${oneIn(r.all.cancelled, r.all.scheduled)}</div></div>
-    <div class="tile"><div class="l">On time at first stop</div><div class="n">${pc(t.ontime_pct)}</div><div class="s">${pc(t.late_pct)} left 6+ min late</div></div>
-    <div class="tile"><div class="l">Days tracked</div><div class="n">${r.daily.length}</div><div class="s">for route ${esc(state.route)}</div></div></div>
+  seg($("rrSeg"), [["7", "7 days"], ["30", "30 days"], ["all", "Since tracking began"]], state.rr, v => { state.rr = v; render(); });
+  const q = routeReport(state.route, state.rr);
+  if (!q || !q.dd.length) { $("routeOut").innerHTML = `<p class="empty">No data for this route yet.</p>`; return; }
+  const {t, dd, worst, trips} = q;
+  const ontime = t.o ? 100 * (t.o - t.l) / t.o : null;
+  $("routeOut").innerHTML = `<p class="sub" style="margin:10px 0 0">Route <b>${esc(state.route)}</b>, ${dfmt(q.first, {day: "numeric", month: "short"})} – ${dfmt(q.last, {day: "numeric", month: "short", year: "numeric"})} (${dd.length} day${dd.length === 1 ? "" : "s"}${q.hasToday ? ", today so far" : ""})</p>
+    <div class="tiles" style="margin-top:8px">
+    <div class="tile"><div class="l">Cancelled</div><div class="n">${nf(t.c)}</div><div class="s">of ${nf(t.s)} scheduled (${pcOf(t.c, t.s)})</div></div>
+    <div class="tile"><div class="l">Cancellation rate</div><div class="n">${oneIn(t.c, t.s)}</div><div class="s">trips cancelled</div></div>
+    <div class="tile"><div class="l">On time at first stop</div><div class="n">${pc(ontime)}</div><div class="s">${pc(t.o ? 100 * t.l / t.o : null)} left 6+ min late</div></div>
+    <div class="tile"><div class="l">Worst day</div><div class="n">${worst && worst[2] ? nf(worst[2]) : "–"}</div><div class="s">${worst && worst[2] ? "cancelled, " + dfmt(worst[0]) : "no cancellations"}</div></div></div>
     <div class="chart" id="routeChart" style="margin-top:12px"><div class="tip" id="tip3"></div></div>
+    <h2 style="margin-top:12px">Trips most often cancelled</h2>
+    <p class="sub" style="margin:0 0 4px">Each timetabled trip, since tracking began (${TS && TS.days ? TS.days + " days" : ""}). School trips excluded.</p>
+    <table><tbody>${trips.length ? trips.map(x => `<tr><td style="width:90px"><b>${t12(x.tm)}</b></td><td>to ${esc(x.to)}</td><td class="r">cancelled <b>${x.cxl}</b> of ${x.days} days</td></tr>`).join("") : `<tr><td class="empty">No trip cancelled more than once yet</td></tr>`}</tbody></table>
     <h2 style="margin-top:12px">Recent cancellations on route ${esc(state.route)}</h2>
-    <div class="scroll" style="max-height:220px"><table><tbody>${r.recent.length ? r.recent.map(c => `<tr><td style="width:130px">${dfmt(c[0])}</td><td style="width:60px">${esc(c[1])}</td><td>${esc(c[2])}</td></tr>`).join("") : `<tr><td class="empty">None recorded</td></tr>`}</tbody></table></div>`;
-  const dd = r.daily.slice(-30);
+    <div class="scroll" style="max-height:220px"><table><tbody>${R[state.route].recent.length ? R[state.route].recent.map(c => `<tr><td style="width:130px">${dfmt(c[0])}</td><td style="width:60px">${esc(c[1])}</td><td>${esc(c[2])}</td></tr>`).join("") : `<tr><td class="empty">None recorded</td></tr>`}</tbody></table></div>
+    <p class="sub" style="margin:8px 0 0"><a href="route/${rslug(state.route)}/">Route ${esc(state.route)}'s own page →</a></p>`;
   bars($("routeChart"), $("tip3"), dd.map(d => { const x = new Date(d[0] + "T12:00:00"); return x.getDate() + "/" + (x.getMonth() + 1); }), dd.map(d => d[2]),
     i => `<b>${dfmt(dd[i][0])}</b><br>${dd[i][2]} cancelled of ${dd[i][1]}<br>Left 6+ min late: ${dd[i][4]} of ${dd[i][3]}`, Math.max(1, Math.ceil(dd.length / 6)));
 }
@@ -901,9 +933,11 @@ function officialSection() {
 
 
 // ---------- tabs
-let MBR = null, HMR = null;
+let MBR = null, HMR = null, RR_WANT = null;
 function showTab(name) {
   const bm = /^bus=(\d+)$/.exec(name || "");
+  const rp = /^report=([^&]+)(?:&p=(7|30|all))?$/.exec(name || "");
+  if (rp) { name = "stats"; state.route = RR_WANT = decodeURIComponent(rp[1]).toUpperCase(); if (rp[2]) state.rr = rp[2]; setTimeout(() => { if (S) render(); $("routeReport").scrollIntoView({behavior: "smooth", block: "start"}); }, 400); }
   const rm = /^route=([^&]+)$/.exec(name || "");
   if (rm) { name = "home"; HMR = decodeURIComponent(rm[1]).toUpperCase(); }
   if (bm) { name = "near"; setTimeout(() => { $("busQ").value = bm[1]; if (L) busLookup(bm[1], false); else BUS.q = bm[1]; }, 0); }
@@ -1628,6 +1662,14 @@ function makeReport() {
 
 // ---------- share card
 function shareData() {
+  if (state.share === "route") {
+    const q = routeReport(state.route, state.rr), t = q.t, f = (d, y) => dfmt(d, Object.assign({day: "numeric", month: "short"}, y ? {year: "numeric"} : {}));
+    const top = q.trips[0];
+    return {title: `Route ${state.route}, ${q.label}`, big: `How has route ${state.route} gone?`, sub: `Route ${state.route}, ${q.label}${q.hasToday ? " (incl. today so far)" : ""}`,
+      period: `${f(q.first)} – ${f(q.last, true)}`, when: `${f(q.first)} – ${f(q.last, true)}`,
+      cancelled: t.c, scheduled: t.s, rate: t.s ? 100 * t.c / t.s : 0, late: t.o ? 100 * t.l / t.o : null,
+      extra: top ? `Most cancelled trip: ${t12(top.tm)} to ${top.to} (${top.cxl} of ${top.days} days)` : ""};
+  }
   if (state.share === "today") {
     const g = (L.gaps || []).find(x => x.gap_min);
     return {title: "Today", when: dfmt(L.date, {weekday: "long", day: "numeric", month: "long", year: "numeric"}), cancelled: L.count, scheduled: L.scheduled, rate: L.cancel_pct, late: L.late_pct,
@@ -1644,7 +1686,8 @@ function shareRef() {
   // Receipt number for a site-made image: data update date + time (Sydney, as in live.json) + period.
   // Matches the 'ref_stamp' column in data/history/snapshots/YYYY-MM.csv, so the figures can be checked later.
   const u = L.updated || "";
-  return `BW-${u.slice(8, 10)}${u.slice(5, 7)}${u.slice(2, 4)}-${u.slice(11, 13)}${u.slice(14, 16)}-SITE-${state.share === "today" ? "T" : state.share}`;
+  const kind = state.share === "today" ? "T" : state.share === "route" ? `R${String(state.route).replace(/[^A-Za-z0-9]/g, "")}-${state.rr === "all" ? "A" : state.rr}` : state.share;
+  return `BW-${u.slice(8, 10)}${u.slice(5, 7)}${u.slice(2, 4)}-${u.slice(11, 13)}${u.slice(14, 16)}-SITE-${kind}`;
 }
 // Same standard ticket look as the daily/weekly Reels and the 7am story (6 Dec 2026): blue bar, title inside
 // the ticket, DAY & TIME (+ PERIOD), big "N of M" coloured by the service rating with the surfer face,
@@ -1666,9 +1709,9 @@ function shareRating(rate, late) {
   if (late != null) i = Math.max(i, band(100 - late, [95, 90, 85, 75], false));
   return i;
 }
-async function drawShare() {
+async function drawShare(canvasId = "shareCanvas") {
   const faces = await loadShareAssets();
-  const d = shareData(), c = $("shareCanvas"), x = c.getContext("2d"), ref = shareRef(), today = state.share === "today";
+  const d = shareData(), c = $(canvasId), x = c.getContext("2d"), ref = shareRef(), today = state.share === "today";
   const W = 1080, H = 1350, NAVY = "#0f2747", GREY = "#4a5a6e", MUTED = "#7c8a9a", ACC = "#1f5fbf", PAPER = "#fffdf7";
   c.width = W; c.height = H;
   const F = (w, px) => `${w} ${px}px BWInter, system-ui, sans-serif`;
@@ -1690,16 +1733,17 @@ async function drawShare() {
   x.fillStyle = ACC; for (let k = 0; k < 4; k++) { rr(x0 + 51 + k * 14, y0 + 39, 11, 13, 2); x.fill(); }
   x.fillStyle = "#fff"; x.beginPath(); x.arc(x0 + 60, y0 + 74, 6, 0, 7); x.arc(x0 + 93, y0 + 74, 6, 0, 7); x.fill();
   txt("NORTHERN BEACHES BUSES", x0 + 130, y0 + 55, "900", 38, "#fff", "left", 760);
-  const title = today ? "How are the buses going today?" : "How have the buses gone?";
+  const title = d.big || (today ? "How are the buses going today?" : "How have the buses gone?");
   txt(title, 540, y0 + 170, "900", 52, NAVY, "center", 860);
-  txt(today ? "Northern Beaches buses so far today" : `Northern Beaches buses, ${d.title.toLowerCase()}`, 540, y0 + 228, "600", 30, GREY, "center", 860);
+  txt(d.sub || (today ? "Northern Beaches buses so far today" : `Northern Beaches buses, ${d.title.toLowerCase()}`), 540, y0 + 228, "600", 30, GREY, "center", 860);
   line(y0 + 265);
   const upd = L.updated ? new Date(L.updated) : new Date();
   const dayTime = upd.toLocaleDateString("en-AU", {weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Australia/Sydney"}).replace(",", "")
     + " · " + upd.toLocaleTimeString("en-AU", {hour: "numeric", minute: "2-digit", timeZone: "Australia/Sydney"}).replace(" ", "").toLowerCase();
   let yd = y0 + 310;
   const head = [["DAY & TIME", dayTime]];
-  if (!today) {
+  if (d.period) head.push(["PERIOD", d.period]);
+  else if (!today) {
     const n = Math.min(+state.share, S.days_tracked || +state.share), end = new Date(L.date + "T12:00:00"), st = new Date(end - (n - 1) * 864e5);
     const f = (dt, y) => dt.toLocaleDateString("en-AU", Object.assign({day: "numeric", month: "short"}, y ? {year: "numeric"} : {}));
     head.push(["PERIOD", `${f(st)} – ${f(end, true)}${n < +state.share ? ` (${n} days tracked)` : ""}`]);
@@ -1735,10 +1779,19 @@ async function drawShare() {
   txt("Live times: " + location.host, 540, 1220, "800", 36, "#fff", "center", 720);
   txt("Northern Beaches bus network (Keolis Region 8) · School & charter excluded · Data: TfNSW", 540, 1300, "600", 22, "#2a4a7a", "center", 1000);
   x.textAlign = "left"; x.textBaseline = "alphabetic";
+  if (state.share === "route") {
+    $("rrText").value = `Route ${state.route} on the Northern Beaches, ${d.title.split(", ").slice(1).join(", ")} (${d.when}): ${nf(d.cancelled)} of ${nf(d.scheduled)} trips cancelled (about ${oneIn(d.cancelled, d.scheduled)})${d.late != null ? `, and ${pc(d.late)} of buses left their first stop 6+ minutes late` : ""}.${d.extra ? " " + d.extra + "." : ""} Keolis's own figures from Transport for NSW open data. Full report: ${location.href.split("#")[0].split("?")[0]}#report=${encodeURIComponent(state.route)}&p=${state.rr} (Ref ${ref})`;
+    $("rrOut").hidden = false;
+    return;
+  }
   $("shareText").value = `Northern Beaches buses, ${d.title.toLowerCase()} (${d.when}): ${nf(d.cancelled)} Keolis services cancelled${d.scheduled ? ` (out of ${nf(d.scheduled)} trips${today ? " due so far" : ""}, ${pcOf(d.cancelled, d.scheduled)})` : ""}${d.late != null ? `, and ${pc(d.late)} of buses left their first stop 6+ minutes late` : ""}.${d.extra ? " " + d.extra + "." : ""} Data from Transport for NSW: ${location.href.split("?")[0]} (Ref ${ref})`;
   $("shareOut").hidden = false;
 }
-$("makeShare").onclick = drawShare;
+$("makeShare").onclick = () => drawShare();
+$("rrShare").onclick = async () => { const keep = state.share; state.share = "route"; try { await drawShare("rrCanvas"); } finally { state.share = keep; } $("rrOut").scrollIntoView({behavior: "smooth", block: "start"}); };
+$("rrDl").onclick = () => { const keep = state.share; state.share = "route"; const a = document.createElement("a"); a.download = `nb-buses-${shareRef()}.png`; state.share = keep; a.href = $("rrCanvas").toDataURL("image/png"); a.click(); };
+$("rrCopy").onclick = async () => { try { await navigator.clipboard.writeText($("rrText").value); $("rrCopy").textContent = "Copied"; setTimeout(() => $("rrCopy").textContent = "Copy text", 1500); } catch (e) { $("rrText").select(); } };
+$("rrLink").onclick = async () => { const u = `${location.href.split("#")[0].split("?")[0]}#report=${encodeURIComponent(state.route)}&p=${state.rr}`; try { await navigator.clipboard.writeText(u); $("rrLink").textContent = "Link copied"; setTimeout(() => $("rrLink").textContent = "Copy link to this report", 1500); } catch (e) { prompt("Copy this link", u); } };
 $("dlShare").onclick = () => { const a = document.createElement("a"); a.download = `nb-buses-${shareRef()}.png`; a.href = $("shareCanvas").toDataURL("image/png"); a.click(); };
 $("copyShare").onclick = async () => { try { await navigator.clipboard.writeText($("shareText").value); $("copyShare").textContent = "Copied"; setTimeout(() => $("copyShare").textContent = "Copy text", 1500); } catch (e) { $("shareText").select(); } };
 

@@ -8,6 +8,12 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.11: Route reports
+- Stats tab: new **Route report** card near the top. Pick any route and 7 days, 30 days or since tracking began:
+  cancelled, rate, on time, worst day, day-by-day chart, the trips most often cancelled, and recent cancellations.
+  "Create image" makes a shareable card (ref `BW-<ddmmyy>-<HHMM>-SITE-R<route>-<7|30|A>`); reports can be linked
+  with `#report=<route>&p=<7|30|all>`. Display only; no counting change.
+
 ## v2026.12.11: Record-day face
 
 - The face on the daily and Monday Reels has a new top level. When the number of cancelled trips beats every earlier day (or every earlier full week, on Mondays) since tracking began on 27 Nov, the face goes red, screams and has steam coming out its ears. No figures change.
