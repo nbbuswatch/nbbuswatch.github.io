@@ -62,8 +62,8 @@ def post_health(now):
     tok = fb.get("token", {})
     if tok.get("state") == "dead":
         bad.append("🔴 Facebook token dead: replace FB_PAGE_TOKEN in GitHub secrets")
-    want = ["story", "summary"] + (["weekly"] if now.weekday() == 0 else [])
-    names = {"story": "7am story", "summary": "daily Reel", "weekly": "weekly"}
+    want = ["story", "summary"] + (["weekly"] if now.weekday() == 0 else []) + (["timelapse"] if now.weekday() == 5 else [])
+    names = {"story": "7am story", "summary": "daily Reel", "weekly": "weekly", "timelapse": "Saturday time-lapse"}
     for k in want:
         if fb.get(k) == today:
             igr = ig.get(k, "")

@@ -1084,7 +1084,7 @@ def post_instagram_reel(W, caption, make=None, label="weekly"):
         data = {"media_type": "REELS", "upload_type": "resumable", "caption": ig_caption(caption),
                 "share_to_feed": "true", "access_token": token,
                 # cover = the finished card near the end, not the opening frame (which shows a "0" count)
-                "thumb_offset": "9000" if label == "daily" else "11000"}
+                "thumb_offset": "9000" if label == "daily" else "29000" if label == "timelapse" else "11000"}
         if audio_id:
             data["audio_configuration"] = json.dumps({"audio_id": audio_id, "audio_volume": 80, "video_volume": 0})
         r = requests.post(f"{FB_API}/{ig}/media", data=data, timeout=60)
@@ -1128,7 +1128,7 @@ def post_instagram_reel(W, caption, make=None, label="weekly"):
 COPIES = os.path.join(OUT_DIR, "copies")
 COPIES_KEEP_DAYS = 30     # images and post text
 RECEIPTS_KEEP_DAYS = 400  # the receipt record (ref, figures, data snapshot) stays longer, for queries
-REF_LETTER = {"summary": "D", "story": "S", "weekly": "W"}
+REF_LETTER = {"summary": "D", "story": "S", "weekly": "W", "timelapse": "T"}
 
 
 def _copies_log():
@@ -1660,6 +1660,58 @@ def paused_until(today):
 
 
 GROUPS_AT, GROUPS_UNTIL = (9, 0), 12
+TIMELAPSE_DAY, TIMELAPSE_AT, TIMELAPSE_UNTIL = 5, (10, 0), 14   # Saturday 10am: last week's worst day as a 24h time-lapse
+
+
+def post_timelapse(now):
+    """Saturday extra Reel (11 Dec 2026): 24-hour time-lapse of the worst day (most cancelled) of the last 7,
+    on Facebook + Instagram. Rendered by tools/manual/timelapse.py from the bus position log. True if posted."""
+    global LAST_ERROR, IG_RESULT, LAST_PHOTO
+    IG_RESULT, LAST_PHOTO = "", None
+    import subprocess
+    daily = {r["date"]: r for r in rows("history/r8_daily.csv")}
+    days = [(now.date() - dt.timedelta(days=i)).isoformat() for i in range(1, 8)]
+    days = [d for d in days if d in daily and os.path.exists(os.path.join(DATA, "history", "positions", f"{d}.csv"))]
+    if not days:
+        LAST_ERROR = "timelapse: no position logs for the last week"
+        return False
+    day = max(days, key=lambda d: (n(daily[d]["cancelled"]), d))
+    r = daily[day]
+    sched, cxl = n(r["scheduled"]), n(r["cancelled"])
+    out = os.path.join(tempfile.gettempdir(), f"bw_timelapse_{day}.mp4")
+    root = os.path.dirname(DATA)
+    res = subprocess.run([sys.executable, os.path.join(root, "tools", "manual", "timelapse.py"), root, day, out],
+                         capture_output=True, text=True, timeout=900)
+    if res.returncode != 0 or not os.path.exists(out):
+        LAST_ERROR = "timelapse render: " + (res.stderr or res.stdout)[-200:]
+        print(LAST_ERROR)
+        return False
+    cover = os.path.join(tempfile.gettempdir(), "bw_timelapse_cover.png")
+    subprocess.run([card_styles._ffmpeg() or "ffmpeg", "-y", "-loglevel", "error", "-ss", "29", "-i", out, "-frames:v", "1", cover])
+    d = dt.date.fromisoformat(day)
+    wd = d.strftime("%A")
+    ref = new_ref("timelapse", now)
+    text = "\n".join([
+        f"🎬 Watch last {wd}'s buses, all 24 hours",
+        "",
+        f"{wd} {d.day} {d.strftime('%b')} was the worst day of the week: {cxl:,} of {sched:,} trips cancelled "
+        f"(about {one_in(cxl, sched)}).",
+        "Every dot is a bus. Every red ring is a cancelled trip, at the stop it should have left from.",
+        "",
+        f"💬 Did one of those red rings catch you out on {wd}? Tell us below 👇",
+        "",
+        "ℹ️ Keolis's own figures from TfNSW open data. Keolis Region 8, school & charter excluded.",
+        f"👉 Live times and every route: {SITE}",
+        FOLLOW])
+    text = with_hashtags(text, "timelapse", 0, ref)
+    ok = post_facebook_reel(out, text, cover if os.path.exists(cover) else None)
+    if ok is None:
+        ok = True
+    if ok:
+        post_instagram_reel(None, text, lambda _o: out, "timelapse")
+        save_copy("timelapse", text, True, text, cover if os.path.exists(cover) else out, ref,
+                  {"day": day, "scheduled": sched, "cancelled": cxl})
+    return ok
 REPORT_AT = (18, 13)   # after the 5:30pm daily (6pm Sundays)
 
 
@@ -1693,7 +1745,7 @@ def auto():
     if os.path.exists(run_now):
         try:
             with open(run_now) as fh:
-                forced = {k for k in fh.read().split() if k in ("summary", "weekly", "story")}
+                forced = {k for k in fh.read().split() if k in ("summary", "weekly", "story", "timelapse")}
             os.remove(run_now)
         except OSError:
             pass
@@ -1727,6 +1779,23 @@ def auto():
             print("Daily report failed:", type(exc).__name__, str(exc)[:200])
             fb["report_tries"] = {today: fb.get("report_tries", {}).get(today, 0) + 1}
         changed = True
+    if configured() and (now.weekday() == TIMELAPSE_DAY and TIMELAPSE_AT <= (now.hour, now.minute) and now.hour < TIMELAPSE_UNTIL
+                         or "timelapse" in forced) and (fb.get("timelapse") != today or "timelapse" in forced) \
+            and fb.get("timelapse_tries", {}).get(today, 0) < MAX_TRIES and not (paused_until(today) and "timelapse" not in forced):
+        err = ""
+        try:
+            ok = post_timelapse(now)
+        except Exception as exc:
+            ok, err = False, f"{type(exc).__name__}: {str(exc)[:150]}"
+        if ok:
+            fb["timelapse"] = today
+            if IG_RESULT:
+                state.setdefault("instagram", {})["timelapse"] = f"{now.isoformat(timespec='minutes')} {IG_RESULT}"
+        else:
+            fb["timelapse_tries"] = {today: fb.get("timelapse_tries", {}).get(today, 0) + 1}
+            fb["last_error"] = f"{now.isoformat(timespec='minutes')} timelapse: {err or LAST_ERROR}"
+        changed = True
+        due = [k for k in due if k != "timelapse"]
     if not configured():
         due = []   # no token: record it in posted.json, don't try to post
     pause = paused_until(today)

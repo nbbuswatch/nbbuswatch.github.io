@@ -4,9 +4,12 @@ Usage: python timelapse.py <repo> <day YYYY-MM-DD> <out.mp4> [--stills t1,t2,...
 """
 import csv, gzip, json, math, os, random, subprocess, sys, collections, datetime as dt
 import cairocffi as cairo
+sys.path.insert(0, os.path.join(sys.argv[1], "tools"))
 from PIL import Image, ImageDraw, ImageFont
 
 REPO, DAY, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+D0 = dt.date.fromisoformat(DAY)
+LONG_DAY = f"{D0:%A} {D0.day} {D0:%B}"
 STILLS = [float(x) for x in sys.argv[sys.argv.index("--stills") + 1].split(",")] if "--stills" in sys.argv else None
 W, H, FPS = 1080, 1920, 30
 HOOK_S, DAY_S, END_S = 2.5, 24.0, 4.5
@@ -129,7 +132,8 @@ def bg_surface():
     return day, night, warm
 
 
-SUNRISE, SUNSET = 5 * 60 + 39, 20 * 60 + 1   # Sydney, 10 Dec (approx.)
+_th = 2 * math.pi * (D0.timetuple().tm_yday - 172) / 365   # Sydney sun times through the year (approx., AEDT/AEST ignored)
+SUNRISE, SUNSET = 6 * 60 + 20 + 40 * math.cos(_th), 18 * 60 + 25 - 95 * math.cos(_th)
 def light(t):
     """(night amount 0..1, golden-hour amount 0..1) for minute t of the day."""
     t = t % 1440
@@ -160,7 +164,7 @@ def overlay(img, t, phase, k):
     d = ImageDraw.Draw(img)
     d.rectangle((0, 0, W, 210), fill=BLUE)
     d.text((60, 70), "NORTHERN BEACHES BUSES", font=F(44, "Black"), fill="white", anchor="lm")
-    d.text((60, 150), "Every bus, 24 hours · Thu 10 Dec 2026", font=F(36, "SemiBold"), fill=(220, 232, 250), anchor="lm")
+    d.text((60, 150), f"Every bus, 24 hours · {D0:%a} {D0.day} {D0:%b %Y}", font=F(36, "SemiBold"), fill=(220, 232, 250), anchor="lm")
     x = 735
     d.text((x, 290), "TIME", font=F(26, "Bold"), fill=(150, 170, 200))
     nt, gd = light(t)
@@ -224,7 +228,7 @@ def overlay(img, t, phase, k):
         ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
         od.rounded_rectangle((60, 560, 1020, 1240), 36, fill=(255, 255, 255, int(245 * a)))
         A = lambda c: c + (int(255 * a),)
-        od.text((W / 2, 650), "Thursday 10 December", font=F(56, "Black"), fill=A(NAVY), anchor="mm")
+        od.text((W / 2, 650), LONG_DAY, font=F(56, "Black"), fill=A(NAVY), anchor="mm")
         rows = [(f"{n_trips:,}", "trips due"), (f"{len(cxl_times)}", "cancelled"), (f"{100 * len(cxl_times) / n_trips:.1f}%", "of trips cancelled")]
         for i, (v, l) in enumerate(rows):
             y = 770 + i * 120
@@ -278,7 +282,12 @@ tracks = [os.path.join(REPO, "assets/music", f) for f in os.listdir(os.path.join
 tracks += [os.path.join(REPO, "assets/music_special", f) for f in os.listdir(os.path.join(REPO, "assets/music_special")) if f.endswith(".m4a")]
 track = random.choice(sorted(tracks))
 tmp = OUT[:-4] + ".part.mp4"
-p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+try:
+    from card_styles import _ffmpeg
+    FF = _ffmpeg() or "ffmpeg"
+except Exception:
+    FF = "ffmpeg"
+p = subprocess.Popen([FF, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                       "-stream_loop", "-1", "-i", track, "-af", f"afade=t=out:st={TOTAL - 1.5}:d=1.5",
                       "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k",
                       "-shortest", "-movflags", "+faststart", tmp], stdin=subprocess.PIPE)

@@ -61,7 +61,7 @@ jobs:
             printf 'data/history/%s\n' "$d" >> .git/info/exclude
           done
           echo "PRIVATE_HISTORY=1" >> "$GITHUB_ENV"
-      - run: pip install requests gtfs-realtime-bindings pillow cryptography
+      - run: pip install requests gtfs-realtime-bindings pillow cryptography cairocffi numpy opencv-python-headless
       - name: Collect every 5 minutes
         env:
           TFNSW_API_KEY: ${{ secrets.TFNSW_API_KEY }}
