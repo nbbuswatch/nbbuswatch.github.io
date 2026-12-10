@@ -158,6 +158,88 @@ def checks(now):
     return bad
 
 
+REPO = "nbbuswatch/nbbuswatch.github.io"
+OK_AUTHORS = {"actions@users.noreply.github.com", "nbbuswatch@users.noreply.github.com", "noreply@anthropic.com",
+              "41898282+github-actions[bot]@users.noreply.github.com"}
+# the owner's own GitHub login(s), comma separated, from the OWNER_LOGINS secret (never written in this public code)
+OWNER_LOGINS = {x.strip() for x in (os.environ.get("OWNER_LOGINS") or "").split(",") if x.strip()}
+
+
+def privacy(now):
+    """Privacy & watchers check (11 Dec 2026). Returns (one summary line, [alerts]).
+    - commits in the last 2 days signed by anyone other than the Bus Watch / bot addresses
+    - site files containing any private term (names, email, phone...). The terms live ONLY in the PRIVATE_TERMS
+      GitHub secret, comma separated, so this public code never contains them
+    - anyone new starring, watching or forking the repo, or opening issues / pull requests / comments
+    - GitHub page views (if the token is allowed to read them)"""
+    import requests
+    tok = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if not tok:
+        return "🔒 Privacy check: off (no GitHub token in this job)", []
+    H = {"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"}
+    api = lambda path, **p: requests.get(f"https://api.github.com/repos/{REPO}/{path}", headers=H, params=p, timeout=30)
+    alerts, bits = [], []
+    since = (now - dt.timedelta(days=2)).astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    try:
+        r = api("commits", since=since, per_page=100)
+        bad = set()
+        for c in r.json() if r.ok else []:
+            for who in ("author", "committer"):
+                e = (c.get("commit", {}).get(who) or {}).get("email", "")
+                if e and e not in OK_AUTHORS:
+                    bad.add(f"{(c['commit'][who].get('name') or '')[:20]} <{e[:3]}…>")
+        if bad:
+            alerts.append("🔴 Privacy: commits signed with an unexpected name/email: " + ", ".join(sorted(bad))[:200])
+    except Exception as exc:
+        bits.append(f"commits not checked ({type(exc).__name__})")
+    terms = [t.strip().lower() for t in (os.environ.get("PRIVATE_TERMS") or "").split(",") if t.strip()]
+    if terms:
+        hits = []
+        for dp, dn, fns in os.walk(ROOT):
+            if any(x in dp for x in ("/.git", "/data/history", "/node_modules", "/cache")):
+                continue
+            for fn in fns:
+                if not fn.endswith((".html", ".js", ".json", ".py", ".md", ".txt", ".yml", ".xml", ".csv")):
+                    continue
+                try:
+                    txt = open(os.path.join(dp, fn), encoding="utf-8", errors="ignore").read().lower()
+                except OSError:
+                    continue
+                if any(t in txt for t in terms):
+                    hits.append(os.path.relpath(os.path.join(dp, fn), ROOT))
+        if hits:
+            alerts.append("🔴 Privacy: personal details found in site files: " + ", ".join(hits[:6]))
+    else:
+        bits.append("name check off: add the PRIVATE_TERMS secret")
+    try:
+        repo = requests.get(f"https://api.github.com/repos/{REPO}", headers=H, timeout=30).json()
+        st, wa, fk = repo.get("stargazers_count", 0), repo.get("subscribers_count", 0), repo.get("forks_count", 0)
+        who = []
+        for path, key in (("stargazers", "login"), ("subscribers", "login"), ("forks", None)):
+            r = api(path, per_page=50)
+            for x in r.json() if r.ok else []:
+                lg = (x.get("owner") or {}).get("login") if key is None else x.get(key)
+                if lg and lg not in OWNER_LOGINS:
+                    who.append(f"{lg} ({path[:-1] if path != 'forks' else 'fork'})")
+        bits.append(f"{st} stars · {wa} watching · {fk} forks")
+        if who:
+            alerts.append("👀 Someone is following the GitHub repo: " + ", ".join(who[:8]))
+        r = api("issues", state="all", since=since, per_page=50)
+        new = [f"#{i['number']} by {i['user']['login']}" for i in (r.json() if r.ok else []) if i["user"]["login"] not in OWNER_LOGINS]
+        r = api("issues/comments", since=since, per_page=50)
+        new += [f"comment by {c['user']['login']}" for c in (r.json() if r.ok else []) if c["user"]["login"] not in OWNER_LOGINS
+                and not c["user"]["login"].endswith("[bot]")]
+        if new:
+            alerts.append("👀 New issue/PR/comment on GitHub from someone else: " + ", ".join(new[:6]))
+        tv = api("traffic/views")
+        if tv.ok:
+            v = tv.json()
+            bits.append(f"repo page views 14 days: {v.get('count', 0)} ({v.get('uniques', 0)} people)")
+    except Exception as exc:
+        bits.append(f"watchers not checked ({type(exc).__name__})")
+    return "🔒 Privacy: " + ("all clear" if not alerts else f"{len(alerts)} alert(s)") + (" · " + " · ".join(bits) if bits else ""), alerts
+
+
 def inbox(now):
     import email
     import imaplib
@@ -198,9 +280,13 @@ def build(now):
         mail = inbox(now)
     except Exception as exc:
         mail, bad2 = None, bad2 + [f"⚠️ Inbox not checked: {type(exc).__name__}"]
-    issues = bad1 + bad2 + bad3
+    try:
+        pv_line, bad4 = privacy(now)
+    except Exception as exc:
+        pv_line, bad4 = f"🔒 Privacy check failed ({type(exc).__name__})", []
+    issues = bad1 + bad2 + bad3 + bad4
     rec = record(now)
-    top = ([rec] if rec else []) + [ph, sh, numbers(now), "🔍 Checks: all good" if not bad3 else f"🔍 Checks: {len(bad3)} issue(s)"]
+    top = ([rec] if rec else []) + [ph, sh, numbers(now), "🔍 Checks: all good" if not bad3 else f"🔍 Checks: {len(bad3)} issue(s)", pv_line]
     if mail is not None:
         top.append(f"📬 Inbox: {len(mail)} new" + (f" ({sum(m.startswith('🚩') for m in mail)} look like phishing, don't click)" if any(m.startswith('🚩') for m in mail) else ""))
     subject = (f"Bus Watch daily – {now:%a %-d %b}: " + ("🔥 RECORD BAD DAY · " if rec else "")
