@@ -7,6 +7,10 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+
+## v2026.12.11: Record-day face
+
+- The face on the daily and Monday Reels has a new top level. When the number of cancelled trips beats every earlier day (or every earlier full week, on Mondays) since tracking began on 27 Nov, the face goes red, screams and has steam coming out its ears. No figures change.
 ## v2026.12.08: Replacement buses no longer counted as ghosts; "No GPS seen" label
 
 - **Counting change (from 9 Dec 2026):** a trip with no bus seen is no longer counted as a suspected ghost bus when Keolis ran a replacement for it. The live feed shows a replacement under a new trip number (a timetabled trip's number with "_2" added), so the trip it stood in for looked like it never ran. A replacement bus on the same route and direction, first seen from 5 minutes before to 20 minutes after the trip was due, now clears that trip (one trip per replacement, the closest in time). On 7 Dec this would have cleared 3 of 140 suspected ghosts (174X 7:54am, 114 4:16pm, 100 5:44pm). Days before 9 Dec were not recalculated.

@@ -360,7 +360,8 @@ def weekly_figures():
         chart.append((dt.date.fromisoformat(d).strftime("%a"), n(r["cancelled"]) if sc else None,
                       n(r["cancelled"]) / sc if sc else 0))
     return {"when": when + partial, "total": w, "worst": worst, "bad_day": bd, "change": change, "text": text,
-            "score": rating(w)[0], "days": chart, "weekend": weekend}
+            "score": rating(w)[0], "days": chart, "weekend": weekend,
+            "record": w["days"] == 7 and record_week(daily, end, w["cxl"])}
 
 
 def like_for_like(day, daily, routes):
@@ -422,7 +423,8 @@ def card_data(day=None):
             "wk_f": w["cxl"] / w["sched"] if w["sched"] else 0,
             "wk_on": pct(w["on"], w["obs"]) if w["obs"] >= 300 else "", "wk_on_f": w["on"] / w["obs"] if w["obs"] >= 300 else 0,
             "score": score, "rating": name, "rcol": col, "vs": like_for_like(today, daily, routes),
-            "ghosts": 0 if day or not DAILY_GHOSTS else ghost_info()[0]}
+            "ghosts": 0 if day or not DAILY_GHOSTS else ghost_info()[0],
+            "record": record_day(daily, today, d["cxl"])}
 
 
 def draw_weekly_new(f, path, ref=""):
@@ -430,7 +432,7 @@ def draw_weekly_new(f, path, ref=""):
     strip = lambda s: re.sub(r"^[^\w(]+", "", s) if s else ""
     W = {"when": f["when"], "total": t, "score": f["score"], "worst": f["worst"], "pct": one_in(t["cxl"], t["sched"]),
          "on": pct(t["on"], t["obs"]) if t["obs"] >= 300 else "", "bad_day": strip(f["bad_day"]), "change": strip(f["change"]),
-         "days": f.get("days"), "weekend": f.get("weekend"), "ref": ref,
+         "days": f.get("days"), "weekend": f.get("weekend"), "ref": ref, "record": f.get("record", False),
          "posted": dt.datetime.now(SYD).strftime("%A %-d %B %Y") + " · " + grabbed_at(dt.datetime.now(SYD))}
     card_styles.draw_weekly(W, path, dt.datetime.now(SYD).date())
     return W
@@ -644,6 +646,28 @@ def fmt_time(hhmm):
     h, m = map(int, hhmm.split(":")[:2])
     h %= 24
     return f"{h % 12 or 12}:{m:02d}{'am' if h < 12 else 'pm'}"
+
+
+def record_day(daily, today, cxl):
+    """True if today's cancelled count beats every earlier full day since tracking began (needs 7+ earlier days).
+    Drives the record face (steam + screaming) on the Reel. Added 11 Dec 2026."""
+    prev = [n(r["cancelled"]) for r in daily
+            if DATA_START.isoformat() <= r["date"] < today.isoformat() and n(r["scheduled"])]
+    return len(prev) >= 7 and cxl > max(prev)
+
+
+def record_week(daily, end, cxl):
+    """True if this Mon-Sun week's cancelled count beats every earlier full Mon-Sun week since tracking began."""
+    tot = {}
+    for r in daily:
+        d = dt.date.fromisoformat(r["date"])
+        if DATA_START <= d and n(r["scheduled"]):
+            mon = d - dt.timedelta(days=d.weekday())
+            a = tot.setdefault(mon, [0, 0])
+            a[0] += n(r["cancelled"]); a[1] += 1
+    this_mon = end - dt.timedelta(days=6)
+    prev = [c for mon, (c, k) in tot.items() if mon < this_mon and k == 7]
+    return bool(prev) and cxl > max(prev)
 
 
 def worst_since(daily, today):

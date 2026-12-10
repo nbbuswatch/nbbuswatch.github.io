@@ -958,7 +958,8 @@ def _standard_reel(S, out_mp4, seconds, fps, still, t):
             else:
                 dr.text((540, 640 + shift), f"{shown:,}", font=F(200, "Black"), fill=ncol, anchor="mm")
             if S.get("face") and fi is not None:   # surfer face changes mood as the count climbs
-                fc = surfer_face(fi * ease, FACE_SZ)
+                # new record (count beats every earlier day/week): face climbs past wailing to steam + screaming
+                fc = surfer_face((5 if S.get("record") else fi) * ease, FACE_SZ)
                 fx = int(gc + (wn + wo) / 2 + 20) if S.get("count_of") else 540 + 160
                 fr.paste(fc, (fx, int(640 + shift - FACE_SZ / 2)), fc)
             if a >= 1:
@@ -1038,9 +1039,10 @@ FACE_SZ = 190
 def surfer_face(mood, size=200):
     """Bus Watch's own beach-bum face (original design): tanned, blonde hair, backwards Bus Watch-blue cap,
     zinc on the nose. mood 0..4 = Good (laughing), Fair (big smile), Poor (gritted-teeth grimace),
-    Bad (shouting frown, sweating), Extremely bad (wailing, streaming tears). Rounded to the nearest stage,
-    so the Reel steps through the faces as the count climbs. Returns an RGBA image size x size."""
-    st = int(round(max(0.0, min(4.0, mood))))
+    Bad (shouting frown, sweating), Extremely bad (wailing, streaming tears), 5 = NEW RECORD (11 Dec 2026: only
+    when the count beats every earlier day/week since tracking began): red-faced, screaming, steam out the ears.
+    Rounded to the nearest stage, so the Reel steps through the faces as the count climbs. Returns RGBA size x size."""
+    st = int(round(max(0.0, min(5.0, mood))))
     k = 4   # draw big, shrink for smooth edges
     W = size * k
     im = Image.new("RGBA", (W, W), (0, 0, 0, 0))
@@ -1049,6 +1051,8 @@ def surfer_face(mood, size=200):
     r = W * 0.36
     lw = int(W * 0.022)
     skin, hair, cap, tear = "#e9a96f", "#f6cf4a", "#1f5fbf", "#5bb8f0"
+    if st == 5:   # record: red-faced (steam puffs are drawn last, over the hair)
+        skin = "#e5553f"
     # cap brim sticking out the back, seen behind the head (backwards cap)
     br = Image.new("RGBA", (W, W), (0, 0, 0, 0))
     ImageDraw.Draw(br).ellipse((cx + r * .05, cy - r * 1.18, cx + r * 1.40, cy - r * .70), fill="#174a96", outline=NAVY, width=lw)
@@ -1077,6 +1081,8 @@ def surfer_face(mood, size=200):
         if st == 0:   # high, relaxed arches
             d.arc((xi if sgn < 0 else xo, by - r * .16, xo if sgn < 0 else xi, by + r * .06)[0:1] + (by - r * .16,) if False else
                   (min(xo, xi), by - r * .17, max(xo, xi), by + r * .03), 200, 340, fill=NAVY, width=int(lw * 1.2))
+        elif st == 5:   # furious: inner ends slammed down
+            d.line((xo, by - r * .14, xi, by + r * .08), fill=NAVY, width=int(lw * 1.8))
         else:
             rise = [0, .02, .10, .16, .20][st] * r   # inner ends lift: worried / upset
             drop = [0, 0, .02, .06, .08][st] * r
@@ -1087,6 +1093,9 @@ def surfer_face(mood, size=200):
         ex = cx + sgn * r * .38
         if st == 0:   # squeezed shut with laughter
             d.arc((ex - r * .15, ey - r * .10, ex + r * .15, ey + r * .16), 200, 340, fill=NAVY, width=int(lw * 1.4))
+        elif st == 5:   # wide, tiny pupils, glaring
+            d.ellipse((ex - r * .15, ey - r * .13, ex + r * .15, ey + r * .13), fill="white", outline=NAVY, width=int(lw * .8))
+            d.ellipse((ex - r * .045, ey - r * .045, ex + r * .045, ey + r * .045), fill=NAVY)
         elif st == 4:   # screwed shut, crying
             d.line((ex - r * .14, ey - r * .06, ex + r * .02 * -sgn, ey + r * .02), fill=NAVY, width=int(lw * 1.3))
             d.line((ex + r * .02 * -sgn, ey + r * .02, ex - r * .14 * -1, ey + r * .08), fill=NAVY, width=int(lw * 1.3))
@@ -1119,6 +1128,10 @@ def surfer_face(mood, size=200):
             d.line((x, my - r * .11, x, my + r * .11), fill=NAVY, width=int(lw * .6))
     elif st == 3:   # open frown
         d.chord((cx - r * .38, my - r * .10, cx + r * .38, my + r * .40), 180, 360, fill="#7a1e2c", outline=NAVY, width=lw)
+    elif st == 5:   # screaming: huge open mouth, top teeth, tongue
+        d.rounded_rectangle((cx - r * .40, my - r * .26, cx + r * .40, my + r * .38), radius=int(r * .22), fill="#5e0f1c", outline=NAVY, width=lw)
+        d.rectangle((cx - r * .30, my - r * .22, cx + r * .30, my - r * .12), fill="white")
+        d.chord((cx - r * .26, my + r * .10, cx + r * .26, my + r * .40), 180, 360, fill="#f0707a")
     else:   # wailing
         d.ellipse((cx - r * .30, my - r * .22, cx + r * .30, my + r * .30), fill="#7a1e2c", outline=NAVY, width=lw)
         d.chord((cx - r * .20, my + r * .05, cx + r * .20, my + r * .30), 180, 360, fill="#f0707a")
@@ -1136,6 +1149,16 @@ def surfer_face(mood, size=200):
             d.rounded_rectangle((ex - r * .07, ey + r * .08, ex + r * .07, cy + r * .95), radius=int(r * .07), fill=tear, outline=NAVY, width=int(lw * .6))
         drop(cx + r * .98, cy + r * .40, r * .10)
         drop(cx - r * 1.0, cy + r * .30, r * .10)
+    if st == 5:   # steam blasting out of both ears: overlapping puffs merged into one cloud plume each side
+        puffs = [(cx + sgn * r * fx, cy + r * fy, r * fr_) for sgn in (-1, 1)
+                 for fx, fy, fr_ in ((1.00, .04, .13), (1.10, -.16, .16), (1.19, -.40, .17), (1.16, -.66, .16), (1.22, -.92, .14))]
+        o = lw * .9
+        for x, y, q in puffs:   # outline pass, then fill pass, so the inner edges disappear
+            d.ellipse((x - q - o, y - q - o, x + q + o, y + q + o), fill="#7d8b99")
+        for x, y, q in puffs:
+            d.ellipse((x - q, y - q, x + q, y + q), fill="white")
+        for x, y, q in puffs[1::2]:   # soft grey shading low on some puffs
+            d.chord((x - q * .8, y - q * .1, x + q * .8, y + q * .85), 20, 160, fill="#dde3e9")
     return im.resize((size, size), Image.LANCZOS)
 
 def cxl_colour(cxl, sched):
@@ -1169,7 +1192,7 @@ def daily_reel(D, out_mp4, seconds=10, fps=24, still=None):
          "head_rows": [("DAY & TIME", f"{D['when']} · {D['at']}")],
          "pill": day_pill(D.get("when")),
          "count_label": "TRIPS CANCELLED SO FAR", "count": D["cxl"], "count_col": D["rcol"], "face": True,
-         "count_of": D.get("sched"),
+         "record": D.get("record", False), "count_of": D.get("sched"),
          "count_sub": (f"{100 * D['cxl'] / D['sched']:.1f}% of trips cancelled" if D.get("sched") else f"about {D['cxl_pct']} trips"), "rows": rows, "ref": D.get("ref"),
          "hook": D.get("hook", ""),
          "note": "*No bus seen on tracking. Some may be faulty trackers." if D.get("ghosts") else ""}
@@ -1199,7 +1222,7 @@ def weekly_reel(W, out_mp4, seconds=12, fps=24, still=None):
     S = {"title": "How did the buses go last week?", "sub": "Northern Beaches buses, Monday to Sunday",
          "pill": "WEEK IN REVIEW", "head_rows": head,
          "count_label": "TRIPS CANCELLED LAST WEEK", "count": t["cxl"], "count_col": nc, "face": True,
-         "count_of": t.get("sched"),
+         "record": W.get("record", False), "count_of": t.get("sched"),
          "count_sub": (f"{100 * t['cxl'] / t['sched']:.1f}% of trips cancelled" if t.get("sched") else f"about {W['pct']} trips"), "rows": rows, "ref": W.get("ref"),
          "follow": "Follow for the 5:30pm daily numbers"}
     return _standard_reel(S, out_mp4, seconds, fps, still, TEAL_TICKET)
