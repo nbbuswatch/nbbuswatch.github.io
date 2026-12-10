@@ -16,7 +16,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from card_styles import F, fit, card, bus, mix, NAVY, GREY, TICKET, RATINGS   # noqa: E402
+from card_styles import F, fit, card, bus, mix, NAVY, GREY, TICKET, RATINGS, surfer_face   # noqa: E402
 from PIL import Image, ImageDraw   # noqa: E402
 
 try:
@@ -98,6 +98,28 @@ def band(v, steps, up):
     return 4
 
 
+def _pos(v, steps, up):
+    v = round(v, 1)
+    e = [0 if up else 100, *steps, 20 if up else 50]
+    for i in range(5):
+        lo, hi = e[i], e[i + 1]
+        if (v <= hi) if up else (v >= hi):
+            return i + min((v - lo) / (hi - lo), 0.999)
+    return 4.97
+
+
+def score(A):
+    """Service rating for the area's day, same bands as the site dial and daily posts: the worse of
+    % cancelled (1/3/6/10) and % on time (95/90/85/75). Returns (0..4.97, name, colour)."""
+    d = A["day"]
+    c = [_pos(100 * d["c"] / d["s"], [1, 3, 6, 10], True)] if d["s"] else [0]
+    if d["o"] >= 50:
+        c.append(_pos(100 * d["on"] / d["o"], [95, 90, 85, 75], False))
+    s_ = max(c)
+    name, col = RATINGS[min(int(s_), 4)]
+    return s_, name, col
+
+
 def question(g, A, i):
     d = A["day"]
     cx = 100 * d["c"] / d["s"] if d["s"] else 0
@@ -160,6 +182,17 @@ def draw(g, A, day, ref, path):
     cols = [c for _, c in RATINGS]
     row("DAY & TIME", f"{day.strftime('%a %-d %b %Y')} · whole day", NAVY, 40)
     line()
+    sc, nm, col = score(A)   # big service rating with the Bus Watch surfer face, like the daily Reel
+    yb = st["y"] + 40
+    dr.text((x0 + 50, yb), "SERVICE", font=F(30, "Bold"), fill=t["muted"], anchor="lm")
+    word = nm.upper()
+    fw = fit(dr, word, "Black", 76, 470)
+    dr.text((x1 - 50, yb), word, font=fw, fill=col, anchor="rm")
+    face = surfer_face(min(int(sc), 4), 150)   # same stage as the rating word (5 = record face, not used here)
+    im.alpha_composite(face, (int(x1 - 50 - dr.textlength(word, font=fw) - 165), int(yb - 82)))
+    dr = ImageDraw.Draw(im)
+    st["y"] += 170
+    line()
     cx = 100 * d["c"] / d["s"] if d["s"] else 0
     row("CANCELLED", f"{d['c']:,} of {d['s']:,}" if d["c"] else f"None of {d['s']:,}",
         cols[band(round(cx, 1), [1, 3, 6, 10], True)], 44, f"about {one_in(d['c'], d['s'])} trips" if d["c"] else "every trip ran 🙌")
@@ -188,7 +221,8 @@ def text_for(g, A, day, ref, i):
     d, w = A["day"], A["week"]
     dd = day.strftime("%a %-d %b")
     where = "on the Beaches" if g["routes"] is None else f"on {g['area']} routes"
-    lines = [g["open"].format(day=dd), ""]
+    _, nm, _c = score(A)
+    lines = [g["open"].format(day=dd), "", f"{'✅' if nm == 'Good' else '🟡' if nm == 'Fair' else '🟠' if nm == 'Poor' else '🔴'} Service: {nm}", ""]
     if d["c"]:
         lines.append(f"{d['c']:,} of {d['s']:,} trips {where} were cancelled, about {one_in(d['c'], d['s'])}.")
     else:
@@ -267,7 +301,7 @@ def email(posts, now):
         print("No GMAIL_USER / GMAIL_APP_PASSWORD: not emailed")
         return False
     m = EmailMessage()
-    m["Subject"] = f"Bus Watch group posts – {now:%a %-d %b} (5 ready to paste)"
+    m["Subject"] = "Daily group posts"
     m["From"] = f"Bus Watch <{user}>"
     m["To"] = user
     plain, parts, cids = [], [], []
