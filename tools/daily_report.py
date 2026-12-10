@@ -118,6 +118,22 @@ def numbers(now):
     return line
 
 
+def record(now):
+    """Alert line if today's cancellations beat every earlier day since tracking began (27 Nov), the same test
+    that turns on the record face in the Reel. '' otherwise."""
+    today = now.date().isoformat()
+    daily = {r["date"]: r for r in rows("history/r8_daily.csv")}
+    if today not in daily:
+        return ""
+    c = n(daily[today]["cancelled"])
+    prev = [(n(r["cancelled"]), d) for d, r in daily.items() if "2026-11-27" <= d < today and n(r["scheduled"])]
+    if len(prev) < 7 or c <= max(prev)[0]:
+        return ""
+    pc, pd = max(prev)
+    when = dt.date.fromisoformat(pd).strftime("%a %-d %b")
+    return f"🔥 NEW RECORD: {c:,} trips cancelled today, the most since tracking began (previous worst {pc:,} on {when})"
+
+
 def checks(now):
     """Automatic consistency checks: the same numbers must agree everywhere."""
     bad = []
@@ -183,10 +199,12 @@ def build(now):
     except Exception as exc:
         mail, bad2 = None, bad2 + [f"⚠️ Inbox not checked: {type(exc).__name__}"]
     issues = bad1 + bad2 + bad3
-    top = [ph, sh, numbers(now), "🔍 Checks: all good" if not bad3 else f"🔍 Checks: {len(bad3)} issue(s)"]
+    rec = record(now)
+    top = ([rec] if rec else []) + [ph, sh, numbers(now), "🔍 Checks: all good" if not bad3 else f"🔍 Checks: {len(bad3)} issue(s)"]
     if mail is not None:
         top.append(f"📬 Inbox: {len(mail)} new" + (f" ({sum(m.startswith('🚩') for m in mail)} look like phishing, don't click)" if any(m.startswith('🚩') for m in mail) else ""))
-    subject = f"Bus Watch daily – {now:%a %-d %b}: " + ("All OK" if not issues else f"{len(issues)} thing{'s' if len(issues) > 1 else ''} need you")
+    subject = (f"Bus Watch daily – {now:%a %-d %b}: " + ("🔥 RECORD BAD DAY · " if rec else "")
+               + ("All OK" if not issues else f"{len(issues)} thing{'s' if len(issues) > 1 else ''} need you"))
     return subject, issues, top, mail or [], todays_posts(now)
 
 
