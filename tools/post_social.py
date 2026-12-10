@@ -1671,7 +1671,10 @@ def auto():
         if kind not in forced and (fb.get(kind) == today or tries >= MAX_TRIES):
             continue
         try:
-            if kind in forced or not approval_on():
+            can_ask = bool(os.environ.get("GMAIL_USER") and os.environ.get("GMAIL_APP_PASSWORD"))
+            if kind in forced or not approval_on() or (not can_ask and appr.get(kind, {}).get("day") != today):
+                if not can_ask and approval_on() and kind not in forced:
+                    print("Approval wanted but no email login in this job: posting as before")
                 ok = publish(kind)
             else:
                 a = appr.get(kind, {})
