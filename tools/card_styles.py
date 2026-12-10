@@ -1020,7 +1020,7 @@ def _standard_reel(S, out_mp4, seconds, fps, still, t):
         cmd = [exe, "-y", "-loglevel", "error", "-framerate", str(fps), "-i", os.path.join(tmp, "f%03d.png"),
                *_music_input(), "-af", f"afade=t=out:st={seconds - 1.2:.1f}:d=1.2",
                "-vf", f"tpad=stop_mode=clone:stop_duration={hold:.2f},format=yuv420p",
-               "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-b:a", "128k",
+               "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-c:a", "aac", "-b:a", "128k",
                "-shortest", "-movflags", "+faststart", out_mp4]
         r = subprocess.run(cmd, capture_output=True, text=True)
         if r.returncode != 0 or not os.path.exists(out_mp4):
@@ -1050,14 +1050,14 @@ def _flap(text, p, frame, row):
 FACE_SZ = 190
 
 
-def surfer_face(mood, size=200, weather=None):
+def _surfer_core(mood, size=200, weather=None):
     """Bus Watch's own beach-bum face (original design): tanned, blonde hair, backwards Bus Watch-blue cap,
     zinc on the nose. mood 0..4 = Good (laughing), Fair (big smile), Poor (gritted-teeth grimace),
     Bad (shouting frown, sweating), Extremely bad (wailing, streaming tears), 5 = NEW RECORD (11 Dec 2026: only
     when the count beats every earlier day/week since tracking began): red-faced, screaming, steam out the ears.
     Rounded to the nearest stage, so the Reel steps through the faces as the count climbs. Returns RGBA size x size."""
     st = int(round(max(0.0, min(5.0, mood))))
-    k = 4   # draw big, shrink for smooth edges
+    k = 6   # draw big, shrink for smooth edges
     W = size * k
     im = Image.new("RGBA", (W, W), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
@@ -1084,6 +1084,8 @@ def surfer_face(mood, size=200, weather=None):
                    (x - sgn * r * .06, cy + r * .10)], fill=hair, outline=NAVY)
     # head
     d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=skin, outline=NAVY, width=lw)
+    _shade(im, (cx - r + lw, cy - r + lw, cx + r - lw, cy + r - lw), (cx - r * .35, cy - r * .2), r * 1.5, 70, 46)
+    d = ImageDraw.Draw(im)
     # cap crown over the top of the head, with the strap gap at the front showing a tuft of hair
     d.chord((cx - r * 1.04, cy - r * 1.12, cx + r * 1.04, cy + r * .45), 180, 360, fill=cap, outline=NAVY, width=lw)
     d.rectangle((cx - r * 1.0, cy - r * .36, cx + r * 1.0, cy - r * .30), fill=cap)
@@ -1091,6 +1093,10 @@ def surfer_face(mood, size=200, weather=None):
     d.chord((cx - r * .26, cy - r * .62, cx + r * .26, cy - r * .08), 180, 360, fill=hair, outline=NAVY, width=int(lw * .8))
     d.line((cx, cy - r * 1.07, cx, cy - r * .62), fill="#174a96", width=int(lw * .7))   # crown seam
     d.ellipse((cx - r * .07, cy - r * 1.12, cx + r * .07, cy - r * 1.0), fill=cap, outline=NAVY, width=int(lw * .6))   # button
+    shine = Image.new("RGBA", im.size, (0, 0, 0, 0))   # soft shine on the cap
+    ImageDraw.Draw(shine).arc((cx - r * .82, cy - r * .98, cx + r * .5, cy + r * .1), 200, 250, fill=(255, 255, 255, 110), width=int(lw * 1.4))
+    im.alpha_composite(shine.filter(ImageFilter.GaussianBlur(lw * .5)))
+    d = ImageDraw.Draw(im)
     # brows
     by = cy - r * .16
     for sgn in (-1, 1):
@@ -1188,32 +1194,105 @@ def surfer_face(mood, size=200, weather=None):
         drop(cx + r * .80, cy - r * .02, r * .09)
         drop(cx - r * .84, cy + r * .12, r * .08)
     if wet:
-        # rain over everything, on its own layer so it's see-through
-        rain = Image.new("RGBA", (W, W), (0, 0, 0, 0))
-        rd = ImageDraw.Draw(rain)
-        rr = random.Random(11)
-        for _ in range(26 if weather == "rain" else 38):
-            x, y = rr.uniform(-W * .1, W), rr.uniform(W * .18, W)
-            ln = rr.uniform(.05, .09) * W
-            rd.line((x, y, x - ln * .3, y + ln), fill=(120, 190, 240, 150), width=int(lw * .7))
-        im.alpha_composite(rain)
-        d = ImageDraw.Draw(im)
         # drips off the hair and chin
         for x_, y_ in ((cx - r * 1.0, cy + r * .28), (cx + r * 1.02, cy + r * .22), (cx - r * .25, cy + r * 1.08), (cx + r * .3, cy + r * 1.04)):
             drop(x_, y_, r * .075)
-        # cloud sitting on top of the cap
-        cc = "#5b6675" if weather == "storm" else "#b9c3cf"
-        for ox, oy, rad in ((-.42, -1.06, .26), (-.12, -1.2, .33), (.24, -1.12, .29), (.5, -1.0, .22), (0, -.98, .3)):
-            x_, y_, q = cx + r * ox, cy + r * oy, r * rad
-            d.ellipse((x_ - q, y_ - q, x_ + q, y_ + q), fill=cc, outline=NAVY, width=int(lw * .7))
-        for ox, oy, rad in ((-.42, -1.06, .26), (-.12, -1.2, .33), (.24, -1.12, .29), (.5, -1.0, .22), (0, -.98, .3)):
-            x_, y_, q = cx + r * ox, cy + r * oy, r * rad * .82   # fill over inner outlines so it reads as one cloud
-            d.ellipse((x_ - q, y_ - q, x_ + q, y_ + q), fill=cc)
-        if weather == "storm":   # lightning bolt
-            bx, by = cx + r * .62, cy - r * .9
-            d.polygon([(bx, by), (bx - r * .16, by + r * .34), (bx - r * .02, by + r * .34), (bx - r * .14, by + r * .66),
-                       (bx + r * .14, by + r * .24), (bx, by + r * .24), (bx + r * .1, by)], fill="#ffd23f", outline=NAVY)
     return im.resize((size, size), Image.LANCZOS)
+
+
+def _shade(im, box, light, radius, hi, lo):
+    """Soft 3D shading inside an ellipse: light patch near `light`, darker towards the far edge."""
+    import numpy as np
+    W_, H_ = im.size
+    yy, xx = np.mgrid[0:H_, 0:W_].astype(np.float32)
+    dd = np.sqrt((xx - light[0]) ** 2 + (yy - light[1]) ** 2) / radius
+    a_hi = np.clip(1 - dd * 1.6, 0, 1) * hi
+    a_lo = np.clip(dd - 0.55, 0, 1) * lo
+    mask = Image.new("L", im.size, 0)
+    ImageDraw.Draw(mask).ellipse(box, fill=255)
+    m = np.asarray(mask, np.float32) / 255
+    layer = np.zeros((H_, W_, 4), np.uint8)
+    layer[..., :3] = 255
+    layer[..., 3] = (a_hi * m).astype(np.uint8)
+    im.alpha_composite(Image.fromarray(layer, "RGBA"))
+    dark = np.zeros((H_, W_, 4), np.uint8)
+    dark[..., :3] = (90, 40, 20)
+    dark[..., 3] = (a_lo * m).astype(np.uint8)
+    im.alpha_composite(Image.fromarray(dark, "RGBA"))
+
+
+_FACES = {}
+
+
+def surfer_face(mood, size=200, weather=None):
+    """Surfer face (see _surfer_core) with the weather on top. Rain/storm: the head sits a little lower and smaller
+    so a soft shaded cloud floats well above his cap, with rain falling on him. Cached: the Reels ask for the same
+    face on every frame."""
+    st = int(round(max(0.0, min(5.0, mood))))
+    key = (st, size, weather)
+    if key in _FACES:
+        return _FACES[key]
+    if weather not in ("rain", "storm"):
+        _FACES[key] = out = _surfer_core(st, size, weather)
+        return out
+    k = 4
+    S_ = size * k
+    canvas = Image.new("RGBA", (S_, S_), (0, 0, 0, 0))
+    hs = int(S_ * .76)
+    head = _surfer_core(st, hs, weather)
+    hx, hy = (S_ - hs) // 2, S_ - hs
+    storm = weather == "storm"
+    # cloud: union of puffs, vertical gradient, soft shadow, thin edge
+    puffs = [(.30, .20, .11), (.44, .155, .14), (.60, .175, .12), (.71, .22, .085), (.50, .23, .12), (.36, .24, .09)]
+    mask = Image.new("L", (S_, S_), 0)
+    md = ImageDraw.Draw(mask)
+    for px, py, pr in puffs:
+        md.ellipse(((px - pr) * S_, (py - pr) * S_, (px + pr) * S_, (py + pr) * S_), fill=255)
+    md.rectangle((.29 * S_, .20 * S_, .72 * S_, .29 * S_), fill=255)
+    md.rounded_rectangle((.24 * S_, .22 * S_, .76 * S_, .31 * S_), radius=int(.05 * S_), fill=255)
+    import numpy as np
+    top, bot = ((120, 130, 145), (72, 80, 94)) if storm else ((250, 251, 253), (182, 192, 205))
+    g = np.linspace(0, 1, S_)[:, None]
+    grad = np.zeros((S_, S_, 4), np.uint8)
+    for i in range(3):
+        grad[..., i] = (top[i] + (bot[i] - top[i]) * np.clip((g - .04) / .3, 0, 1)).astype(np.uint8)
+    grad[..., 3] = 255
+    cloud = Image.fromarray(grad, "RGBA")
+    cloud.putalpha(mask)
+    shadow = Image.new("RGBA", (S_, S_), (20, 30, 50, 0))
+    shadow.putalpha(mask.point(lambda v: int(v * .35)).filter(ImageFilter.GaussianBlur(S_ * .02)))
+    canvas.alpha_composite(shadow, (0, int(S_ * .025)))
+    edge = mask.filter(ImageFilter.MaxFilter(5)).point(lambda v: 255 if v > 0 else 0)
+    edge_l = Image.new("RGBA", (S_, S_), (60, 70, 90, 255) if not storm else (30, 36, 48, 255))
+    edge_l.putalpha(edge.point(lambda v: int(v * .55)))
+    # rain falling from the cloud onto him (behind the head a little, over it a little)
+    rain_b = Image.new("RGBA", (S_, S_), (0, 0, 0, 0))
+    rain_f = Image.new("RGBA", (S_, S_), (0, 0, 0, 0))
+    rr = random.Random(5)
+    for i in range(30 if storm else 22):
+        x = rr.uniform(.26, .78) * S_
+        y = rr.uniform(.28, .9) * S_
+        ln = rr.uniform(.05, .08) * S_
+        tgt = ImageDraw.Draw(rain_f if i % 3 == 0 else rain_b)
+        tgt.line((x, y, x - ln * .25, y + ln), fill=(110, 185, 240, 170), width=max(2, int(S_ * .008)))
+    canvas.alpha_composite(rain_b)
+    canvas.alpha_composite(head.resize((hs, hs), Image.LANCZOS), (hx, hy))
+    canvas.alpha_composite(rain_f)
+    canvas.alpha_composite(edge_l)
+    canvas.alpha_composite(cloud)
+    if storm:   # lightning bolt with a soft glow
+        bolt = Image.new("RGBA", (S_, S_), (0, 0, 0, 0))
+        bd = ImageDraw.Draw(bolt)
+        bx, by = .62 * S_, .28 * S_
+        pts = [(bx, by), (bx - .06 * S_, by + .12 * S_), (bx - .01 * S_, by + .12 * S_), (bx - .05 * S_, by + .23 * S_),
+               (bx + .05 * S_, by + .085 * S_), (bx, by + .085 * S_), (bx + .035 * S_, by)]
+        bd.polygon(pts, fill=(255, 214, 60, 255))
+        glow = bolt.filter(ImageFilter.GaussianBlur(S_ * .015))
+        canvas.alpha_composite(glow)
+        canvas.alpha_composite(bolt)
+    out = canvas.resize((size, size), Image.LANCZOS)
+    _FACES[key] = out
+    return out
 
 def cxl_colour(cxl, sched):
     """Colour for the big cancelled count: cancellations only, same bands as the rating dial
