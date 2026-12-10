@@ -1,5 +1,5 @@
 {
- "note": "Bus Watch Facebook polls. Vote by commenting a number (or route number for the route poll); one vote per person, latest comment counts. status: draft (card made, not seen on the Page yet) -> open (found on the Page by its '🧾 Ref' line, counted by tools/poll_tally.py) -> closed (set by hand; tally frozen).",
+ "note": "11 Dec 2026: standalone poll posts dropped (owner's call); questions now go in the regular posts instead.",
  "polls": [
   {
    "ref": "BW-081226-0755-H",
@@ -19,7 +19,7 @@
      "label": "Don't mind, just keep the app right"
     }
    ],
-   "status": "draft"
+   "status": "dropped"
   },
   {
    "ref": "BW-081226-0755-H2",
@@ -219,7 +219,7 @@
      "label": "Route BN1"
     }
    ],
-   "status": "draft"
+   "status": "dropped"
   },
   {
    "ref": "BW-081226-0755-H3",
@@ -247,7 +247,7 @@
      "label": "Gave up and drove or got an Uber"
     }
    ],
-   "status": "draft"
+   "status": "dropped"
   },
   {
    "ref": "BW-081226-0755-H4",
@@ -267,7 +267,7 @@
      "label": "Regularly"
     }
    ],
-   "status": "draft"
+   "status": "dropped"
   },
   {
    "ref": "BW-081226-0755-H5",
@@ -291,7 +291,7 @@
      "label": "It's fine as it is"
     }
    ],
-   "status": "draft"
+   "status": "dropped"
   },
   {
    "ref": "BW-081226-0755-H6",
@@ -315,7 +315,7 @@
      "label": "Paid for an Uber or taxi"
     }
    ],
-   "status": "draft"
+   "status": "dropped"
   }
  ]
 }

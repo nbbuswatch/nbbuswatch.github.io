@@ -347,6 +347,8 @@ def weekly_figures():
         + ([bd] if bd else [])
         + (["🏖️ " + weekend] if weekend else [])
         + ([f"🚩 Most cancelled routes: " + ", ".join(f"{rt} ({c}{' cancelled' if i == 0 else ''})" for i, (rt, c, _) in enumerate(worst))] if worst else [])
+        + ["", (f"💬 Did the {worst[0][0]} let you down last week? Tell us below 👇" if worst
+                else "💬 How were your buses last week? Tell us below 👇")]
         + ["",
            "ℹ️ Keolis Region 8 only. School & charter services excluded.",
            f"👉 Full figures: {SITE}",
