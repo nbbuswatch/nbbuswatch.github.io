@@ -672,6 +672,47 @@ def record_week(daily, end, cxl):
     return bool(prev) and cxl > max(prev)
 
 
+RECORDS = os.path.join(DATA, "history", "records.csv")   # 11 Dec 2026: every new worst day / week, logged
+
+
+def log_records(now):
+    """Once a day, after the day is over: if yesterday (or, on Mondays, last Mon-Sun week) set a new worst
+    cancellation record since tracking began, add it to data/history/records.csv. Returns True if it wrote."""
+    daily = rows("history/r8_daily.csv")
+    have = set()
+    if os.path.exists(RECORDS):
+        have = {(r["type"], r["period"]) for r in rows("history/records.csv")}
+    out = []
+    y = now.date() - dt.timedelta(days=1)
+    by = {r["date"]: r for r in daily}
+    if y.isoformat() in by and ("day", y.isoformat()) not in have:
+        c = n(by[y.isoformat()]["cancelled"])
+        if record_day(daily, y, c):
+            prev = max((n(r["cancelled"]), r["date"]) for r in daily
+                       if DATA_START.isoformat() <= r["date"] < y.isoformat() and n(r["scheduled"]))
+            out.append({"type": "day", "period": y.isoformat(), "cancelled": c, "scheduled": n(by[y.isoformat()]["scheduled"]),
+                        "previous_worst": prev[0], "previous_period": prev[1]})
+    if now.weekday() == 0:
+        end = y
+        wk = [(end - dt.timedelta(days=i)).isoformat() for i in range(7)]
+        if all(d in by for d in wk) and ("week", wk[-1]) not in have:
+            c = sum(n(by[d]["cancelled"]) for d in wk)
+            if record_week(daily, end, c):
+                out.append({"type": "week", "period": wk[-1], "cancelled": c, "scheduled": sum(n(by[d]["scheduled"]) for d in wk),
+                            "previous_worst": "", "previous_period": ""})
+    if not out:
+        return False
+    new = not os.path.exists(RECORDS)
+    with open(RECORDS, "a", newline="") as fh:
+        w = csv.DictWriter(fh, ["type", "period", "cancelled", "scheduled", "previous_worst", "previous_period", "logged_at"])
+        if new:
+            w.writeheader()
+        for r in out:
+            w.writerow({**r, "logged_at": now.isoformat(timespec="minutes")})
+    print("Record logged:", out)
+    return True
+
+
 def worst_since(daily, today):
     """'Thu 27 Nov' = last day that was as bad as today; '' if that was yesterday; 'start' if never."""
     rate = lambda r: n(r["cancelled"]) / n(r["scheduled"]) if n(r["scheduled"]) else 0
@@ -1802,6 +1843,13 @@ def auto():
             fb["last_error"] = f"{now.isoformat(timespec='minutes')} timelapse: {err or LAST_ERROR}"
         changed = True
         due = [k for k in due if k != "timelapse"]
+    if fb.get("records_checked") != today and now.hour >= 1:   # log yesterday's record, if it was one
+        try:
+            log_records(now)
+        except Exception as exc:
+            print("Record log failed:", type(exc).__name__, str(exc)[:150])
+        fb["records_checked"] = today
+        changed = True
     if not configured():
         due = []   # no token: record it in posted.json, don't try to post
     pause = paused_until(today)
