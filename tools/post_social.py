@@ -698,13 +698,16 @@ def daily_text():
     w = period(daily, routes, {(today - dt.timedelta(days=i)).isoformat() for i in range(7)})
     lvl = int(rating(d)[0])
     when, at = today.strftime("%A %-d %B"), f["at"]
-    today_line = f"{d['cxl']:,} cancelled so far (about {one_in(d['cxl'], d['sched'])} trips)"
+    today_line = (f"{d['cxl']:,} cancelled so far (about {one_in(d['cxl'], d['sched'])} trips)" if d["cxl"]
+                  else "no trips cancelled so far 🙌")
     tail = ["", f"👉 Live times and every route: {SITE}", FOLLOW]
-    global HOOK
+    global HOOK, QUESTION
+    QUESTION = question_line(today, None, None) if lvl == 0 else ""
     if lvl == 0:   # quiet day: keep it short so bad days stand out
         HOOK = "Quiet day on the Beaches buses"
         gl = ghost_info()[1] if DAILY_GHOSTS else ""
-        text = "\n".join([f"✅ A quiet one on the Beaches buses today ({when}, as at {at}): {today_line}."] + (["", gl] if gl else []) + tail)
+        text = "\n".join([f"✅ A quiet one on the Beaches buses today ({when}, as at {at}): {today_line}."] + (["", gl] if gl else [])
+                         + ["", QUESTION] + tail)
         return text, False
     try:
         gaps = [g for g in (load_json(os.path.join(DATA, "live.json")).get("gaps") or []) if g.get("gap_min")]
@@ -734,8 +737,32 @@ def daily_text():
     mood = tone(d, today)
     week = f"📅 Last 7 days: {w['cxl']:,} cancelled (about {one_in(w['cxl'], w['sched'])} trips)."
     HOOK = hook_line(d, since, g, rt[0] if rt else None)
-    text = "\n".join([f"🚨 {HOOK}", ""] + ([mood, ""] if mood else []) + [head, ""] + lead + ([""] if lead else []) + [week] + tail)
+    QUESTION = question_line(today, rt[0] if rt and rt[0][1] >= 3 else None, g if g and g["gap_min"] >= 30 else None)
+    text = "\n".join([f"🚨 {HOOK}", ""] + ([mood, ""] if mood else []) + [head, ""] + lead + ([""] if lead else []) + [week]
+                      + ["", QUESTION] + tail)
     return text, lvl >= 3
+
+
+QUESTION = ""   # 11 Dec 2026: one question line in the daily caption to get comments going
+
+
+def question_line(today, worst, gap):
+    """A question for the comments, naming the route people rode where there is one. Wording rotates by day."""
+    i = today.toordinal()
+    if worst and "&" not in worst[0]:
+        r = worst[0]
+        opts = [f"💬 Did the {r} get you today? What time? Drop it in the comments 👇",
+                f"💬 Were you caught out by the {r} today? Tell us when 👇",
+                f"💬 {r} riders, how did you go today? Comment below 👇"]
+    elif gap:
+        r = gap["route"]
+        opts = [f"💬 Were you waiting on that {r}? Tell us below 👇",
+                f"💬 Did that {r} gap hit you today? Drop it in the comments 👇"]
+    else:
+        opts = ["💬 How was your bus today? Tell us below 👇",
+                "💬 Which route did you catch today, and was it on time? 👇",
+                "💬 Good run home or not? Let us know in the comments 👇"]
+    return opts[i % len(opts)]
 
 
 HOOK = ""   # the day's one-line hook (7 Dec 2026): first line of the captions and the Reel's opening banner
@@ -1140,9 +1167,8 @@ def save_copy(kind, fb_text, fb_has_image, ig_caption_text, image_path, ref="", 
         print("Copy not saved:", type(exc).__name__, str(exc)[:150])
 
 
-def publish(kind="summary", dry=False):
-    global LAST_ERROR, IG_RESULT, LAST_PHOTO
-    IG_RESULT, LAST_PHOTO = "", None
+def build(kind):
+    """Make everything a post needs (figures, text, image, Reel) without posting. Returns a dict for send()."""
     os.makedirs(OUT_DIR, exist_ok=True)
     img = os.path.join(OUT_DIR, f"{kind}.png")
     ref = new_ref(kind)
@@ -1160,21 +1186,8 @@ def publish(kind="summary", dry=False):
             card_styles.draw_story(SD, img)
             story_day = (dt.datetime.now(SYD).date() - dt.timedelta(days=1)).isoformat()
         print("Story image:", img)
-        if dry:
-            return True
-        try:
-            ok = post_story(img)
-            if ok:
-                post_instagram("story")
-                save_copy("story", "", True, "", img, ref, SD, story_day)
-            return ok
-        except Exception as exc:
-            global LAST_ERROR
-            LAST_ERROR = f"{type(exc).__name__}: {str(exc)[:200]}"
-            print("Facebook story failed:", LAST_ERROR)
-            return False
-    W = None
-    with_card = True   # Facebook: every daily and weekly post goes up with its image (owner's call, 5 Dec 2026: one uniform format)
+        return {"kind": kind, "img": img, "ref": ref, "figs": SD, "story_day": story_day}
+    W = D = None
     if kind == "weekly":   # Monday morning week in review
         f = weekly_figures()
         W = draw_weekly_new(f, img, ref)
@@ -1185,58 +1198,214 @@ def publish(kind="summary", dry=False):
         f["text"], _big_day = daily_text()   # image goes on every day now, not just bad ones
         if HOOK:   # same hook leads the Instagram caption
             ig_text = f"{'✅' if HOOK.startswith('Quiet') else '🚨'} {HOOK}\n\n{ig_text}"
+        if QUESTION:   # and the same comment question closes it
+            ig_text = f"{ig_text}\n\n{QUESTION}"
         D = card_data()
         D["ref"] = ref
         D["hook"] = HOOK
         print("Image style:", card_styles.draw_daily(D, img, dt.datetime.now(SYD).date()))
         D["gap"] = reel_gap()
-    f["text"] = with_hashtags(f["text"], kind, f.get("score", 0), ref)
+    text = with_hashtags(f["text"], kind, f.get("score", 0), ref)
     ig_text = with_hashtags(ig_text, kind, f.get("score", 0), ref)
-    print(f["text"], "\n--- with card" if with_card else "\n--- text only")
-    if dry:
-        return True
+    reel_mp4 = None
+    reel_cover = os.path.join(OUT_DIR, f"{kind}_reel_cover.png")
     try:
-        reel_mp4 = None
-        reel_cover = os.path.join(tempfile.gettempdir(), f"bw_{kind}_reel_cover.png")   # cover only, not saved to the repo
         if kind == "summary":   # standard release (6 Dec 2026): the same Reel on Facebook and Instagram
             reel_mp4 = card_styles.daily_reel(D, os.path.join(OUT_DIR, "daily_reel.mp4"), still=reel_cover)
         elif kind == "weekly" and W:   # Monday: same standard Reel, teal ticket
             reel_mp4 = card_styles.weekly_reel(W, os.path.join(OUT_DIR, "weekly_reel.mp4"), still=reel_cover)
-        if kind in ("summary", "weekly") and os.path.exists(reel_cover):
-            # one look everywhere: the post image (photo fallback, Instagram fallback, group copy) is the
-            # Reel's finished frame, not the older ticket card
-            import shutil
-            shutil.copyfile(reel_cover, img)
-        ok = post_facebook_reel(reel_mp4, f["text"], reel_cover) if reel_mp4 else False
+    except Exception as exc:
+        print("Reel not made:", exc)
+    if os.path.exists(reel_cover):
+        # one look everywhere: the post image (photo fallback, Instagram fallback, group copy) is the
+        # Reel's finished frame, not the older ticket card
+        import shutil
+        shutil.copyfile(reel_cover, img)
+    else:
+        reel_cover = None
+    return {"kind": kind, "img": img, "ref": ref, "text": text, "ig_text": ig_text, "reel": reel_mp4,
+            "cover": reel_cover, "figs": W if kind == "weekly" else D}
+
+
+def send(P):
+    """Post what build() made, to Facebook then Instagram. True if Facebook took it."""
+    global LAST_ERROR, IG_RESULT, LAST_PHOTO, FB_NOTE
+    IG_RESULT, LAST_PHOTO = "", None
+    kind, img, ref = P["kind"], P["img"], P["ref"]
+    if kind == "story":
+        try:
+            ok = post_story(img)
+            if ok:
+                post_instagram("story")
+                save_copy("story", "", True, "", img, ref, P["figs"], P["story_day"])
+            return ok
+        except Exception as exc:
+            LAST_ERROR = f"{type(exc).__name__}: {str(exc)[:200]}"
+            print("Facebook story failed:", LAST_ERROR)
+            return False
+    with_card = True   # Facebook: every daily and weekly post goes up with its image (owner's call, 5 Dec 2026)
+    reel_mp4 = P.get("reel") if P.get("reel") and os.path.exists(P["reel"]) else None
+    figs = P["figs"]
+    try:
+        ok = post_facebook_reel(reel_mp4, P["text"], P.get("cover")) if reel_mp4 else False
         fb_reel = ok is True
-        global FB_NOTE
         FB_NOTE = "" if not reel_mp4 and kind not in ("summary", "weekly") else ("reel" if ok is True else "reel (finish unsure)" if ok is None
                    else f"photo (reel failed: {(LAST_ERROR or 'video not made')[:120]})")
         if ok is None:   # Facebook may have taken the Reel: don't risk a double post
             ok = True
         elif not ok:     # Reel didn't go: the photo post as before
-            ok = post_facebook(f["text"], img) if with_card else post_facebook_text(f["text"])
-
-        fb_text = f["text"]
-        f["text"] = ig_text
+            ok = post_facebook(P["text"], img) if with_card else post_facebook_text(P["text"])
         if ok:
-            reel_ok = (post_instagram_reel(W, f["text"], lambda out: reel_mp4 or card_styles.weekly_reel(W, out)) if kind == "weekly" and W else
-                       post_instagram_reel(None, f["text"], lambda out: reel_mp4 or card_styles.daily_reel(D, out), "daily")
-                       if kind == "summary" else False)
+            remake = (lambda out: reel_mp4 or card_styles.weekly_reel(figs, out)) if kind == "weekly" else \
+                     (lambda out: reel_mp4 or card_styles.daily_reel(figs, out))
+            reel_ok = post_instagram_reel(figs if kind == "weekly" else None, P["ig_text"], remake,
+                                          "weekly" if kind == "weekly" else "daily") if kind in ("summary", "weekly") else False
             if not reel_ok:
                 note = IG_RESULT
                 if not LAST_PHOTO:
                     upload_hidden_photo(img)
-                post_instagram(kind, f["text"])   # daily post, or the Reel didn't work: plain photo instead
+                post_instagram(kind, P["ig_text"])   # daily post, or the Reel didn't work: plain photo instead
                 if note:
                     IG_RESULT = f"{IG_RESULT} (after {note})"
-            (W if kind == "weekly" and W else D)["facebook_format"] = "reel" if fb_reel else "photo"
-            save_copy(kind, fb_text, with_card, ig_text, img, ref, W if kind == "weekly" else D)
+            figs["facebook_format"] = "reel" if fb_reel else "photo"
+            save_copy(kind, P["text"], with_card, P["ig_text"], img, ref, figs)
         return ok
     except Exception as exc:
         LAST_ERROR = f"{type(exc).__name__}: {str(exc)[:200]}"
         print("Facebook failed:", LAST_ERROR)
         return False
+
+
+def publish(kind="summary", dry=False):
+    P = build(kind)
+    print(P.get("text", ""), "\n--- with card")
+    return True if dry else send(P)
+
+
+# ---- Approval (11 Dec 2026, owner's request 6 Dec): every auto post waits for his OK by email ----------------
+# When a post is due it is made as usual, then frozen in data/social/pending/ and emailed to the Bus Watch inbox
+# as a preview. Reply YES (ok / y / 👍) to post it, NO (skip) to drop it. No answer within APPROVE_WAIT_H hours =
+# not posted. Turn it off by putting "off" in data/social/approval.txt (missing file = on).
+APPROVAL_FILE = os.path.join(OUT_DIR, "approval.txt")
+PENDING_DIR = os.path.join(OUT_DIR, "pending")
+APPROVE_WAIT_H = 2
+YES_WORDS = {"yes", "y", "ok", "okay", "yep", "yeah", "yup", "post", "go", "approve", "approved", "sure", "👍", "✅"}
+NO_WORDS = {"no", "n", "nah", "nope", "skip", "stop", "dont", "don't", "cancel", "❌", "👎"}
+
+
+def approval_on():
+    try:
+        with open(APPROVAL_FILE) as fh:
+            return fh.read().strip().lower() != "off"
+    except OSError:
+        return True
+
+
+def save_pending(P):
+    """Freeze a built post (files + text) so the approved post is exactly the preview."""
+    import shutil
+    os.makedirs(PENDING_DIR, exist_ok=True)
+    k = P["kind"]
+    Q = dict(P)
+    for key, ext in (("img", "png"), ("reel", "mp4"), ("cover", "cover.png")):
+        if P.get(key) and os.path.exists(P[key]):
+            dst = os.path.join(PENDING_DIR, f"{k}.{ext}")
+            shutil.copyfile(P[key], dst)
+            Q[key] = dst
+        else:
+            Q[key] = None
+    with open(os.path.join(PENDING_DIR, f"{k}.json"), "w") as fh:
+        json.dump(Q, fh, indent=1, default=str, ensure_ascii=False)
+    return Q
+
+
+def load_pending(kind):
+    with open(os.path.join(PENDING_DIR, f"{kind}.json")) as fh:
+        Q = json.load(fh)
+    for key in ("img", "reel", "cover"):   # files live in pending/, wherever the repo is checked out
+        if Q.get(key):
+            Q[key] = os.path.join(PENDING_DIR, os.path.basename(Q[key]))
+    return Q
+
+
+KIND_NAME = {"summary": "5:30pm daily Reel", "weekly": "Monday weekly Reel", "story": "7am story"}
+
+
+def ask_approval(P, aid, deadline):
+    """Email the preview to the Bus Watch inbox. True if sent."""
+    import smtplib
+    from email.message import EmailMessage
+    user, pw = os.environ.get("GMAIL_USER"), os.environ.get("GMAIL_APP_PASSWORD")
+    if not (user and pw):
+        print("Approval: no GMAIL_USER / GMAIL_APP_PASSWORD, can't ask")
+        return False
+    m = EmailMessage()
+    m["Subject"] = f"OK to post? {KIND_NAME.get(P['kind'], P['kind'])} [BW-OK {aid}]"
+    m["From"] = f"Bus Watch <{user}>"
+    m["To"] = user
+    m["X-BusWatch"] = "approval-request"
+    body = [f"Reply YES to post this now, or NO to skip it.",
+            f"No reply by {deadline.strftime('%-I:%M%p').lower()} = it doesn't go up.", "",
+            f"Ref: {P['ref']}", ""]
+    if P.get("text"):
+        body += ["--- Facebook text ---", P["text"], ""]
+    if P.get("ig_text") and P.get("ig_text") != P.get("text"):
+        body += ["--- Instagram caption ---", P["ig_text"], ""]
+    m.set_content("\n".join(body))
+    for key, sub in (("img", "png"), ("reel", "mp4")):
+        f = P.get(key)
+        if f and os.path.exists(f) and os.path.getsize(f) < 20_000_000:
+            with open(f, "rb") as fh:
+                m.add_attachment(fh.read(), maintype="video" if sub == "mp4" else "image", subtype=sub,
+                                 filename=f"{P['ref']}.{sub}")
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60) as s:
+        s.login(user, pw)
+        s.send_message(m)
+    print("Approval asked:", aid)
+    return True
+
+
+def _first_line(msg):
+    part = None
+    if msg.is_multipart():
+        for p_ in msg.walk():
+            if p_.get_content_type() == "text/plain" and not p_.get_filename():
+                part = p_
+                break
+    elif msg.get_content_type() == "text/plain":
+        part = msg
+    if part is None:
+        return ""
+    txt = part.get_payload(decode=True).decode(part.get_content_charset() or "utf-8", "replace")
+    for line in txt.splitlines():
+        line = line.strip()
+        if line and not line.startswith(">"):
+            return line
+    return ""
+
+
+def approval_answer(aid):
+    """'yes', 'no' or '' from replies to the approval email (newest reply wins)."""
+    import imaplib, email
+    user, pw = os.environ.get("GMAIL_USER"), os.environ.get("GMAIL_APP_PASSWORD")
+    if not (user and pw):
+        return ""
+    ans = ""
+    with imaplib.IMAP4_SSL("imap.gmail.com", timeout=30) as im:
+        im.login(user, pw)
+        im.select('"[Gmail]/All Mail"', readonly=True)
+        _, ids = im.search(None, "SUBJECT", f'"BW-OK {aid}"')
+        for num in ids[0].split():
+            _, data = im.fetch(num, "(RFC822)")
+            msg = email.message_from_bytes(data[0][1])
+            if msg.get("X-BusWatch") == "approval-request":
+                continue
+            words = re.findall(r"[\w']+|👍|👎|✅|❌", _first_line(msg).lower())
+            if words and (words[0] in YES_WORDS):
+                ans = "yes"
+            elif words and (words[0] in NO_WORDS):
+                ans = "no"
+    return ans
 
 
 TOKEN_CHECK_MIN = 30   # minutes between read-only token checks
@@ -1494,12 +1663,50 @@ def auto():
         if due:
             print(f"Auto posts paused ({pause}); skipping {', '.join(due)}")
         due = []
+    appr = fb.setdefault("approval", {})
+    if configured() and not (pause and not forced):   # waiting for an OK: keep checking after the post window closes
+        due += [k for k, a in appr.items() if a.get("day") == today and a.get("status") in ("waiting", "approved") and k not in due]
     for kind in due:
         tries = fb.get(f"{kind}_tries", {}).get(today, 0)
         if kind not in forced and (fb.get(kind) == today or tries >= MAX_TRIES):
             continue
         try:
-            ok = publish(kind)
+            if kind in forced or not approval_on():
+                ok = publish(kind)
+            else:
+                a = appr.get(kind, {})
+                if a.get("day") != today:   # first time due today: make it, freeze it, ask
+                    P = save_pending(build(kind))
+                    aid = f"{now:%d%m%y}-{kind}"
+                    dl = now + dt.timedelta(hours=APPROVE_WAIT_H)
+                    asked = ask_approval(P, aid, dl)
+                    appr[kind] = {"day": today, "id": aid, "ref": P["ref"], "asked": now.isoformat(timespec="minutes"),
+                                  "until": dl.isoformat(timespec="minutes"), "status": "waiting" if asked else "ask failed"}
+                    changed = True
+                    if not asked:
+                        fb[f"{kind}_tries"] = {today: tries + 1}
+                        fb["last_error"] = f"{now.isoformat(timespec='minutes')} {kind}: approval email not sent"
+                        appr[kind]["day"] = ""   # try asking again next run
+                    continue
+                if a.get("status") not in ("waiting", "approved"):
+                    continue
+                ans = "yes" if a["status"] == "approved" else approval_answer(a["id"])   # approved = retry a failed send
+                if ans == "no":
+                    a.update(status="skipped (you said no)", at=now.isoformat(timespec="minutes"))
+                    fb[kind] = today
+                    changed = True
+                    continue
+                if ans != "yes":
+                    if now > dt.datetime.fromisoformat(a["until"]):
+                        a.update(status="not posted (no reply in time)", at=now.isoformat(timespec="minutes"))
+                        fb[kind] = today
+                        changed = True
+                    continue
+                a.update(status="approved", at=now.isoformat(timespec="minutes"))
+                changed = True
+                ok = send(load_pending(kind))
+                if ok:
+                    a["status"] = "approved and posted"
         except SystemExit as e:  # no figures yet
             print(e)
             ok = False

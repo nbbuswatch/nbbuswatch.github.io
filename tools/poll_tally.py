@@ -104,12 +104,56 @@ def comment_votes(comments, options):
     return votes
 
 
+COPIES_LOG = "data/social/copies/log.json"
+MANUAL_REF = re.compile(r"🧾\s*Ref\s+(BW-\d{6}-\d{4}-H\d*)(?![\w-])")
+
+
+def log_manual(page, token, pages=2):
+    """Hand-made posts (refs ending -H, -H2...) found on the Page get logged in copies/log.json automatically,
+    with the exact text that went up, its time and link. Added 11 Dec 2026, so hand-made posts never sit
+    unlogged. Returns how many were added."""
+    try:
+        log = json.load(open(COPIES_LOG, encoding="utf-8"))
+    except (OSError, ValueError):
+        log = []
+    have = {e.get("ref") for e in log}
+    new, after = [], None
+    for _ in range(pages):
+        params = {"fields": "id,message,created_time,permalink_url", "limit": 50}
+        if after:
+            params["after"] = after
+        data = get(f"{page}/posts", token, **params)
+        for p in data.get("data", []):
+            for ref in MANUAL_REF.findall(p.get("message", "")):
+                if ref in have:
+                    continue
+                have.add(ref)
+                t = dt.datetime.strptime(p["created_time"], "%Y-%m-%dT%H:%M:%S%z").astimezone(SYD)
+                img = f"{ref}.png" if os.path.exists(os.path.join(os.path.dirname(COPIES_LOG), f"{ref}.png")) else ""
+                new.append({"id": ref, "ref": ref, "kind": "manual", "posted_at": t.isoformat(timespec="minutes"),
+                            "facebook_text": p.get("message", ""), "facebook_has_image": True, "image": img,
+                            "facebook_post": p.get("permalink_url", ""), "logged_by": "found on Page"})
+        after = (data.get("paging", {}).get("cursors") or {}).get("after")
+        if not after:
+            break
+    if new:
+        log = sorted(log + new, key=lambda e: e.get("posted_at", ""), reverse=True)   # newest first, like save_copy
+        with open(COPIES_LOG, "w", encoding="utf-8") as f:
+            json.dump(log, f, ensure_ascii=False, indent=1)
+        print("Logged hand-made posts:", ", ".join(e["ref"] for e in new))
+    return len(new)
+
+
 def main():
     token = os.environ.get("FB_PAGE_TOKEN", "").strip()
     page = os.environ.get("FB_PAGE_ID", "").strip() or PAGE_ID
     if not token:
         print("FB_PAGE_TOKEN not set: nothing to do")
         return 0
+    try:
+        log_manual(page, token)
+    except Exception as exc:   # never stop the poll count
+        print("Hand-made post log check failed:", str(exc)[:200])
     polls = json.load(open(POLLS, encoding="utf-8"))
     try:
         results = json.load(open(RESULTS, encoding="utf-8"))
