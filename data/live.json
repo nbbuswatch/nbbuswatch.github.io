@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-11T03:54:34+11:00",
+ "updated": "2026-12-11T03:59:09+11:00",
  "status": "ok",
  "date": "2026-12-11",
  "count_due": 0,
- "count_ahead": 34,
+ "count_ahead": 37,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -33,6 +33,13 @@
  },
  "trips": [
   {
+   "start_time": "05:31",
+   "route": "173X",
+   "headsign": "City Wynyard",
+   "trip_id": "2389193",
+   "from": "Warringah Mall, Pittwater Rd, Stand B"
+  },
+  {
    "start_time": "05:47",
    "route": "100",
    "headsign": "Taronga Zoo via City QVB",
@@ -52,6 +59,13 @@
    "headsign": "City Wynyard",
    "trip_id": "2714359",
    "from": "Howard Ave at Avon Rd"
+  },
+  {
+   "start_time": "06:10",
+   "route": "173X",
+   "headsign": "Warringah Mall",
+   "trip_id": "2374615",
+   "from": "Wynyard Station, Carrington St, Stand A"
   },
   {
    "start_time": "06:35",
@@ -80,6 +94,13 @@
    "headsign": "City Wynyard",
    "trip_id": "2378837",
    "from": "Carrington Pde after Gardere Ave"
+  },
+  {
+   "start_time": "07:06",
+   "route": "180X",
+   "headsign": "City Wynyard",
+   "trip_id": "2377293",
+   "from": "Hall Ave before Heather St"
   },
   {
    "start_time": "07:09",
@@ -280,7 +301,7 @@
   "2087725": [
    0,
    0,
-   null
+   1
   ],
   "2087946": [
    0,
@@ -312,6 +333,11 @@
    0,
    null
   ],
+  "2374637": [
+   0,
+   0,
+   null
+  ],
   "2375925": [
    0,
    0,
@@ -327,6 +353,11 @@
    0,
    null
   ],
+  "2377010": [
+   0,
+   0,
+   null
+  ],
   "2377566": [
    0,
    0,
@@ -337,12 +368,27 @@
    0,
    null
   ],
+  "2420888": [
+   0,
+   0,
+   null
+  ],
+  "2424315": [
+   0,
+   0,
+   null
+  ],
   "2714032": [
    0,
    0,
    null
   ],
   "2714658": [
+   0,
+   0,
+   null
+  ],
+  "c:2720734": [
    0,
    0,
    null
