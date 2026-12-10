@@ -1228,5 +1228,31 @@
   },
   "data_updated": "2026-12-05T11:06:33+11:00",
   "note": "Hand-made group post for Allambie Heights News & Community Group (routes with Allambie Rd stops: 280, 166, 174X)"
+ },
+ {
+  "id": "BW-111226-0503-H",
+  "ref": "BW-111226-0503-H",
+  "kind": "manual",
+  "posted_at": null,
+  "facebook_text": "🚌 Thursday 10 December update\n\n71 of 3,456 trips cancelled yesterday – about 1 in 49. Less than half of last Thursday's 157 👍\n\nBut Route 100 had a shocker: 18 of 184 trips cancelled, about 1 in 10 😬\n⏱ Longest wait: 121 min for the 111 to South Mosman Wharf\n🕒 On time: 89% (Poor)\n🌅 AM peak (6–9am): 22 cancelled · 🌆 PM peak (4–7pm): 22 cancelled\n\nDid the 100 get you yesterday? What time? Drop it in the comments 👇\n\nKeolis's own figures from TfNSW open data. School & charter excluded.\nLive tracker 👉 nbbuswatch.github.io\n\n👍 Follow Northern Beaches Bus Watch so you don't miss tomorrow's numbers 🚌\n\n#NorthernBeaches #SydneyBuses #BusWatch\n\n🧾 Ref BW-111226-0503-H",
+  "image": "data/social/copies/BW-111226-0503-H.png",
+  "data_updated": "2026-12-11T05:03:34+11:00",
+  "figures": {
+   "date": "2026-12-10",
+   "scheduled": 3456,
+   "cancelled": 71,
+   "observed": 3228,
+   "ontime": 2886,
+   "am_cancelled": 22,
+   "pm_cancelled": 22,
+   "worst_route": {
+    "route": "100",
+    "cancelled": 18,
+    "scheduled": 184
+   },
+   "longest_gap": "121 min 111 to South Mosman Wharf",
+   "last_thu_2026-12-03_cancelled": 157,
+   "rating": "Poor"
+  }
  }
 ]
