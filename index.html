@@ -321,6 +321,12 @@ body:not([data-tab=home]) #installBar{display:none!important}
     <div class="tiles" id="cdcTiles" style="margin-top:6px"></div>
   </div>
   <p class="sub" style="margin:8px 2px 0">All figures exclude school services. Charter work isn't in the public timetable, so it's never counted. <span id="schoolNote"></span></p>
+  <div class="card opk" id="netReport">
+    <h2>📄 Download a report (PDF)</h2>
+    <p class="lede">All the Keolis Northern Beaches figures, charts and tables for a period, ready to print or send.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-pdf="today">Today so far</button><button class="btn" data-pdf="7">Last 7 days</button><button class="btn" data-pdf="30">Last 30 days</button><button class="btn" data-pdf="all">Since tracking began</button></div>
+    <p class="sub" style="margin:8px 0 0">For one route, use the Route report below.</p>
+  </div>
   <div class="card opk" id="routeReport">
     <h2>📋 Route report</h2>
     <p class="lede">Pick a route and a period for its own report. Make an image to share it.</p>
@@ -424,7 +430,7 @@ body:not([data-tab=home]) #installBar{display:none!important}
     <h2>Share these numbers</h2>
     <p class="lede">Make an image and a short post for Facebook, X or a community group.</p>
     <div class="seg" id="shareSeg"></div>
-    <button class="btn primary" id="makeShare">Create image</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="makeShare">Create image</button><button class="btn" id="sharePdf">Download PDF report</button></div>
     <div class="share-out" id="shareOut" hidden>
       <canvas id="shareCanvas" width="1080" height="1350"></canvas>
       <div style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap"><button class="btn" id="dlShare">Download image</button><button class="btn" id="copyShare">Copy text</button></div>
@@ -1813,75 +1819,119 @@ function pdfChart(labels, vals, opts) {
   x.textAlign = "right"; x.fillStyle = "#9aa6b4"; x.font = "22px Helvetica, Arial, sans-serif"; x.fillText("Ref " + opts.ref + " · nbbuswatch.github.io · Data: TfNSW", W - R0, H - 22);
   return c.toDataURL("image/png");
 }
-async function routePdf() {
-  const btn = $("rrPdf"), was = btn.textContent; btn.textContent = "Making PDF…"; btn.disabled = true;
-  try {
-    const jsPDF = await loadJsPdf();
-    const q = routeReport(state.route, state.rr), t = q.t, keep = state.share; state.share = "route"; const ref = shareRef(); state.share = keep;
-    const doc = new jsPDF({unit: "mm", format: "a4"}), PW = 210, M = 15, NAVY = [15, 39, 71], GREY = [107, 122, 140], BLUE = [31, 95, 191];
-    const f = (d, y) => dfmt(d, Object.assign({day: "numeric", month: "short"}, y ? {year: "numeric"} : {}));
-    const upd = L.updated ? new Date(L.updated) : new Date();
-    const made = upd.toLocaleString("en-AU", {weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Australia/Sydney"});
-    let y = 0;
-    const header = () => { doc.setFillColor(...BLUE); doc.rect(0, 0, PW, 18, "F"); doc.setTextColor(255); doc.setFont("helvetica", "bold"); doc.setFontSize(13);
-      doc.text("NORTHERN BEACHES BUS WATCH", M, 11.5); doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.text("Ref " + ref, PW - M, 11.5, {align: "right"}); y = 28; };
-    const need = h => { if (y + h > 280) { doc.addPage(); header(); } };
-    const h2 = s => { need(14); doc.setTextColor(...NAVY); doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.text(s, M, y); y += 7; };
-    const para = (s, size = 9.5, col = GREY) => { doc.setFont("helvetica", "normal"); doc.setFontSize(size); doc.setTextColor(...col); const ls = doc.splitTextToSize(s, PW - 2 * M); need(ls.length * 4.6); doc.text(ls, M, y); y += ls.length * 4.6 + 2; };
-    const table = (head, rows, widths) => {
-      doc.setFontSize(9.5); const rowH = 6.5;
-      const drawRow = (cells, bold, fill) => { need(rowH); if (fill) { doc.setFillColor(240, 244, 249); doc.rect(M, y - 4.5, PW - 2 * M, rowH, "F"); }
-        doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setTextColor(...(bold ? NAVY : [40, 50, 64])); let xx = M + 2;
-        cells.forEach((c, i) => { const al = i > 0 && i === cells.length - 1 ? "right" : "left"; doc.text(String(c), al === "right" ? PW - M - 2 : xx, y, {align: al}); xx += widths[i]; }); y += rowH; };
-      drawRow(head, true, true); rows.forEach((r, i) => drawRow(r, false, i % 2 === 1));
-      y += 3;
-    };
-    header();
-    doc.setTextColor(...NAVY); doc.setFont("helvetica", "bold"); doc.setFontSize(22); doc.text(`Route ${state.route} report`, M, y + 4); y += 12;
-    para(`${f(q.first)} – ${f(q.last, true)} (${q.label}${q.hasToday ? ", today so far" : ""}) · Made ${made}`, 10);
-    // summary boxes
-    const ontime = t.o ? 100 * (t.o - t.l) / t.o : null, worst = q.worst;
-    const boxes = [["Cancelled", nf(t.c), `of ${nf(t.s)} trips (${pcOf(t.c, t.s)})`], ["Cancellation rate", oneIn(t.c, t.s), "trips cancelled"],
-      ["On time at first stop", pc(ontime), `${pc(t.o ? 100 * t.l / t.o : null)} left 6+ min late`], ["Worst day", worst && worst[2] ? nf(worst[2]) : "–", worst && worst[2] ? "cancelled, " + dfmt(worst[0]) : "no cancellations"]];
-    const bw = (PW - 2 * M - 9) / 4; y += 2;
-    boxes.forEach(([l, v, sub], i) => { const bx = M + i * (bw + 3); doc.setDrawColor(220, 226, 234); doc.setFillColor(250, 251, 253); doc.roundedRect(bx, y, bw, 26, 2, 2, "FD");
-      doc.setFontSize(8); doc.setTextColor(...GREY); doc.setFont("helvetica", "normal"); doc.text(l, bx + 3, y + 6);
-      doc.setFontSize(17); doc.setTextColor(...NAVY); doc.setFont("helvetica", "bold"); doc.text(v, bx + 3, y + 15);
-      doc.setFontSize(7.5); doc.setTextColor(...GREY); doc.setFont("helvetica", "normal"); doc.text(doc.splitTextToSize(sub, bw - 6), bx + 3, y + 20.5); });
-    y += 33;
-    // charts
-    const labs = q.dd.map(d => { const x = new Date(d[0] + "T12:00:00"); return x.getDate() + "/" + (x.getMonth() + 1); });
-    const addImg = (url, h) => { need(h + 3); doc.addImage(url, "PNG", M, y, PW - 2 * M, h); y += h + 5; };
-    addImg(pdfChart(labs, q.dd.map(d => d[2]), {title: `Trips cancelled each day, route ${state.route}`, ref}), 62);
-    addImg(pdfChart(labs, q.dd.map(d => d[3] ? 100 * (d[3] - d[4]) / d[3] : null), {title: "On time at first stop each day (%)", ref, max: 100, unit: "%", colour: v => v >= 95 ? "#2e9e3e" : v >= 90 ? "#f2c200" : v >= 85 ? "#f08a00" : "#d62d20"}), 62);
-    // by time of day (since tracking began, from the trip stats)
-    const hrs = Array(24).fill(0), hs = Array(24).fill(0);
-    for (const times of Object.values((TS && TS.slots && TS.slots[state.route]) || {})) for (const [tm, v] of Object.entries(times)) { const h = (+tm.slice(0, 2)) % 24; hrs[h] += v[1]; hs[h] += v[0]; }
-    if (hs.some(Boolean)) addImg(pdfChart(hrs.map((_, h) => `${(h % 12) || 12}${h < 12 ? "am" : "pm"}`), hrs, {title: "Cancellations by start hour (since tracking began)", ref, colour: () => "#d62d20"}), 62);
-    // day-by-day table
-    h2("Day by day");
-    table(["Date", "Scheduled", "Cancelled", "Rate", "Left 6+ min late"], q.dd.slice().reverse().map(d => [dfmt(d[0]) + (d[0] === L.date ? " (so far)" : ""), nf(d[1]), nf(d[2]), oneIn(d[2], d[1]), d[3] ? `${d[4]} of ${d[3]} (${pcOf(d[4], d[3])})` : "–"]), [40, 32, 30, 30, 0]);
-    // most cancelled trips (top 10)
-    const all = [];
-    for (const [to, times] of Object.entries((TS && TS.slots && TS.slots[state.route]) || {})) for (const [tm, v] of Object.entries(times)) if (v[1] >= 2) all.push([tm, to, v[0], v[1]]);
-    all.sort((a, b) => b[3] / b[2] - a[3] / a[2] || b[3] - a[3]);
-    h2("Trips most often cancelled");
-    para(`Each timetabled trip since tracking began (${TS && TS.days ? TS.days + " days" : ""}). School trips excluded.`, 8.5);
-    table(["Time", "Towards", "Cancelled", "Share of days"], all.slice(0, 10).map(r => [t12(r[0]), r[1], `${r[3]} of ${r[2]} days`, pcOf(r[3], r[2])]), [25, 75, 40, 0]);
-    // recent cancellations
-    const rec = (R[state.route].recent || []).slice(0, 25);
-    if (rec.length) { h2("Recent cancellations"); table(["Date", "Time", "Towards"], rec.map(c => [dfmt(c[0]), /^\d\d:\d\d$/.test(c[1]) ? t12(c[1]) : c[1], c[2]]), [45, 30, 0]); }
-    h2("How this is measured");
-    para("Keolis Downer Northern Beaches (Region 8) trips from Transport for NSW open data. A trip counts as cancelled when the official real-time feed marks it cancelled and it was due by the time of the report. School and charter services are excluded. 'Late' means leaving the first stop 6 or more minutes after the timetable. Figures are Keolis's own as published to TfNSW; Northern Beaches Bus Watch is an independent local page.", 8.5);
-    // footer on every page
-    const n = doc.getNumberOfPages();
-    for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setDrawColor(220, 226, 234); doc.line(M, 286, PW - M, 286); doc.setFontSize(8); doc.setTextColor(...GREY); doc.setFont("helvetica", "normal");
-      doc.text(`Ref ${ref} · nbbuswatch.github.io · Data: TfNSW (CC BY 4.0)`, M, 291); doc.text(`Page ${i} of ${n}`, PW - M, 291, {align: "right"}); }
-    doc.save(`route-${String(state.route).toLowerCase()}-report-${ref}.pdf`);
-  } catch (e) { alert("Sorry, the PDF couldn't be made: " + e.message); }
+// Shared PDF builder: blue header with ref, title, summary boxes, charts, tables, notes; footer with ref on every page.
+async function buildPdf(spec) {
+  const jsPDF = await loadJsPdf();
+  const doc = new jsPDF({unit: "mm", format: "a4"}), PW = 210, M = 15, NAVY = [15, 39, 71], GREY = [107, 122, 140], BLUE = [31, 95, 191], ref = spec.ref;
+  let y = 0;
+  const header = () => { doc.setFillColor(...BLUE); doc.rect(0, 0, PW, 18, "F"); doc.setTextColor(255); doc.setFont("helvetica", "bold"); doc.setFontSize(13);
+    doc.text("NORTHERN BEACHES BUS WATCH", M, 11.5); doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.text("Ref " + ref, PW - M, 11.5, {align: "right"}); y = 28; };
+  const need = h => { if (y + h > 280) { doc.addPage(); header(); } };
+  const h2 = s => { need(16); doc.setTextColor(...NAVY); doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.text(s, M, y); y += 7; };
+  const para = (s, size = 9.5, col = GREY) => { doc.setFont("helvetica", "normal"); doc.setFontSize(size); doc.setTextColor(...col); const ls = doc.splitTextToSize(s, PW - 2 * M); need(ls.length * 4.6); doc.text(ls, M, y); y += ls.length * 4.6 + 2; };
+  const table = (head, rows, widths) => {
+    doc.setFontSize(9.5); const rowH = 6.5;
+    const drawRow = (cells, bold, fill) => { need(rowH); if (fill) { doc.setFillColor(240, 244, 249); doc.rect(M, y - 4.5, PW - 2 * M, rowH, "F"); }
+      doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setTextColor(...(bold ? NAVY : [40, 50, 64])); let xx = M + 2;
+      cells.forEach((c, i) => { const al = i > 0 && i === cells.length - 1 ? "right" : "left"; doc.text(doc.splitTextToSize(String(c), Math.max(20, (widths[i] || 60) - 2))[0], al === "right" ? PW - M - 2 : xx, y, {align: al}); xx += widths[i]; }); y += rowH; };
+    drawRow(head, true, true); rows.forEach((r, i) => drawRow(r, false, i % 2 === 1));
+    y += 3;
+  };
+  header();
+  doc.setTextColor(...NAVY); doc.setFont("helvetica", "bold"); doc.setFontSize(22); doc.text(spec.title, M, y + 4); y += 12;
+  para(spec.subtitle, 10);
+  const bw = (PW - 2 * M - 9) / 4; y += 2;
+  spec.boxes.slice(0, 4).forEach(([l, v, sub], i) => { const bx = M + i * (bw + 3); doc.setDrawColor(220, 226, 234); doc.setFillColor(250, 251, 253); doc.roundedRect(bx, y, bw, 26, 2, 2, "FD");
+    doc.setFontSize(8); doc.setTextColor(...GREY); doc.setFont("helvetica", "normal"); doc.text(l, bx + 3, y + 6);
+    doc.setFontSize(17); doc.setTextColor(...NAVY); doc.setFont("helvetica", "bold"); doc.text(String(v), bx + 3, y + 15);
+    doc.setFontSize(7.5); doc.setTextColor(...GREY); doc.setFont("helvetica", "normal"); doc.text(doc.splitTextToSize(sub, bw - 6), bx + 3, y + 20.5); });
+  y += 33;
+  for (const ch of spec.charts) { if (!ch.vals.some(v => v)) continue; need(65); doc.addImage(pdfChart(ch.labels, ch.vals, Object.assign({ref}, ch.opts)), "PNG", M, y, PW - 2 * M, 62); y += 67; }
+  for (const sec of spec.sections) { if (!sec.rows.length && !sec.empty) continue; h2(sec.h); if (sec.note) para(sec.note, 8.5);
+    if (sec.rows.length) table(sec.head, sec.rows, sec.widths); else para(sec.empty, 9); }
+  h2("How this is measured");
+  para(spec.measured || "Keolis Downer Northern Beaches (Region 8) trips from Transport for NSW open data. A trip counts as cancelled when the official real-time feed marks it cancelled and it was due by the time of the report. School and charter services are excluded. 'Late' means leaving the first stop 6 or more minutes after the timetable. Figures are Keolis's own as published to TfNSW; Northern Beaches Bus Watch is an independent local page.", 8.5);
+  const n = doc.getNumberOfPages();
+  for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setDrawColor(220, 226, 234); doc.line(M, 286, PW - M, 286); doc.setFontSize(8); doc.setTextColor(...GREY); doc.setFont("helvetica", "normal");
+    doc.text(`Ref ${ref} · nbbuswatch.github.io · Data: TfNSW (CC BY 4.0)`, M, 291); doc.text(`Page ${i} of ${n}`, PW - M, 291, {align: "right"}); }
+  doc.save(spec.file);
+}
+async function pdfButton(btn, make) {
+  const was = btn.textContent; btn.textContent = "Making PDF…"; btn.disabled = true;
+  try { await buildPdf(make()); } catch (e) { console.error(e); alert("Sorry, the PDF couldn't be made: " + e.message); }
   finally { btn.textContent = was; btn.disabled = false; }
 }
-$("rrPdf").onclick = routePdf;
+const madeAt = () => (L.updated ? new Date(L.updated) : new Date()).toLocaleString("en-AU", {weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Australia/Sydney"});
+const hourLabels = () => Array.from({length: 24}, (_, h) => `${(h % 12) || 12}${h < 12 ? "am" : "pm"}`);
+const otColour = v => v >= 95 ? "#2e9e3e" : v >= 90 ? "#f2c200" : v >= 85 ? "#f08a00" : "#d62d20";
+const tFix = tm => /^\d\d:\d\d$/.test(tm || "") ? t12(tm) : (tm || "");
+function refFor(kind) { const u = L.updated || ""; return `BW-${u.slice(8, 10)}${u.slice(5, 7)}${u.slice(2, 4)}-${u.slice(11, 13)}${u.slice(14, 16)}-SITE-${kind}`; }
+function routePdfSpec() {
+  const q = routeReport(state.route, state.rr), t = q.t, ref = refFor(`R${String(state.route).replace(/[^A-Za-z0-9]/g, "")}-${state.rr === "all" ? "A" : state.rr}`);
+  const f = (d, y) => dfmt(d, Object.assign({day: "numeric", month: "short"}, y ? {year: "numeric"} : {}));
+  const worst = q.worst, labs = q.dd.map(d => { const x = new Date(d[0] + "T12:00:00"); return x.getDate() + "/" + (x.getMonth() + 1); });
+  const hrs = Array(24).fill(0);
+  const all = [];
+  for (const [to, times] of Object.entries((TS && TS.slots && TS.slots[state.route]) || {})) for (const [tm, v] of Object.entries(times)) { hrs[(+tm.slice(0, 2)) % 24] += v[1]; if (v[1] >= 2) all.push([tm, to, v[0], v[1]]); }
+  all.sort((a, b) => b[3] / b[2] - a[3] / a[2] || b[3] - a[3]);
+  return {ref, file: `route-${String(state.route).toLowerCase()}-report-${ref}.pdf`, title: `Route ${state.route} report`,
+    subtitle: `${f(q.first)} – ${f(q.last, true)} (${q.label}${q.hasToday ? ", today so far" : ""}) · Made ${madeAt()}`,
+    boxes: [["Cancelled", nf(t.c), `of ${nf(t.s)} trips (${pcOf(t.c, t.s)})`], ["Cancellation rate", oneIn(t.c, t.s), "trips cancelled"],
+      ["On time at first stop", pc(t.o ? 100 * (t.o - t.l) / t.o : null), `${pc(t.o ? 100 * t.l / t.o : null)} left 6+ min late`], ["Worst day", worst && worst[2] ? nf(worst[2]) : "–", worst && worst[2] ? "cancelled, " + dfmt(worst[0]) : "no cancellations"]],
+    charts: [{labels: labs, vals: q.dd.map(d => d[2]), opts: {title: `Trips cancelled each day, route ${state.route}`}},
+      {labels: labs, vals: q.dd.map(d => d[3] ? 100 * (d[3] - d[4]) / d[3] : null), opts: {title: "On time at first stop each day (%)", max: 100, unit: "%", colour: otColour}},
+      {labels: hourLabels(), vals: hrs, opts: {title: "Cancellations by start hour (since tracking began)", colour: () => "#d62d20"}}],
+    sections: [{h: "Day by day", head: ["Date", "Scheduled", "Cancelled", "Rate", "Left 6+ min late"], widths: [40, 32, 30, 30, 50],
+        rows: q.dd.slice().reverse().map(d => [dfmt(d[0]) + (d[0] === L.date ? " (so far)" : ""), nf(d[1]), nf(d[2]), oneIn(d[2], d[1]), d[3] ? `${d[4]} of ${d[3]} (${pcOf(d[4], d[3])})` : "–"])},
+      {h: "Trips most often cancelled", note: `Each timetabled trip since tracking began (${TS && TS.days ? TS.days + " days" : ""}), cancelled at least twice. School trips excluded.`, empty: "No trip cancelled more than once yet.",
+        head: ["Time", "Towards", "Cancelled", "Share of days"], widths: [25, 75, 40, 40], rows: all.slice(0, 10).map(r => [t12(r[0]), r[1], `${r[3]} of ${r[2]} days`, pcOf(r[3], r[2])])},
+      {h: "Recent cancellations", head: ["Date", "Time", "Towards"], widths: [45, 30, 100], rows: (R[state.route].recent || []).slice(0, 25).map(c => [dfmt(c[0]), tFix(c[1]), c[2]])}]};
+}
+// Whole Keolis Region 8 network: today so far, 7 days, 30 days or since tracking began
+function networkPdfSpec(per) {
+  const ref = refFor(per === "today" ? "NT" : per === "all" ? "NA" : "N" + per);
+  const f = (d, y) => dfmt(d, Object.assign({day: "numeric", month: "short"}, y ? {year: "numeric"} : {}));
+  const lg = (list, n) => (list || []).slice(0, n).map(r => [r.route, `${nf(r.cancelled)} of ${nf(r.scheduled)}`, oneIn(r.cancelled, r.scheduled), pc(r.late_pct)]);
+  if (per === "today") {
+    const trips = L.trips || [], hrs = Array(24).fill(0), byR = {};
+    trips.forEach(x => { const m = hm(x.start_time); if (m != null) hrs[Math.floor(m / 60) % 24]++; byR[x.route] = (byR[x.route] || 0) + 1; });
+    const g = (L.gaps || []).filter(x => x.gap_min);
+    return {ref, file: `northern-beaches-buses-today-${ref}.pdf`, title: "Northern Beaches buses today",
+      subtitle: `${dfmt(L.date, {weekday: "long", day: "numeric", month: "long", year: "numeric"})}, so far · Keolis Region 8 · Made ${madeAt()}`,
+      boxes: [["Cancelled so far", nf(L.count), `of ${nf(L.scheduled)} trips due (${pcOf(L.count, L.scheduled)})`], ["Cancellation rate", oneIn(L.count, L.scheduled), "trips cancelled"],
+        ["On time at first stop", pc(L.ontime_pct), `${pc(L.late_pct)} left 6+ min late`], ["Longest wait", g[0] ? g[0].gap_min + " min" : "–", g[0] ? `route ${g[0].route} to ${g[0].headsign}` : "no long gaps"]],
+      charts: [{labels: hourLabels(), vals: hrs, opts: {title: "Cancelled trips by start hour, today", colour: () => "#d62d20"}}],
+      sections: [{h: "Most cancelled routes today", head: ["Route", "Cancelled"], widths: [40, 140], rows: Object.entries(byR).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([r, n]) => [r, nf(n)])},
+        {h: "Longest waits caused by cancellations", head: ["Route", "Towards", "Gap", "Wait"], widths: [25, 75, 50, 30], rows: g.slice(0, 10).map(x => [x.route, x.headsign, `${tFix(x.from)} – ${tFix(x.to)}`, x.gap_min + " min"])},
+        {h: "Latest-running trips", head: ["Time", "Route", "Towards", "Late"], widths: [25, 25, 100, 30], rows: (L.late_trips || []).slice(0, 15).map(x => [tFix(x.start_time), x.route, x.headsign, x.late_min + " min"])},
+        {h: "Every cancelled trip today", head: ["Time", "Route", "Towards"], widths: [25, 25, 130], rows: trips.map(x => [tFix(x.start_time), x.route, x.headsign])}]};
+  }
+  const full = (S.daily || []).filter(d => !PART_DAYS[d.date]), dd = per === "all" ? full : full.slice(-(+per));
+  const t = dd.reduce((a, d) => { a.s += d.scheduled; a.c += d.cancelled; a.o += d.observed || 0; a.l += d.late || 0; return a; }, {s: 0, c: 0, o: 0, l: 0});
+  const worst = dd.filter(d => d.date !== L.date).reduce((w, d) => (!w || d.cancelled > w.cancelled) ? d : w, null);
+  const label = per === "all" || dd.length < +per ? `since tracking began, ${dd.length} days` : `last ${per} days`;
+  const labs = dd.map(d => { const x = new Date(d.date + "T12:00:00"); return x.getDate() + "/" + (x.getMonth() + 1); });
+  const T = S.totals[per === "all" ? "all" : per] || {};
+  const pk = T.am_scheduled ? [["Morning peak (6–9am)", pcOf(T.am_cancelled, T.am_scheduled), nf(T.am_cancelled)], ["Evening peak (4–7pm)", pcOf(T.pm_cancelled, T.pm_scheduled), nf(T.pm_cancelled)],
+    ["Off peak", pcOf(T.cancelled - T.am_cancelled - T.pm_cancelled, T.scheduled - T.am_scheduled - T.pm_scheduled), nf(T.cancelled - T.am_cancelled - T.pm_cancelled)]] : [];
+  const names7 = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  return {ref, file: `northern-beaches-buses-${per === "all" ? "all-time" : per + "-days"}-${ref}.pdf`, title: "Northern Beaches buses report",
+    subtitle: `${f(dd[0].date)} – ${f(dd[dd.length - 1].date, true)} (${label}${dd[dd.length - 1].date === L.date ? ", today so far" : ""}) · Keolis Region 8 · Made ${madeAt()}`,
+    boxes: [["Cancelled", nf(t.c), `of ${nf(t.s)} trips (${pcOf(t.c, t.s)})`], ["Cancellation rate", oneIn(t.c, t.s), "trips cancelled"],
+      ["On time at first stop", pc(t.o ? 100 * (t.o - t.l) / t.o : null), `${pc(t.o ? 100 * t.l / t.o : null)} left 6+ min late`], ["Worst day", worst ? nf(worst.cancelled) : "–", worst ? "cancelled, " + dfmt(worst.date) : ""]],
+    charts: [{labels: labs, vals: dd.map(d => d.cancelled), opts: {title: "Trips cancelled each day"}},
+      {labels: labs, vals: dd.map(d => d.observed ? 100 * (d.observed - d.late) / d.observed : null), opts: {title: "On time at first stop each day (%)", max: 100, unit: "%", colour: otColour}},
+      {labels: hourLabels(), vals: S.by_hour || [], opts: {title: "Cancellations by start hour (since tracking began)", colour: () => "#d62d20"}},
+      {labels: names7, vals: (S.by_weekday_avg || []).map(v => v || 0), opts: {title: "Average cancellations by weekday (since tracking began)", dec: 0}}],
+    sections: [{h: "Day by day", head: ["Date", "Scheduled", "Cancelled", "Rate", "Left 6+ min late"], widths: [40, 32, 30, 30, 50],
+        rows: dd.slice().reverse().map(d => [dfmt(d.date) + (d.date === L.date ? " (so far)" : ""), nf(d.scheduled), nf(d.cancelled), oneIn(d.cancelled, d.scheduled), d.observed ? `${nf(d.late)} of ${nf(d.observed)} (${pcOf(d.late, d.observed)})` : "–"])},
+      {h: "Peak hours vs off peak", note: "Peaks are trips starting 6–9am and 4–7pm." + (per !== "7" && PART_DAYS[S.first_date] ? ` Includes ${dfmt(S.first_date, {day: "numeric", month: "short"})}, which was only partly tracked (as on the Stats page).` : ""), head: ["", "Share cancelled", "Trips cancelled"], widths: [70, 60, 50], rows: pk},
+      {h: "Worst routes (last 30 days)", note: "Routes with at least 50 scheduled trips, ranked by share of trips cancelled.", head: ["Route", "Cancelled", "Rate", "Late"], widths: [30, 60, 50, 40], rows: lg(S.league, 15)},
+      {h: "Latest-running routes (last 30 days)", note: "Routes with at least 30 tracked trips, ranked by share leaving their first stop 6+ minutes late.", head: ["Route", "Cancelled", "Rate", "Late"], widths: [30, 60, 50, 40], rows: lg(S.league_late, 10)}]};
+}
+$("rrPdf").onclick = () => pdfButton($("rrPdf"), routePdfSpec);
+$("sharePdf").onclick = () => pdfButton($("sharePdf"), () => networkPdfSpec(state.share));
+document.querySelectorAll("[data-pdf]").forEach(b => b.onclick = () => pdfButton(b, () => networkPdfSpec(b.dataset.pdf)));
 $("rrLink").onclick = async () => { const u = `${location.href.split("#")[0].split("?")[0]}#report=${encodeURIComponent(state.route)}&p=${state.rr}`; try { await navigator.clipboard.writeText(u); $("rrLink").textContent = "Link copied"; setTimeout(() => $("rrLink").textContent = "Copy link to this report", 1500); } catch (e) { prompt("Copy this link", u); } };
 $("dlShare").onclick = () => { const a = document.createElement("a"); a.download = `nb-buses-${shareRef()}.png`; a.href = $("shareCanvas").toDataURL("image/png"); a.click(); };
 $("copyShare").onclick = async () => { try { await navigator.clipboard.writeText($("shareText").value); $("copyShare").textContent = "Copied"; setTimeout(() => $("copyShare").textContent = "Copy text", 1500); } catch (e) { $("shareText").select(); } };

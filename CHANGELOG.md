@@ -16,6 +16,8 @@ after that date may not be directly comparable. Those are also noted on the site
 - **Download PDF report** for any route and period: summary, daily cancellations and on-time charts, cancellations
   by start hour, day-by-day table, trips most often cancelled, recent cancellations and how it's measured. Made in
   the browser (jsPDF, MIT licence, self-hosted in `assets/vendor/`); ref in the header, every footer and every chart.
+- **Download a report (PDF)** for the whole Keolis Northern Beaches network: today so far, last 7 days, last 30 days or
+  since tracking began (refs `...-SITE-NT / N7 / N30 / NA`). Also on the "Share these numbers" card.
 
 ## v2026.12.11: Record-day face
 
