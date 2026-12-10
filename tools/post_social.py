@@ -1660,6 +1660,7 @@ def paused_until(today):
 
 
 GROUPS_AT, GROUPS_UNTIL = (9, 0), 12
+REPORT_AT = (18, 13)   # after the 5:30pm daily (6pm Sundays)
 
 
 def auto():
@@ -1712,6 +1713,19 @@ def auto():
         except Exception as exc:
             print("Group posts failed:", type(exc).__name__, str(exc)[:200])
             fb["groups_tries"] = {today: fb.get("groups_tries", {}).get(today, 0) + 1}
+        changed = True
+    # 11 Dec 2026: the one daily email report runs here (free) instead of as a Claude scheduled task
+    if REPORT_AT <= (now.hour, now.minute) and now.hour < 23 and fb.get("report") != today \
+            and fb.get("report_tries", {}).get(today, 0) < MAX_TRIES and os.environ.get("GMAIL_USER"):
+        try:
+            import daily_report
+            if daily_report.email_report(now):
+                fb["report"] = today
+            else:
+                fb["report_tries"] = {today: fb.get("report_tries", {}).get(today, 0) + 1}
+        except Exception as exc:
+            print("Daily report failed:", type(exc).__name__, str(exc)[:200])
+            fb["report_tries"] = {today: fb.get("report_tries", {}).get(today, 0) + 1}
         changed = True
     if not configured():
         due = []   # no token: record it in posted.json, don't try to post

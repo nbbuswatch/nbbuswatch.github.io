@@ -1,0 +1,246 @@
+"""Bus Watch's ONE daily email report (moved off Claude onto GitHub, 11 Dec 2026, to save Claude usage).
+
+Runs at 6:13pm from post_social.py auto (after the 5:30pm daily, 6pm on Sundays) and emails the Bus Watch inbox:
+post health, site/data health, today's numbers, automatic consistency checks, new inbox mail (sender + subject
+only, read-only) and today's posts ready to paste (text + images).
+  python tools/daily_report.py          -> print the report, no email
+  python tools/daily_report.py --email  -> email it
+"""
+import csv
+import datetime as dt
+import html
+import json
+import os
+import re
+import subprocess
+import sys
+
+try:
+    from zoneinfo import ZoneInfo
+    SYD = ZoneInfo("Australia/Sydney")
+except Exception:  # pragma: no cover
+    SYD = dt.timezone(dt.timedelta(hours=11))
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, "data")
+SOC = os.path.join(DATA, "social")
+COPIES = os.path.join(SOC, "copies")
+SKIP_SUBJECTS = ("Daily group posts", "Bus Watch daily", "Bus Watch weekly numbers", "Bus Watch post copy",
+                 "OK to post?", "Bus Watch check")
+PHISH = re.compile(r"violat|suspend|disabled|verify your|appeal|copyright|restricted|unusual activity", re.I)
+
+
+def n(v):
+    try:
+        return int(float(v or 0))
+    except ValueError:
+        return 0
+
+
+def one_in(c, s):
+    return f"1 in {round(s / c)}" if c else "none"
+
+
+def load(path, default=None):
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return default
+
+
+def rows(path):
+    with open(os.path.join(DATA, path), newline="") as fh:
+        return list(csv.DictReader(fh))
+
+
+def post_health(now):
+    st = load(os.path.join(SOC, "posted.json"), {})
+    fb, ig = st.get("facebook", {}), st.get("instagram", {})
+    today = now.date().isoformat()
+    items, bad = [], []
+    tok = fb.get("token", {})
+    if tok.get("state") == "dead":
+        bad.append("🔴 Facebook token dead: replace FB_PAGE_TOKEN in GitHub secrets")
+    want = ["story", "summary"] + (["weekly"] if now.weekday() == 0 else [])
+    names = {"story": "7am story", "summary": "daily Reel", "weekly": "weekly"}
+    for k in want:
+        if fb.get(k) == today:
+            igr = ig.get(k, "")
+            ok_ig = igr.startswith(today) and " ok" in igr
+            items.append(f"{names[k]} ✅" + ("" if ok_ig else " (Instagram: " + (igr[17:80] or "no record") + ")"))
+            if not ok_ig:
+                bad.append(f"⚠️ {names[k]} went up on Facebook but Instagram didn't confirm: {igr[17:120] or 'no record'}")
+        else:
+            tries = fb.get(f"{k}_tries", {}).get(today, 0)
+            items.append(f"{names[k]} ❌")
+            bad.append(f"🔴 {names[k]} didn't go up today ({tries} tries). Last error: {fb.get('last_error', '')[:160]}")
+    if fb.get("groups") == today:
+        items.append("group posts emailed ✅")
+    else:
+        bad.append("⚠️ 9am group posts weren't emailed today")
+    d = fb.get("doubles", {})
+    if d.get("date") == today and d.get("issues"):
+        bad.append("⚠️ Possible double post: " + "; ".join(map(str, d["issues"]))[:200])
+    return "Posts: " + " · ".join(items), bad
+
+
+def site_health(now):
+    bad = []
+    live = load(os.path.join(DATA, "live.json"), {})
+    try:
+        age = (now - dt.datetime.fromisoformat(live["updated"])).total_seconds() / 60
+    except Exception:
+        age = 9999
+    if age > 30 or live.get("status") != "ok":
+        bad.append(f"🔴 Live data stale or not ok (updated {live.get('updated', '?')}, status {live.get('status', '?')})")
+    try:
+        last = subprocess.run(["git", "-C", ROOT, "log", "-1", "--format=%cI"], capture_output=True, text=True).stdout.strip()
+        cage = (now - dt.datetime.fromisoformat(last)).total_seconds() / 60
+        if cage > 20:
+            bad.append(f"⚠️ Last data commit was {cage:.0f} min ago")
+    except Exception:
+        pass
+    return ("🌐 Site: data fresh" if not bad else "🌐 Site: problem"), bad
+
+
+def numbers(now):
+    today = now.date().isoformat()
+    daily = {r["date"]: r for r in rows("history/r8_daily.csv")}
+    t = daily.get(today, {})
+    s, c, o, on = n(t.get("scheduled")), n(t.get("cancelled")), n(t.get("observed")), n(t.get("ontime"))
+    wk = [(now.date() - dt.timedelta(days=i)).isoformat() for i in range(7)]
+    ws = sum(n(daily[d]["scheduled"]) for d in wk if d in daily)
+    wc = sum(n(daily[d]["cancelled"]) for d in wk if d in daily)
+    line = (f"📊 Today: {c:,} of {s:,} cancelled ({one_in(c, s)})" + (f", {100 * on / o:.0f}% on time" if o else "")
+            + f" · 7 days: {wc:,} cancelled ({one_in(wc, ws)})")
+    return line
+
+
+def checks(now):
+    """Automatic consistency checks: the same numbers must agree everywhere."""
+    bad = []
+    today = now.date()
+    days = {(today - dt.timedelta(days=i)).isoformat() for i in range(2)}
+    daily = {r["date"]: r for r in rows("history/r8_daily.csv")}
+    per = {}
+    for r in rows("history/r8_routes_daily.csv"):
+        if r["date"] in days:
+            a = per.setdefault(r["date"], [0, 0])
+            a[0] += n(r["scheduled"]); a[1] += n(r["cancelled"])
+            if n(r["cancelled"]) > n(r["scheduled"]):
+                bad.append(f"⚠️ Route {r['route']} on {r['date']}: more cancelled than due")
+    for d, (s, c) in per.items():
+        if d in daily and n(daily[d]["cancelled"]) != c:
+            bad.append(f"⚠️ {d}: network says {daily[d]['cancelled']} cancelled, routes add to {c}")
+    summ = load(os.path.join(DATA, "summary.json"), {})
+    sd = {x["date"]: x for x in summ.get("daily", [])}
+    for d in days:
+        if d in sd and d in daily and sd[d]["cancelled"] != n(daily[d]["cancelled"]):
+            bad.append(f"⚠️ {d}: site summary {sd[d]['cancelled']} vs history {daily[d]['cancelled']} cancelled")
+    return bad
+
+
+def inbox(now):
+    import email
+    import imaplib
+    from email.header import decode_header, make_header
+    user, pw = os.environ.get("GMAIL_USER"), os.environ.get("GMAIL_APP_PASSWORD")
+    if not (user and pw):
+        return None
+    out = []
+    since = (now - dt.timedelta(days=1)).strftime("%d-%b-%Y")
+    with imaplib.IMAP4_SSL("imap.gmail.com", timeout=30) as im:
+        im.login(user, pw)
+        im.select("INBOX", readonly=True)
+        _, ids = im.search(None, "SINCE", since)
+        for num in ids[0].split()[-60:]:
+            _, data = im.fetch(num, "(BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])")
+            h = email.message_from_bytes(data[0][1])
+            frm = str(make_header(decode_header(h.get("From", ""))))
+            sub = str(make_header(decode_header(h.get("Subject", ""))))
+            if user in frm or any(s in sub for s in SKIP_SUBJECTS):
+                continue
+            meta = re.search(r"@(facebookmail|meta|instagram|facebook)\.com", frm)
+            flag = "🚩 likely phishing: " if PHISH.search(sub) and not meta else ""
+            out.append(f"{flag}{frm[:60]} – {sub[:90]}")
+    return out
+
+
+def todays_posts(now):
+    log = load(os.path.join(COPIES, "log.json"), [])
+    today = now.date().isoformat()
+    return [e for e in log if e.get("posted_at", "").startswith(today) and e.get("kind") in ("story", "summary", "weekly")]
+
+
+def build(now):
+    ph, bad1 = post_health(now)
+    sh, bad2 = site_health(now)
+    bad3 = checks(now)
+    try:
+        mail = inbox(now)
+    except Exception as exc:
+        mail, bad2 = None, bad2 + [f"⚠️ Inbox not checked: {type(exc).__name__}"]
+    issues = bad1 + bad2 + bad3
+    top = [ph, sh, numbers(now), "🔍 Checks: all good" if not bad3 else f"🔍 Checks: {len(bad3)} issue(s)"]
+    if mail is not None:
+        top.append(f"📬 Inbox: {len(mail)} new" + (f" ({sum(m.startswith('🚩') for m in mail)} look like phishing, don't click)" if any(m.startswith('🚩') for m in mail) else ""))
+    subject = f"Bus Watch daily – {now:%a %-d %b}: " + ("All OK" if not issues else f"{len(issues)} thing{'s' if len(issues) > 1 else ''} need you")
+    return subject, issues, top, mail or [], todays_posts(now)
+
+
+def render(now):
+    subject, issues, top, mail, posts = build(now)
+    plain = [subject, ""] + issues + ([""] if issues else []) + top + [""] + (["Inbox:"] + mail + [""] if mail else [])
+    h = [f"<div style='font-family:sans-serif;font-size:15px'>"]
+    h += [f"<p><b>{html.escape(x)}</b></p>" for x in issues]
+    h += [f"<p>{html.escape(x)}</p>" for x in top]
+    if mail:
+        h.append("<h3>Inbox (last 24 h)</h3>" + "".join(f"<p>{html.escape(m)}</p>" for m in mail))
+    imgs = []
+    if posts:
+        h.append("<h3>Today's posts to paste</h3>")
+        for e in posts:
+            h.append(f"<h4>{html.escape(e['kind'])} – {html.escape(e.get('posted_at', '')[11:16])} – Ref {html.escape(e.get('ref', ''))}</h4>")
+            img = os.path.join(COPIES, e.get("image", "")) if e.get("image") else ""
+            if img and os.path.exists(img):
+                imgs.append(img)
+                h.append(f"<img src='cid:att{len(imgs) - 1}' width='320'><br>")
+            for label, key in (("Facebook", "facebook_text"), ("Instagram", "instagram_caption")):
+                if e.get(key) and (key == "facebook_text" or e.get(key) != e.get("facebook_text")):
+                    h.append(f"<p>{label}:</p><pre style='white-space:pre-wrap;background:#f4f6f8;padding:10px'>{html.escape(e[key])}</pre>")
+                    plain += [f"--- {e['kind']} {label} ---", e[key], ""]
+    h.append("</div>")
+    return subject, "\n".join(plain), "".join(h), imgs
+
+
+def email_report(now):
+    import smtplib
+    from email.message import EmailMessage
+    user, pw = os.environ.get("GMAIL_USER"), os.environ.get("GMAIL_APP_PASSWORD")
+    if not (user and pw):
+        print("No GMAIL_USER / GMAIL_APP_PASSWORD: report not emailed")
+        return False
+    subject, plain, body, imgs = render(now)
+    m = EmailMessage()
+    m["Subject"], m["From"], m["To"] = subject, f"Bus Watch <{user}>", user
+    m.set_content(plain)
+    m.add_alternative(body, subtype="html")
+    part = m.get_payload()[1]
+    for i, p in enumerate(imgs):
+        with open(p, "rb") as fh:
+            part.add_related(fh.read(), maintype="image", subtype="png", cid=f"<att{i}>", filename=os.path.basename(p))
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60) as s:
+        s.login(user, pw)
+        s.send_message(m)
+    print("Daily report emailed:", subject)
+    return True
+
+
+if __name__ == "__main__":
+    now = dt.datetime.now(SYD)
+    if "--email" in sys.argv:
+        email_report(now)
+    else:
+        s, p, _, imgs = render(now)
+        print(p, "\nimages:", imgs)
