@@ -111,16 +111,39 @@ def bg_surface():
     # shallow-water glow along the shore
     glow = np.exp(-shore / 10) * (land < 0.5)
     img += np.dstack([10 * glow, 40 * glow, 45 * glow])
-    img = np.clip(img * 0.82, 0, 255).astype(np.uint8)
-    rgba = np.dstack([img[..., 2], img[..., 1], img[..., 0], np.full((H, W), 255, np.uint8)])   # cairo wants BGRA
-    out = cairo.ImageSurface.create_for_data(bytearray(rgba.tobytes()), cairo.FORMAT_ARGB32, W, H, W * 4)
-    c = cairo.Context(out)
-    c.set_source_rgba(1, 1, 1, 0.10)   # roads hint: every stop as a faint light
-    for nm, la, lo in stops:
-        if LAT0 <= la <= LAT1 and LON0 <= lo <= LON1:
-            x, y = P(la, lo); c.arc(x, y, 1.3, 0, 2 * math.pi); c.fill()
-    return out
-BG = bg_surface()
+    base = img
+
+    def surf(arr, dot_rgba):
+        arr = np.clip(arr, 0, 255).astype(np.uint8)
+        rgba = np.dstack([arr[..., 2], arr[..., 1], arr[..., 0], np.full((H, W), 255, np.uint8)])   # cairo wants BGRA
+        o = cairo.ImageSurface.create_for_data(bytearray(rgba.tobytes()), cairo.FORMAT_ARGB32, W, H, W * 4)
+        c = cairo.Context(o)
+        c.set_source_rgba(*dot_rgba)   # every stop as a faint light: road hint by day, street lights by night
+        for nm, la, lo in stops:
+            if LAT0 <= la <= LAT1 and LON0 <= lo <= LON1:
+                x, y = P(la, lo); c.arc(x, y, 1.4, 0, 2 * math.pi); c.fill()
+        return o
+    day = surf(base * 0.95, (1, 1, 1, 0.10))
+    night = surf(base * np.array([0.22, 0.27, 0.42]), (1, 0.85, 0.55, 0.45))
+    warm = surf(base * np.array([1.0, 0.68, 0.45]) * 0.8 + np.array([40, 12, 0]), (1, 0.9, 0.7, 0.2))
+    return day, night, warm
+
+
+SUNRISE, SUNSET = 5 * 60 + 39, 20 * 60 + 1   # Sydney, 10 Dec (approx.)
+def light(t):
+    """(night amount 0..1, golden-hour amount 0..1) for minute t of the day."""
+    t = t % 1440
+    def ramp(edge, inside_after):
+        x = (t - edge) / 45
+        return min(1, max(0, (-x if inside_after else x) + 0.5)) if True else 0
+    night = 1.0
+    if SUNRISE - 45 < t < SUNSET + 45:
+        night = max(0, min(1, (SUNRISE + 25 - t) / 70)) if t < 12 * 60 else max(0, min(1, (t - (SUNSET - 25)) / 70))
+    gold = max(0, 1 - abs(t - (SUNRISE + 15)) / 60, 1 - abs(t - (SUNSET - 15)) / 60) * 0.55
+    return night, gold
+
+
+BG_DAY, BG_NIGHT, BG_WARM = bg_surface()
 
 def clock(t):
     h, m = int(t // 60) % 24, int(t % 60)
@@ -140,6 +163,16 @@ def overlay(img, t, phase, k):
     d.text((60, 150), "Every bus, 24 hours · Thu 10 Dec 2026", font=F(36, "SemiBold"), fill=(220, 232, 250), anchor="lm")
     x = 735
     d.text((x, 290), "TIME", font=F(26, "Bold"), fill=(150, 170, 200))
+    nt, gd = light(t)
+    sx, sy = 1010, 302
+    if nt > 0.5:   # moon
+        d.ellipse((sx - 16, sy - 16, sx + 16, sy + 16), fill=(235, 235, 210)); d.ellipse((sx - 8, sy - 22, sx + 22, sy + 8), fill=(6, 16, 32))
+    else:          # sun, orange at golden hour
+        col = (255, 170, 60) if gd > 0.3 else (255, 215, 80)
+        d.ellipse((sx - 15, sy - 15, sx + 15, sy + 15), fill=col)
+        for a_ in range(8):
+            ang = a_ * math.pi / 4
+            d.line((sx + 20 * math.cos(ang), sy + 20 * math.sin(ang), sx + 27 * math.cos(ang), sy + 27 * math.sin(ang)), fill=col, width=4)
     d.text((x, 322), clock(t), font=F(78, "Black"), fill="white")
     on = sum(1 for s in pos.values() if at(s, t) is not None)
     nc = sum(1 for c in cxl_times if c <= t)
@@ -208,7 +241,10 @@ def frame(k):
     if phase == "hook": t = 7.5 * 60   # show the morning peak under the opening banner
     kk = k if phase != "end" else k - int((HOOK_S + DAY_S) * FPS)
     sf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c = cairo.Context(sf)
-    c.set_source_surface(BG); c.paint()
+    nt, gd = light(t)   # sky changes through the day: night, golden hour, daylight
+    c.set_source_surface(BG_DAY); c.paint()
+    if gd > 0: c.set_source_surface(BG_WARM); c.paint_with_alpha(gd)
+    if nt > 0: c.set_source_surface(BG_NIGHT); c.paint_with_alpha(nt)
     # lost-tracking markers: ring at the spot, grows and fades over ~40 min of the day
     for t0, t1, la, lo, b in drops:
         age = t - t0
