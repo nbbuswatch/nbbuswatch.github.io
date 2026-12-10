@@ -1155,6 +1155,7 @@ def post_instagram(kind, caption=""):
         return False
 
 
+IG_LICENSED_MUSIC = False   # 11 Dec 2026: off, our own tracks always
 REEL_MOODS = ["upbeat", "feel good", "summer", "chill", "sunny", "happy"]   # music search, rotates weekly
 
 
@@ -1207,7 +1208,9 @@ def post_instagram_reel(W, caption, make=None, label="weekly"):
         # 11 Dec 2026: music back on. The video already carries one of our own tracks (random each day); if
         # Instagram offers a licensed track, use that instead, from a random mood
         import random as _r
-        audio_id, music = pick_music(ig, token, _r.randrange(len(REEL_MOODS)))
+        # 11 Dec 2026 (owner's call): our own tracks (funk mix) every time on Instagram too, no licensed IG track.
+        # Set IG_LICENSED_MUSIC = True to go back to trying an Instagram track first.
+        audio_id, music = pick_music(ig, token, _r.randrange(len(REEL_MOODS))) if IG_LICENSED_MUSIC else (None, "")
         if not audio_id:
             music = f"own track {card_styles.LAST_TRACK or ''}".strip()
         data = {"media_type": "REELS", "upload_type": "resumable", "caption": ig_caption(caption),
