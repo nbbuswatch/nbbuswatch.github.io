@@ -1,5 +1,88 @@
 [
  {
+  "id": "BW-111226-S",
+  "ref": "BW-111226-S",
+  "kind": "story",
+  "posted_at": "2026-12-11T07:04+11:00",
+  "facebook_text": "",
+  "facebook_has_image": true,
+  "instagram_caption": "",
+  "instagram": "ok",
+  "image": "BW-111226-S.png",
+  "figures": {
+   "mode": "morning",
+   "at": "7:04am",
+   "day": "Friday 11 Dec 2026",
+   "ticket_no": "015",
+   "due": 325,
+   "cxl_due": 8,
+   "on_pct": 99.0,
+   "obs": 300,
+   "gap": "173X · 5:40am–6:40am (60 min)",
+   "ghosts": 0,
+   "ghost_since": "12:03am",
+   "ahead": 29,
+   "am_ahead": 22,
+   "am_ahead_open": true,
+   "ahead_lines": [
+    [
+     "ROUTE 144",
+     "7:09am, 7:10am, 7:29am, 8:16am +2 more"
+    ],
+    [
+     "ROUTE 230",
+     "7:37am, 8:07am, 8:14am, 9:29am +1 more"
+    ],
+    [
+     "ROUTE 100",
+     "8:00am, 8:16am, 3:46pm, 5:33pm"
+    ]
+   ],
+   "lh_sched": 212,
+   "lh_cxl": 6,
+   "score": 1.9,
+   "rating": "Fair",
+   "rcol": "#f2c200",
+   "yline": "Yesterday (Thu 10 Dec, all day): 71 cancelled (1 in 49 trips) · Bad",
+   "yesterday": {
+    "cxl": 71,
+    "sched": 3456,
+    "cxl_pct": "1 in 49",
+    "rating": "Bad"
+   },
+   "ref": "BW-111226-S",
+   "weather": {
+    "kind": "fine",
+    "label": "Fine · 18°",
+    "emoji": "☀️",
+    "temp": 18.4,
+    "mm": 0
+   }
+  },
+  "data_updated": "2026-12-11T07:04:01+11:00",
+  "daily_row": {
+   "date": "2026-12-11",
+   "scheduled": "325",
+   "cancelled": "8",
+   "observed": "300",
+   "late": "3",
+   "am_scheduled": "228",
+   "am_cancelled": "6",
+   "pm_scheduled": "0",
+   "pm_cancelled": "0",
+   "longest_gap_min": "130",
+   "longest_gap_route": "177 to Warringah Mall",
+   "am_observed": "209",
+   "am_late": "2",
+   "pm_observed": "0",
+   "pm_late": "0",
+   "late_minutes": "27",
+   "ontime": "297",
+   "anywhere_observed": "300",
+   "anywhere_late": "34"
+  }
+ },
+ {
   "id": "BW-111226-0645-H5",
   "ref": "BW-111226-0645-H5",
   "kind": "manual",
