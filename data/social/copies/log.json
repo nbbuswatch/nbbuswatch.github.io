@@ -1,5 +1,80 @@
 [
  {
+  "id": "BW-101226-D",
+  "ref": "BW-101226-D",
+  "kind": "summary",
+  "posted_at": "2026-12-10T17:33+11:00",
+  "facebook_text": "🚨 62 min wait for a 177 today\n\n😞 Disappointing day: too many buses running late.\n\n🚍 Northern Beaches buses, Thursday 10 December (as at 5:32 pm): 51 cancelled so far (about 1 in 49 trips).\n\n⏳ Longest wait today: 62 min for a 177 to Dee Why (2:35pm to 3:37pm), when it's normally every 42 min.\n🚩 Worst route: 100, with 14 trips cancelled.\n\n📅 Last 7 days: 415 cancelled (about 1 in 51 trips).\n\n👉 Live times and every route: https://nbbuswatch.github.io/\n👍 Follow so you don't miss tomorrow's bus numbers 🚌\n🧾 Ref BW-101226-D\n\n#NorthernBeachesBusWatch #NorthernBeaches #NorthernBeachesBuses #BLine #SydneyBuses",
+  "facebook_has_image": true,
+  "instagram_caption": "🚨 62 min wait for a 177 today\n\n🚍 Northern Beaches buses – Thursday 10 December, as at 5:32 pm 🌊\n\n😞 Disappointing day: too many buses running late.\n\n🚌 Today: 51 cancelled (about 1 in 49 trips), 91.4% on time\n📅 Last 7 days: 415 cancelled (about 1 in 51 trips), 93.2% on time\n🗓️ Since 27 Nov: 1,225 cancelled (about 1 in 36 trips), 93.3% on time\n🚩 Most cancelled route, last 7 days: 144 (59 cancelled)\n\nℹ️ Keolis Region 8 only. School & charter services excluded.\n👉 Full figures: link in bio\n👍 Follow so you don't miss tomorrow's bus numbers 🚌\n🧾 Ref BW-101226-D\n\n#NorthernBeachesBusWatch #NorthernBeaches #NorthernBeachesBuses #BLine #SydneyBuses",
+  "instagram": "ok (reel, silent)",
+  "image": "BW-101226-D.png",
+  "figures": {
+   "when": "Thursday 10 December 2026",
+   "at": "5:32 pm",
+   "ticket_no": "014",
+   "wk_label": "Last 7 days (4 Dec – 10 Dec)",
+   "cxl": 51,
+   "sched": 2507,
+   "cxl_pct": "1 in 49",
+   "cxl_f": 0.020343039489429598,
+   "on_pct": 91.40059599829715,
+   "obs": 2349,
+   "am": [
+    "1 in 36",
+    22
+   ],
+   "pm": [
+    "1 in 42",
+    10
+   ],
+   "worst": [
+    "100",
+    14
+   ],
+   "wk_cxl": 415,
+   "wk_pct": "1 in 51",
+   "wk_f": 0.019453428959827497,
+   "wk_on": "93.2%",
+   "wk_on_f": 0.9317599527000394,
+   "score": 2.719999999999999,
+   "rating": "Poor",
+   "rcol": "#f08a00",
+   "vs": [
+    "VS USUAL WEEKDAY",
+    "Better ▼ (usually 1 in 28)",
+    "#2e9e3e"
+   ],
+   "ghosts": 0,
+   "ref": "BW-101226-D",
+   "hook": "62 min wait for a 177 today",
+   "gap": "62 min · 177 to Dee Why",
+   "facebook_format": "reel"
+  },
+  "data_updated": "2026-12-10T17:32:46+11:00",
+  "daily_row": {
+   "date": "2026-12-10",
+   "scheduled": "2507",
+   "cancelled": "51",
+   "observed": "2349",
+   "late": "202",
+   "am_scheduled": "800",
+   "am_cancelled": "22",
+   "pm_scheduled": "423",
+   "pm_cancelled": "10",
+   "longest_gap_min": "62",
+   "longest_gap_route": "177 to Dee Why",
+   "am_observed": "737",
+   "am_late": "29",
+   "pm_observed": "390",
+   "pm_late": "53",
+   "late_minutes": "2535",
+   "ontime": "2147",
+   "anywhere_observed": "2350",
+   "anywhere_late": "996"
+  }
+ },
+ {
   "id": "BW-101226-S",
   "ref": "BW-101226-S",
   "kind": "story",
