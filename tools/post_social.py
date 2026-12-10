@@ -833,7 +833,7 @@ def daily_text():
     wx = [f"{WEATHER['emoji']} Weather: {WEATHER['label']}"] if WEATHER and WEATHER["kind"] != "fine" else []
     QUESTION = question_line(today, d, routes, {today.isoformat()}) if lvl == 0 else ""
     if lvl == 0:   # quiet day: keep it short so bad days stand out
-        HOOK = "Quiet day on the Beaches buses"
+        HOOK = pick_hook(today, d, "", None, None, daily, routes, quiet=True)
         gl = ghost_info()[1] if DAILY_GHOSTS else ""
         text = "\n".join([f"✅ A quiet one on the Beaches buses today ({when}, as at {at}): {today_line}."] + (["", gl] if gl else [])
                          + (["", *wx] if wx else []) + ["", QUESTION] + tail)
@@ -865,7 +865,7 @@ def daily_text():
         head += "."
     mood = tone(d, today)
     week = f"📅 Last 7 days: {w['cxl']:,} cancelled (about {one_in(w['cxl'], w['sched'])} trips)."
-    HOOK = hook_line(d, since, g, rt[0] if rt else None)
+    HOOK = pick_hook(today, d, since, g, rt[0] if rt else None, daily, routes)
     QUESTION = question_line(today, d, routes, {today.isoformat()}, rt[0] if rt and rt[0][1] >= 3 else None,
                              g if g and g["gap_min"] >= 30 else None)
     text = "\n".join([f"🚨 {HOOK}", ""] + ([mood, ""] if mood else []) + [head, ""] + lead + ([""] if lead else []) + [week]
@@ -932,6 +932,178 @@ def hook_line(d, since, gap, worst):
     if worst and worst[1] >= 5:
         return f"{worst[0]}: {worst[1]} trips cancelled today" if "&" not in worst[0] else f"{worst[0]}: {worst[1]} trips cancelled each today"
     return f"{d['cxl']:,} Beaches bus trips cancelled today"
+
+
+HOOK_TYPE = ""   # which kind of hook today's is (11 Dec 2026), logged so the same kind isn't used two days running
+GOOD_HOOKS = {"quiet", "best", "good_streak"}
+HOOK_LOG = os.path.join(OUT_DIR, "hook_log.json")
+PEAK_AM, PEAK_PM = ("06:00", "09:00"), ("16:00", "19:00")
+
+
+def _area_routes():
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import group_posts
+        return [(g["area"], set(g["routes"])) for g in group_posts.GROUPS if g.get("routes")]
+    except Exception:
+        return []
+
+
+def hook_candidates(today, d, since, gap, worst, daily, routes, quiet=False):
+    """Every hook the day's figures support, as (kind, score, text). Higher score = stronger. Built only from
+    figures in the post or the site's own data (no new claims). 11 Dec 2026: 8 kinds, owner OK'd."""
+    out = []
+    iso = today.isoformat()
+    by_day = {r["date"]: r for r in daily if r["date"] >= DATA_START.isoformat() and n(r["scheduled"])}
+    rate = lambda r: n(r["cancelled"]) / n(r["scheduled"])
+    lvl_of = lambda day: int(rating(period(daily, routes, {day}))[0])
+    # records (always win; allowed two days running)
+    if since == "start":
+        out.append(("record", 100, "Worst day on the Beaches buses since tracking began"))
+    elif since:
+        try:   # "worst since 3 days ago" isn't much of a headline: only a must-use if it's a week or more back
+            back = (today - dt.datetime.strptime(f"{since} {today.year}", "%a %d %b %Y").date()).days % 366
+        except ValueError:
+            back = 99
+        out.append(("record" if back >= 7 else "since", 90 if back >= 7 else 58, f"Worst day on the Beaches buses since {since}"))
+    # 1 the specific bus: a peak-hour trip on a busy route that was cancelled and already due
+    if d["cxl"]:
+        now = dt.datetime.now(SYD).strftime("%H:%M")
+        busy = Counter({r["route"]: n(r["scheduled"]) for r in routes if r["date"] == iso})
+        best = None
+        for c in rows("cancellations.csv"):
+            if c.get("service_date") != iso or c.get("school") or c.get("reinstated"):
+                continue
+            st = (c.get("start_time") or "")[:5]
+            if not st or st > now or not (PEAK_AM[0] <= st < PEAK_AM[1] or PEAK_PM[0] <= st < PEAK_PM[1]):
+                continue
+            k = (busy.get(c["route"], 0), st)
+            if not best or k > best[0]:
+                best = (k, c, st)
+        if best and best[0][0] >= 20:
+            c, st = best[1], best[2]
+            dest = re.split(r" via | Wharf| Station", c["headsign"] or "")[0].strip() or c["headsign"]
+            out.append(("bus", 70, f"The {fmt_time(st)} {c['route']} to {dest} was cancelled"))
+    # 2 was yours one of them
+    if d["cxl"] >= 20:
+        out.append(("yours", 40, f"{d['cxl']:,} Beaches buses cancelled today. Was yours one?"))
+    # 3 streaks
+    days = sorted(by_day)
+    if iso in by_day:
+        k = 0
+        for day in reversed(days):
+            if n(by_day[day]["cancelled"]) >= 100: k += 1
+            else: break
+        if k >= 3:
+            out.append(("bad_streak", 60 + k, f"{_ordinal(k)} day in a row over 100 buses cancelled"))
+        k = 0
+        for day in reversed(days):
+            if lvl_of(day) == 0: k += 1
+            else: break
+        if k >= 3:
+            out.append(("good_streak", 65 + k, f"{_ordinal(k)} good day in a row on the Beaches buses 🙌"))
+    # 4 vs usual (like for like, so a Saturday isn't compared with a weekday)
+    lfl = like_for_like(today, daily, routes)
+    if lfl and iso in by_day:
+        pool_rate = None
+        try:
+            if today.weekday() >= 5:
+                pool = {(today - dt.timedelta(weeks=i)).isoformat() for i in range(1, 9)}
+            else:
+                pool = {(today - dt.timedelta(days=i)).isoformat() for i in range(1, 29) if (today - dt.timedelta(days=i)).weekday() < 5}
+            p = period(daily, routes, pool)
+            pool_rate = p["cxl"] / p["sched"] if p["sched"] else None
+        except Exception:
+            pass
+        if pool_rate:
+            x = rate(by_day[iso]) / pool_rate
+            usual = "Saturday" if today.weekday() == 5 else "Sunday" if today.weekday() == 6 else "weekday"
+            if x >= 1.8:
+                out.append(("vs", 50 + min(20, int(x * 5)), f"{x:.0f}x more cancellations than a usual {usual}" if x >= 2.5
+                            else f"Almost double the cancellations of a usual {usual}"))
+            elif x <= 0.5 and n(by_day[iso]["cancelled"]):
+                out.append(("vs", 55, f"Half the usual cancellations today 👏"))
+    # 5 morning peak sting
+    pk = d.get("peak") or {}
+    if pk.get("am_scheduled", 0) >= 100 and pk.get("am_cancelled", 0) and pk["am_cancelled"] / pk["am_scheduled"] >= 0.05:
+        out.append(("peak", 55, f"{one_in(pk['am_cancelled'], pk['am_scheduled']).capitalize()} morning peak buses cancelled"))
+    # 6 back-to-back gaps / long wait
+    if gap and gap.get("cancelled_in_row", 0) >= 2 and gap["gap_min"] >= 30:
+        out.append(("gap", 65, f"{_words(gap['cancelled_in_row'])} {gap['route']}s in a row cancelled: {gap['gap_min']} min wait"))
+    elif gap and gap["gap_min"] >= 45:
+        out.append(("gap", 52, f"{gap['gap_min']} min wait for a {gap['route']} today"))
+    # worst route (the old standby)
+    if worst and worst[1] >= 5:
+        out.append(("route", 45, f"{worst[0]}: {worst[1]} trips cancelled today" if "&" not in worst[0]
+                    else f"{worst[0]}: {worst[1]} trips cancelled each today"))
+    # 7 suburb hit hardest
+    areas = []
+    for area, rs in _area_routes():
+        sc = sum(n(r["scheduled"]) for r in routes if r["date"] == iso and r["route"] in rs)
+        cx = sum(n(r["cancelled"]) for r in routes if r["date"] == iso and r["route"] in rs)
+        if sc >= 50 and cx >= 5:
+            areas.append((cx / sc, area, cx, sc))
+    if areas and d["sched"]:
+        r_, area, cx, sc = max(areas)
+        if r_ >= 1.3 * d["cxl"] / d["sched"] and r_ >= 0.025:   # clearly worse than the rest, and at least 1 in 40
+            out.append(("area", 48, f"{area} copped it worst today: {one_in(cx, sc)} buses cancelled"))
+    # 8 good news: best day in a while
+    if iso in by_day and len(days) >= 7:
+        lower = [day for day in days[:-1] if rate(by_day[day]) <= rate(by_day[iso])]
+        if not lower:
+            out.append(("best", 80, "Best day on the Beaches buses since tracking began 🙌"))
+        else:
+            last = max(lower)
+            gap_days = (today - dt.date.fromisoformat(last)).days
+            if gap_days >= 7:
+                out.append(("best", 75, f"Best day on the Beaches buses since {dt.date.fromisoformat(last).strftime('%a %-d %b')} 🙌"))
+    if quiet:
+        out = [o for o in out if o[0] in GOOD_HOOKS | {"vs"} and not o[2].startswith(("Almost", "1x", "2x", "3x", "4x", "5x"))]
+        out.append(("quiet", 30, "Quiet day on the Beaches buses"))
+    else:
+        out.append(("total", 20, f"{d['cxl']:,} Beaches bus trips cancelled today"))
+    return out
+
+
+def _ordinal(k):
+    return f"{k}{'th' if 10 <= k % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(k % 10, 'th')}"
+
+
+def _words(k):
+    return {2: "Two", 3: "Three", 4: "Four", 5: "Five"}.get(k, str(k))
+
+
+def pick_hook(today, d, since, gap, worst, daily, routes, quiet=False):
+    """Strongest hook, but never the same kind as yesterday's (records excepted). Sets HOOK_TYPE."""
+    global HOOK_TYPE
+    try:
+        log = load_json(HOOK_LOG)
+    except (OSError, ValueError):
+        log = {}
+    yday = log.get((today - dt.timedelta(days=1)).isoformat(), "")
+    recent = Counter(log.get((today - dt.timedelta(days=i)).isoformat(), "") for i in range(1, 5))
+    # fresh: each use in the last 4 days knocks 25 points off that kind (records excepted)
+    cands = sorted(((k, sc - (0 if k == "record" else 25 * recent[k]), t)
+                    for k, sc, t in hook_candidates(today, d, since, gap, worst, daily, routes, quiet)), key=lambda c: -c[1])
+    pick = next((c for c in cands if c[0] == "record" or c[0] != yday), cands[0])
+    HOOK_TYPE = pick[0]
+    return pick[2]
+
+
+def log_hook(today, kind=None):
+    """After the daily post goes up: remember today's hook kind (kept 30 days)."""
+    kind = kind or HOOK_TYPE
+    if not kind:
+        return
+    try:
+        log = load_json(HOOK_LOG)
+    except (OSError, ValueError):
+        log = {}
+    log[today.isoformat()] = kind
+    cut = (today - dt.timedelta(days=30)).isoformat()
+    log = {k: v for k, v in log.items() if k >= cut}
+    with open(HOOK_LOG, "w") as fh:
+        json.dump(log, fh, indent=1)
 
 
 def reel_gap():
@@ -1394,7 +1566,7 @@ def build(kind):
         ig_text = f["text"]   # Instagram keeps the full figures as the caption under the card
         f["text"], _big_day = daily_text()   # image goes on every day now, not just bad ones
         if HOOK:   # same hook leads the Instagram caption
-            ig_text = f"{'✅' if HOOK.startswith('Quiet') else '🚨'} {HOOK}\n\n{ig_text}"
+            ig_text = f"{'✅' if HOOK_TYPE in GOOD_HOOKS else '🚨'} {HOOK}\n\n{ig_text}"
         if QUESTION:   # and the same comment question closes it
             ig_text = f"{ig_text}\n\n{QUESTION}"
         D = card_data()
@@ -1421,7 +1593,7 @@ def build(kind):
         shutil.copyfile(reel_cover, img)
     else:
         reel_cover = None
-    return {"kind": kind, "img": img, "ref": ref, "text": text, "ig_text": ig_text, "reel": reel_mp4,
+    return {"kind": kind, "img": img, "ref": ref, "text": text, "ig_text": ig_text, "reel": reel_mp4, "hook_type": HOOK_TYPE,
             "cover": reel_cover, "figs": W if kind == "weekly" else D}
 
 
@@ -1479,6 +1651,11 @@ def send(P):
                     IG_RESULT = f"{IG_RESULT} (after {note})"
             figs["facebook_format"] = "reel" if fb_reel else "photo"
             save_copy(kind, P["text"], with_card, P["ig_text"], img, ref, figs)
+            if kind == "summary":
+                try:
+                    log_hook(dt.datetime.now(SYD).date(), P.get("hook_type"))
+                except Exception as exc:
+                    print("Hook not logged:", exc)
         return ok
     except Exception as exc:
         LAST_ERROR = f"{type(exc).__name__}: {str(exc)[:200]}"
