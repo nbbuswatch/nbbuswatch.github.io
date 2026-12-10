@@ -347,8 +347,7 @@ def weekly_figures():
         + ([bd] if bd else [])
         + (["🏖️ " + weekend] if weekend else [])
         + ([f"🚩 Most cancelled routes: " + ", ".join(f"{rt} ({c}{' cancelled' if i == 0 else ''})" for i, (rt, c, _) in enumerate(worst))] if worst else [])
-        + ["", (f"💬 Did the {worst[0][0]} let you down last week? Tell us below 👇" if worst
-                else "💬 How were your buses last week? Tell us below 👇")]
+        + ["", question_line(end, w, routes, set(week), worst[0] if worst and worst[0][1] >= 5 else None, weekly=True)]
         + ["",
            "ℹ️ Keolis Region 8 only. School & charter services excluded.",
            f"👉 Full figures: {SITE}",
@@ -704,7 +703,7 @@ def daily_text():
                   else "no trips cancelled so far 🙌")
     tail = ["", f"👉 Live times and every route: {SITE}", FOLLOW]
     global HOOK, QUESTION
-    QUESTION = question_line(today, None, None) if lvl == 0 else ""
+    QUESTION = question_line(today, d, routes, {today.isoformat()}) if lvl == 0 else ""
     if lvl == 0:   # quiet day: keep it short so bad days stand out
         HOOK = "Quiet day on the Beaches buses"
         gl = ghost_info()[1] if DAILY_GHOSTS else ""
@@ -739,7 +738,8 @@ def daily_text():
     mood = tone(d, today)
     week = f"📅 Last 7 days: {w['cxl']:,} cancelled (about {one_in(w['cxl'], w['sched'])} trips)."
     HOOK = hook_line(d, since, g, rt[0] if rt else None)
-    QUESTION = question_line(today, rt[0] if rt and rt[0][1] >= 3 else None, g if g and g["gap_min"] >= 30 else None)
+    QUESTION = question_line(today, d, routes, {today.isoformat()}, rt[0] if rt and rt[0][1] >= 3 else None,
+                             g if g and g["gap_min"] >= 30 else None)
     text = "\n".join([f"🚨 {HOOK}", ""] + ([mood, ""] if mood else []) + [head, ""] + lead + ([""] if lead else []) + [week]
                       + ["", QUESTION] + tail)
     return text, lvl >= 3
@@ -748,22 +748,43 @@ def daily_text():
 QUESTION = ""   # 11 Dec 2026: one question line in the daily caption to get comments going
 
 
-def question_line(today, worst, gap):
-    """A question for the comments, naming the route people rode where there is one. Wording rotates by day."""
+def worst_late_route(routes, dates, min_obs=20):
+    """(route, late, observed) with the highest share of late trips over the dates, or None."""
+    agg = {}
+    for r in routes:
+        if r["date"] in dates:
+            a = agg.setdefault(r["route"], [0, 0])
+            a[0] += n(r["late"]); a[1] += n(r["observed"])
+    c = [(rt, l, o) for rt, (l, o) in agg.items() if o >= min_obs and l]
+    return max(c, key=lambda x: (x[1] / x[2], x[1]), default=None)
+
+
+def question_line(today, p, routes, dates, worst=None, gap=None, weekly=False):
+    """A question for the comments, aimed at what actually went wrong in the period (11 Dec 2026, owner's call):
+    mostly cancellations -> the most-cancelled route; mostly late running -> the route most often late;
+    a long wait -> that route; good service -> a general question. Wording rotates by day."""
     i = today.toordinal()
-    if worst and "&" not in worst[0]:
+    when = "last week" if weekly else "today"
+    lvl, why = rating(p) if p["sched"] else (0, "cxl")
+    late = worst_late_route(routes, dates, 50 if weekly else 20) if lvl >= 1 and why == "late" else None
+    if late:
+        r = late[0]
+        opts = [f"💬 Was your {r} running late {when}? How late? Tell us below 👇",
+                f"💬 {r} riders, how late was your bus {when}? Drop it in the comments 👇",
+                f"💬 Did a late {r} make you late {when}? Tell us below 👇"]
+    elif lvl >= 1 and worst and "&" not in str(worst[0]):
         r = worst[0]
-        opts = [f"💬 Did the {r} get you today? What time? Drop it in the comments 👇",
-                f"💬 Were you caught out by the {r} today? Tell us when 👇",
-                f"💬 {r} riders, how did you go today? Comment below 👇"]
-    elif gap:
+        opts = [f"💬 Did a cancelled {r} leave you stranded {when}? What time? 👇",
+                f"💬 Was your {r} cancelled {when}? Tell us when 👇",
+                f"💬 {r} riders, did you get caught by a cancellation {when}? Comment below 👇"]
+    elif lvl >= 1 and gap:
         r = gap["route"]
-        opts = [f"💬 Were you waiting on that {r}? Tell us below 👇",
-                f"💬 Did that {r} gap hit you today? Drop it in the comments 👇"]
+        opts = [f"💬 Were you stuck waiting on that {r}? How long? Tell us below 👇",
+                f"💬 Did that long {r} gap hit you {when}? Drop it in the comments 👇"]
     else:
-        opts = ["💬 How was your bus today? Tell us below 👇",
-                "💬 Which route did you catch today, and was it on time? 👇",
-                "💬 Good run home or not? Let us know in the comments 👇"]
+        opts = [f"💬 How was your bus {when}? Tell us below 👇",
+                f"💬 Which route did you catch {when}, and was it on time? 👇",
+                f"💬 Any bus dramas {when}, or a smooth run? Let us know 👇"]
     return opts[i % len(opts)]
 
 
