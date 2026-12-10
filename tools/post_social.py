@@ -1155,7 +1155,19 @@ def post_instagram(kind, caption=""):
         return False
 
 
-IG_LICENSED_MUSIC = False   # 11 Dec 2026: off, our own tracks always
+IG_LICENSED_MUSIC = False   # 11 Dec 2026: our own tracks always; Instagram track only if ours fails
+
+
+def has_sound(mp4):
+    """True if the video has an audio track that isn't silent (our own music made it in)."""
+    import subprocess
+    try:
+        r = subprocess.run([card_styles._ffmpeg() or "ffmpeg", "-hide_banner", "-i", mp4, "-map", "0:a:0",
+                            "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True, timeout=60)
+        m = re.search(r"mean_volume: (-?[0-9.]+) dB", r.stderr)
+        return bool(m) and float(m.group(1)) > -50
+    except Exception:
+        return True   # can't check: assume ours is fine
 REEL_MOODS = ["upbeat", "feel good", "summer", "chill", "sunny", "happy"]   # music search, rotates weekly
 
 
@@ -1210,7 +1222,12 @@ def post_instagram_reel(W, caption, make=None, label="weekly"):
         import random as _r
         # 11 Dec 2026 (owner's call): our own tracks (funk mix) every time on Instagram too, no licensed IG track.
         # Set IG_LICENSED_MUSIC = True to go back to trying an Instagram track first.
-        audio_id, music = pick_music(ig, token, _r.randrange(len(REEL_MOODS))) if IG_LICENSED_MUSIC else (None, "")
+        # Backup only: if our track failed (video silent or no audio), try a licensed Instagram track instead.
+        ours_ok = has_sound(mp4)
+        audio_id, music = (pick_music(ig, token, _r.randrange(len(REEL_MOODS)))
+                           if IG_LICENSED_MUSIC or not ours_ok else (None, ""))
+        if not ours_ok:
+            print("Instagram: our track missing/silent, trying an Instagram track:", music or "none found")
         if not audio_id:
             music = f"own track {card_styles.LAST_TRACK or ''}".strip()
         data = {"media_type": "REELS", "upload_type": "resumable", "caption": ig_caption(caption),
