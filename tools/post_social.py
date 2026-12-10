@@ -879,6 +879,17 @@ def post_facebook_reel(mp4, text, cover=None):
         LAST_ERROR = f"FB reel finish unsure: {type(exc).__name__}"
         print(LAST_ERROR)
         return None
+    try:   # 11 Dec 2026: make sure the text description actually landed on the Reel; set it again if it's empty
+        import time
+        time.sleep(5)
+        g = requests.get(f"{FB_API}/{vid}", params={"fields": "description", "access_token": token}, timeout=30)
+        if g.status_code < 400 and not (g.json().get("description") or "").strip():
+            fx = requests.post(f"{FB_API}/{vid}", data={"description": text, "access_token": token}, timeout=60)
+            print("Facebook: Reel text was missing,", "added" if fx.status_code < 400 else "not added: " + fx.text[:150])
+        else:
+            print("Facebook: Reel text", "checked" if g.status_code < 400 else "not checked: " + g.text[:150])
+    except (requests.RequestException, ValueError) as exc:
+        print("Facebook: Reel text not checked:", type(exc).__name__)
     if cover and os.path.exists(cover):   # cover = finished card, not the opening "0" frame
         try:
             with open(cover, "rb") as fh:
