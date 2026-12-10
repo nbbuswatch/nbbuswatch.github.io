@@ -74,7 +74,8 @@ def post_health(now):
         else:
             tries = fb.get(f"{k}_tries", {}).get(today, 0)
             items.append(f"{names[k]} ❌")
-            bad.append(f"🔴 {names[k]} didn't go up today ({tries} tries). Last error: {fb.get('last_error', '')[:160]}")
+            err = fb.get("last_error", "")
+            bad.append(f"🔴 {names[k]} didn't go up today ({tries} tries)" + (f". Last error: {err[17:170]}" if err.startswith(today) else ""))
     if fb.get("groups") == today:
         items.append("group posts emailed ✅")
     else:
