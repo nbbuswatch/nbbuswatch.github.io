@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-11T03:08:35+11:00",
+ "updated": "2026-12-11T03:13:11+11:00",
  "status": "ok",
  "date": "2026-12-11",
  "count_due": 0,
- "count_ahead": 31,
+ "count_ahead": 33,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -248,9 +248,33 @@
    "headsign": "Warringah Mall",
    "trip_id": "2373851",
    "from": "Wynyard Station, Carrington St, Stand A"
+  },
+  {
+   "start_time": "15:46",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2580270",
+   "from": "Neutral Bay Junction, Military Rd, Stand A"
+  },
+  {
+   "start_time": "17:33",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2580176",
+   "from": "Neutral Bay Junction, Military Rd, Stand A"
   }
  ],
  "active": {
+  "2087725": [
+   0,
+   0,
+   null
+  ],
+  "2088134": [
+   0,
+   0,
+   null
+  ],
   "2375925": [
    0,
    0,
