@@ -1659,6 +1659,9 @@ def paused_until(today):
     return f"until {v}" if v >= today else ""
 
 
+GROUPS_AT, GROUPS_UNTIL = (9, 0), 12
+
+
 def auto():
     """Called every few minutes. Daily summary after POST_AT; week in review on Mondays after WEEKLY_AT.
     Each posts once, retrying a failed post up to MAX_TRIES times."""
@@ -1694,6 +1697,21 @@ def auto():
         except OSError:
             pass
         due = list(forced)
+        changed = True
+    # 11 Dec 2026: 9am group posts (5 local Facebook groups) made and emailed for pasting by hand; nothing is posted
+    if GROUPS_AT <= (now.hour, now.minute) and now.hour < GROUPS_UNTIL and fb.get("groups") != today \
+            and fb.get("groups_tries", {}).get(today, 0) < MAX_TRIES:
+        try:
+            import group_posts
+            gp = group_posts.make_all(now)
+            if gp and group_posts.email(gp, now):
+                fb["groups"] = today
+                fb["groups_refs"] = [x["ref"] for x in gp]
+            elif os.environ.get("GMAIL_USER"):   # no email login in this job yet: just wait for the next job
+                fb["groups_tries"] = {today: fb.get("groups_tries", {}).get(today, 0) + 1}
+        except Exception as exc:
+            print("Group posts failed:", type(exc).__name__, str(exc)[:200])
+            fb["groups_tries"] = {today: fb.get("groups_tries", {}).get(today, 0) + 1}
         changed = True
     if not configured():
         due = []   # no token: record it in posted.json, don't try to post
