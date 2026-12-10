@@ -939,6 +939,8 @@ def _standard_reel(S, out_mp4, seconds, fps, still, t):
     total_anim = max(count_f, row_start + row_f * (len(rows) - 1) + flip_f) + 2
     if gframes:   # keep drawing frames so the ghost keeps bobbing through the hold
         total_anim = max(total_anim, int(seconds * fps) - fps)
+    if S.get("double"):   # 11 Dec 2026 (7am story): video runs twice the animation, so the finished card holds as long again to read
+        seconds = round(2 * total_anim / fps, 2)
     hook_img, hook_f, hook_fade = None, int(fps * 2.6), int(fps * 0.4)
     if S.get("hook"):   # 7 Dec 2026: the day's hook in big type for the first ~2.5s (Reels are silent)
         hook_img = _hook_banner(S["hook"], S["count_col"], (x0, y0 + 130, x1, y0 + 300), Wd, Hd)
@@ -1558,7 +1560,7 @@ def draw_morning_story(D, path, mp4=None):
          "count_label": "TRIPS CANCELLED SO FAR", "count": D["cxl_due"], "count_col": D["rcol"], "face": True,
          "count_of": D.get("due"),
          "count_sub": (f"{100 * D['cxl_due'] / D['due']:.1f}% of trips cancelled" if D.get("due") else ""),
-         "rows": rows, "ref": D.get("ref"), "still_only": not mp4,   # 11 Dec 2026: mp4 given = 8 s video story with music
+         "rows": rows, "ref": D.get("ref"), "still_only": not mp4, "double": True,   # 11 Dec 2026: mp4 given = 8 s video story with music
          "note": "*No bus seen on tracking. Some may be faulty trackers." if D.get("ghosts") else "",
          "follow": "Follow for the 5:30pm daily numbers"}
     import tempfile
