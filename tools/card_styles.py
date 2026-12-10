@@ -1238,40 +1238,45 @@ def surfer_face(mood, size=200, weather=None):
     k = 4
     S_ = size * k
     canvas = Image.new("RGBA", (S_, S_), (0, 0, 0, 0))
-    hs = int(S_ * .76)
+    hs = int(S_ * .70)
     head = _surfer_core(st, hs, weather)
     hx, hy = (S_ - hs) // 2, S_ - hs
     storm = weather == "storm"
-    # cloud: union of puffs, vertical gradient, soft shadow, thin edge
-    puffs = [(.30, .20, .11), (.44, .155, .14), (.60, .175, .12), (.71, .22, .085), (.50, .23, .12), (.36, .24, .09)]
-    mask = Image.new("L", (S_, S_), 0)
-    md = ImageDraw.Draw(mask)
-    for px, py, pr in puffs:
-        md.ellipse(((px - pr) * S_, (py - pr) * S_, (px + pr) * S_, (py + pr) * S_), fill=255)
-    md.rectangle((.29 * S_, .20 * S_, .72 * S_, .29 * S_), fill=255)
-    md.rounded_rectangle((.24 * S_, .22 * S_, .76 * S_, .31 * S_), radius=int(.05 * S_), fill=255)
     import numpy as np
-    top, bot = ((120, 130, 145), (72, 80, 94)) if storm else ((250, 251, 253), (182, 192, 205))
-    g = np.linspace(0, 1, S_)[:, None]
-    grad = np.zeros((S_, S_, 4), np.uint8)
-    for i in range(3):
-        grad[..., i] = (top[i] + (bot[i] - top[i]) * np.clip((g - .04) / .3, 0, 1)).astype(np.uint8)
-    grad[..., 3] = 255
-    cloud = Image.fromarray(grad, "RGBA")
-    cloud.putalpha(mask)
+    # realistic cloud: a height field of many soft puffs, lit from the top left (normal-mapped), flat-ish base
+    rr0 = random.Random(21)
+    puffs = [(.5, .17, .085)]
+    for _ in range(22):
+        px = rr0.uniform(.22, .78)
+        span = 1 - abs(px - .5) / .3
+        puffs.append((px, rr0.uniform(.13, .2) + (1 - span) * .045, rr0.uniform(.035, .06) + .035 * max(0, span)))
+    yy, xx = np.mgrid[0:S_, 0:S_].astype(np.float32) / S_
+    hf = np.zeros((S_, S_), np.float32)
+    for px, py, pr in puffs:
+        hf = np.maximum(hf, np.sqrt(np.clip(pr * pr - (xx - px) ** 2 - (yy - py) ** 2, 0, None)))
+    hf *= np.clip((.255 - yy) / .03, 0, 1)   # flatten the base
+    gy, gx = np.gradient(hf * S_)
+    nrm = np.sqrt(gx ** 2 + gy ** 2 + 1)
+    L = np.array([-.45, -.65, .62]); L /= np.linalg.norm(L)
+    lam = np.clip((-gx * L[0] - gy * L[1] + L[2]) / nrm, 0, 1)
+    shade = .35 + .65 * lam ** 1.2
+    shade *= .82 + .18 * np.clip((.25 - yy) / .14, 0, 1)   # a touch darker underneath
+    lo, hi = (np.array([58, 64, 76]), np.array([150, 158, 172])) if storm else (np.array([150, 162, 180]), np.array([255, 255, 255]))
+    rgb = lo + (hi - lo) * shade[..., None]
+    alpha = np.clip(hf * S_ / 2.5, 0, 1)
+    cl = np.dstack([rgb, alpha[..., None] * 255]).astype(np.uint8)
+    cloud = Image.fromarray(cl, "RGBA").filter(ImageFilter.GaussianBlur(S_ * .002))
     shadow = Image.new("RGBA", (S_, S_), (20, 30, 50, 0))
-    shadow.putalpha(mask.point(lambda v: int(v * .35)).filter(ImageFilter.GaussianBlur(S_ * .02)))
-    canvas.alpha_composite(shadow, (0, int(S_ * .025)))
-    edge = mask.filter(ImageFilter.MaxFilter(5)).point(lambda v: 255 if v > 0 else 0)
-    edge_l = Image.new("RGBA", (S_, S_), (60, 70, 90, 255) if not storm else (30, 36, 48, 255))
-    edge_l.putalpha(edge.point(lambda v: int(v * .55)))
+    shadow.putalpha(cloud.getchannel("A").point(lambda v: int(v * .22)).filter(ImageFilter.GaussianBlur(S_ * .02)))
+    canvas.alpha_composite(shadow, (0, int(S_ * .03)))
+    edge_l = Image.new("RGBA", (S_, S_), (0, 0, 0, 0))   # no hard outline: realistic clouds don't have one
     # rain falling from the cloud onto him (behind the head a little, over it a little)
     rain_b = Image.new("RGBA", (S_, S_), (0, 0, 0, 0))
     rain_f = Image.new("RGBA", (S_, S_), (0, 0, 0, 0))
     rr = random.Random(5)
     for i in range(30 if storm else 22):
-        x = rr.uniform(.26, .78) * S_
-        y = rr.uniform(.28, .9) * S_
+        x = rr.uniform(.27, .76) * S_
+        y = rr.uniform(.26, .92) * S_
         ln = rr.uniform(.05, .08) * S_
         tgt = ImageDraw.Draw(rain_f if i % 3 == 0 else rain_b)
         tgt.line((x, y, x - ln * .25, y + ln), fill=(110, 185, 240, 170), width=max(2, int(S_ * .008)))
@@ -1283,7 +1288,7 @@ def surfer_face(mood, size=200, weather=None):
     if storm:   # lightning bolt with a soft glow
         bolt = Image.new("RGBA", (S_, S_), (0, 0, 0, 0))
         bd = ImageDraw.Draw(bolt)
-        bx, by = .62 * S_, .28 * S_
+        bx, by = .6 * S_, .24 * S_
         pts = [(bx, by), (bx - .06 * S_, by + .12 * S_), (bx - .01 * S_, by + .12 * S_), (bx - .05 * S_, by + .23 * S_),
                (bx + .05 * S_, by + .085 * S_), (bx, by + .085 * S_), (bx + .035 * S_, by)]
         bd.polygon(pts, fill=(255, 214, 60, 255))
