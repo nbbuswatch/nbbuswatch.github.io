@@ -13,6 +13,9 @@ after that date may not be directly comparable. Those are also noted on the site
   cancelled, rate, on time, worst day, day-by-day chart, the trips most often cancelled, and recent cancellations.
   "Create image" makes a shareable card (ref `BW-<ddmmyy>-<HHMM>-SITE-R<route>-<7|30|A>`); reports can be linked
   with `#report=<route>&p=<7|30|all>`. Display only; no counting change.
+- **Download PDF report** for any route and period: summary, daily cancellations and on-time charts, cancellations
+  by start hour, day-by-day table, trips most often cancelled, recent cancellations and how it's measured. Made in
+  the browser (jsPDF, MIT licence, self-hosted in `assets/vendor/`); ref in the header, every footer and every chart.
 
 ## v2026.12.11: Record-day face
 

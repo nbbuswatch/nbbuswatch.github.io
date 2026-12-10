@@ -327,7 +327,7 @@ body:not([data-tab=home]) #installBar{display:none!important}
     <select id="routeSel" aria-label="Choose a route"></select>
     <div class="seg" id="rrSeg" style="margin-top:10px"></div>
     <div id="routeOut"></div>
-    <button class="btn primary" id="rrShare" style="margin-top:12px">Create image of this report</button>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn primary" id="rrShare">Create image of this report</button><button class="btn" id="rrPdf">Download PDF report</button></div>
     <div class="share-out" id="rrOut" hidden>
       <canvas id="rrCanvas" width="1080" height="1350"></canvas>
       <div style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap"><button class="btn" id="rrDl">Download image</button><button class="btn" id="rrCopy">Copy text</button><button class="btn" id="rrLink">Copy link to this report</button></div>
@@ -850,7 +850,7 @@ function routeDetail() {
     <p class="sub" style="margin:0 0 4px">Each timetabled trip, since tracking began (${TS && TS.days ? TS.days + " days" : ""}). School trips excluded.</p>
     <table><tbody>${trips.length ? trips.map(x => `<tr><td style="width:90px"><b>${t12(x.tm)}</b></td><td>to ${esc(x.to)}</td><td class="r">cancelled <b>${x.cxl}</b> of ${x.days} days</td></tr>`).join("") : `<tr><td class="empty">No trip cancelled more than once yet</td></tr>`}</tbody></table>
     <h2 style="margin-top:12px">Recent cancellations on route ${esc(state.route)}</h2>
-    <div class="scroll" style="max-height:220px"><table><tbody>${R[state.route].recent.length ? R[state.route].recent.map(c => `<tr><td style="width:130px">${dfmt(c[0])}</td><td style="width:60px">${esc(c[1])}</td><td>${esc(c[2])}</td></tr>`).join("") : `<tr><td class="empty">None recorded</td></tr>`}</tbody></table></div>
+    <div class="scroll" style="max-height:220px"><table><tbody>${R[state.route].recent.length ? R[state.route].recent.map(c => `<tr><td style="width:130px">${dfmt(c[0])}</td><td style="width:70px">${esc(/^\d\d:\d\d$/.test(c[1]) ? t12(c[1]) : c[1])}</td><td>${esc(c[2])}</td></tr>`).join("") : `<tr><td class="empty">None recorded</td></tr>`}</tbody></table></div>
     <p class="sub" style="margin:8px 0 0"><a href="route/${rslug(state.route)}/">Route ${esc(state.route)}'s own page →</a></p>`;
   bars($("routeChart"), $("tip3"), dd.map(d => { const x = new Date(d[0] + "T12:00:00"); return x.getDate() + "/" + (x.getMonth() + 1); }), dd.map(d => d[2]),
     i => `<b>${dfmt(dd[i][0])}</b><br>${dd[i][2]} cancelled of ${dd[i][1]}<br>Left 6+ min late: ${dd[i][4]} of ${dd[i][3]}`, Math.max(1, Math.ceil(dd.length / 6)));
@@ -1791,6 +1791,97 @@ $("makeShare").onclick = () => drawShare();
 $("rrShare").onclick = async () => { const keep = state.share; state.share = "route"; try { await drawShare("rrCanvas"); } finally { state.share = keep; } $("rrOut").scrollIntoView({behavior: "smooth", block: "start"}); };
 $("rrDl").onclick = () => { const keep = state.share; state.share = "route"; const a = document.createElement("a"); a.download = `nb-buses-${shareRef()}.png`; state.share = keep; a.href = $("rrCanvas").toDataURL("image/png"); a.click(); };
 $("rrCopy").onclick = async () => { try { await navigator.clipboard.writeText($("rrText").value); $("rrCopy").textContent = "Copied"; setTimeout(() => $("rrCopy").textContent = "Copy text", 1500); } catch (e) { $("rrText").select(); } };
+// PDF route report (11 Dec 2026): made in the browser with jsPDF (self-hosted in assets/vendor, MIT licence).
+// Ref in the header, on every footer and on every chart.
+let jsPdfP = null;
+const loadJsPdf = () => jsPdfP || (jsPdfP = new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "assets/vendor/jspdf.umd.min.js"; sc.onload = () => res(window.jspdf.jsPDF); sc.onerror = () => { jsPdfP = null; rej(new Error("PDF library didn't load")); }; document.head.appendChild(sc); }));
+function pdfChart(labels, vals, opts) {
+  // light-theme bar chart as a PNG data URL, with the ref stamped bottom-right
+  const W = 1600, H = 620, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d"), L0 = 110, R0 = 30, T0 = 70, B0 = 90, pw = W - L0 - R0, ph = H - T0 - B0;
+  x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#0f2747"; x.font = "bold 34px Helvetica, Arial, sans-serif"; x.textBaseline = "middle"; x.fillText(opts.title, 20, 32);
+  const mx = opts.max || Math.max(1, ...vals.map(v => v || 0)), nice = mx <= 5 ? 5 : Math.ceil(mx / 5) * 5;
+  x.font = "24px Helvetica, Arial, sans-serif";
+  for (let i = 0; i <= 5; i++) { const y = T0 + ph - ph * i / 5; x.strokeStyle = "#e3e8ef"; x.lineWidth = 2; x.beginPath(); x.moveTo(L0, y); x.lineTo(W - R0, y); x.stroke();
+    x.fillStyle = "#6b7a8c"; x.textAlign = "right"; x.fillText((nice * i / 5).toFixed(opts.dec || 0) + (opts.unit || ""), L0 - 12, y); }
+  const bw = pw / Math.max(1, vals.length);
+  vals.forEach((v, i) => { if (v == null) return; const h = ph * Math.min(1, v / nice); x.fillStyle = opts.colour ? opts.colour(v) : "#1f5fbf"; x.fillRect(L0 + i * bw + bw * .15, T0 + ph - h, bw * .7, h); });
+  const every = Math.max(1, Math.ceil(labels.length / 12));
+  x.fillStyle = "#4a5a6e"; x.textAlign = "center";
+  labels.forEach((l, i) => { if (i % every === 0) x.fillText(l, L0 + i * bw + bw / 2, T0 + ph + 30); });
+  x.textAlign = "right"; x.fillStyle = "#9aa6b4"; x.font = "22px Helvetica, Arial, sans-serif"; x.fillText("Ref " + opts.ref + " · nbbuswatch.github.io · Data: TfNSW", W - R0, H - 22);
+  return c.toDataURL("image/png");
+}
+async function routePdf() {
+  const btn = $("rrPdf"), was = btn.textContent; btn.textContent = "Making PDF…"; btn.disabled = true;
+  try {
+    const jsPDF = await loadJsPdf();
+    const q = routeReport(state.route, state.rr), t = q.t, keep = state.share; state.share = "route"; const ref = shareRef(); state.share = keep;
+    const doc = new jsPDF({unit: "mm", format: "a4"}), PW = 210, M = 15, NAVY = [15, 39, 71], GREY = [107, 122, 140], BLUE = [31, 95, 191];
+    const f = (d, y) => dfmt(d, Object.assign({day: "numeric", month: "short"}, y ? {year: "numeric"} : {}));
+    const upd = L.updated ? new Date(L.updated) : new Date();
+    const made = upd.toLocaleString("en-AU", {weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Australia/Sydney"});
+    let y = 0;
+    const header = () => { doc.setFillColor(...BLUE); doc.rect(0, 0, PW, 18, "F"); doc.setTextColor(255); doc.setFont("helvetica", "bold"); doc.setFontSize(13);
+      doc.text("NORTHERN BEACHES BUS WATCH", M, 11.5); doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.text("Ref " + ref, PW - M, 11.5, {align: "right"}); y = 28; };
+    const need = h => { if (y + h > 280) { doc.addPage(); header(); } };
+    const h2 = s => { need(14); doc.setTextColor(...NAVY); doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.text(s, M, y); y += 7; };
+    const para = (s, size = 9.5, col = GREY) => { doc.setFont("helvetica", "normal"); doc.setFontSize(size); doc.setTextColor(...col); const ls = doc.splitTextToSize(s, PW - 2 * M); need(ls.length * 4.6); doc.text(ls, M, y); y += ls.length * 4.6 + 2; };
+    const table = (head, rows, widths) => {
+      doc.setFontSize(9.5); const rowH = 6.5;
+      const drawRow = (cells, bold, fill) => { need(rowH); if (fill) { doc.setFillColor(240, 244, 249); doc.rect(M, y - 4.5, PW - 2 * M, rowH, "F"); }
+        doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setTextColor(...(bold ? NAVY : [40, 50, 64])); let xx = M + 2;
+        cells.forEach((c, i) => { const al = i > 0 && i === cells.length - 1 ? "right" : "left"; doc.text(String(c), al === "right" ? PW - M - 2 : xx, y, {align: al}); xx += widths[i]; }); y += rowH; };
+      drawRow(head, true, true); rows.forEach((r, i) => drawRow(r, false, i % 2 === 1));
+      y += 3;
+    };
+    header();
+    doc.setTextColor(...NAVY); doc.setFont("helvetica", "bold"); doc.setFontSize(22); doc.text(`Route ${state.route} report`, M, y + 4); y += 12;
+    para(`${f(q.first)} – ${f(q.last, true)} (${q.label}${q.hasToday ? ", today so far" : ""}) · Made ${made}`, 10);
+    // summary boxes
+    const ontime = t.o ? 100 * (t.o - t.l) / t.o : null, worst = q.worst;
+    const boxes = [["Cancelled", nf(t.c), `of ${nf(t.s)} trips (${pcOf(t.c, t.s)})`], ["Cancellation rate", oneIn(t.c, t.s), "trips cancelled"],
+      ["On time at first stop", pc(ontime), `${pc(t.o ? 100 * t.l / t.o : null)} left 6+ min late`], ["Worst day", worst && worst[2] ? nf(worst[2]) : "–", worst && worst[2] ? "cancelled, " + dfmt(worst[0]) : "no cancellations"]];
+    const bw = (PW - 2 * M - 9) / 4; y += 2;
+    boxes.forEach(([l, v, sub], i) => { const bx = M + i * (bw + 3); doc.setDrawColor(220, 226, 234); doc.setFillColor(250, 251, 253); doc.roundedRect(bx, y, bw, 26, 2, 2, "FD");
+      doc.setFontSize(8); doc.setTextColor(...GREY); doc.setFont("helvetica", "normal"); doc.text(l, bx + 3, y + 6);
+      doc.setFontSize(17); doc.setTextColor(...NAVY); doc.setFont("helvetica", "bold"); doc.text(v, bx + 3, y + 15);
+      doc.setFontSize(7.5); doc.setTextColor(...GREY); doc.setFont("helvetica", "normal"); doc.text(doc.splitTextToSize(sub, bw - 6), bx + 3, y + 20.5); });
+    y += 33;
+    // charts
+    const labs = q.dd.map(d => { const x = new Date(d[0] + "T12:00:00"); return x.getDate() + "/" + (x.getMonth() + 1); });
+    const addImg = (url, h) => { need(h + 3); doc.addImage(url, "PNG", M, y, PW - 2 * M, h); y += h + 5; };
+    addImg(pdfChart(labs, q.dd.map(d => d[2]), {title: `Trips cancelled each day, route ${state.route}`, ref}), 62);
+    addImg(pdfChart(labs, q.dd.map(d => d[3] ? 100 * (d[3] - d[4]) / d[3] : null), {title: "On time at first stop each day (%)", ref, max: 100, unit: "%", colour: v => v >= 95 ? "#2e9e3e" : v >= 90 ? "#f2c200" : v >= 85 ? "#f08a00" : "#d62d20"}), 62);
+    // by time of day (since tracking began, from the trip stats)
+    const hrs = Array(24).fill(0), hs = Array(24).fill(0);
+    for (const times of Object.values((TS && TS.slots && TS.slots[state.route]) || {})) for (const [tm, v] of Object.entries(times)) { const h = (+tm.slice(0, 2)) % 24; hrs[h] += v[1]; hs[h] += v[0]; }
+    if (hs.some(Boolean)) addImg(pdfChart(hrs.map((_, h) => `${(h % 12) || 12}${h < 12 ? "am" : "pm"}`), hrs, {title: "Cancellations by start hour (since tracking began)", ref, colour: () => "#d62d20"}), 62);
+    // day-by-day table
+    h2("Day by day");
+    table(["Date", "Scheduled", "Cancelled", "Rate", "Left 6+ min late"], q.dd.slice().reverse().map(d => [dfmt(d[0]) + (d[0] === L.date ? " (so far)" : ""), nf(d[1]), nf(d[2]), oneIn(d[2], d[1]), d[3] ? `${d[4]} of ${d[3]} (${pcOf(d[4], d[3])})` : "–"]), [40, 32, 30, 30, 0]);
+    // most cancelled trips (top 10)
+    const all = [];
+    for (const [to, times] of Object.entries((TS && TS.slots && TS.slots[state.route]) || {})) for (const [tm, v] of Object.entries(times)) if (v[1] >= 2) all.push([tm, to, v[0], v[1]]);
+    all.sort((a, b) => b[3] / b[2] - a[3] / a[2] || b[3] - a[3]);
+    h2("Trips most often cancelled");
+    para(`Each timetabled trip since tracking began (${TS && TS.days ? TS.days + " days" : ""}). School trips excluded.`, 8.5);
+    table(["Time", "Towards", "Cancelled", "Share of days"], all.slice(0, 10).map(r => [t12(r[0]), r[1], `${r[3]} of ${r[2]} days`, pcOf(r[3], r[2])]), [25, 75, 40, 0]);
+    // recent cancellations
+    const rec = (R[state.route].recent || []).slice(0, 25);
+    if (rec.length) { h2("Recent cancellations"); table(["Date", "Time", "Towards"], rec.map(c => [dfmt(c[0]), /^\d\d:\d\d$/.test(c[1]) ? t12(c[1]) : c[1], c[2]]), [45, 30, 0]); }
+    h2("How this is measured");
+    para("Keolis Downer Northern Beaches (Region 8) trips from Transport for NSW open data. A trip counts as cancelled when the official real-time feed marks it cancelled and it was due by the time of the report. School and charter services are excluded. 'Late' means leaving the first stop 6 or more minutes after the timetable. Figures are Keolis's own as published to TfNSW; Northern Beaches Bus Watch is an independent local page.", 8.5);
+    // footer on every page
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setDrawColor(220, 226, 234); doc.line(M, 286, PW - M, 286); doc.setFontSize(8); doc.setTextColor(...GREY); doc.setFont("helvetica", "normal");
+      doc.text(`Ref ${ref} · nbbuswatch.github.io · Data: TfNSW (CC BY 4.0)`, M, 291); doc.text(`Page ${i} of ${n}`, PW - M, 291, {align: "right"}); }
+    doc.save(`route-${String(state.route).toLowerCase()}-report-${ref}.pdf`);
+  } catch (e) { alert("Sorry, the PDF couldn't be made: " + e.message); }
+  finally { btn.textContent = was; btn.disabled = false; }
+}
+$("rrPdf").onclick = routePdf;
 $("rrLink").onclick = async () => { const u = `${location.href.split("#")[0].split("?")[0]}#report=${encodeURIComponent(state.route)}&p=${state.rr}`; try { await navigator.clipboard.writeText(u); $("rrLink").textContent = "Link copied"; setTimeout(() => $("rrLink").textContent = "Copy link to this report", 1500); } catch (e) { prompt("Copy this link", u); } };
 $("dlShare").onclick = () => { const a = document.createElement("a"); a.download = `nb-buses-${shareRef()}.png`; a.href = $("shareCanvas").toDataURL("image/png"); a.click(); };
 $("copyShare").onclick = async () => { try { await navigator.clipboard.writeText($("shareText").value); $("copyShare").textContent = "Copied"; setTimeout(() => $("copyShare").textContent = "Copy text", 1500); } catch (e) { $("shareText").select(); } };
