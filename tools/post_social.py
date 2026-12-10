@@ -571,6 +571,90 @@ def post_story(image_path):
     return True
 
 
+def post_story_video(mp4):
+    """11 Dec 2026: 7am story as a short video with music on the Facebook Page (video_stories, 3-step upload).
+    True if posted; False if it clearly didn't (caller posts the still instead)."""
+    global LAST_ERROR
+    page, token = (os.environ.get("FB_PAGE_ID", "").strip() or PAGE_ID), os.environ.get("FB_PAGE_TOKEN", "").strip()
+    try:
+        with open(os.path.join(OUT_DIR, "ig_only.txt")) as fh:
+            if fh.read().strip() == dt.datetime.now(SYD).date().isoformat():
+                print("Facebook story skipped (ig_only today)")
+                return True
+    except OSError:
+        pass
+    try:
+        r = requests.post(f"{FB_API}/{page}/video_stories", data={"upload_phase": "start", "access_token": token}, timeout=60)
+        j = r.json() if r.status_code < 400 else {}
+        vid, url = j.get("video_id"), j.get("upload_url")
+        if not vid:
+            LAST_ERROR = "FB video story start: " + re.sub(r"access_token=[^&\s]+", "access_token=***", r.text[:200])
+            return False
+        url = url or f"https://rupload.facebook.com/video-upload/{FB_API.rsplit('/', 1)[-1]}/{vid}"
+        size = os.path.getsize(mp4)
+        with open(mp4, "rb") as fh:
+            u = requests.post(url, headers={"Authorization": f"OAuth {token}", "offset": "0", "file_size": str(size)},
+                              data=fh.read(), timeout=180)
+        if u.status_code >= 400:
+            LAST_ERROR = "FB video story upload: " + u.text[:200]
+            return False
+        r = requests.post(f"{FB_API}/{page}/video_stories", data={"upload_phase": "finish", "video_id": vid,
+                          "access_token": token}, timeout=120)
+        if r.status_code >= 400 or not r.json().get("success", True):
+            LAST_ERROR = "FB video story finish: " + r.text[:200]
+            return False
+    except (requests.RequestException, ValueError, OSError) as exc:
+        LAST_ERROR = f"FB video story: {type(exc).__name__}"
+        return False
+    print("Facebook: video story posted (music:", card_styles.LAST_TRACK or "?", ")")
+    return True
+
+
+def post_instagram_story_video(mp4):
+    """Instagram story as the same short video (resumable upload). True if published; result in IG_RESULT."""
+    global IG_RESULT
+    page, token = (os.environ.get("FB_PAGE_ID", "").strip() or PAGE_ID), os.environ.get("FB_PAGE_TOKEN", "").strip()
+    try:
+        r = requests.get(f"{FB_API}/{page}", params={"fields": "instagram_business_account", "access_token": token}, timeout=30)
+        ig = (r.json().get("instagram_business_account") or {}).get("id") if r.status_code < 400 else None
+        if not ig:
+            IG_RESULT = "story skipped: Instagram not linked"
+            return False
+        r = requests.post(f"{FB_API}/{ig}/media", data={"media_type": "STORIES", "upload_type": "resumable",
+                          "access_token": token}, timeout=60)
+        if r.status_code >= 400:
+            IG_RESULT = "video story failed: " + diagnose(r.status_code, r.text)[1]
+            return False
+        cid = r.json().get("id")
+        size = os.path.getsize(mp4)
+        with open(mp4, "rb") as fh:
+            u = requests.post(f"https://rupload.facebook.com/ig-api-upload/{FB_API.rsplit('/', 1)[-1]}/{cid}",
+                              headers={"Authorization": f"OAuth {token}", "offset": "0", "file_size": str(size)},
+                              data=fh.read(), timeout=180)
+        if u.status_code >= 400:
+            IG_RESULT = "video story upload failed: " + diagnose(u.status_code, u.text)[1]
+            return False
+        import time
+        for _ in range(36):
+            st = requests.get(f"{FB_API}/{cid}", params={"fields": "status_code,status", "access_token": token}, timeout=30).json()
+            if st.get("status_code") == "FINISHED":
+                break
+            if st.get("status_code") in ("ERROR", "EXPIRED"):
+                IG_RESULT = f"video story failed: Instagram couldn't process it ({st.get('status', '')[:100]})"
+                return False
+            time.sleep(5)
+        r = requests.post(f"{FB_API}/{ig}/media_publish", data={"creation_id": cid, "access_token": token}, timeout=60)
+        if r.status_code >= 400:
+            IG_RESULT = "video story failed: " + diagnose(r.status_code, r.text)[1]
+            return False
+        IG_RESULT = f"ok (video story, music: own track {card_styles.LAST_TRACK or ''})".strip()
+        print("Instagram: video story posted")
+        return True
+    except (requests.RequestException, ValueError, KeyError, OSError) as exc:
+        IG_RESULT = f"video story failed: {type(exc).__name__}"
+        return False
+
+
 def story_figures():
     yday = (dt.datetime.now(SYD).date() - dt.timedelta(days=1))
     D = card_data(yday.isoformat())
@@ -1257,13 +1341,21 @@ def build(kind):
     img = os.path.join(OUT_DIR, f"{kind}.png")
     ref = new_ref(kind)
     print("Receipt:", ref)
-    if kind == "story":   # morning story: image only, no caption
+    if kind == "story":   # morning story: short video (image fallback), no caption
+        story_mp4 = None
         SD = morning_figures()
         story_day = dt.datetime.now(SYD).date().isoformat()
         if SD:
             SD["ref"] = ref
             SD["weather"] = weather.now()
-            card_styles.draw_morning_story(SD, img)
+            try:   # 11 Dec 2026: the 7am story is a short video with music (still image if the video fails)
+                story_mp4 = card_styles.draw_morning_story(SD, img, os.path.join(OUT_DIR, "story.mp4"))
+            except Exception as exc:
+                print("Story video not made:", exc)
+                story_mp4 = None
+            if not (story_mp4 and os.path.exists(img)):
+                story_mp4 = None
+                card_styles.draw_morning_story(SD, img)
         else:   # live data stale: fall back to yesterday's full result rather than show old "right now" figures
             print("Live data not current; story shows yesterday instead")
             SD = story_figures()
@@ -1271,7 +1363,7 @@ def build(kind):
             card_styles.draw_story(SD, img)
             story_day = (dt.datetime.now(SYD).date() - dt.timedelta(days=1)).isoformat()
         print("Story image:", img)
-        return {"kind": kind, "img": img, "ref": ref, "figs": SD, "story_day": story_day}
+        return {"kind": kind, "img": img, "ref": ref, "figs": SD, "story_day": story_day, "video": story_mp4}
     W = D = None
     if kind == "weekly":   # Monday morning week in review
         f = weekly_figures()
@@ -1320,9 +1412,21 @@ def send(P):
     kind, img, ref = P["kind"], P["img"], P["ref"]
     if kind == "story":
         try:
-            ok = post_story(img)
+            vid = P.get("video") if P.get("video") and os.path.exists(P["video"]) else None
+            ok = post_story_video(vid) if vid else False
             if ok:
-                post_instagram("story")
+                if not post_instagram_story_video(vid):   # Instagram video refused: the still instead
+                    note = IG_RESULT
+                    if upload_hidden_photo(img):
+                        post_instagram("story")
+                    IG_RESULT = f"{IG_RESULT} (still; video failed: {note[:80]})"
+            else:
+                if vid:
+                    print("Video story didn't go, posting the still:", LAST_ERROR)
+                ok = post_story(img)
+                if ok:
+                    post_instagram("story")
+            if ok:
                 save_copy("story", "", True, "", img, ref, P["figs"], P["story_day"])
             return ok
         except Exception as exc:
@@ -1393,7 +1497,7 @@ def save_pending(P):
     os.makedirs(PENDING_DIR, exist_ok=True)
     k = P["kind"]
     Q = dict(P)
-    for key, ext in (("img", "png"), ("reel", "mp4"), ("cover", "cover.png")):
+    for key, ext in (("img", "png"), ("reel", "mp4"), ("cover", "cover.png"), ("video", "video.mp4")):
         if P.get(key) and os.path.exists(P[key]):
             dst = os.path.join(PENDING_DIR, f"{k}.{ext}")
             shutil.copyfile(P[key], dst)
@@ -1408,7 +1512,7 @@ def save_pending(P):
 def load_pending(kind):
     with open(os.path.join(PENDING_DIR, f"{kind}.json")) as fh:
         Q = json.load(fh)
-    for key in ("img", "reel", "cover"):   # files live in pending/, wherever the repo is checked out
+    for key in ("img", "reel", "cover", "video"):   # files live in pending/, wherever the repo is checked out
         if Q.get(key):
             Q[key] = os.path.join(PENDING_DIR, os.path.basename(Q[key]))
     return Q

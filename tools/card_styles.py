@@ -1528,7 +1528,7 @@ def draw_morning_story_old(D, path):
     im.convert("RGB").save(path, "PNG", optimize=True)
 
 
-def draw_morning_story(D, path):
+def draw_morning_story(D, path, mp4=None):
     """7am story, 1080x1920, in the same standard layout as the daily/weekly Reels (6 Dec 2026): big
     "N of M" cancelled so far with the surfer face, % line, then the facts. The colour and face follow the
     SERVICE RIGHT NOW rating (last 60 min), as the daily follows SERVICE TODAY."""
@@ -1558,11 +1558,11 @@ def draw_morning_story(D, path):
          "count_label": "TRIPS CANCELLED SO FAR", "count": D["cxl_due"], "count_col": D["rcol"], "face": True,
          "count_of": D.get("due"),
          "count_sub": (f"{100 * D['cxl_due'] / D['due']:.1f}% of trips cancelled" if D.get("due") else ""),
-         "rows": rows, "ref": D.get("ref"), "still_only": True,
+         "rows": rows, "ref": D.get("ref"), "still_only": not mp4,   # 11 Dec 2026: mp4 given = 8 s video story with music
          "note": "*No bus seen on tracking. Some may be faulty trackers." if D.get("ghosts") else "",
          "follow": "Follow for the 5:30pm daily numbers"}
     import tempfile
-    return _standard_reel(S, os.path.join(tempfile.gettempdir(), "bw_story_unused.mp4"), 10, 24, path, TICKET[0])
+    return _standard_reel(S, mp4 or os.path.join(tempfile.gettempdir(), "bw_story_unused.mp4"), 8 if mp4 else 10, 24, path, TICKET[0])
 
 
 if __name__ == "__main__":
