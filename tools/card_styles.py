@@ -794,11 +794,25 @@ def _ffmpeg():
 MUSIC = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "reel_music.m4a")
 
 
+MUSIC_DIR = os.path.join(os.path.dirname(MUSIC), "music")
+LAST_TRACK = ""   # which backing track the last Reel used (shown in the post log)
+
+
 def _music_input():
-    """ffmpeg input for the Reel's audio: always silence. The owner asked for no audio on posts (4 Dec 2026);
-    a silent track is kept so Instagram accepts the video. To bring the backing track back, return
-    ["-stream_loop", "-1", "-i", MUSIC] instead."""
-    return ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]
+    """ffmpeg input for the Reel's audio. 11 Dec 2026: music back on (owner's request), a random original track
+    from assets/music/ each time (made by tools/make_music_pack.py), falling back to the old single track.
+    Put a file called assets/music/OFF to go back to silent Reels."""
+    global LAST_TRACK
+    if os.path.exists(os.path.join(MUSIC_DIR, "OFF")):
+        LAST_TRACK = "silent"
+        return ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]
+    try:
+        pack = sorted(f for f in os.listdir(MUSIC_DIR) if f.endswith(".m4a"))
+    except OSError:
+        pack = []
+    f = os.path.join(MUSIC_DIR, random.choice(pack)) if pack else MUSIC
+    LAST_TRACK = os.path.basename(f)
+    return ["-stream_loop", "-1", "-i", f]
 
 
 # NSW public holidays (nsw.gov.au, checked 7 Dec 2026; Bank Holiday not included). Extend each year.
