@@ -1,4 +1,5 @@
-"""24-hour time-lapse of every Keolis Region 8 bus on the Northern Beaches, from data/history/positions/<day>.csv.
+"""Coastline: GSHHG full resolution (via basemap-data-hires), saved as coast.json.
+24-hour time-lapse of every Keolis Region 8 bus on the Northern Beaches, from data/history/positions/<day>.csv.
 Usage: python timelapse.py <repo> <day YYYY-MM-DD> <out.mp4> [--stills t1,t2,...]   (t = output seconds)
 """
 import csv, gzip, json, math, os, random, subprocess, sys, collections, datetime as dt
@@ -72,21 +73,67 @@ CH = [sum(1 for s in pos.values() if at(s, m) is not None) for m in range(0, 144
 
 # ---- static background (cairo) ----
 def bg_surface():
-    sf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c = cairo.Context(sf)
-    g = cairo.LinearGradient(0, 0, 0, H); g.add_color_stop_rgb(0, 12/255, 28/255, 52/255); g.add_color_stop_rgb(1, 6/255, 14/255, 28/255)
-    c.set_source(g); c.paint()
-    c.set_source_rgba(0.55, 0.68, 0.85, 0.22)
+    """Satellite-style base map: GSHHS full-res coastline (bundled as coast.json), bush-green land with texture,
+    grey where stops are dense (suburbs), sandy shoreline, deep-water ocean. Drawn once."""
+    import numpy as np, cv2
+    rng = np.random.default_rng(7)
+    def noise(scale, amp):
+        n = rng.standard_normal((H // scale + 2, W // scale + 2)).astype(np.float32)
+        return cv2.resize(n, (W, H), interpolation=cv2.INTER_CUBIC) * amp
+    tex = noise(3, 0.5) + noise(12, 0.8) + noise(48, 1.0)
+    sf = cairo.ImageSurface(cairo.FORMAT_A8, W, H); c = cairo.Context(sf)
+    coast = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "coast.json")))
+    for poly in coast:
+        pts = [P(la, lo) for la, lo in poly["pts"]]
+        c.move_to(*pts[0])
+        for q in pts[1:]: c.line_to(*q)
+        c.close_path()
+    c.set_source_rgba(0, 0, 0, 1); c.fill()
+    sf.flush()
+    land = np.frombuffer(bytes(sf.get_data()), np.uint8).reshape(H, sf.get_stride())[:, :W].astype(np.float32) / 255
+    urb = np.zeros((H, W), np.float32)
+    for nm, la, lo in stops:
+        x, y = P(la, lo)
+        if 0 <= x < W and 0 <= y < H: urb[int(y), int(x)] += 1
+    urb = cv2.GaussianBlur(urb, (0, 0), 18); urb = np.clip(urb / (np.percentile(urb[urb > 0], 85) + 1e-6), 0, 1) * land
+    # distance from shore (water side) for depth shading
+    shore = cv2.distanceTransform((land < 0.5).astype(np.uint8), cv2.DIST_L2, 5)
+    depth = np.clip(shore / 220, 0, 1)
+    sea = np.dstack([18 - 10 * depth, 62 - 30 * depth, 92 - 34 * depth]) + tex[..., None] * 1.5
+    veg = np.dstack([40 + 6 * tex, 62 + 9 * tex, 40 + 5 * tex])
+    town = np.dstack([96 + 7 * tex, 98 + 7 * tex, 94 + 7 * tex])
+    lnd = veg * (1 - urb[..., None] * 0.85) + town * (urb[..., None] * 0.85)
+    img = sea * (1 - land[..., None]) + lnd * land[..., None]
+    # sandy beaches / rocky shore: thin band just inside the coastline
+    inner = cv2.distanceTransform((land >= 0.5).astype(np.uint8), cv2.DIST_L2, 5)
+    sand = ((inner > 0) & (inner < 3.2)).astype(np.float32)
+    img = img * (1 - sand[..., None] * 0.7) + np.array([196, 180, 140]) * sand[..., None] * 0.7
+    # shallow-water glow along the shore
+    glow = np.exp(-shore / 10) * (land < 0.5)
+    img += np.dstack([10 * glow, 40 * glow, 45 * glow])
+    img = np.clip(img * 0.82, 0, 255).astype(np.uint8)
+    rgba = np.dstack([img[..., 2], img[..., 1], img[..., 0], np.full((H, W), 255, np.uint8)])   # cairo wants BGRA
+    out = cairo.ImageSurface.create_for_data(bytearray(rgba.tobytes()), cairo.FORMAT_ARGB32, W, H, W * 4)
+    c = cairo.Context(out)
+    c.set_source_rgba(1, 1, 1, 0.10)   # roads hint: every stop as a faint light
     for nm, la, lo in stops:
         if LAT0 <= la <= LAT1 and LON0 <= lo <= LON1:
-            x, y = P(la, lo); c.arc(x, y, 1.6, 0, 2 * math.pi); c.fill()
-    return sf
+            x, y = P(la, lo); c.arc(x, y, 1.3, 0, 2 * math.pi); c.fill()
+    return out
 BG = bg_surface()
 
 def clock(t):
     h, m = int(t // 60) % 24, int(t % 60)
     return f"{(h % 12) or 12}:{m:02d}{'am' if h < 12 else 'pm'}"
 
+PANELS = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+_pd = ImageDraw.Draw(PANELS)
+_pd.rounded_rectangle((705, 255, 1060, 1440), 28, fill=(6, 16, 32, 175))
+_pd.rectangle((0, 1525, W, H), fill=(6, 16, 32, 215))
+
+
 def overlay(img, t, phase, k):
+    img.alpha_composite(PANELS)
     d = ImageDraw.Draw(img)
     d.rectangle((0, 0, W, 210), fill=BLUE)
     d.text((60, 70), "NORTHERN BEACHES BUSES", font=F(44, "Black"), fill="white", anchor="lm")
