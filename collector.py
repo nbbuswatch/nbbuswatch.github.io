@@ -649,27 +649,34 @@ def pos_code(day, label):
     return "x" + hmac.new(_POS_KEY, f"{day}|{label}".encode(), hashlib.sha256).hexdigest()[:8]
 
 
-def anonymise_position_files():
-    """One-off tidy: rewrite any position-log file that still holds fleet numbers so it uses codes instead."""
-    if not os.path.isdir(POSITIONS_DIR):
+def anonymise_files(folder, cols=("bus",)):
+    """Rewrite any day file in folder that still holds fleet numbers in cols, using the day's codes instead.
+    Used for the position log (from 11 Dec 2026) and the untracked-bus log (from 11 Dec 2026)."""
+    if not os.path.isdir(folder):
         return
-    for fn in sorted(os.listdir(POSITIONS_DIR)):
-        if not fn.endswith(".csv"):
+    for fn in sorted(os.listdir(folder)):
+        if not fn.endswith(".csv") or not re.match(r"\d{4}-\d{2}-\d{2}", fn):
             continue
-        path, day = os.path.join(POSITIONS_DIR, fn), fn[:10]
+        path, day = os.path.join(folder, fn), fn[:10]
         with open(path, newline="") as f:
             rows = list(csv.reader(f))
-        if len(rows) < 2 or "bus" not in rows[0]:
+        if len(rows) < 2:
             continue
-        bi = rows[0].index("bus")
-        if all(r[bi].startswith("x") for r in rows[1:] if len(r) > bi):
+        idx = [rows[0].index(c) for c in cols if c in rows[0]]
+        todo = [(r, i) for r in rows[1:] for i in idx if len(r) > i and r[i] and not r[i].startswith("x")]
+        if not todo:
             continue
-        for r in rows[1:]:
-            if len(r) > bi and not r[bi].startswith("x"):
-                r[bi] = pos_code(day, r[bi])
+        for r, i in todo:
+            r[i] = pos_code(day, r[i])
         with open(path + ".tmp", "w", newline="") as f:
             csv.writer(f).writerows(rows)
         os.replace(path + ".tmp", path)
+
+
+def anonymise_position_files():
+    anonymise_files(POSITIONS_DIR)
+
+
 LASTPOS_MINUTES = 30                      # keep showing a bus's last known position for this long
 VEH_FEED = {"ok": False}   # set True when this run read the vehicle positions feed; ghost buses rely on it
 GHOST_AFTER_MIN = 5        # a trip this many minutes past departure, not cancelled, with no bus seen = ghost bus
@@ -826,7 +833,11 @@ def log_untracked(today):
     the area is logged, with an "op" column saying what we know of it (k = ran a Keolis trip today, same
     vehicle id; k? = Keolis in our bus memory but not seen on a trip today; c = CDC; ? = not known, e.g. a bus
     just moved in from another region). Buses at a Keolis depot are skipped; a bus parked anywhere else is
-    logged at most every 30 minutes unless it moves."""
+    logged at most every 30 minutes unless it moves. Buses are logged under a daily code (pos_code)."""
+    try:   # from 11 Dec 2026 the log uses a daily code per bus, never its fleet number (older days converted)
+        anonymise_files(UNTRACKED_DIR, ("bus", "device_was_bus"))
+    except Exception as exc:
+        print("untracked-bus log not converted:", exc)
     state = load_state(today)
     keolis_today = set(state.get("fleet", {}).values())
     vids = state.get("vids", {})
@@ -853,7 +864,7 @@ def log_untracked(today):
         else:
             op = {"k": "k?", "c": "c"}.get((known.get(label) or {}).get("op"), "?")
         tid, rid = OFFTRIP_RAW.get(label, ("", ""))
-        rows.append({"time": dt.datetime.fromtimestamp(ts, SYD).strftime("%H:%M:%S"), "bus": label, "op": op,
+        rows.append({"time": dt.datetime.fromtimestamp(ts, SYD).strftime("%H:%M:%S"), "bus": pos_code(today, label), "op": op,
                      "lat": lat, "lon": lon, "feed_trip": tid, "feed_route": rid})
     if rows:
         os.makedirs(UNTRACKED_DIR, exist_ok=True)

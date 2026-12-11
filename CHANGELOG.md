@@ -21,6 +21,8 @@ after that date may not be directly comparable. Those are also noted on the site
   so a report can't point to the regular driver of a trip. Route and network reports keep their late figures.
 - The bus position log kept for the time-lapse video now records each bus under a code that changes every day
   instead of its fleet number. Older days in the log are converted the same way.
+- The untracked-bus log (buses seen on the road with no trip, kept for checking ghost buses) uses the same
+  daily codes instead of fleet numbers, older days included.
 - Post and report wording now says the figures are "worked out from Keolis's own live data, published by TfNSW"
   rather than "Keolis's own figures", since Bus Watch does the sums.
 - **Counting change (from 11 Dec 2026, today recalculated):** a cancelled trip next to a timetable break of more
