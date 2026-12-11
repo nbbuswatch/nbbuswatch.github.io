@@ -1,0 +1,81 @@
+name: traffic-week
+# Run by hand only. Records the TfNSW realtime feeds in back-to-back parts between two times, for an offline
+# look at average traffic and running times (tools/manual/run_time_study.py). Each run records one part (or waits
+# until the start time), then starts the next run itself until the end time. Nothing is committed to main: each
+# part is encrypted with the public key given when it's started and left on a short-lived branch.
+on:
+  workflow_dispatch:
+    inputs:
+      pubkey:
+        description: "Base64 of a PEM RSA public key to encrypt the result with"
+        required: true
+      start_at:
+        description: "UTC start, e.g. 2026-12-13T13:00:00Z"
+        required: true
+      end_at:
+        description: "UTC end, e.g. 2026-12-20T13:00:00Z"
+        required: true
+      seq:
+        description: "Part number (set by the chain)"
+        default: "1"
+concurrency:
+  group: traffic-week
+  cancel-in-progress: false
+jobs:
+  part:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    timeout-minutes: 358
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/manual
+      - name: Plan
+        id: plan
+        run: |
+          now=$(date -u +%s); start=$(date -u -d "${{ inputs.start_at }}" +%s); end=$(date -u -d "${{ inputs.end_at }}" +%s)
+          if [ "${{ inputs.seq }}" -gt 45 ] || [ "$now" -ge "$end" ]; then echo "mode=stop" >> $GITHUB_OUTPUT
+          elif [ "$now" -lt "$start" ]; then w=$(( (start-now)/60 )); [ $w -gt 330 ] && w=330; echo "mode=wait" >> $GITHUB_OUTPUT; echo "mins=$w" >> $GITHUB_OUTPUT
+          else m=$(( (end-now)/60 )); [ $m -gt 330 ] && m=330; [ $m -lt 1 ] && m=1; echo "mode=record" >> $GITHUB_OUTPUT; echo "mins=$m" >> $GITHUB_OUTPUT; fi
+      - name: Wait for the start time
+        if: steps.plan.outputs.mode == 'wait'
+        run: sleep $(( ${{ steps.plan.outputs.mins }} * 60 ))
+      - uses: actions/setup-python@v5
+        if: steps.plan.outputs.mode == 'record'
+        with:
+          python-version: "3.12"
+      - if: steps.plan.outputs.mode == 'record'
+        run: pip install requests gtfs-realtime-bindings
+      - if: steps.plan.outputs.mode == 'record'
+        run: python tools/manual/run_time_study.py "$RUNNER_TEMP/study" "${{ steps.plan.outputs.mins }}" 20 "w${{ inputs.seq }}"
+        env:
+          TFNSW_API_KEY: ${{ secrets.TFNSW_API_KEY }}
+      - name: Encrypt and hand over
+        if: steps.plan.outputs.mode == 'record'
+        env:
+          PUBKEY: ${{ inputs.pubkey }}
+        run: |
+          cd "$RUNNER_TEMP"
+          echo "$PUBKEY" | base64 -d > pub.pem
+          tar czf study.tgz study
+          openssl rand -out k.bin 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in study.tgz -out study.enc -pass file:k.bin
+          openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in k.bin -out k.enc
+          mkdir out && mv study.enc k.enc out/ && rm -rf k.bin study.tgz study
+          cd out; for f in *; do split -b 45m -d "$f" "$f.part"; rm "$f"; done
+          cd "$GITHUB_WORKSPACE"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/handover.idx"
+          git --work-tree="$RUNNER_TEMP/out" add -A
+          TREE=$(git write-tree)
+          C=$(GIT_AUTHOR_NAME="Northern Beaches Bus Watch" GIT_AUTHOR_EMAIL="nbbuswatch@users.noreply.github.com" GIT_COMMITTER_NAME="Northern Beaches Bus Watch" GIT_COMMITTER_EMAIL="nbbuswatch@users.noreply.github.com" git commit-tree "$TREE" -m "temporary encrypted study output")
+          git push -q origin "$C:refs/heads/tmp-week-$(printf %02d ${{ inputs.seq }})"
+      - name: Start the next run
+        if: steps.plan.outputs.mode != 'stop'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBKEY: ${{ inputs.pubkey }}
+        run: |
+          next=${{ inputs.seq }}; [ "${{ steps.plan.outputs.mode }}" = "record" ] && next=$(( next + 1 ))
+          gh workflow run traffic-week.yml --ref main -f pubkey="$PUBKEY" -f start_at="${{ inputs.start_at }}" -f end_at="${{ inputs.end_at }}" -f seq="$next"
