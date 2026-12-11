@@ -8,6 +8,18 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.11-3: Clearer notes on where the figures come from
+- New "Accuracy and corrections" note under How this is measured, and a short line in the footer of every page:
+  cancellations and lateness are worked out from Transport for NSW's live feed, which can contain errors, so
+  they're estimates, not official figures. Errors can be reported by email and will be corrected and noted here.
+- PDF reports now say the same in their "How this is measured" box, with the TfNSW credit and that Bus Watch
+  isn't affiliated with or endorsed by Keolis Downer or Transport for NSW.
+- While there's less than 30 days of tracking, "last 30 days" labels now say how many days are really covered
+  (e.g. "last 30 days, but tracking began 27 Nov, so 15 days"), and the worst-routes tables say "since tracking
+  began". They switch to a true rolling 30 days by themselves once 30 days are tracked (25–26 Dec 2026).
+- Display and wording only; no counting change.
+
+
 ## v2026.12.11-2: Stats is now the Home page
 - The site now opens on the live dial and today's figures, under a tab called **Home**. The old Home tab
   (today's and next buses) is now called **Next bus** and sits beside it. Old links to the Stats tab still open Home.
