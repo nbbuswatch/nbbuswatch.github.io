@@ -1,5 +1,88 @@
 [
  {
+  "id": "BW-121226-S",
+  "ref": "BW-121226-S",
+  "kind": "story",
+  "posted_at": "2026-12-12T07:02+11:00",
+  "facebook_text": "",
+  "facebook_has_image": true,
+  "instagram_caption": "",
+  "instagram": "ok (video story, music: own track track06.m4a)",
+  "image": "BW-121226-S.png",
+  "figures": {
+   "mode": "morning",
+   "at": "7:01am",
+   "day": "Saturday 12 Dec 2026",
+   "ticket_no": "016",
+   "due": 171,
+   "cxl_due": 7,
+   "on_pct": 99.36305732484077,
+   "obs": 157,
+   "gap": "166 · 5:58am–6:55am (57 min)",
+   "ghosts": 0,
+   "ghost_since": "12:01am",
+   "ahead": 12,
+   "am_ahead": 5,
+   "am_ahead_open": true,
+   "ahead_lines": [
+    [
+     "ROUTE 144",
+     "9:12am, 10:10am, 11:40am"
+    ],
+    [
+     "ROUTE 160X",
+     "7:36am, 8:10am"
+    ],
+    [
+     "ROUTE 173X",
+     "8:19am, 9:00am"
+    ]
+   ],
+   "lh_sched": 91,
+   "lh_cxl": 2,
+   "score": 1.6,
+   "rating": "Fair",
+   "rcol": "#f2c200",
+   "yline": "Yesterday (Fri 11 Dec, all day): 154 cancelled (1 in 22 trips) · Poor",
+   "yesterday": {
+    "cxl": 154,
+    "sched": 3416,
+    "cxl_pct": "1 in 22",
+    "rating": "Poor"
+   },
+   "ref": "BW-121226-S",
+   "weather": {
+    "kind": "fine",
+    "label": "Fine · 21°",
+    "emoji": "☀️",
+    "temp": 21.0,
+    "mm": 0.1
+   }
+  },
+  "data_updated": "2026-12-12T07:01:46+11:00",
+  "daily_row": {
+   "date": "2026-12-12",
+   "scheduled": "171",
+   "cancelled": "7",
+   "observed": "157",
+   "late": "1",
+   "am_scheduled": "95",
+   "am_cancelled": "2",
+   "pm_scheduled": "0",
+   "pm_cancelled": "0",
+   "longest_gap_min": "57",
+   "longest_gap_route": "166 to Manly",
+   "am_observed": "89",
+   "am_late": "0",
+   "pm_observed": "0",
+   "pm_late": "0",
+   "late_minutes": "8",
+   "ontime": "156",
+   "anywhere_observed": "157",
+   "anywhere_late": "13"
+  }
+ },
+ {
   "id": "BW-111226-D",
   "ref": "BW-111226-D",
   "kind": "summary",
