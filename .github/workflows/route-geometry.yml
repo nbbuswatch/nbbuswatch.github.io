@@ -1,0 +1,42 @@
+name: route-geometry
+# Run by hand only. Saves route shapes and the road features along them (OpenStreetMap) for an
+# offline running-time estimate (tools/manual/route_geometry.py). Nothing is committed: the result
+# is encrypted with the public key given when it's started and kept as a short-lived artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      pubkey:
+        description: "Base64 of a PEM RSA public key to encrypt the result with"
+        required: true
+jobs:
+  geometry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/manual
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python tools/manual/route_geometry.py "$RUNNER_TEMP/geo"
+        env:
+          TFNSW_API_KEY: ${{ secrets.TFNSW_API_KEY }}
+      - name: Encrypt
+        env:
+          PUBKEY: ${{ inputs.pubkey }}
+        run: |
+          cd "$RUNNER_TEMP"
+          echo "$PUBKEY" | base64 -d > pub.pem
+          tar czf geo.tgz geo
+          openssl rand -out k.bin 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in geo.tgz -out geo.enc -pass file:k.bin
+          openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in k.bin -out k.enc
+          mkdir out && mv geo.enc k.enc out/
+          rm -rf k.bin geo.tgz geo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: route-geometry
+          path: ${{ runner.temp }}/out/
+          retention-days: 3
