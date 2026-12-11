@@ -769,7 +769,7 @@ function render() {
   if (!$("routeList").children.length) $("routeList").innerHTML = names.map(n => `<option value="${esc(n)}">`).join("");
   $("routeSel").innerHTML = names.map(n => `<option ${n === state.route ? "selected" : ""}>${esc(n)}</option>`).join("");
   $("routeSel").onchange = e => { state.route = e.target.value; render(); };
-  reportsView();
+  try { reportsView(); } catch (err) { console.error("Reports card", err); }   // one card failing must never stop the rest of the page
 
   seg($("leagueSeg"), [["cxl", "By cancellations"], ["late", "By lateness"]], state.league, v => { state.league = v; render(); });
   const byLate = state.league === "late", LG = (byLate ? S.league_late : S.league) || [];
@@ -933,7 +933,7 @@ function reportsView() {
   if (w === "route") return routePreview();
   if (w === "net") {
     const sp = networkPdfSpec(state.rr);
-    $("routeOut").innerHTML = `<p class="sub" style="margin:0">${esc(sp.subtitle.split(" · Made")[0])}</p><div class="tiles" style="margin-top:8px">${sp.boxes.map(([l, v, sub]) => `<div class="tile"><div class="l">${esc(l)}</div><div class="n">${esc(v)}</div><div class="s">${esc(sub)}</div></div>`).join("")}</div>
+    $("routeOut").innerHTML = `<p class="sub" style="margin:0">${esc(sp.period || "")}</p><div class="tiles" style="margin-top:8px">${sp.boxes.map(([l, v, sub]) => `<div class="tile"><div class="l">${esc(l)}</div><div class="n">${esc(v)}</div><div class="s">${esc(sub)}</div></div>`).join("")}</div>
       <p class="sub" style="margin:8px 0 0">The PDF adds the charts, day-by-day table, peak hours and worst routes.</p>`;
     return;
   }
@@ -1767,7 +1767,7 @@ function shareData() {
   }
   if (state.share === "all") {
     const sp = networkPdfSpec("all"), t = S.totals.all;
-    return {title: "Since tracking began", sub: "Northern Beaches buses since tracking began", period: sp.subtitle.split(" (")[0], when: sp.subtitle.split(" (")[0],
+    return {title: "Since tracking began", sub: "Northern Beaches buses since tracking began", period: (sp.period || "").split(" (")[0], when: (sp.period || "").split(" (")[0],
       cancelled: t.cancelled, scheduled: t.scheduled, rate: t.cancel_pct, late: t.late_pct, extra: S.league[0] ? `Worst route (last 30 days): ${S.league[0].route} (${oneIn(S.league[0].cancelled, S.league[0].scheduled)} trips cancelled)` : ""};
   }
   if (state.share === "route") {
