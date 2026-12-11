@@ -8,6 +8,17 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.11: Phone layout tidy-up
+- Phones: tables now fit the screen (the waits table folds the times and usual gap under each row), the status
+  word under the dial is dark text with a coloured dot, and the header is the same on every tab.
+- Home: "Network right now" sits at the top; the Install button moved below the bus card.
+- Near me: stop search comes first, the bus-number search second.
+- Stats: "On time today" label; the "Longest wait caused" tile skips routes that run less than hourly (it shows the
+  longest wait on a route that usually runs at least hourly); long tables show 5 rows with a **Show all** button;
+  "Cancellations for every route" is a plain link. Display only; no counting change.
+- Route pages: same logo header and tab bar as the main site, black "Live times" button, wait shown first.
+
+
 ## v2026.12.11: Reports
 - Stats tab: one **Reports** card with clear steps: 1 what (whole network / one route / one trip), 2 which route,
   3 which trip, then the period, then **Download PDF**, **Make an image** or **Copy link**. Trip reports cover one

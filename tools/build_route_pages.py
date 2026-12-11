@@ -154,18 +154,34 @@ def wait_gap(rid, d, t, to, today, now):
     return f"{nice_time(a)} → {nice_time(b)} ({mins} min)"
 
 
+def wait_cell(w):
+    """'8:33am → 8:47am (14 min)' -> '<b>14 min</b>' with the times on a small second line."""
+    if not w:
+        return "–"
+    if w.endswith(")") and " (" in w:
+        times, mins = w[:-1].rsplit(" (", 1)
+        return f"<b>{html.escape(mins)}</b><span class=w2>{html.escape(times)}</span>"
+    return html.escape(w)
+
+
 CSS = """:root{color-scheme:light dark;--bg:#f6f6f4;--card:#fff;--t:#191919;--t2:#666;--b:#e2e2e2;--a:#1a5fb4}
 @media (prefers-color-scheme:dark){:root{--bg:#111;--card:#191919;--t:#efefef;--t2:#9c9c9c;--b:#2e2e2e;--a:#78aeed}}
 body{margin:0;background:var(--bg);color:var(--t);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 main{max-width:720px;margin:0 auto;padding:16px}a{color:var(--a)}h1{font-size:26px;line-height:1.2;margin:8px 0}
 .sub{color:var(--t2);font-size:14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
 .box{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:12px;text-align:center}
-.big{font-size:26px;font-weight:800;line-height:1.15}.lbl{font-size:13px;color:var(--t2)}\n@media (max-width:420px){.grid{grid-template-columns:1fr 1fr}.grid .box:first-child{grid-column:1/-1}.big{font-size:22px}}\nhtml,body{overflow-x:hidden}h1,h2,p{overflow-wrap:anywhere}td,th{white-space:nowrap}td:last-child,th:last-child{white-space:normal}h2{font-size:20px;margin:20px 0 8px}\n.note{background:var(--card);border:1px solid var(--b);border-left:4px solid #e5a50a;border-radius:10px;padding:10px 12px;font-size:14px;margin:12px 0}\n.up td{color:var(--t2)}\n.cx{font-size:14px}.cx td,.cx th{padding:8px 6px}.cx td{white-space:normal}
+.big{font-size:26px;font-weight:800;line-height:1.15}.lbl{font-size:13px;color:var(--t2)}\n@media (max-width:420px){.grid{grid-template-columns:1fr 1fr}.grid .box:first-child{grid-column:1/-1}.big{font-size:22px}}\nhtml,body{overflow-x:hidden}h1,h2,p{overflow-wrap:anywhere}td,th{white-space:nowrap}td:last-child,th:last-child{white-space:normal}h2{font-size:20px;margin:20px 0 8px}\n.note{background:var(--card);border:1px solid var(--b);border-left:4px solid #e5a50a;border-radius:10px;padding:10px 12px;font-size:14px;margin:12px 0}\n.up td{color:var(--t2)}\n.cx{font-size:14px}.cx td,.cx th{padding:8px 6px}.cx td{white-space:normal}.cx td:first-child,.cx td:nth-child(2){white-space:nowrap}
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:15px}
 td,th{padding:8px 10px;border-bottom:1px solid var(--b);text-align:left}th{font-size:13px;color:var(--t2)}
-.btn{display:block;text-align:center;background:var(--a);color:#fff;text-decoration:none;font-weight:700;padding:12px;border-radius:12px;margin:16px 0}
+.btn{display:block;text-align:center;background:var(--t);color:var(--card);text-decoration:none;font-weight:700;padding:12px;border-radius:99px;margin:16px 0}
 .chips a{display:inline-block;margin:4px;padding:6px 12px;border:1px solid var(--b);border-radius:20px;background:var(--card);text-decoration:none}
-.homebar{display:flex;align-items:center;gap:10px;margin:0 0 8px}.homebtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:99px;background:var(--a);color:#fff!important;font-weight:700;text-decoration:none;font-size:15px}"""
+.homebar{display:flex;align-items:center;gap:10px;margin:0 0 8px}.homebtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:99px;background:var(--a);color:#fff!important;font-weight:700;text-decoration:none;font-size:15px}
+.site{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700;color:var(--t);text-decoration:none;margin:0 0 2px}.site img{width:36px;height:36px;border-radius:50%}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:4px;margin:10px -16px 12px;padding:6px 10px;background:var(--card);border-top:1px solid var(--b);border-bottom:3px solid #d93636;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.tabs a{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px 6px;border-radius:12px;color:var(--t);text-decoration:none;white-space:nowrap}
+.tabs .ti{font-size:20px;line-height:1}.tabs .tl{font-size:13px;font-weight:700;letter-spacing:-.01em}.tabs a:hover{background:var(--b)}
+@media (max-width:370px){.tabs .tl{font-size:11.5px}.tabs .ti{font-size:18px}}
+.w2{display:block;font-size:12px;color:var(--t2);white-space:nowrap}"""
 
 GC = ('<script data-goatcounter="https://nbbuswatch.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>')
 
@@ -178,7 +194,9 @@ def head(title, desc, url):
 <meta property="og:type" content="website"><meta property="og:site_name" content="Northern Beaches Bus Watch">
 <meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:url" content="{url}">
 <meta property="og:image" content="{SITE}/icons/facebook-cover.png"><link rel="icon" href="/icons/icon-192.png">
-<style>{CSS}</style></head><body><main>"""
+<style>{CSS}</style></head><body><main>
+<a class="site" href="/"><img src="/icons/icon-192.png" alt="">Northern Beaches Bus Watch</a>
+<nav class="tabs"><a href="/#home"><span class="ti" aria-hidden="true">🏠</span><span class="tl">Home</span></a><a href="/#near"><span class="ti" aria-hidden="true">📍</span><span class="tl">Near me</span></a><a href="/#school"><span class="ti" aria-hidden="true">🎒</span><span class="tl">School</span></a><a href="/#stats"><span class="ti" aria-hidden="true">📊</span><span class="tl">Stats</span></a><a href="/#report"><span class="ti" aria-hidden="true">📝</span><span class="tl">Report</span></a></nav>"""
 
 
 def adjusted(rid, r, now, today, t_sched, t_cx):
@@ -249,7 +267,7 @@ def route_page(rid, r, since, updated, now, today, t_sched, t_cx):
     shown = missed[:10]
     recent = "".join(
         f"<tr><td>{when(dd, t)}</td><td>{nice_time(t)}</td><td>{html.escape(to)}</td>"
-        f"<td>{html.escape(wait_gap(rid, dd, t, to, today, now)) or '–'}</td></tr>"
+        f"<td>{wait_cell(wait_gap(rid, dd, t, to, today, now))}</td></tr>"
         for dd, t, to in shown) or '<tr><td colspan="4">No cancellations recorded yet.</td></tr>'
     dmap = {x[0]: (x[1], x[2]) for x in daily}
     ran_lines = []
@@ -266,7 +284,6 @@ def route_page(rid, r, since, updated, now, today, t_sched, t_cx):
     ld = json.dumps({"@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc, "url": url,
                      "dateModified": updated})
     return head(title, desc, url) + f"""
-<div class="homebar"><a class="homebtn" href="/">🏠 Home</a></div>
 <p class="sub"><a href="/">Northern Beaches Bus Watch</a> › <a href="/route/">Routes</a> › {html.escape(rid)}</p>
 <h1>Route {html.escape(rid)} cancellations and delays</h1>
 <p class="sub">Keolis Downer Northern Beaches (Region 8). Counting trips due to have left since {since} (26 Nov was only part-tracked, so it's left out of the totals). School services and charters excluded.</p>
@@ -322,7 +339,6 @@ def main():
     idx = head("Northern Beaches bus routes: cancellations by route | Bus Watch",
                f"Cancellations and delays for every Keolis Northern Beaches bus route (B1, 199, 100 and more), tracked since {since}.",
                f"{SITE}/route/") + f"""
-<div class="homebar"><a class="homebtn" href="/">🏠 Home</a></div>
 <p class="sub"><a href="/">Northern Beaches Bus Watch</a> › Routes</p><h1>Cancellations by route</h1>
 <p class="sub">Keolis Downer Northern Beaches (Region 8), trips due to have left since {since} (26 Nov was only part-tracked, so it's left out of the totals). School services and charters excluded.</p>
 <div class="chips">{chips}</div><h2>Most cancelled routes</h2>

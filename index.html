@@ -56,6 +56,8 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--grid);font-size:14px;vertical-align:middle}
 th{color:var(--text-secondary);font-weight:500;font-size:12px}
 td.r,th.r{text-align:right}
+@media(max-width:480px){th,td{padding:6px 3px;font-size:13px}.rg .bar{display:none}td .sub{font-size:12px}}
+.wt{white-space:nowrap}.w2{display:block;font-size:12px;color:var(--text-secondary);font-weight:400;white-space:nowrap}
 tr.home td{font-weight:650}
 .seg{display:flex;gap:6px;margin:8px 0 10px;flex-wrap:wrap}
 .seg button,.btn,select{font:inherit;font-size:13px;padding:5px 11px;border-radius:99px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);cursor:pointer}
@@ -64,6 +66,8 @@ select{border-radius:8px;padding:6px 10px;min-width:140px}
 .chart{position:relative;overflow:hidden}
 .tip{position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:6px 8px;font-size:12px;box-shadow:0 2px 8px #0002;display:none;white-space:nowrap;z-index:2}
 .scroll{max-height:340px;overflow:auto}
+tbody.cut tr:nth-child(n+6){display:none}
+.showall{width:100%;margin-top:8px}
 .bar{height:8px;border-radius:0 4px 4px 0;display:inline-block;vertical-align:middle;background:var(--series-1)}
 .bar.muted{background:var(--muted)}
 .empty{color:var(--text-secondary);font-size:14px;padding:6px 0}
@@ -82,6 +86,7 @@ a{color:var(--series-1)}
 @media(min-width:680px){.form{grid-template-columns:1fr 1fr}}
 .form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--text-secondary)}
 .form .full{grid-column:1/-1}
+@media(max-width:679px){.form .sp{display:none}}
 .sendto{font-size:13px;color:var(--text-secondary)}
 .sendto-h{margin-bottom:6px}
 .sendto label.tick{flex-direction:row;align-items:center;gap:10px;font-size:15px;color:var(--text-primary);padding:6px 0}
@@ -95,7 +100,7 @@ a{color:var(--series-1)}
 .topnav{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 a.btn{text-decoration:none;display:inline-block}
 a.rl{color:inherit;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
-.allroutes{margin:10px 0 0}
+.allroutes{margin:0 2px 12px;font-size:14px}
 .tabs{position:sticky;top:0;z-index:5;display:flex;gap:4px;margin:10px -16px 12px;padding:6px 10px;background:var(--surface-1);border-top:1px solid var(--border);border-bottom:3px solid #d93636;box-shadow:0 2px 8px rgba(0,0,0,.08);overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{font:inherit;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px 6px;border:0;border-radius:12px;background:transparent;color:var(--text-primary);cursor:pointer;white-space:nowrap}
@@ -125,7 +130,7 @@ section[hidden]{display:none}
 .status-side .wx{margin:0}
 .dial{flex:0 0 auto;width:150px;text-align:center;padding:6px 8px 8px;margin-top:0;display:flex;flex-direction:column;justify-content:center}
 .dial svg{width:100%;display:block;margin:0 auto}
-.dial .lvl{font-size:15px;font-weight:750;line-height:1.2}
+.dial .lvl{font-size:15px;font-weight:750;line-height:1.2;display:flex;align-items:center;justify-content:center;gap:6px}.dial .lvl .lvd{width:11px;height:11px;border-radius:99px;flex:none}
 .dial .act{font-size:12px;font-weight:600;line-height:1.25}
 .dial .dlab{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:4px;line-height:1.2}
 .dial .dsub{font-size:11px;color:var(--text-secondary);margin-top:4px;line-height:1.25}
@@ -170,7 +175,8 @@ img.gh{width:22px;height:22px;vertical-align:-6px;margin:-4px 4px -4px -2px}
 .hmpart{margin:12px 0 0}.hmlater{margin-top:10px}.hmlater>summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--text-secondary);padding:6px 0}
 .hmadd{width:100%;margin-top:12px;min-height:46px;font-weight:700}
 .hmtime{display:block;margin:12px 0 0}.hmtime select{font:inherit;width:100%;min-height:44px;border-radius:12px;padding:0 10px;margin-top:6px}
-body.is-home .lede-top{display:none}
+.lede-top .lt-s{display:none}
+@media(max-width:600px){.lede-top .lt-l{display:none}.lede-top .lt-s{display:inline}}
 details.tripd{border-bottom:1px solid var(--grid)}details.tripd>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 0;cursor:pointer}
 details.tripd>summary::-webkit-details-marker{display:none}
 details.tripd .t{width:58px;flex:none;font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}details.tripd .t.past{opacity:.55}
@@ -185,7 +191,7 @@ details.fold>summary{cursor:pointer}
 .hmhero .st{font-size:16px;font-weight:700;margin-left:8px}.hmhero .sm{font-size:14px;margin-top:2px}
 .hmsave{width:100%;min-height:48px;font-size:16px!important;font-weight:700;margin-top:12px;border-radius:14px!important}
 .hmalert{display:block;margin-top:12px;font-size:14px;font-weight:600}
-.hmnet{display:flex;align-items:center;gap:8px;font-size:14px;margin:12px 4px}
+.hmnet{display:flex;align-items:center;gap:8px;font-size:14px;margin:0 0 10px;padding:10px 12px;background:var(--surface-1);border:1px solid var(--border);border-radius:12px}
 .hmnet .d{width:10px;height:10px;border-radius:99px;flex:none}
 .hmnet a{margin-left:auto;font-weight:600}
 .hmmore{font-size:13px;font-weight:700;color:var(--text-secondary);letter-spacing:.05em;margin:14px 4px 8px}
@@ -208,7 +214,7 @@ body:not([data-tab=home]) #installBar{display:none!important}
 <body>
 <div class="viz-root">
   <h1 class="tohome" onclick="history.replaceState(null,'','#home');showTab('home');window.scrollTo(0,0)"><img src="icons/icon-192.png" alt="">Northern Beaches Bus Watch</h1>
-  <p class="lede lede-top">Independent tracking of cancelled and late buses on the Northern Beaches and Lower North Shore, using Transport for NSW's own live data.</p>
+  <p class="lede lede-top"><span class="lt-l">Independent tracking of cancelled and late buses on the Northern Beaches and Lower North Shore, using Transport for NSW's own live data.</span><span class="lt-s">Independent tracking of cancelled and late local buses.</span></p>
 <nav class="tabs" role="tablist">
     <button role="tab" data-tab="home"><span class="ti" aria-hidden="true">🏠</span><span class="tl">Home</span></button>
     <button role="tab" data-tab="near"><span class="ti" aria-hidden="true">📍</span><span class="tl">Near me</span></button>
@@ -223,10 +229,9 @@ body:not([data-tab=home]) #installBar{display:none!important}
       <div class="sub"><span id="live" class="pill">Loading…</span> <span id="upd"></span><span id="dialWhy"></span></div>
     </div>
   </div>
-  <p class="allroutes"><a class="btn primary" href="route/">📋 Cancellations for every route →</a></p>
-  <div id="installBar" hidden style="margin:8px 0 0"><button class="btn primary" id="installBtn" type="button">📲 Install app</button>
-  <p class="sub" id="installHelp" hidden style="margin-top:6px"></p> <a class="sub" href="install/">How to install</a></div>
+  <p class="allroutes"><a href="route/" style="font-weight:600">Cancellations for every route →</a></p>
   <section data-tab="home" hidden>
+  <div class="hmnet" id="hmNet" hidden></div>
   <div class="card hm" id="hmBox">
     <div id="hmHead"></div>
     <div id="hmPick"></div>
@@ -234,7 +239,8 @@ body:not([data-tab=home]) #installBar{display:none!important}
     <button class="btn primary hmsave" id="hmSave" type="button" hidden>Save as my bus</button>
     <a class="hmalert" id="hmAlert" href="#mybus" hidden>Alerts and the full timetable →</a>
   </div>
-  <div class="hmnet" id="hmNet" hidden></div>
+  <div id="installBar" hidden style="margin:14px 0 0"><button class="btn" id="installBtn" type="button">📲 Install app</button>
+  <p class="sub" id="installHelp" hidden style="margin-top:6px"></p> <a class="sub" href="install/">How to install</a></div>
   </section>
   <section data-tab="mybus" hidden>
   <div class="note" id="todayStrip" style="border-style:solid" hidden></div>
@@ -273,22 +279,22 @@ body:not([data-tab=home]) #installBar{display:none!important}
   </div></div>
   </section>
   <section data-tab="near" hidden>
-  <div class="card" id="busCard">
-    <h2>Find a bus by its number</h2>
-    <p class="lede">Type the fleet number shown on the front, side or back of the bus (e.g. 1666) to see what route it's on, where it is and how late it's running. Tap a 🚌 number anywhere on the site to look that bus up.</p>
-    <form class="busbox" id="busForm"><input id="busQ" inputmode="numeric" placeholder="Bus number, e.g. 1666" autocomplete="off" aria-label="Bus number"><button class="btn primary" type="submit">Find bus</button></form>
-    <div id="busOut" style="margin-top:10px"></div>
-  </div>
   <div class="card">
     <h2>Buses near me</h2>
     <p class="lede">Your closest Keolis stops and the next hour of buses from each, with cancellations and live delays.</p>
     <div class="form">
-      <label>&nbsp;<button class="btn primary" id="nrLoc" type="button">📍 Use my location</button></label>
+      <label><span class="sp">&nbsp;</span><button class="btn primary" id="nrLoc" type="button">📍 Use my location</button></label>
       <label>Or search a stop or street<input id="nrQ" type="search" placeholder="e.g. Pittwater Rd, Dee Why" autocomplete="off"></label>
     </div>
     <p class="sub" id="nrMsg" style="margin-top:8px">Your location stays on your phone. It's only used to find stops and is never sent or saved.</p>
     <div id="nrList" style="margin-top:6px"></div>
     <p class="sub" style="margin-top:10px">Times are scheduled times at the stop, adjusted for live delays where the bus is reporting. Keolis (Region 8) services only. School buses are in the School bus tab.</p>
+  </div>
+  <div class="card" id="busCard" style="margin-top:14px">
+    <h2>Find a bus by its number</h2>
+    <p class="lede">Type the fleet number shown on the front, side or back of the bus (e.g. 1666) to see what route it's on, where it is and how late it's running. Tap a 🚌 number anywhere on the site to look that bus up.</p>
+    <form class="busbox" id="busForm"><input id="busQ" inputmode="numeric" placeholder="Bus number, e.g. 1666" autocomplete="off" aria-label="Bus number"><button class="btn primary" type="submit">Find bus</button></form>
+    <div id="busOut" style="margin-top:10px"></div>
   </div>
   </section>
   <section data-tab="school" hidden>
@@ -363,7 +369,7 @@ body:not([data-tab=home]) #installBar{display:none!important}
   <div class="card opk">
     <h2>Longest waits caused by cancellations today</h2>
     <p class="lede">The time between the bus before and the bus after a cancelled service, measured at the start of the route.</p>
-    <table><thead><tr><th>Route</th><th>Towards</th><th>Gap</th><th class="r">Wait</th><th class="r">Usual</th></tr></thead><tbody id="gaps"></tbody></table>
+    <table><thead><tr><th>Route</th><th>Towards</th><th class="r">Wait</th></tr></thead><tbody id="gaps"></tbody></table>
     <div id="gapsEmpty" class="empty" hidden>No gaps caused by cancellations yet today.</div>
   </div>
   <div class="grid2">
@@ -377,7 +383,7 @@ body:not([data-tab=home]) #installBar{display:none!important}
     <div class="card opk" style="margin-top:14px">
       <h2>Latest-running trips today</h2>
       <p class="lede">How far behind timetable each bus got at any point on its route.</p>
-      <div class="scroll"><table><thead><tr><th>Time</th><th>Route</th><th>To</th><th class="r">Late</th></tr></thead><tbody id="lateTrips"></tbody></table></div>
+      <table><thead><tr><th>Time</th><th>Route</th><th>To</th><th class="r">Late</th></tr></thead><tbody id="lateTrips"></tbody></table>
       <div id="lateEmpty" class="empty" hidden>No trips more than 5 minutes 59 seconds late yet today.</div>
     </div>
   </div>
@@ -385,7 +391,7 @@ body:not([data-tab=home]) #installBar{display:none!important}
     <h2>How the Northern Beaches compares</h2>
     <p class="lede">Every Sydney bus contract region, measured the same way. Ranked by share of trips cancelled.</p>
     <div class="seg" id="regSeg"></div>
-    <table><thead><tr><th>Operator</th><th>Cancelled</th><th class="r">Rate</th><th class="r">Late start</th></tr></thead><tbody id="regions"></tbody></table>
+    <table class="rg"><thead><tr><th>Operator</th><th>Cancelled</th><th class="r">Rate</th><th class="r">Late start</th></tr></thead><tbody id="regions"></tbody></table>
     <div id="regEmpty" class="empty" hidden>Other regions' timetables are still loading (this takes about an hour after setup).</div>
   </div>
   <details class="morestats opk" id="moreStats"><summary>More stats: day by day, peak hours, official figures, totals</summary>
@@ -625,6 +631,18 @@ async function load() {
 document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lastLoad > 110000) load(); });
 
 document.addEventListener("toggle", e => { if (e.target.id === "moreStats" && e.target.open && S) render(); }, true);
+// On a phone, long tables show their first 5 rows and a "Show all" button (11 Dec 2026).
+const CUT_OPEN = {};
+function cutRows(id) {
+  const tb = $(id), n = tb.rows.length, tbl = tb.closest("table");
+  let b = tbl.nextElementSibling && tbl.nextElementSibling.classList.contains("showall") ? tbl.nextElementSibling : null;
+  if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "btn showall"; tbl.after(b);
+    b.onclick = () => { CUT_OPEN[id] = !CUT_OPEN[id]; cutRows(id); }; }
+  const cut = n > 6 && !CUT_OPEN[id];
+  tb.classList.toggle("cut", cut);
+  b.hidden = n <= 6;
+  b.textContent = cut ? `Show all ${n}` : "Show fewer";
+}
 function seg(el, opts, cur, cb) {
   el.innerHTML = opts.map(([v, l]) => `<button aria-pressed="${String(v) === String(cur)}" data-v="${v}">${l}</button>`).join("");
   el.onclick = e => { const v = e.target.dataset.v; if (v !== undefined) cb(v); };
@@ -686,7 +704,7 @@ function renderDial() {
   svg += `<circle cx="${C}" cy="${Y}" r="13" fill="var(--text-primary)"/></svg>`;
   const reason = lvl ? (dialScore.by === "otr" ? `${pc(otr)} on time` : `${pc(cxl)} cancelled`) : "";
   el.innerHTML = `<div class="dlab">Keolis buses right now</div>` + svg + (lvl
-    ? `<div class="lvl" style="color:${lvl[0] === "Fair" ? "#9a7a00" : lvl[1]}">${lvl[0]}</div><div class="act">${lvl[2]}</div><div class="dsub">${basis}: ${reason}</div>`
+    ? `<div class="lvl"><span class="lvd" style="background:${lvl[1]}"></span>${lvl[0]}</div><div class="act">${lvl[2]}</div><div class="dsub">${basis}: ${reason}</div>`
     : `<div class="lvl" style="color:var(--text-secondary)">No rating</div>`);
   $("dialWhy").textContent = " · " + why;
   renderDial.net = lvl ? {name: lvl[0], col: lvl[1], reason} : null;
@@ -708,18 +726,19 @@ function render() {
   $("history-note").textContent = `Building history: ${days} day${days === 1 ? "" : "s"} tracked so far. Weekly and monthly figures become meaningful after the first week.${days <= 1 ? " Today's figures started part-way through the first day." : ""}`;
 
   // headline tiles
-  const g0 = (L.gaps || []).find(g => g.gap_min);
+  // Headline wait: only routes that normally run at least hourly, so a twice-a-day route doesn't top it with its usual gap (11 Dec 2026).
+  const g0 = (L.gaps || []).find(g => g.gap_min && g.normal_min && g.normal_min <= 60) || (L.gaps || []).find(g => g.gap_min);
   const peakS = (L.am?.scheduled || 0) + (L.pm?.scheduled || 0), peakC = (L.am?.cancelled || 0) + (L.pm?.cancelled || 0);
   $("tiles").innerHTML = [
     ["Cancelled today so far", nf(L.count), (L.scheduled ? `out of ${nf(L.scheduled)} trips due (${pcOf(L.count, L.scheduled)})` : "No trips due yet") + ((L.count_ahead || peakC) ? "<br>" + [L.count_ahead ? `+${nf(L.count_ahead)} already cancelled for later` : "", peakC ? `${nf(peakC)} in peak hours` : ""].filter(Boolean).join(" · ") : "")],
-    ["Buses on time", pc(L.ontime_pct), L.observed ? `${pc(L.late_pct)} left 6+ min late${officialOtr() ? ` · TfNSW's official 12-month figure: ${officialOtr()}%` : ""}` : "No departures tracked yet"],
+    ["On time today", pc(L.ontime_pct), L.observed ? `${pc(L.late_pct)} left 6+ min late${officialOtr() ? ` · TfNSW's official 12-month figure: ${officialOtr()}%` : ""}` : "No departures tracked yet"],
     ["Cancelled last 7 days", S.totals["7"] ? nf(S.totals["7"].cancelled) : "–", S.totals["7"] ? `out of ${nf(S.totals["7"].scheduled)} trips (${pcOf(S.totals["7"].cancelled, S.totals["7"].scheduled)})` : ""],
-    ["Longest wait caused", g0 ? g0.gap_min + " min" : "–", g0 ? `Route ${rl(g0.route)}, ${g0.from}–${g0.to}` : "No gaps yet today"],
+    ["Longest wait caused", g0 ? g0.gap_min + " min" : "–", g0 ? `Route ${rl(g0.route)}, ${g0.from}–${g0.to}${g0.normal_min ? ` · usually ${Math.round(g0.normal_min)} min` : ""}` : "No gaps yet today"],
   ].map(([l, n, s]) => `<div class="tile"><div class="l">${l}</div><div class="n">${n}</div><div class="s">${s}</div></div>`).join("");
 
   // gaps
   const gaps = (L.gaps || []).slice(0, 10);
-  $("gaps").innerHTML = gaps.map(g => `<tr><td><b>${rl(g.route)}</b></td><td>${esc(g.headsign)}</td><td>${g.from}–${esc(g.to)}${g.cancelled_in_row > 1 ? ` <span class="sub">(${g.cancelled_in_row} in a row)</span>` : ""}</td><td class="r ${g.gap_min && g.normal_min && g.gap_min >= 2 * g.normal_min ? "warn" : ""}">${g.gap_min ? g.gap_min + " min" : "last bus"}</td><td class="r">${g.normal_min ? Math.round(g.normal_min) + " min" : "–"}</td></tr>`).join("");
+  $("gaps").innerHTML = gaps.map(g => `<tr><td><b>${rl(g.route)}</b></td><td>${esc(g.headsign)}<span class="w2">${g.from}–${esc(g.to)}${g.cancelled_in_row > 1 ? ` · ${g.cancelled_in_row} in a row` : ""}</span></td><td class="r wt"><span class="${g.gap_min && g.normal_min && g.gap_min >= 2 * g.normal_min ? "warn" : ""}">${g.gap_min ? g.gap_min + " min" : "last bus"}</span><span class="w2">${g.normal_min ? "usually " + Math.round(g.normal_min) + " min" : ""}</span></td></tr>`).join("");
   $("gapsEmpty").hidden = gaps.length > 0;
 
   const sc = L.school_cancelled || [];
@@ -759,8 +778,9 @@ function render() {
 
   seg($("regSeg"), [["today", "Today"], ["d7", "7 days"], ["d30", "30 days"]], state.reg, v => { state.reg = v; render(); });
   const regs = (G[state.reg] || []), rmx = Math.max(1, ...regs.map(r => r.cancel_pct || 0));
-  $("regions").innerHTML = regs.map((r, i) => `<tr class="${r.home ? "home" : ""}"><td>${i + 1}. ${esc(r.name)}${r.home ? " ◀" : ""}</td><td>${nf(r.cancelled)} <span class="sub">of ${nf(r.scheduled)}</span></td><td class="r"><span class="bar ${r.home ? "" : "muted"}" style="width:${Math.max(4, (r.cancel_pct || 0) / rmx * 60)}px;margin-right:6px"></span>${oneIn(r.cancelled, r.scheduled)}</td><td class="r">${pc(r.late_pct)}</td></tr>`).join("");
+  $("regions").innerHTML = regs.map((r, i) => `<tr class="${r.home ? "home" : ""}"><td>${i + 1}. ${esc(r.name)}${r.home ? " ◀" : ""}</td><td>${nf(r.cancelled)} <span class="sub wt">of ${nf(r.scheduled)}</span></td><td class="r"><span class="bar ${r.home ? "" : "muted"}" style="width:${Math.max(4, (r.cancel_pct || 0) / rmx * 60)}px;margin-right:6px"></span><span class="wt">${oneIn(r.cancelled, r.scheduled)}</span></td><td class="r">${pc(r.late_pct)}</td></tr>`).join("");
   $("regEmpty").hidden = regs.filter(r => !r.home).length > 0;
+  ["gaps", "lateTrips", "league"].forEach(cutRows);
 
   officialSection();
   cdcSection();
