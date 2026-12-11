@@ -42,7 +42,7 @@ def main():
     r = requests.get(f"{API}/schedule/buses/GSBC008", headers={"Authorization": f"apikey {key}"}, timeout=600)
     r.raise_for_status()
     z = zipfile.ZipFile(io.BytesIO(r.content))
-    for name in ("shapes.txt", "trips.txt", "routes.txt", "stops.txt"):
+    for name in ("shapes.txt", "trips.txt", "routes.txt", "stops.txt", "stop_times.txt", "calendar.txt", "calendar_dates.txt"):
         if name in z.namelist():
             with gzip.open(os.path.join(out, name + ".gz"), "wb") as f:
                 f.write(z.read(name))
@@ -53,6 +53,8 @@ def main():
             if (t.get("block_id") or "").strip():
                 n["with_block_id"] += 1
     print("timetable trips / with block_id:", dict(n))
+    if os.environ.get("SKIP_OSM"):
+        return
     for url in OVERPASS:
         try:
             q = requests.post(url, data={"data": QUERY}, timeout=900,
