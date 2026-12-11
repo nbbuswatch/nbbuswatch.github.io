@@ -1568,6 +1568,8 @@ def build_outputs(today, live_extra, status):
     # league table (30 days)
     agg = defaultdict(lambda: Counter())
     for r in window(routes_hist, 30):
+        if r["date"] in PARTIAL_DAYS:   # part days left out of the league (from 11 Dec 2026)
+            continue
         for f in ("scheduled", "cancelled", "observed", "late", "ontime"):
             agg[r["route"]][f] += int(r[f] or 0)
     league = []
@@ -1653,8 +1655,9 @@ def build_outputs(today, live_extra, status):
 
     regions_out = {
         "today": reg_table([r for r in regions_hist if r["date"] == tstr]),
-        "d7": reg_table(window(regions_hist, 7)),
-        "d30": reg_table(window(regions_hist, 30)),
+        # part days left out of the 7- and 30-day tables (from 11 Dec 2026)
+        "d7": reg_table([r for r in window(regions_hist, 7) if r["date"] not in PARTIAL_DAYS]),
+        "d30": reg_table([r for r in window(regions_hist, 30) if r["date"] not in PARTIAL_DAYS]),
     }
     write_json(os.path.join(DATA, "regions.json"), regions_out)
 

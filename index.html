@@ -389,7 +389,7 @@ body:not([data-tab=next]) #installBar{display:none!important}
   </div>
   <div class="card">
     <h2>How the Northern Beaches compares</h2>
-    <p class="lede">Every Sydney bus contract region, measured the same way, worst first by share of trips cancelled. "Late start" is the share leaving their first stop 6+ minutes late.</p>
+    <p class="lede" id="regLede">Every Sydney bus contract region, measured the same way, worst first by share of trips cancelled. "Late start" is the share leaving their first stop 6+ minutes late.</p>
     <div class="seg" id="regSeg"></div>
     <table class="rg"><thead><tr><th>Operator</th><th>Cancelled</th><th class="r">Rate</th><th class="r">Late start</th></tr></thead><tbody id="regions"></tbody></table>
     <div id="regEmpty" class="empty" hidden>Other regions' timetables are still loading (this takes about an hour after setup).</div>
@@ -526,6 +526,7 @@ body:not([data-tab=next]) #installBar{display:none!important}
       </ul>
       <p class="sub" style="margin-top:12px"><b>Changes to how things are counted</b> (newest first). Figures before and after a change aren&#39;t directly comparable.</p>
       <ul class="sub" style="padding-left:18px">
+        <li><b>Changed 11 Dec 2026 (worst routes and regions).</b> The 30-day worst-routes table and the 7- and 30-day regions tables now leave out 26 Nov, which was only partly tracked, to match the route pages and posts. These tables are worked out afresh at every update, so every day in them was recalculated. The 30-day and all-time totals on Home still include 26 Nov.</li>
         <li><b>Changed 11 Dec 2026 (longest waits).</b> A cancelled trip next to a break of more than 3 hours in the timetable (for example the last morning-peak trip from a stop that next has a bus in the evening) is now shown as "end of run", not as a wait of many hours. Before, on stops with only a few trips a day this could show a wait like 682 min (route 263, 11 Dec). 11 Dec was recalculated; earlier days had no such case.</li>
         <li><b>Changed 9 Dec 2026 (ghost buses).</b> When Keolis runs a replacement for a timetabled trip, the live feed shows it under a new trip number that isn't in the timetable. From 9 Dec, a trip with no bus seen isn't counted as a ghost if a replacement bus on the same route and direction appeared from 5 minutes before to 20 minutes after it was due. Each replacement clears one trip at most. On 7 Dec this would have cleared 3 of 140. Earlier days were not recalculated. Ghost trips are now labelled "No GPS seen" on live times, as some are buses running with their tracker off.</li>
         <li><b>Changed 7 Dec 2026 (finished days locked).</b> Each day's totals are now locked once the day's trip-by-trip record is saved, after 4am the next morning. Before, a new timetable could still change the previous day's trip count. Sunday 6 Dec was put back to 2,455 trips (10 cancelled); no other day changed.</li>
@@ -562,6 +563,11 @@ body:not([data-tab=next]) #installBar{display:none!important}
 let S, L, R, G, O, TT, TS, CD = null, E = [], BOT = null, F = null, DEP = null, VEH = null;
 let rangeInit = false;
 const PART_DAYS = {"2026-11-26": "Part day: tracking started part-way through, so not comparable with full days"};
+// Main area each Sydney bus contract region covers, shown under the operator's name in the regions table.
+const REG_AREA = {GSBC001: "Penrith and Blacktown", GSBC002: "Campbelltown, Camden and Liverpool", GSBC003: "Fairfield, Liverpool and Bankstown",
+  GSBC004: "Hills District and Parramatta", SBSC006: "Inner West and St George", GSBC007: "Ryde, Chatswood and Macquarie Park",
+  GSBC008: "Northern Beaches and Lower North Shore", GSBC009: "Eastern Suburbs", GSBC010: "Sutherland Shire and Georges River",
+  GSBC014: "Upper North Shore and Hornsby"};
 let state = {op: "k", off: 60, metric: "rate", range: 30, peak: "30", reg: "d30", share: "today", route: null, league: "cxl", rr: "30", rw: "net", trip: null};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -779,12 +785,13 @@ function render() {
   seg($("leagueSeg"), [["cxl", "By cancellations"], ["late", "By lateness"]], state.league, v => { state.league = v; render(); });
   const byLate = state.league === "late", LG = (byLate ? S.league_late : S.league) || [];
   $("leagueHead").textContent = `Worst routes (${l30()})`;
-  $("leagueLede").textContent = (byLate ? "Routes with at least 30 tracked trips, worst first by share leaving their first stop 6+ minutes late (\"Late\")." : "Routes with at least 50 scheduled trips, worst first by share of trips cancelled. \"Late\" is the share leaving their first stop 6+ minutes late.") + (PART_DAYS[S.first_date] ? ` Includes ${dfmt(S.first_date, {day: "numeric", month: "short"})} (only partly tracked), so totals can differ slightly from the route pages, which leave it out.` : "");
+  $("leagueLede").textContent = (byLate ? "Routes with at least 30 tracked trips, worst first by share leaving their first stop 6+ minutes late (\"Late\")." : "Routes with at least 50 scheduled trips, worst first by share of trips cancelled. \"Late\" is the share leaving their first stop 6+ minutes late.") + (PART_DAYS[S.first_date] && S.days_tracked <= 30 ? ` Leaves out ${dfmt(S.first_date, {day: "numeric", month: "short"})}, which was only partly tracked.` : "");
   $("league").innerHTML = LG.length ? LG.slice(0, 10).map(r => `<tr><td><b>${rl(r.route)}</b></td><td class="sub">${byLate ? `${nf(r.late)} of ${nf(r.observed)} late` : `${nf(r.cancelled)} of ${nf(r.scheduled)} cancelled`}</td><td class="r">${byLate ? oneIn(r.cancelled, r.scheduled) : `<b>${oneIn(r.cancelled, r.scheduled)}</b>`}</td><td class="r">${byLate ? `<b>${pc(r.late_pct)}</b>` : pc(r.late_pct)}</td></tr>`).join("") : `<tr><td class="empty">Not enough data yet</td></tr>`;
 
   seg($("regSeg"), [["today", "Today"], ["d7", "7 days"], ["d30", "30 days"]], state.reg, v => { state.reg = v; render(); });
   const regs = (G[state.reg] || []).slice().sort((a, b) => (b.scheduled ? b.cancelled / b.scheduled : 0) - (a.scheduled ? a.cancelled / a.scheduled : 0)), rmx = Math.max(1, ...regs.map(r => r.cancel_pct || 0));
-  $("regions").innerHTML = regs.map((r, i) => `<tr class="${r.home ? "home" : ""}"><td>${i + 1}. ${esc(r.name)}${r.home ? " ◀" : ""}</td><td>${nf(r.cancelled)} <span class="sub wt">of ${nf(r.scheduled)}</span></td><td class="r"><span class="bar ${r.home ? "" : "muted"}" style="width:${Math.max(4, (r.cancel_pct || 0) / rmx * 60)}px;margin-right:6px"></span><span class="wt">${oneIn(r.cancelled, r.scheduled)}</span></td><td class="r">${pc(r.late_pct)}</td></tr>`).join("");
+  $("regLede").textContent = "Every Sydney bus contract region, measured the same way, worst first by share of trips cancelled. Under each operator is the main area it runs buses in. \"Late start\" is the share leaving their first stop 6+ minutes late." + (state.reg === "d30" && PART_DAYS[S.first_date] && S.days_tracked <= 30 ? ` The 30-day view leaves out ${dfmt(S.first_date, {day: "numeric", month: "short"})}, which was only partly tracked.` : "");
+  $("regions").innerHTML = regs.map((r, i) => `<tr class="${r.home ? "home" : ""}"><td>${i + 1}. ${esc(r.name)}${r.home ? " ◀" : ""}${REG_AREA[r.code] ? `<br><span class="sub">${REG_AREA[r.code]}</span>` : ""}</td><td>${nf(r.cancelled)} <span class="sub wt">of ${nf(r.scheduled)}</span></td><td class="r"><span class="bar ${r.home ? "" : "muted"}" style="width:${Math.max(4, (r.cancel_pct || 0) / rmx * 60)}px;margin-right:6px"></span><span class="wt">${oneIn(r.cancelled, r.scheduled)}</span></td><td class="r">${pc(r.late_pct)}</td></tr>`).join("");
   $("regEmpty").hidden = regs.filter(r => !r.home).length > 0;
   ["gaps", "lateTrips", "league"].forEach(cutRows);
 

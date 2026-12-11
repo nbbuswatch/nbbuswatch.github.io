@@ -8,6 +8,10 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.11-5: 26 Nov left out of worst routes and regions; area names for regions
+- **Counting change** (from 11 Dec 2026): the 30-day worst-routes table (by cancelled and by late) and the 7- and 30-day regions tables now leave out 26 Nov, which was only partly tracked, matching the route pages and posts. These tables are rebuilt from the saved daily records at every update, so all days in them were recalculated. The Home page's 30-day and all-time totals still include 26 Nov, as noted there.
+- The regions table now shows the main area each operator runs buses in under its name (for example "Busways R1: Penrith and Blacktown"), so names like "CDC NSW R4" make sense.
+
 ## v2026.12.11-4: Easier-to-read wording and layout
 - Times on the main page now use the 12-hour clock (8:14pm), matching the route pages and the "Updated" time.
 - Clearer table headings and notes: worst routes (Trips / Cancelled / Late, with "Late" explained), latest-running
