@@ -42,10 +42,8 @@ jobs:
           cd "$RUNNER_TEMP/out"
           for f in *; do split -b 45m -d "$f" "$f.part"; rm "$f"; done
           cd "$GITHUB_WORKSPACE"
-          git config user.name "Northern Beaches Bus Watch"
-          git config user.email "nbbuswatch@users.noreply.github.com"
-          git checkout -q --orphan "tmp-study-${{ github.run_id }}-geo"
-          git rm -rfq . >/dev/null 2>&1 || true
-          rm -rf ./*
-          cp "$RUNNER_TEMP"/out/* .
-          git add -A && git commit -qm "temporary encrypted study output" && git push -q origin HEAD
+          export GIT_INDEX_FILE="$RUNNER_TEMP/handover.idx"
+          git --work-tree="$RUNNER_TEMP/out" add -A
+          TREE=$(git write-tree)
+          C=$(GIT_AUTHOR_NAME="Northern Beaches Bus Watch" GIT_AUTHOR_EMAIL="nbbuswatch@users.noreply.github.com" GIT_COMMITTER_NAME="Northern Beaches Bus Watch" GIT_COMMITTER_EMAIL="nbbuswatch@users.noreply.github.com" git commit-tree "$TREE" -m "temporary encrypted study output")
+          git push -q origin "$C:refs/heads/tmp-study-${{ github.run_id }}-geo"
