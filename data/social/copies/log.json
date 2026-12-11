@@ -1,5 +1,88 @@
 [
  {
+  "id": "BW-111226-D",
+  "ref": "BW-111226-D",
+  "kind": "summary",
+  "posted_at": "2026-12-11T17:31+11:00",
+  "facebook_text": "🚨 Worst day on the Beaches buses since Fri 4 Dec\n\n😔 Lots of late running today. Not good enough.\n\n🚍 Northern Beaches buses, Friday 11 December (as at 5:30 pm): 102 cancelled so far (about 1 in 24 trips). The worst day since Fri 4 Dec.\n\n⏳ Longest wait today: 682 min for a 263 to City Gresham St (7:01am to 6:23pm), when it's normally every 618 min.\n🚩 Worst route: 160X, with 16 trips cancelled.\n\n📅 Last 7 days: 372 cancelled (about 1 in 57 trips).\n\n💬 Did a late 172X make you late today? Tell us below 👇\n\n👉 Live times and every route: https://nbbuswatch.github.io/\n👍 Follow so you don't miss tomorrow's bus numbers 🚌\n🧾 Ref BW-111226-D\n\n#NorthernBeachesBusWatch #NorthernBeaches #NorthernBeachesBuses #BLine #SydneyBuses",
+  "facebook_has_image": true,
+  "instagram_caption": "🚨 Worst day on the Beaches buses since Fri 4 Dec\n\n🚍 Northern Beaches buses – Friday 11 December, as at 5:30 pm 🌊\n\n😔 Lots of late running today. Not good enough.\n\n🚌 Today: 102 cancelled (about 1 in 24 trips), 90.0% on time\n📅 Last 7 days: 372 cancelled (about 1 in 57 trips), 92.8% on time\n🗓️ Since 27 Nov: 1,347 cancelled (about 1 in 35 trips), 92.9% on time\n🚩 Most cancelled route, last 7 days: 144 (51 cancelled)\n\nℹ️ Keolis Region 8 only. School & charter services excluded.\n👉 Full figures: link in bio\n👍 Follow so you don't miss tomorrow's bus numbers 🚌\n\n💬 Did a late 172X make you late today? Tell us below 👇\n🧾 Ref BW-111226-D\n\n#NorthernBeachesBusWatch #NorthernBeaches #NorthernBeachesBuses #BLine #SydneyBuses",
+  "instagram": "ok (reel, music: own track funk03.m4a)",
+  "image": "BW-111226-D.png",
+  "figures": {
+   "when": "Friday 11 December 2026",
+   "at": "5:30 pm",
+   "ticket_no": "015",
+   "wk_label": "Last 7 days (5 Dec – 11 Dec)",
+   "cxl": 102,
+   "sched": 2442,
+   "cxl_pct": "1 in 24",
+   "cxl_f": 0.04176904176904177,
+   "on_pct": 89.95515695067265,
+   "obs": 2230,
+   "am": [
+    "1 in 23",
+    33
+   ],
+   "pm": [
+    "1 in 22",
+    18
+   ],
+   "worst": [
+    "160X",
+    16
+   ],
+   "wk_cxl": 372,
+   "wk_pct": "1 in 57",
+   "wk_f": 0.017458231650084477,
+   "wk_on": "92.8%",
+   "wk_on_f": 0.927919436452029,
+   "score": 2.919999999999999,
+   "rating": "Poor",
+   "rcol": "#f08a00",
+   "vs": [
+    "VS USUAL WEEKDAY",
+    "Worse ▲ (usually 1 in 29)",
+    "#d62d20"
+   ],
+   "ghosts": 0,
+   "record": false,
+   "ref": "BW-111226-D",
+   "hook": "Worst day on the Beaches buses since Fri 4 Dec",
+   "weather": {
+    "kind": "fine",
+    "label": "Fine · 24°",
+    "emoji": "☀️",
+    "temp": 24.2,
+    "mm": 0
+   },
+   "gap": "682 min · 263 to City Gresham St",
+   "facebook_format": "reel"
+  },
+  "data_updated": "2026-12-11T17:30:37+11:00",
+  "daily_row": {
+   "date": "2026-12-11",
+   "scheduled": "2442",
+   "cancelled": "102",
+   "observed": "2230",
+   "late": "224",
+   "am_scheduled": "760",
+   "am_cancelled": "33",
+   "pm_scheduled": "405",
+   "pm_cancelled": "18",
+   "longest_gap_min": "682",
+   "longest_gap_route": "263 to City Gresham St",
+   "am_observed": "708",
+   "am_late": "19",
+   "pm_observed": "356",
+   "pm_late": "52",
+   "late_minutes": "2906",
+   "ontime": "2006",
+   "anywhere_observed": "2230",
+   "anywhere_late": "1034"
+  }
+ },
+ {
   "id": "BW-111226-0900-H5",
   "ref": "BW-111226-0900-H5",
   "kind": "manual",
