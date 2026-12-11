@@ -6,11 +6,15 @@
 <meta property="og:image" content="https://nbbuswatch.github.io/icons/facebook-cover.png"><link rel="icon" href="/icons/icon-192.png">
 <style>:root{color-scheme:light dark;--bg:#f6f6f4;--card:#fff;--t:#191919;--t2:#666;--b:#e2e2e2;--a:#1a5fb4}
 @media (prefers-color-scheme:dark){:root{--bg:#111;--card:#191919;--t:#efefef;--t2:#9c9c9c;--b:#2e2e2e;--a:#78aeed}}
-body{margin:0;background:var(--bg);color:var(--t);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-main{max-width:720px;margin:0 auto;padding:16px}a{color:var(--a)}h1{font-size:26px;line-height:1.2;margin:8px 0}
+@font-face{font-family:Inter;src:url(/fonts/inter-var-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1080px;margin:0 auto;padding:16px}a{color:inherit;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}h1{font-size:24px;line-height:1.2;margin:8px 0}
+.ic{width:1.1em;height:1.1em;vertical-align:-.18em;flex:none;display:inline-block}
+.tag{font-size:13px;color:var(--t2);margin:0 0 4px}.tag .s{display:none}@media(max-width:600px){.tag .l{display:none}.tag .s{display:inline}.site{font-size:19px}}
+.chart{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:10px 10px 4px;margin:8px 0}.chart svg{width:100%;height:auto;display:block}
 .sub{color:var(--t2);font-size:14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
-.box{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:12px;text-align:center}
-.big{font-size:26px;font-weight:800;line-height:1.15}.lbl{font-size:13px;color:var(--t2)}
+.box{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:12px}
+.big{font-size:26px;font-weight:650;line-height:1.15;font-variant-numeric:tabular-nums}.lbl{font-size:13px;color:var(--t2)}
 @media (max-width:420px){.grid{grid-template-columns:1fr 1fr}.grid .box:first-child{grid-column:1/-1}.big{font-size:22px}}
 html,body{overflow-x:hidden}h1,h2,p{overflow-wrap:anywhere}td,th{white-space:nowrap}td:last-child,th:last-child{white-space:normal}h2{font-size:20px;margin:20px 0 8px}
 .note{background:var(--card);border:1px solid var(--b);border-left:4px solid #e5a50a;border-radius:10px;padding:10px 12px;font-size:14px;margin:12px 0}
@@ -19,19 +23,21 @@ html,body{overflow-x:hidden}h1,h2,p{overflow-wrap:anywhere}td,th{white-space:now
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:15px}
 td,th{padding:8px 10px;border-bottom:1px solid var(--b);text-align:left}th{font-size:13px;color:var(--t2)}
 .btn{display:block;text-align:center;background:var(--t);color:var(--card);text-decoration:none;font-weight:700;padding:12px;border-radius:99px;margin:16px 0}
-.chips a{display:inline-block;margin:4px;padding:6px 12px;border:1px solid var(--b);border-radius:20px;background:var(--card);text-decoration:none}
+.chips a{display:inline-block;margin:4px;padding:6px 12px;border:1px solid var(--b);border-radius:20px;background:var(--card);text-decoration:none;font-weight:600}.chips a:hover{border-color:var(--a);color:var(--a)}
 .homebar{display:flex;align-items:center;gap:10px;margin:0 0 8px}.homebtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:99px;background:var(--a);color:#fff!important;font-weight:700;text-decoration:none;font-size:15px}
-.site{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700;color:var(--t);text-decoration:none;margin:0 0 2px}.site img{width:36px;height:36px;border-radius:50%}
+.site{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:700;color:var(--t);text-decoration:none;margin:0 0 2px}.site img{width:36px;height:36px;border-radius:50%}
 .tabs{position:sticky;top:0;z-index:5;display:flex;gap:4px;margin:10px -16px 12px;padding:6px 10px;background:var(--card);border-top:1px solid var(--b);border-bottom:3px solid #d93636;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .tabs a{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px 6px;border-radius:12px;color:var(--t);text-decoration:none;white-space:nowrap}
-.tabs .ti{font-size:20px;line-height:1}.tabs .tl{font-size:13px;font-weight:700;letter-spacing:-.01em}.tabs a:hover{background:var(--b)}
-@media (max-width:370px){.tabs .tl{font-size:11.5px}.tabs .ti{font-size:18px}}
+.tabs .ti{line-height:1;display:flex}.tabs .ti .ic{width:22px;height:22px;vertical-align:0}.tabs .tl{font-size:13px;font-weight:700;letter-spacing:-.01em}.tabs a:hover{background:var(--b)}
+@media (max-width:370px){.tabs .tl{font-size:11.5px}.tabs .ti .ic{width:20px;height:20px}}
+@media (min-width:900px){.tabs{justify-content:center;gap:8px}.tabs a{flex:0 1 150px}}
 .w2{display:block;font-size:12px;color:var(--t2);white-space:nowrap}</style></head><body><main>
-<a class="site" href="/"><img src="/icons/icon-192.png" alt="">Northern Beaches Bus Watch</a>
-<nav class="tabs"><a href="/#home"><span class="ti" aria-hidden="true">🏠</span><span class="tl">Home</span></a><a href="/#next"><span class="ti" aria-hidden="true">🚌</span><span class="tl">Next bus</span></a><a href="/#near"><span class="ti" aria-hidden="true">📍</span><span class="tl">Near me</span></a><a href="/#school"><span class="ti" aria-hidden="true">🎒</span><span class="tl">School</span></a><a href="/#report"><span class="ti" aria-hidden="true">📝</span><span class="tl">Report</span></a></nav>
+<a class="site" href="/" style="text-decoration:none"><img src="/icons/icon-192.png" alt="">Northern Beaches Bus Watch</a>
+<p class="tag"><span class="l">Independent tracking of cancelled and late buses on the Northern Beaches and Lower North Shore, worked out from Keolis's own live data, published by Transport for NSW.</span><span class="s">Independent tracking of cancelled and late local buses.</span></p>
+<nav class="tabs"><a href="/#home"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#house"/></svg></span><span class="tl">Home</span></a><a href="/#next"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#bus"/></svg></span><span class="tl">Next bus</span></a><a href="/#near"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#map-pin"/></svg></span><span class="tl">Near me</span></a><a href="/#school"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#backpack"/></svg></span><span class="tl">School</span></a><a href="/#report"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#message-square-warning"/></svg></span><span class="tl">Report</span></a></nav>
 <p class="sub"><a href="/">Northern Beaches Bus Watch</a> › <a href="/route/">Routes</a> › 192</p>
 <h1>Route 192 cancellations and delays</h1>
-<p class="sub">Keolis Downer Northern Beaches (Region 8). Counting trips due to have left since 27 Nov 2026 (26 Nov was only part-tracked, so it's left out of the totals). School services and charters excluded.</p>
+<p class="sub">Keolis Northern Beaches (Region 8), trips due to have left since 27 Nov 2026. School services and charters aren't counted.</p>
 <div class="grid">
 <div class="box"><div class="big">0 cancelled</div><div class="lbl">out of 337 trips since 27 Nov 2026</div></div>
 <div class="box"><div class="big">none cancelled</div><div class="lbl">cancellation rate</div></div>
@@ -39,11 +45,12 @@ td,th{padding:8px 10px;border-bottom:1px solid var(--b);text-align:left}th{font-
 <a class="btn" href="/#route=192">Is the 192 running now? Live times →</a>
 
 <h2>Recently cancelled 192 trips</h2>
-<p class="sub">Only trips that didn't run are listed here. Most trips did run (see the totals below).
-"Wait" is how long people at the first stop waited: from the bus before to the next bus on this route that ran, whatever its destination (before 7 Dec 2026, only buses to the same destination counted).</p>
+<p class="sub">Wait = from the bus before to the next 192 that ran, at the first stop.</p>
 
 <table class="cx"><tr><th>Date</th><th>Was due</th><th>Towards</th><th>Wait</th></tr><tr><td colspan="4">No cancellations recorded yet.</td></tr></table>
 <h2>Day by day</h2>
+<p class="sub">Trips cancelled each day.</p>
+<div class="chart"><svg viewBox="0 0 640 180" role="img" aria-label="Trips cancelled each day, last 14 days"><line x1="34" x2="636" y1="158.0" y2="158.0" stroke="var(--b)"/><text x="28" y="162.0" text-anchor="end" font-size="13" fill="var(--t2)">0</text><line x1="34" x2="636" y1="121.0" y2="121.0" stroke="var(--b)"/><text x="28" y="125.0" text-anchor="end" font-size="13" fill="var(--t2)">1</text><line x1="34" x2="636" y1="84.0" y2="84.0" stroke="var(--b)"/><text x="28" y="88.0" text-anchor="end" font-size="13" fill="var(--t2)">2</text><line x1="34" x2="636" y1="47.0" y2="47.0" stroke="var(--b)"/><text x="28" y="51.0" text-anchor="end" font-size="13" fill="var(--t2)">3</text><line x1="34" x2="636" y1="10.0" y2="10.0" stroke="var(--b)"/><text x="28" y="14.0" text-anchor="end" font-size="13" fill="var(--t2)">4</text><text x="98.5" y="174" text-anchor="middle" font-size="13" fill="var(--t2)">29/11</text><text x="184.5" y="174" text-anchor="middle" font-size="13" fill="var(--t2)">1/12</text><text x="270.5" y="174" text-anchor="middle" font-size="13" fill="var(--t2)">3/12</text><text x="356.5" y="174" text-anchor="middle" font-size="13" fill="var(--t2)">5/12</text><text x="442.5" y="174" text-anchor="middle" font-size="13" fill="var(--t2)">7/12</text><text x="528.5" y="174" text-anchor="middle" font-size="13" fill="var(--t2)">9/12</text><text x="614.5" y="174" text-anchor="middle" font-size="13" fill="var(--t2)">11/12</text></svg></div>
 <table><tr><th>Date</th><th>Due</th><th>Cancelled</th><th>Rate</th></tr><tr><td>11 Dec</td><td>27</td><td>0</td><td>none</td></tr><tr><td>10 Dec</td><td>27</td><td>0</td><td>none</td></tr><tr><td>9 Dec</td><td>27</td><td>0</td><td>none</td></tr><tr><td>8 Dec</td><td>27</td><td>0</td><td>none</td></tr><tr><td>7 Dec</td><td>27</td><td>0</td><td>none</td></tr><tr><td>6 Dec</td><td>10</td><td>0</td><td>none</td></tr><tr><td>5 Dec</td><td>10</td><td>0</td><td>none</td></tr><tr><td>4 Dec</td><td>27</td><td>0</td><td>none</td></tr><tr><td>3 Dec</td><td>27</td><td>0</td><td>none</td></tr><tr><td>2 Dec</td><td>27</td><td>0</td><td>none</td></tr><tr><td>1 Dec</td><td>27</td><td>0</td><td>none</td></tr><tr><td>30 Nov</td><td>27</td><td>0</td><td>none</td></tr><tr><td>29 Nov</td><td>10</td><td>0</td><td>none</td></tr><tr><td>28 Nov</td><td>10</td><td>0</td><td>none</td></tr></table>
 <p class="sub">Today only counts buses that were due to have left by the time the page was updated.
 *On time = left its first stop no more than 59 seconds early or 5 minutes 59 seconds late (TfNSW definition), out of trips with live tracking.
