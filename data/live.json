@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12T02:56:47+11:00",
+ "updated": "2026-12-12T03:01:23+11:00",
  "status": "ok",
  "date": "2026-12-12",
  "count_due": 0,
@@ -32,7 +32,13 @@
   "late": 0
  },
  "trips": [],
- "active": {},
+ "active": {
+  "2374008": [
+   0,
+   0,
+   null
+  ]
+ },
  "school_cancelled": [],
  "ghosts": [],
  "ghost_count": 0,
