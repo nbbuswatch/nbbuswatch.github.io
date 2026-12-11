@@ -1,0 +1,49 @@
+name: timetable-history
+# Run by hand only. Looks for older published timetables (TfNSW historical service, Internet Archive) for an
+# offline timetable-history check (tools/manual/timetable_history.py). Nothing is committed: the result
+# is encrypted with the public key given when it's started and kept as a short-lived artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      pubkey:
+        description: "Base64 of a PEM RSA public key to encrypt the result with"
+        required: true
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/manual
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python tools/manual/timetable_history.py "$RUNNER_TEMP/geo"
+        env:
+          TFNSW_API_KEY: ${{ secrets.TFNSW_API_KEY }}
+      - name: Encrypt
+        env:
+          PUBKEY: ${{ inputs.pubkey }}
+        run: |
+          cd "$RUNNER_TEMP"
+          echo "$PUBKEY" | base64 -d > pub.pem
+          tar czf geo.tgz geo
+          openssl rand -out k.bin 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in geo.tgz -out geo.enc -pass file:k.bin
+          openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in k.bin -out k.enc
+          mkdir out && mv geo.enc k.enc out/
+          rm -rf k.bin geo.tgz geo
+      - name: Hand over (encrypted, temporary branch)
+        run: |
+          cd "$RUNNER_TEMP/out"
+          for f in *; do split -b 45m -d "$f" "$f.part"; rm "$f"; done
+          cd "$GITHUB_WORKSPACE"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/handover.idx"
+          git --work-tree="$RUNNER_TEMP/out" add -A
+          TREE=$(git write-tree)
+          C=$(GIT_AUTHOR_NAME="Northern Beaches Bus Watch" GIT_AUTHOR_EMAIL="nbbuswatch@users.noreply.github.com" GIT_COMMITTER_NAME="Northern Beaches Bus Watch" GIT_COMMITTER_EMAIL="nbbuswatch@users.noreply.github.com" git commit-tree "$TREE" -m "temporary encrypted study output")
+          git push -q origin "$C:refs/heads/tmp-study-${{ github.run_id }}-history"
