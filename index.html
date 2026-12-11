@@ -381,10 +381,10 @@ body:not([data-tab=next]) #installBar{display:none!important}
       <div id="todayEmpty" class="empty" hidden>No cancellations logged yet today.</div>
     </div>
     <div class="card opk" style="margin-top:14px">
-      <h2>Latest-running trips today</h2>
-      <p class="lede">How far behind timetable each bus got at any point on its route.</p>
-      <table><thead><tr><th>Time</th><th>Route</th><th>To</th><th class="r">Late</th></tr></thead><tbody id="lateTrips"></tbody></table>
-      <div id="lateEmpty" class="empty" hidden>No trips more than 5 minutes 59 seconds late yet today.</div>
+      <h2>Latest-running routes today, by time of day</h2>
+      <p class="lede">Trips that got 6+ minutes behind timetable at any point on their route, grouped by route and start time. Shown only where at least 3 trips were tracked and 2 ran late, so no single trip is shown.</p>
+      <table><thead><tr><th>Route</th><th>Time of day</th><th class="r">Late</th><th class="r">Average</th></tr></thead><tbody id="lateTrips"></tbody></table>
+      <div id="lateEmpty" class="empty" hidden>No route has had 2 or more trips running 6+ minutes late in the same part of the day yet today.</div>
     </div>
   </div>
   <div class="card">
@@ -529,7 +529,7 @@ body:not([data-tab=next]) #installBar{display:none!important}
         <li><b>On time / late.</b> Measured when the bus leaves its first stop, the same point Transport for NSW uses for its official on-time running figures. On time means no more than 59 seconds early or 5 minutes 59 seconds late, the Transport for NSW contract definition. Late means 6+ minutes late. The live feed from Transport for NSW doesn't report Northern Beaches buses running early, so early departures can't be tracked; if it ever does, live times will show "X min early". This uses the live feed's latest reading for the first stop, checked every 5 minutes, so it's close to but not identical to the official figure.</li>
         <li><b>Late anywhere on the route.</b> Shown separately: a bus that was 6+ minutes behind timetable at any stop we checked. This is much higher than the first-stop figure, because delays build up along a route, so don't compare it with official on-time running.</li>
         <li><b>Longest waits.</b> The gap between the scheduled start of the bus before and the bus after a cancelled trip, counting any bus on the same route leaving the same first stop, whatever its destination.</li>
-        <li><b>Privacy.</b> This site has no logins and no tracking cookies. Visits are counted with GoatCounter, which stores no personal data and doesn't follow you to other sites. In the School bus tab, a home address you type is looked up with OpenStreetMap's free address search and never stored. "Save as my bus" is stored only on your own phone. Bus positions kept for the time-lapse video and for checking ghost buses are logged under a code that changes every day, never a fleet number, and one-trip reports show cancellations only, not lateness, so nothing here follows a particular bus or driver over time. If Telegram alerts are switched on, they store only your chat number and chosen buses, encrypted, so the bot can message you; send /stop to delete them.</li>
+        <li><b>Privacy.</b> This site has no logins and no tracking cookies. Visits are counted with GoatCounter, which stores no personal data and doesn't follow you to other sites. In the School bus tab, a home address you type is looked up with OpenStreetMap's free address search and never stored. "Save as my bus" is stored only on your own phone. Bus positions kept for the time-lapse video and for checking ghost buses are logged under a code that changes every day, never a fleet number. One-trip reports show cancellations only, not lateness, and lateness lists are grouped by route and time of day, so nothing here follows a particular bus or driver over time. If Telegram alerts are switched on, they store only your chat number and chosen buses, encrypted, so the bot can message you; send /stop to delete them.</li>
         <li><b>Comparisons.</b> Every Sydney contract region is measured with exactly the same method. Operators may differ in how promptly they mark trips as cancelled in the live feed, so treat region comparisons alongside the official Transport for NSW figures.</li>
         <li><b>Ghost buses (new 4 Dec 2026).</b> A trip that's 5+ minutes past its departure time, isn't cancelled, but no bus has reported its position on it. Live times show these as "No GPS seen" with a little ghost. Some will be real buses with a broken tracker, so treat it as "may not have run", not proof. Only checked while the bus-position feed is working, and only from 4 Dec 2026 (part of that day). From 6 Dec 2026 they're left out of the on-time figure, along with any trip no bus reported on, and late-night trips are checked too.</li>
         <li><b>Changes to the method.</b> How the figures are counted was fine-tuned in the first days of tracking (26–30 Nov 2026), so figures from those days may not match the current method exactly. Every change is dated in the <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md">changelog</a>.</li>
@@ -750,8 +750,8 @@ function render() {
   $("todayRoutes").innerHTML = topRoutes(tripsAll);
   $("todaySum").textContent = `Show all ${tripsAll.length} cancelled trips`;
   $("todayEmpty").hidden = (L.trips || []).length > 0;
-  $("lateTrips").innerHTML = (L.late_trips || []).map(t => `<tr><td>${esc(t.start_time)}</td><td><b>${rl(t.route)}</b></td><td>${esc(t.headsign)}</td><td class="r">${t.late_min} min</td></tr>`).join("");
-  $("lateEmpty").hidden = (L.late_trips || []).length > 0;
+  $("lateTrips").innerHTML = (L.late_groups || []).map(t => `<tr><td><b>${rl(t.route)}</b></td><td>${esc(t.band)}</td><td class="r">${t.late} of ${t.tracked}</td><td class="r">${t.avg_late_min} min</td></tr>`).join("");
+  $("lateEmpty").hidden = (L.late_groups || []).length > 0;
 
   seg($("shareSeg"), [["today", "Today"], ["7", "Last 7 days"], ["30", "Last 30 days"]], state.share, v => { state.share = v; render(); });
   seg($("metricSeg"), [["rate", "% cancelled"], ["count", "Number cancelled"], ["late", "% late leaving"], ["gap", "Longest wait"]], state.metric, v => { state.metric = v; render(); });
@@ -2203,8 +2203,8 @@ function networkPdfSpec(per) {
           opts: {bands: [{from: 6, to: 9, label: "AM peak"}, {from: 16, to: 19, label: "PM peak"}], every: 3, thin: true, marker: nowH + ((nowMin() % 60) / 60)}},
         {type: "hbar", title: "Most cancelled routes today", labels: topR.map(([r]) => "Route " + r), vals: topR.map(([, n]) => n), opts: {labelW: 24, mark: true}}],
       sections: [{h: "Longest waits caused by cancellations", head: ["Route", "Towards", "Gap", "Wait"], widths: [20, 82, 50, 30], firstBold: true, rows: g.slice(0, 10).map(x => [x.route, x.headsign, `${tFix(x.from)} – ${tFix(x.to)}`, x.gap_min + " min"])},
-        {h: "Latest-running trips", head: ["Time", "Route", "Towards", "Late"], widths: [22, 20, 110, 30], rows: (L.late_trips || []).slice(0, 15).map(x => [tFix(x.start_time), x.route, x.headsign, x.late_min + " min"]),
-          viz: {label: "Minutes late", vals: (L.late_trips || []).slice(0, 15).map(x => x.late_min), col: () => "#f08a00"}},
+        {h: "Latest-running routes, by time of day", note: "Trips that got 6+ minutes behind timetable at any point, grouped by route and start time. Shown only where at least 3 trips were tracked and 2 ran late, so no single trip is shown. Average = average minutes late of the late trips.", head: ["Route", "Time of day", "Late trips", "Average"], widths: [22, 50, 50, 40], firstBold: true, rows: (L.late_groups || []).slice(0, 15).map(x => [x.route, x.band, `${x.late} of ${x.tracked}`, x.avg_late_min + " min"]),
+          viz: {label: "Average minutes late", vals: (L.late_groups || []).slice(0, 15).map(x => x.avg_late_min), col: () => "#f08a00"}},
         {h: "Every cancelled trip today", head: ["Time", "Route", "Towards"], widths: [22, 20, 140], rows: trips.map(x => [tFix(x.start_time), x.route, x.headsign])}]};
   }
   const full = (S.daily || []).filter(d => !PART_DAYS[d.date]), dd = per === "all" ? full : full.slice(-(+per));

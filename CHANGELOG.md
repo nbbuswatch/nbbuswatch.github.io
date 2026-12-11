@@ -23,6 +23,10 @@ after that date may not be directly comparable. Those are also noted on the site
   instead of its fleet number. Older days in the log are converted the same way.
 - The untracked-bus log (buses seen on the road with no trip, kept for checking ghost buses) uses the same
   daily codes instead of fleet numbers, older days included.
+- "Latest-running trips today" (Home tab and today's PDF) is now "Latest-running routes today, by time of day":
+  lateness grouped by route and part of the day (before 6am, 6–9am, 9am–4pm, 4–7pm, after 7pm), e.g. "199, 6–9am:
+  5 of 9 late, average 14 min". A group shows only with 3+ tracked trips and 2+ late, so no single run is listed,
+  on the page or in live.json. How lateness is counted is unchanged.
 - Post and report wording now says the figures are "worked out from Keolis's own live data, published by TfNSW"
   rather than "Keolis's own figures", since Bus Watch does the sums.
 - **Counting change (from 11 Dec 2026, today recalculated):** a cancelled trip next to a timetable break of more

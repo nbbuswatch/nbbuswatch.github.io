@@ -1315,6 +1315,19 @@ def home_scheduled(home, date):
     return out
 
 
+TIME_BANDS = [("before 6am", 0, 6), ("6–9am", 6, 9), ("9am–4pm", 9, 16), ("4–7pm", 16, 19), ("after 7pm", 19, 48)]
+
+
+def time_band(m):
+    """Index into TIME_BANDS for a trip starting at minute m (after-midnight trips count as after 7pm)."""
+    if m is None:
+        return None
+    h = m // 60
+    if h >= 24:
+        return 4
+    return next(i for i, (_, a, b) in enumerate(TIME_BANDS) if a <= h < b)
+
+
 def find_gaps(sched, cancelled, routes, trip_info=None):
     """Longest waits created by cancellations, per route + starting stop.
 
@@ -1443,13 +1456,23 @@ def home_day(home, date, cxl_rows, state):
         route_rows.append({"date": date, "route": rn, "scheduled": r_sched[rn], "cancelled": r_cxl[rn],
                            "observed": r_obs[rn], "late": r_late[rn], "ontime": r_on[rn]})
 
-    late_trips = []
-    for tid, d in sorted(anywhere.items(), key=lambda kv: -kv[1])[:15]:
-        if d <= LATE_SECONDS:
-            break
+    # From 11 Dec 2026 lateness is only published grouped by route and time of day, never as single runs
+    # (a single run can point to its regular driver). A group shows only with 3+ tracked trips and 2+ late.
+    grp = defaultdict(lambda: [0, 0, 0])   # tracked, late, minutes late (late trips only)
+    for tid, d in anywhere.items():
         info = home["trips"].get(tid)
-        late_trips.append({"route": trip_route.get(tid, "?"), "headsign": info[1] if info else "",
-                           "start_time": info[2] if info else "", "late_min": round(d / 60)})
+        band = time_band(hhmm_to_min(info[2]) if info else None)
+        if band is None:
+            continue
+        g = grp[(trip_route.get(tid, "?"), band)]
+        g[0] += 1
+        if d > LATE_SECONDS:
+            g[1] += 1
+            g[2] += d / 60
+    late_trips = sorted(({"route": rn, "band": TIME_BANDS[b][0], "band_order": b, "tracked": g[0], "late": g[1],
+                          "avg_late_min": round(g[2] / g[1])}
+                         for (rn, b), g in grp.items() if g[0] >= 3 and g[1] >= 2),
+                        key=lambda x: (-x["late"] / x["tracked"], -x["avg_late_min"]))[:15]
 
     def peak_late(rng):
         obs = [d for t, d in delays.items() if is_peak(hhmm_to_min((home["trips"].get(t) or ["", "", ""])[2]), rng)]
@@ -2272,7 +2295,7 @@ def main():
                 "anywhere_late_pct": pct(daily["anywhere_late"], daily["anywhere_observed"]),
                 "am": {"scheduled": daily["am_scheduled"], "cancelled": daily["am_cancelled"]},
                 "pm": {"scheduled": daily["pm_scheduled"], "cancelled": daily["pm_cancelled"]},
-                "gaps": gaps, "late_trips": late_trips, "last_hour": hour,
+                "gaps": gaps, "late_groups": late_trips, "last_hour": hour,
                 "trips": [{**{k: r[k] for k in ("start_time", "route", "headsign", "trip_id")},
                            "from": ((home["trips"].get(r["trip_id"]) or [])[4:5] or [""])[0]}
                           for r in sorted(cxl_today, key=lambda r: r["start_time"] or "99")],
