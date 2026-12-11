@@ -8,6 +8,10 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.12-2: Morning story has its own look
+- Display only; no figures are worked out differently.
+- The 7am Facebook and Instagram story now has a "MORNING UPDATE" banner and its own violet colour, so it can't be taken for a copy of the 5:30pm daily Reel (blue) while both are showing. The daily Reel, Monday weekly Reel, group cards and Saturday time-lapse are unchanged.
+
 ## v2026.12.12: New look
 - Display only; no figures are worked out differently.
 - Clean line icons in place of emoji, and the Inter typeface across the site and route pages.

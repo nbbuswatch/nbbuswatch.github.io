@@ -843,6 +843,20 @@ def day_pill(when):
 
 
 TEAL_TICKET = dict(name="Weekly teal", bg="#cdeeea", paper="#fffdf7", acc="#0e7c86", muted="#6f8590", foot="#0b5d66")
+# 12 Dec 2026 (owner's OK): the 7am story gets its own violet colour + a MORNING UPDATE banner, so it can't be
+# mistaken for a copy of the 5:30pm daily Reel (blue) while both are showing. Blue = daily/hand-made,
+# teal = Monday weekly, violet = 7am story.
+MORNING_TICKET = dict(name="Morning violet", bg="#e3dafb", paper="#fffdf7", acc="#6a3fc0", muted="#857a99",
+                      foot="#4a2a8a", band="#4b2a99", sun="#ffc83d")
+
+
+def _sun(d, cx, cy, r, col):
+    """Small sunrise sun: disc with 8 rays."""
+    for k in range(8):
+        a = math.pi * k / 4
+        d.line((cx + math.cos(a) * r * 1.35, cy + math.sin(a) * r * 1.35,
+                cx + math.cos(a) * r * 1.85, cy + math.sin(a) * r * 1.85), fill=col, width=max(3, int(r * .28)))
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=col)
 
 
 def _hook_banner(text, col, box, Wd, Hd):
@@ -904,11 +918,22 @@ def _standard_reel(S, out_mp4, seconds, fps, still, t):
         room_head -= pw + 20
     bd.text((x0 + 130, y0 + 60), "NORTHERN BEACHES BUSES", font=fit(bd, "NORTHERN BEACHES BUSES", "Black", 38, room_head),
             fill="white", anchor="lm")
-    bd.text((540, y0 + 190), S["title"], font=fit(bd, S["title"], "Black", 62, 860), fill=NAVY, anchor="mm")
-    bd.text((540, y0 + 255), S["sub"], font=fit(bd, S["sub"], "SemiBold", 32, 860), fill=GREY, anchor="mm")
+    top = 0
+    if S.get("banner"):   # 12 Dec 2026: big band under the bar (7am story: MORNING UPDATE), pushes the rest down
+        by0, by1 = y0 + 138, y0 + 222
+        bcol = t.get("band", t["acc"])
+        bd.rounded_rectangle((x0 + 40, by0, x1 - 40, by1), 24, fill=bcol)
+        bf = fit(bd, S["banner"], "Black", 56, 700)
+        bw = bd.textlength(S["banner"], font=bf)
+        cyb = (by0 + by1) / 2
+        bd.text((540 + 34, cyb), S["banner"], font=bf, fill="white", anchor="mm")
+        _sun(bd, 540 + 34 - bw / 2 - 52, cyb, 16, t.get("sun", "#ffc83d"))
+        top = 100
+    bd.text((540, y0 + 190 + top), S["title"], font=fit(bd, S["title"], "Black", 62, 860), fill=NAVY, anchor="mm")
+    bd.text((540, y0 + 255 + top), S["sub"], font=fit(bd, S["sub"], "SemiBold", 32, 860), fill=GREY, anchor="mm")
     line = lambda yy, a=.15: bd.line((x0 + 55, yy, x1 - 55, yy), fill=mix(t["paper"], NAVY, a), width=3)
-    line(y0 + 295)
-    yd = y0 + 345
+    line(y0 + 295 + top)
+    yd = y0 + 345 + top
     for lab, val in S["head_rows"]:
         bd.text((x0 + 55, yd), lab, font=F(28, "Bold"), fill=t["muted"], anchor="lm")
         bd.text((x1 - 55, yd), val, font=fit(bd, val, "ExtraBold", 40, 600), fill=NAVY, anchor="rm")
@@ -1375,8 +1400,9 @@ def weekly_reel(W, out_mp4, seconds=12, fps=24, still=None):
 
 
 def draw_story(D, path):
-    """Morning story, 1080x1920: yesterday's full result as a tall Opal blue ticket (matches the daily post)."""
-    t = TICKET[0]
+    """Morning story fallback (live data stale), 1080x1920: yesterday's full result as a tall ticket in the
+    7am story's violet with a MORNING UPDATE pill (12 Dec 2026), so it doesn't look like the daily Reel."""
+    t = MORNING_TICKET
     W, H = 1080, 1920
     im = Image.new("RGBA", (W, H), t["bg"])
     dr = ImageDraw.Draw(im)
@@ -1392,7 +1418,11 @@ def draw_story(D, path):
     dr.rectangle((x0, y0 + 60, x1, y0 + 120), fill=t["acc"])
     bus(dr, x0 + 45, y0 + 38, 30, "white", t["acc"], "white", None)
     head = "NORTHERN BEACHES BUSES"
-    dr.text((x0 + 130, y0 + 60), head, font=fit(dr, head, "Black", 38, x1 - 40 - x0 - 130),
+    pf = F(24, "Black")
+    pw = dr.textlength("MORNING UPDATE", font=pf) + 36
+    dr.rounded_rectangle((x1 - 40 - pw, y0 + 38, x1 - 40, y0 + 82), 22, fill="white")
+    dr.text((x1 - 40 - pw / 2, y0 + 60), "MORNING UPDATE", font=pf, fill=t["acc"], anchor="mm")
+    dr.text((x0 + 130, y0 + 60), head, font=fit(dr, head, "Black", 38, x1 - 40 - x0 - 130 - pw - 20),
             fill="white", anchor="lm")
     on = f"{D['on_pct']:.0f}%" if D.get("on_pct") is not None else "–"
     rows = ([("REF", D["ref"], t["muted"])] if D.get("ref") else []) + [("SERVICE", D["rating"].upper(), D["rcol"]),
@@ -1566,9 +1596,9 @@ def draw_morning_story(D, path, mp4=None):
          "count_sub": (f"{100 * D['cxl_due'] / D['due']:.1f}% of trips cancelled" if D.get("due") else ""),
          "rows": rows, "ref": D.get("ref"), "still_only": not mp4,   # 11 Dec 2026: mp4 given = 8 s video story with music
          "note": "*No bus seen on tracking. Some may be faulty trackers." if D.get("ghosts") else "",
-         "follow": "Follow for the 5:30pm daily numbers"}
+         "follow": "Follow for the 5:30pm daily numbers", "banner": "MORNING UPDATE"}
     import tempfile
-    return _standard_reel(S, mp4 or os.path.join(tempfile.gettempdir(), "bw_story_unused.mp4"), 8 if mp4 else 10, 24, path, TICKET[0])
+    return _standard_reel(S, mp4 or os.path.join(tempfile.gettempdir(), "bw_story_unused.mp4"), 8 if mp4 else 10, 24, path, MORNING_TICKET)
 
 
 if __name__ == "__main__":
