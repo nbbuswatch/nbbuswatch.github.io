@@ -136,7 +136,7 @@ section[hidden]{display:none}
 .dial .dsub{font-size:11px;color:var(--text-secondary);margin-top:4px;line-height:1.25}
 @media(max-width:480px){.dial{width:118px;padding:5px 6px 6px}}
 
-body.is-home .status-row,body.is-home .allroutes,body.is-home #history-note{display:none}
+body.is-next .status-row,body.is-home .allroutes,body.is-home #history-note{display:none}
 .hm{padding:16px}
 .hmh{font-size:26px;font-weight:800;margin:0 0 12px;letter-spacing:-.02em;line-height:1.15}
 .hmtop{display:flex;align-items:center;margin-bottom:10px}
@@ -207,19 +207,19 @@ section[data-tab=stats] h2.rowh{display:none}
 .morestats{margin:14px 0}.morestats>summary{cursor:pointer;font-weight:700;font-size:15px;padding:14px 16px;border:1px solid var(--border);border-radius:14px;background:var(--surface-1);list-style-position:inside}
 .morestats[open]>summary{margin-bottom:12px}
 body:not([data-tab=stats]) .status-row,body:not([data-tab=stats]) .allroutes{display:none!important}
-body:not([data-tab=home]) #installBar{display:none!important}
+body:not([data-tab=next]) #installBar{display:none!important}
 .hmalert[hidden],.hmnet[hidden],.hmsave[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="viz-root">
-  <h1 class="tohome" onclick="history.replaceState(null,'','#home');showTab('home');window.scrollTo(0,0)"><img src="icons/icon-192.png" alt="">Northern Beaches Bus Watch</h1>
+  <h1 class="tohome" onclick="history.replaceState(null,'','#home');showTab('stats');window.scrollTo(0,0)"><img src="icons/icon-192.png" alt="">Northern Beaches Bus Watch</h1>
   <p class="lede lede-top"><span class="lt-l">Independent tracking of cancelled and late buses on the Northern Beaches and Lower North Shore, using Transport for NSW's own live data.</span><span class="lt-s">Independent tracking of cancelled and late local buses.</span></p>
 <nav class="tabs" role="tablist">
-    <button role="tab" data-tab="home"><span class="ti" aria-hidden="true">🏠</span><span class="tl">Home</span></button>
+    <button role="tab" data-tab="stats"><span class="ti" aria-hidden="true">🏠</span><span class="tl">Home</span></button>
+    <button role="tab" data-tab="next"><span class="ti" aria-hidden="true">🚌</span><span class="tl">Next bus</span></button>
     <button role="tab" data-tab="near"><span class="ti" aria-hidden="true">📍</span><span class="tl">Near me</span></button>
     <button role="tab" data-tab="school"><span class="ti" aria-hidden="true">🎒</span><span class="tl">School</span></button>
-    <button role="tab" data-tab="stats"><span class="ti" aria-hidden="true">📊</span><span class="tl">Stats</span></button>
     <button role="tab" data-tab="report"><span class="ti" aria-hidden="true">📝</span><span class="tl">Report</span></button>
   </nav>
   <div class="status-row">
@@ -230,7 +230,7 @@ body:not([data-tab=home]) #installBar{display:none!important}
     </div>
   </div>
   <p class="allroutes"><a href="route/" style="font-weight:600">Cancellations for every route →</a></p>
-  <section data-tab="home" hidden>
+  <section data-tab="next" hidden>
   <div class="hmnet" id="hmNet" hidden></div>
   <div class="card hm" id="hmBox">
     <div id="hmHead"></div>
@@ -1035,11 +1035,14 @@ function showTab(name) {
     if (who === "net") state.rw = "net"; else { state.route = RR_WANT = who.toUpperCase(); state.rw = rp[3] ? "trip" : "route"; if (rp[3]) state.trip = decodeURIComponent(rp[3]); }
     if (rp[2]) state.rr = rp[2]; setTimeout(() => { if (S) render(); $("routeReport").scrollIntoView({behavior: "smooth", block: "start"}); }, 400); }
   const rm = /^route=([^&]+)$/.exec(name || "");
-  if (rm) { name = "home"; HMR = decodeURIComponent(rm[1]).toUpperCase(); }
+  if (rm) { name = "next"; HMR = decodeURIComponent(rm[1]).toUpperCase(); }
   if (bm) { name = "near"; setTimeout(() => { $("busQ").value = bm[1]; if (L) busLookup(bm[1], false); else BUS.q = bm[1]; }, 0); }
-  const names = ["home", "mybus", "near", "school", "stats", "report", "about"];
-  if (!names.includes(name)) name = "home";
-  document.body.classList.toggle("is-home", name === "home");
+  // Home (the stats page) is the "stats" section, so old #stats links still work; #home and a plain address open it too.
+  // The old Home tab (today's / next buses) is now "next"; #route=… links open it.
+  const names = ["next", "mybus", "near", "school", "stats", "report", "about"];
+  if (name === "home") name = "stats";
+  if (!names.includes(name)) name = "stats";
+  document.body.classList.toggle("is-next", name === "next");
   document.body.dataset.tab = name;
   document.querySelectorAll("section[data-tab]").forEach(sec => sec.hidden = sec.dataset.tab !== name);
   document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
@@ -1058,26 +1061,27 @@ function countTab(name) {
   if (window.goatcounter && window.goatcounter.count) go(); else setTimeout(go, 3000);
 }
 function tabsInit() {
-  document.querySelector(".tabs").onclick = e => { const bt = e.target.closest("button"), t = bt && bt.dataset.tab; if (t) { history.replaceState(null, "", "#" + t); showTab(t); window.scrollTo(0, 0); } };
+  document.querySelector(".tabs").onclick = e => { const bt = e.target.closest("button"), t = bt && bt.dataset.tab; if (t) { history.replaceState(null, "", "#" + (t === "stats" ? "home" : t)); showTab(t); window.scrollTo(0, 0); } };
   addEventListener("hashchange", () => showTab(location.hash.slice(1)));
-  document.querySelectorAll('a[href="#home"],a[href="#stats"],a[href="#report"],a[href="#about"],a[href="#mybus"],a[href="#near"],a[href="#school"]').forEach(a => a.onclick = e => { e.preventDefault(); history.replaceState(null, "", a.getAttribute("href")); showTab(a.getAttribute("href").slice(1)); window.scrollTo(0, 0); });
-  showTab(returnHome() ? "home" : location.hash.slice(1));
+  document.querySelectorAll('a[href="#home"],a[href="#next"],a[href="#stats"],a[href="#report"],a[href="#about"],a[href="#mybus"],a[href="#near"],a[href="#school"]').forEach(a => a.onclick = e => { e.preventDefault(); history.replaceState(null, "", a.getAttribute("href")); showTab(a.getAttribute("href").slice(1)); window.scrollTo(0, 0); });
+  showTab(returnHome() ? "stats" : location.hash.slice(1));
   // Coming back to the site after 30+ min away (phone app switcher, PWA resume): back to Home if they have saved buses
   let hiddenAt = 0;
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) { hiddenAt = Date.now(); return; }
-    if (hiddenAt && Date.now() - hiddenAt > 30 * 60000 && myBuses().length && document.body.dataset.tab !== "home") {
-      hmS = null; hmEdit = false; history.replaceState(null, "", location.pathname + location.search); showTab("home"); window.scrollTo(0, 0);
+    if (hiddenAt && Date.now() - hiddenAt > 30 * 60000 && myBuses().length && !["stats", "report"].includes(document.body.dataset.tab)) {
+      hmS = null; hmEdit = false; history.replaceState(null, "", location.pathname + location.search); showTab("stats"); window.scrollTo(0, 0);
     }
   });
 }
-// Returning users with saved buses land on Home (their buses), even if the address still has an old tab (#stats etc.)
-// from last time. Deep links (#route=…, #bus=…) and links clicked on another site still open where they point.
+// Returning users with saved buses land on Home, even if the address still has an old tab from last time.
+// A refresh stays on the tab it was on. Deep links (#route=…, #bus=…) and links clicked on another site still open where they point.
 function returnHome() {
   const h = location.hash.slice(1);
-  if (!h || h === "home" || !myBuses().length) return false;
-  if (!["mybus", "near", "school", "stats", "report", "about"].includes(h)) return false;
+  if (!h || h === "home" || h === "stats" || !myBuses().length) return false;
+  if (!["next", "mybus", "near", "school", "report", "about"].includes(h)) return false;
   let nav = "navigate"; try { nav = (performance.getEntriesByType("navigation")[0] || {}).type || "navigate"; } catch (e) {}
+  if (nav === "reload" || nav === "back_forward") return false;
   const outside = document.referrer && !document.referrer.startsWith(location.origin);
   if (nav === "navigate" && outside) return false;
   history.replaceState(null, "", location.pathname + location.search);
@@ -2208,7 +2212,7 @@ function networkPdfSpec(per) {
   const pk = T.am_scheduled ? [["Morning peak (6–9am)", T.am_cancelled, T.am_scheduled], ["Evening peak (4–7pm)", T.pm_cancelled, T.pm_scheduled], ["Off peak", offC, offS]] : [];
   const names7 = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], wk = (S.by_weekday_avg || []).map(v => v || 0), hb = S.by_hour || [];
   const ot = t.o ? 100 * (t.o - t.l) / t.o : null, cp = t.s ? 100 * t.c / t.s : null, rows = dd.map(d => [d.date, d.scheduled, d.cancelled, d.observed, d.late]), pi = dd.findIndex(d => d.date === L.date);
-  const partNote = per !== "7" && PART_DAYS[S.first_date] ? ` Includes ${dfmt(S.first_date, {day: "numeric", month: "short"})}, which was only partly tracked (as on the Stats page).` : "";
+  const partNote = per !== "7" && PART_DAYS[S.first_date] ? ` Includes ${dfmt(S.first_date, {day: "numeric", month: "short"})}, which was only partly tracked (as on the Home page).` : "";
   const lead = (S.league || [])[0];
   const findings = [...dayFindings(rows),
     pk.length ? `Morning peak (6–9am): ${pcOf(T.am_cancelled, T.am_scheduled)} of trips cancelled, against ${pcOf(offC, offS)} off peak.` : "",

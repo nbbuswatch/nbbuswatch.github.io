@@ -8,6 +8,12 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.11-2: Stats is now the Home page
+- The site now opens on the live dial and today's figures, under a tab called **Home**. The old Home tab
+  (today's and next buses) is now called **Next bus** and sits beside it. Old links to the Stats tab still open Home.
+- Refreshing the page now stays on the tab you were on. Display only; no counting change.
+
+
 ## v2026.12.11: Better-looking PDF reports
 - PDF reports (whole network, one route, one trip) have a new design: a cover with the headline cancellation rate,
   the service rating on the live dial's five-step scale, a small day-by-day chart, four key figures and an

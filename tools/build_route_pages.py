@@ -196,7 +196,7 @@ def head(title, desc, url):
 <meta property="og:image" content="{SITE}/icons/facebook-cover.png"><link rel="icon" href="/icons/icon-192.png">
 <style>{CSS}</style></head><body><main>
 <a class="site" href="/"><img src="/icons/icon-192.png" alt="">Northern Beaches Bus Watch</a>
-<nav class="tabs"><a href="/#home"><span class="ti" aria-hidden="true">🏠</span><span class="tl">Home</span></a><a href="/#near"><span class="ti" aria-hidden="true">📍</span><span class="tl">Near me</span></a><a href="/#school"><span class="ti" aria-hidden="true">🎒</span><span class="tl">School</span></a><a href="/#stats"><span class="ti" aria-hidden="true">📊</span><span class="tl">Stats</span></a><a href="/#report"><span class="ti" aria-hidden="true">📝</span><span class="tl">Report</span></a></nav>"""
+<nav class="tabs"><a href="/#home"><span class="ti" aria-hidden="true">🏠</span><span class="tl">Home</span></a><a href="/#next"><span class="ti" aria-hidden="true">🚌</span><span class="tl">Next bus</span></a><a href="/#near"><span class="ti" aria-hidden="true">📍</span><span class="tl">Near me</span></a><a href="/#school"><span class="ti" aria-hidden="true">🎒</span><span class="tl">School</span></a><a href="/#report"><span class="ti" aria-hidden="true">📝</span><span class="tl">Report</span></a></nav>"""
 
 
 def adjusted(rid, r, now, today, t_sched, t_cx):
