@@ -139,6 +139,9 @@ def main(out_path):
     res["errors"] = ERR
     with open(out_path, "w") as fh:
         json.dump(res, fh)
+    from collections import Counter   # error text only (which metric/edge Meta refused and why), no figures
+    for (path, msg), n in Counter((e["path"].rsplit("/", 1)[-1], e["error"][:110]) for e in ERR).most_common(25):
+        print(f"  {n:3} x {path}: {msg}")
     print(f"posts {len(posts)}, reels {len(reels)}, videos {len(vids)}, ig media {len(res.get('ig_media', []))}, "
           f"page metrics {len(res['page_insights_day'])}, errors {len(ERR)}")
 
