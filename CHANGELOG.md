@@ -8,6 +8,18 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.11: Better-looking PDF reports
+- PDF reports (whole network, one route, one trip) have a new design: a cover with the headline cancellation rate,
+  the service rating on the live dial's five-step scale, a small day-by-day chart, four key figures and an
+  "At a glance" list of the main points (worst and best day, peak vs off peak, busiest hour, and so on).
+- Charts are now drawn straight into the PDF, so they stay sharp when zoomed or printed: daily bars coloured by each
+  day's rating with the average marked, an on-time line with the rating bands shaded, start-hour bars with the peaks
+  shaded, weekday and peak comparisons as bars, and small bars beside the tables.
+- Files are much smaller (about 40 KB instead of up to 15 MB), so they download quickly on a phone.
+- The "Longest wait" figure in today's PDF now matches the Stats page (routes that usually run at least hourly).
+  Display only; no counting change. Refs stay on the header, every footer and every chart.
+
+
 ## v2026.12.11: Phone layout tidy-up
 - Phones: tables now fit the screen (the waits table folds the times and usual gap under each row), the status
   word under the dial is dark text with a coloured dot, and the header is the same on every tab.
