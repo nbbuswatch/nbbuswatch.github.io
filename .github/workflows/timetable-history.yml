@@ -5,6 +5,10 @@ name: timetable-history
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: "probe or pdfs"
+        required: false
+        default: "probe"
       pubkey:
         description: "Base64 of a PEM RSA public key to encrypt the result with"
         required: true
@@ -13,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    timeout-minutes: 40
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,7 +26,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests
-      - run: python tools/manual/timetable_history.py "$RUNNER_TEMP/geo"
+      - run: if [ "${{ inputs.mode }}" = "pdfs" ]; then python tools/manual/timetable_pdfs.py "$RUNNER_TEMP/geo"; else python tools/manual/timetable_history.py "$RUNNER_TEMP/geo"; fi
         env:
           TFNSW_API_KEY: ${{ secrets.TFNSW_API_KEY }}
       - name: Encrypt
