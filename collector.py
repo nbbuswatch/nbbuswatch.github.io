@@ -1960,12 +1960,15 @@ def build_trip_stats():
                 s = slots.setdefault(r["route"], {}).setdefault(r["headsign"], {}).setdefault(r["start"], [0, 0, 0, 0, 0, 0])
                 s[0] += 1
                 s[1] += int(r["cancelled"])
-                if r["start_delay"] != "":
-                    s[2] += 1
-                    s[3] += int(int(r["start_delay"]) > LATE_SECONDS)
                 if r["occupancy"] != "":
                     s[4] += 1
                     s[5] += int(int(r["occupancy"]) >= CROWDED)
+    # From 11 Dec 2026 per-trip lateness isn't published (a timetabled trip's late record can point to its regular
+    # driver): "tracked" and "late" stay as null so the positions of the other fields don't change.
+    for dirs in slots.values():
+        for times in dirs.values():
+            for v in times.values():
+                v[2] = v[3] = None
     write_json(TRIP_STATS, {"days": len(files), "from": files[0][:10] if files else None,
                             "fields": ["days", "cancelled", "tracked", "late", "occ_tracked", "crowded"], "slots": slots})
 

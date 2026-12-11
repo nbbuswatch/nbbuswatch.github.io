@@ -27,6 +27,10 @@ after that date may not be directly comparable. Those are also noted on the site
   lateness grouped by route and part of the day (before 6am, 6–9am, 9am–4pm, 4–7pm, after 7pm), e.g. "199, 6–9am:
   5 of 9 late, average 14 min". A group shows only with 3+ tracked trips and 2+ late, so no single run is listed,
   on the page or in live.json. How lateness is counted is unchanged.
+- The trip stats file (trip_stats.json) no longer holds each timetabled trip's late record: "tracked" and "late"
+  are left empty for every trip, so the Next bus "Usually" line no longer says how often a trip leaves late, and
+  the best-buses table shows "Standing room+" instead of "Left late". Today's live lateness on each bus, route
+  and network late figures and the grouped latest-running list are unchanged.
 - Post and report wording now says the figures are "worked out from Keolis's own live data, published by TfNSW"
   rather than "Keolis's own figures", since Bus Watch does the sums.
 - **Counting change (from 11 Dec 2026, today recalculated):** a cancelled trip next to a timetable break of more
