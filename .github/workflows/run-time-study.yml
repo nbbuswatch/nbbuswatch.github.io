@@ -1,0 +1,82 @@
+name: run-time-study
+# Run by hand only. Samples the TfNSW realtime feeds for an offline look at running times and
+# terminus layovers (tools/manual/run_time_study.py). Nothing is committed: the result is encrypted
+# with the public key given when it's started and kept as a short-lived Actions artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      pubkey:
+        description: "Base64 of a PEM RSA public key to encrypt the result with"
+        required: true
+      minutes:
+        description: "Minutes to sample in each part (max ~340)"
+        default: "330"
+      second_part:
+        description: "Run a second part straight after the first"
+        type: boolean
+        default: true
+jobs:
+  part1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/manual
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests gtfs-realtime-bindings
+      - run: python tools/manual/run_time_study.py "$RUNNER_TEMP/study" "${{ inputs.minutes }}" 30 p1
+        env:
+          TFNSW_API_KEY: ${{ secrets.TFNSW_API_KEY }}
+      - name: Encrypt
+        env:
+          PUBKEY: ${{ inputs.pubkey }}
+        run: |
+          cd "$RUNNER_TEMP"
+          echo "$PUBKEY" | base64 -d > pub.pem
+          tar czf study.tgz study
+          openssl rand -out k.bin 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in study.tgz -out study.enc -pass file:k.bin
+          openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in k.bin -out k.enc
+          mkdir out && mv study.enc k.enc out/
+          rm -rf k.bin study.tgz study
+      - uses: actions/upload-artifact@v4
+        with:
+          name: study-part1
+          path: ${{ runner.temp }}/out/
+          retention-days: 3
+  part2:
+    needs: part1
+    if: ${{ inputs.second_part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/manual
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests gtfs-realtime-bindings
+      - run: python tools/manual/run_time_study.py "$RUNNER_TEMP/study" "${{ inputs.minutes }}" 30 p2
+        env:
+          TFNSW_API_KEY: ${{ secrets.TFNSW_API_KEY }}
+      - name: Encrypt
+        env:
+          PUBKEY: ${{ inputs.pubkey }}
+        run: |
+          cd "$RUNNER_TEMP"
+          echo "$PUBKEY" | base64 -d > pub.pem
+          tar czf study.tgz study
+          openssl rand -out k.bin 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in study.tgz -out study.enc -pass file:k.bin
+          openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in k.bin -out k.enc
+          mkdir out && mv study.enc k.enc out/
+          rm -rf k.bin study.tgz study
+      - uses: actions/upload-artifact@v4
+        with:
+          name: study-part2
+          path: ${{ runner.temp }}/out/
+          retention-days: 3
