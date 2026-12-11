@@ -8,6 +8,17 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.11-4: Easier-to-read wording and layout
+- Times on the main page now use the 12-hour clock (8:14pm), matching the route pages and the "Updated" time.
+- Clearer table headings and notes: worst routes (Trips / Cancelled / Late, with "Late" explained), latest-running
+  routes ("Avg late"), the regions table (explained "Late start") and longest waits (what the wait measures, and
+  that the top card only counts routes that usually run at least hourly).
+- The regions table now ranks on the exact cancellation rate; before, close rates could appear out of order.
+- "How this is measured" now lists the definitions first, then every change to the counting in date order.
+- One name, "already cancelled for later", for trips marked cancelled before they're due.
+- Smaller wording fixes: tab names (Next bus, School), visit count with a comma, report period lines, route page notes.
+  No figures changed.
+
 ## v2026.12.11-3: Clearer notes on where the figures come from
 - New "Accuracy and corrections" note under How this is measured, and a short line in the footer of every page:
   cancellations and lateness are worked out from Transport for NSW's live feed, which can contain errors, so

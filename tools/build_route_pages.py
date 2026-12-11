@@ -294,8 +294,8 @@ def route_page(rid, r, since, updated, now, today, t_sched, t_cx):
 <a class="btn" href="/#route={quote(rid)}">Is the {html.escape(rid)} running now? Live times →</a>
 {ahead_block}
 <h2>Recently cancelled {html.escape(rid)} trips</h2>
-<p class="sub">Only the trips that didn't run are listed here – most trips did run (see the totals below).
-"Wait" is the gap between the last bus on this route that ran before it from the same first stop and the next one that ran after, whatever its destination (from 7 Dec 2026; before that, same destination only).</p>
+<p class="sub">Only trips that didn't run are listed here. Most trips did run (see the totals below).
+"Wait" is how long people at the first stop waited: from the bus before to the next bus on this route that ran, whatever its destination (before 7 Dec 2026, only buses to the same destination counted).</p>
 {ran_note}
 <table class="cx"><tr><th>Date</th><th>Was due</th><th>Towards</th><th>Wait</th></tr>{recent}</table>
 <h2>Day by day</h2>
