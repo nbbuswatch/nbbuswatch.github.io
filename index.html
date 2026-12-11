@@ -1870,7 +1870,10 @@ function loadShareAssets() {
   if (shareAssets) return shareAssets;
   const fonts = [["900", "Inter-Black"], ["800", "Inter-ExtraBold"], ["700", "Inter-Bold"], ["600", "Inter-SemiBold"]]
     .map(([w, f]) => new FontFace("BWInter", `url(fonts/${f}.otf)`, {weight: w}).load().then(ff => document.fonts.add(ff)).catch(() => {}));
-  const faces = [0, 1, 2, 3, 4].map(i => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = `assets/face${i}.png`; }));
+  // surfer face wears a Santa hat 1 to 25 December (Sydney date), like the posts; cap back from 26 Dec
+  const syd = new Date().toLocaleDateString("en-CA", {timeZone: "Australia/Sydney"}).split("-");
+  const santa = +syd[1] === 12 && +syd[2] <= 25 ? "-santa" : "";
+  const faces = [0, 1, 2, 3, 4].map(i => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = `assets/face${i}${santa}.png`; }));
   shareAssets = Promise.all([Promise.all(fonts), Promise.all(faces)]).then(([, f]) => f);
   return shareAssets;
 }

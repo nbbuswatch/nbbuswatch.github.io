@@ -12,6 +12,8 @@ import os
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+from face_art import draw as draw_face, santa_season   # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT_DIR = os.path.join(HERE, "..", "fonts")
 NAVY, GREY, LIGHT = "#0f2747", "#4a5a6e", "#6b7a8c"
@@ -1081,196 +1083,35 @@ def _flap(text, p, frame, row):
 FACE_SZ = 190
 
 
-def _surfer_core(mood, size=200, weather=None):
-    """Bus Watch's own beach-bum face (original design): tanned, blonde hair, backwards Bus Watch-blue cap,
-    zinc on the nose. mood 0..4 = Good (laughing), Fair (big smile), Poor (gritted-teeth grimace),
-    Bad (shouting frown, sweating), Extremely bad (wailing, streaming tears), 5 = NEW RECORD (11 Dec 2026: only
-    when the count beats every earlier day/week since tracking began): red-faced, screaming, steam out the ears.
+def _surfer_core(mood, size=200, weather=None, hat=None):
+    """Bus Watch's own beach-bum face (original design), drawn in tools/face_art.py ("Classic HD", 11 Dec 2026):
+    tanned, blonde, zinc on the nose, backwards Bus Watch-blue cap, or a Santa hat 1 to 25 Dec (Sydney time).
+    mood 0..4 = Good, Fair, Poor, Bad, Extremely bad; 5 = NEW RECORD (red-faced, screaming, steam out the ears).
     Rounded to the nearest stage, so the Reel steps through the faces as the count climbs. Returns RGBA size x size."""
     st = int(round(max(0.0, min(5.0, mood))))
-    k = 6   # draw big, shrink for smooth edges
-    W = size * k
-    im = Image.new("RGBA", (W, W), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    cx, cy = W / 2, W * .55
-    r = W * 0.36
-    lw = int(W * 0.022)
-    skin, hair, cap, tear = "#e9a96f", "#f6cf4a", "#1f5fbf", "#5bb8f0"
-    wet = weather in ("rain", "storm")   # 11 Dec 2026: live weather on the face (context only)
-    if wet:
-        hair = "#c39a2e"   # soaked, darker hair
-    if st == 5:   # record: red-faced (steam puffs are drawn last, over the hair)
-        skin = "#e5553f"
-    # cap brim sticking out the back, seen behind the head (backwards cap)
-    br = Image.new("RGBA", (W, W), (0, 0, 0, 0))
-    ImageDraw.Draw(br).ellipse((cx + r * .05, cy - r * 1.18, cx + r * 1.40, cy - r * .70), fill="#174a96", outline=NAVY, width=lw)
-    br = br.rotate(14, center=(cx + r * .7, cy - r * .94), resample=Image.BICUBIC)
-    im.alpha_composite(br)
-    d = ImageDraw.Draw(im)
-    # hair poking out the sides under the cap
-    for sgn in (-1, 1):
-        x = cx + sgn * r * .98
-        d.polygon([(x - sgn * r * .1, cy - r * .62), (x + sgn * r * .30, cy - r * .45), (x + sgn * r * .10, cy - r * .30),
-                   (x + sgn * r * .32, cy - r * .12), (x + sgn * r * .08, cy - r * .02), (x + sgn * r * .22, cy + r * .16),
-                   (x - sgn * r * .06, cy + r * .10)], fill=hair, outline=NAVY)
-    # head
-    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=skin, outline=NAVY, width=lw)
-    _shade(im, (cx - r + lw, cy - r + lw, cx + r - lw, cy + r - lw), (cx - r * .35, cy - r * .2), r * 1.5, 70, 46)
-    d = ImageDraw.Draw(im)
-    # cap crown over the top of the head, with the strap gap at the front showing a tuft of hair
-    d.chord((cx - r * 1.04, cy - r * 1.12, cx + r * 1.04, cy + r * .45), 180, 360, fill=cap, outline=NAVY, width=lw)
-    d.rectangle((cx - r * 1.0, cy - r * .36, cx + r * 1.0, cy - r * .30), fill=cap)
-    d.line((cx - r * 1.03, cy - r * .33, cx + r * 1.03, cy - r * .33), fill=NAVY, width=lw)
-    d.chord((cx - r * .26, cy - r * .62, cx + r * .26, cy - r * .08), 180, 360, fill=hair, outline=NAVY, width=int(lw * .8))
-    d.line((cx, cy - r * 1.07, cx, cy - r * .62), fill="#174a96", width=int(lw * .7))   # crown seam
-    d.ellipse((cx - r * .07, cy - r * 1.12, cx + r * .07, cy - r * 1.0), fill=cap, outline=NAVY, width=int(lw * .6))   # button
-    shine = Image.new("RGBA", im.size, (0, 0, 0, 0))   # soft shine on the cap
-    ImageDraw.Draw(shine).arc((cx - r * .82, cy - r * .98, cx + r * .5, cy + r * .1), 200, 250, fill=(255, 255, 255, 110), width=int(lw * 1.4))
-    im.alpha_composite(shine.filter(ImageFilter.GaussianBlur(lw * .5)))
-    d = ImageDraw.Draw(im)
-    # brows
-    by = cy - r * .16
-    for sgn in (-1, 1):
-        xo, xi = cx + sgn * r * .62, cx + sgn * r * .16
-        if st == 0:   # high, relaxed arches
-            d.arc((xi if sgn < 0 else xo, by - r * .16, xo if sgn < 0 else xi, by + r * .06)[0:1] + (by - r * .16,) if False else
-                  (min(xo, xi), by - r * .17, max(xo, xi), by + r * .03), 200, 340, fill=NAVY, width=int(lw * 1.2))
-        elif st == 5:   # furious: inner ends slammed down
-            d.line((xo, by - r * .14, xi, by + r * .08), fill=NAVY, width=int(lw * 1.8))
-        else:
-            rise = [0, .02, .10, .16, .20][st] * r   # inner ends lift: worried / upset
-            drop = [0, 0, .02, .06, .08][st] * r
-            d.line((xo, by + drop, xi, by - rise), fill=NAVY, width=int(lw * 1.3))
-    # eyes
-    ey = cy + r * .05
-    for sgn in (-1, 1):
-        ex = cx + sgn * r * .38
-        if st == 0:   # squeezed shut with laughter
-            d.arc((ex - r * .15, ey - r * .10, ex + r * .15, ey + r * .16), 200, 340, fill=NAVY, width=int(lw * 1.4))
-        elif st == 5:   # wide, tiny pupils, glaring
-            d.ellipse((ex - r * .15, ey - r * .13, ex + r * .15, ey + r * .13), fill="white", outline=NAVY, width=int(lw * .8))
-            d.ellipse((ex - r * .045, ey - r * .045, ex + r * .045, ey + r * .045), fill=NAVY)
-        elif st == 4:   # screwed shut, crying
-            d.line((ex - r * .14, ey - r * .06, ex + r * .02 * -sgn, ey + r * .02), fill=NAVY, width=int(lw * 1.3))
-            d.line((ex + r * .02 * -sgn, ey + r * .02, ex - r * .14 * -1, ey + r * .08), fill=NAVY, width=int(lw * 1.3))
-        else:
-            h = r * [0, .12, .14, .15, 0][st]
-            wv = r * [0, .09, .10, .11, 0][st]
-            if st >= 2:   # wide whites of the eyes
-                d.ellipse((ex - wv * 1.6, ey - h * 1.3, ex + wv * 1.6, ey + h * 1.3), fill="white", outline=NAVY, width=int(lw * .7))
-            d.ellipse((ex - wv, ey - h, ex + wv, ey + h), fill=NAVY)
-            d.ellipse((ex - wv * .35, ey - h * .6, ex + wv * .2, ey - h * .1), fill="white")
-    # nose with white zinc
-    d.rounded_rectangle((cx - r * .12, cy + r * .12, cx + r * .12, cy + r * .32), radius=int(r * .08), fill="white", outline=NAVY, width=int(lw * .7))
-    # cheeks: big blush when happy
-    if st <= 1:
-        for sgn in (-1, 1):
-            d.ellipse((cx + sgn * r * .64 - r * .13, cy + r * .28, cx + sgn * r * .64 + r * .13, cy + r * .44), fill="#f2857a")
-    # mouth
-    my = cy + r * .58
-    if st == 0:   # huge open laugh
-        d.chord((cx - r * .48, my - r * .30, cx + r * .48, my + r * .34), 0, 180, fill="#7a1e2c", outline=NAVY, width=lw)
-        d.chord((cx - r * .40, my - r * .24, cx + r * .40, my + r * .06), 0, 180, fill="white")
-        d.chord((cx - r * .22, my + r * .12, cx + r * .22, my + r * .40), 180, 360, fill="#f0707a")
-    elif st == 1:   # wide closed grin
-        d.arc((cx - r * .45, my - r * .36, cx + r * .45, my + r * .16), 20, 160, fill=NAVY, width=int(lw * 1.4))
-    elif st == 2:   # gritted-teeth grimace
-        d.rounded_rectangle((cx - r * .42, my - r * .12, cx + r * .42, my + r * .12), radius=int(r * .08), fill="white", outline=NAVY, width=lw)
-        d.line((cx - r * .40, my, cx + r * .40, my), fill=NAVY, width=int(lw * .7))
-        for j in range(1, 6):
-            x = cx - r * .42 + j * r * .14
-            d.line((x, my - r * .11, x, my + r * .11), fill=NAVY, width=int(lw * .6))
-    elif st == 3:   # open frown
-        d.chord((cx - r * .38, my - r * .10, cx + r * .38, my + r * .40), 180, 360, fill="#7a1e2c", outline=NAVY, width=lw)
-    elif st == 5:   # screaming: huge open mouth, top teeth, tongue
-        d.rounded_rectangle((cx - r * .40, my - r * .26, cx + r * .40, my + r * .38), radius=int(r * .22), fill="#5e0f1c", outline=NAVY, width=lw)
-        d.rectangle((cx - r * .30, my - r * .22, cx + r * .30, my - r * .12), fill="white")
-        d.chord((cx - r * .26, my + r * .10, cx + r * .26, my + r * .40), 180, 360, fill="#f0707a")
-    else:   # wailing
-        d.ellipse((cx - r * .30, my - r * .22, cx + r * .30, my + r * .30), fill="#7a1e2c", outline=NAVY, width=lw)
-        d.chord((cx - r * .20, my + r * .05, cx + r * .20, my + r * .30), 180, 360, fill="#f0707a")
-    # sweat (Poor, Bad), streaming tears (Extremely bad)
-    def drop(x, y, s_):
-        d.polygon([(x, y - s_ * 1.6), (x - s_, y), (x + s_, y)], fill=tear, outline=NAVY)
-        d.ellipse((x - s_, y - s_, x + s_, y + s_), fill=tear, outline=NAVY, width=int(lw * .5))
-    if st in (2, 3):
-        drop(cx + r * .86, cy - r * .12, r * .11)
-        if st == 3:
-            drop(cx - r * .90, cy + r * .05, r * .09)
-    if st == 4:
-        for sgn in (-1, 1):
-            ex = cx + sgn * r * .38
-            d.rounded_rectangle((ex - r * .07, ey + r * .08, ex + r * .07, cy + r * .95), radius=int(r * .07), fill=tear, outline=NAVY, width=int(lw * .6))
-        drop(cx + r * .98, cy + r * .40, r * .10)
-        drop(cx - r * 1.0, cy + r * .30, r * .10)
-    if st == 5:   # steam blasting out of both ears: overlapping puffs merged into one cloud plume each side
-        puffs = [(cx + sgn * r * fx, cy + r * fy, r * fr_) for sgn in (-1, 1)
-                 for fx, fy, fr_ in ((1.00, .04, .13), (1.10, -.16, .16), (1.19, -.40, .17), (1.16, -.66, .16), (1.22, -.92, .14))]
-        o = lw * .9
-        for x, y, q in puffs:   # outline pass, then fill pass, so the inner edges disappear
-            d.ellipse((x - q - o, y - q - o, x + q + o, y + q + o), fill="#7d8b99")
-        for x, y, q in puffs:
-            d.ellipse((x - q, y - q, x + q, y + q), fill="white")
-        for x, y, q in puffs[1::2]:   # soft grey shading low on some puffs
-            d.chord((x - q * .8, y - q * .1, x + q * .8, y + q * .85), 20, 160, fill="#dde3e9")
-    if weather == "hot":   # sun in the corner, sweat and red cheeks
-        sx, sy, sr = cx - r * 1.08, cy - r * 1.1, r * .2
-        for a_ in range(8):
-            ang = a_ * math.pi / 4
-            d.line((sx + sr * 1.35 * math.cos(ang), sy + sr * 1.35 * math.sin(ang), sx + sr * 1.9 * math.cos(ang),
-                    sy + sr * 1.9 * math.sin(ang)), fill="#ffb300", width=int(lw * 1.1))
-        d.ellipse((sx - sr, sy - sr, sx + sr, sy + sr), fill="#ffc83d", outline="#f08a00", width=int(lw * .6))
-        for sgn in (-1, 1):
-            d.ellipse((cx + sgn * r * .64 - r * .14, cy + r * .26, cx + sgn * r * .64 + r * .14, cy + r * .46), fill="#f26b5b")
-        drop(cx + r * .80, cy - r * .02, r * .09)
-        drop(cx - r * .84, cy + r * .12, r * .08)
-    if wet:
-        # drips off the hair and chin
-        for x_, y_ in ((cx - r * 1.0, cy + r * .28), (cx + r * 1.02, cy + r * .22), (cx - r * .25, cy + r * 1.08), (cx + r * .3, cy + r * 1.04)):
-            drop(x_, y_, r * .075)
-    return im.resize((size, size), Image.LANCZOS)
-
-
-def _shade(im, box, light, radius, hi, lo):
-    """Soft 3D shading inside an ellipse: light patch near `light`, darker towards the far edge."""
-    import numpy as np
-    W_, H_ = im.size
-    yy, xx = np.mgrid[0:H_, 0:W_].astype(np.float32)
-    dd = np.sqrt((xx - light[0]) ** 2 + (yy - light[1]) ** 2) / radius
-    a_hi = np.clip(1 - dd * 1.6, 0, 1) * hi
-    a_lo = np.clip(dd - 0.55, 0, 1) * lo
-    mask = Image.new("L", im.size, 0)
-    ImageDraw.Draw(mask).ellipse(box, fill=255)
-    m = np.asarray(mask, np.float32) / 255
-    layer = np.zeros((H_, W_, 4), np.uint8)
-    layer[..., :3] = 255
-    layer[..., 3] = (a_hi * m).astype(np.uint8)
-    im.alpha_composite(Image.fromarray(layer, "RGBA"))
-    dark = np.zeros((H_, W_, 4), np.uint8)
-    dark[..., :3] = (90, 40, 20)
-    dark[..., 3] = (a_lo * m).astype(np.uint8)
-    im.alpha_composite(Image.fromarray(dark, "RGBA"))
+    return draw_face(st, size, weather, hat)
 
 
 _FACES = {}
 
 
-def surfer_face(mood, size=200, weather=None):
+def surfer_face(mood, size=200, weather=None, hat=None):
     """Surfer face (see _surfer_core) with the weather on top. Rain/storm: the head sits a little lower and smaller
     so a soft shaded cloud floats well above his cap, with rain falling on him. Cached: the Reels ask for the same
     face on every frame."""
     st = int(round(max(0.0, min(5.0, mood))))
-    key = (st, size, weather)
+    hat = hat or ("santa" if santa_season() else "cap")
+    key = (st, size, weather, hat)
     if key in _FACES:
         return _FACES[key]
     if weather not in ("rain", "storm"):
-        _FACES[key] = out = _surfer_core(st, size, weather)
+        _FACES[key] = out = _surfer_core(st, size, weather, hat)
         return out
     k = 4
     S_ = size * k
     canvas = Image.new("RGBA", (S_, S_), (0, 0, 0, 0))
     hs = int(S_ * .70)
-    head = _surfer_core(st, hs, weather)
+    head = _surfer_core(st, hs, weather, hat)
     hx, hy = (S_ - hs) // 2, S_ - hs
     storm = weather == "storm"
     import numpy as np

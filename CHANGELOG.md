@@ -8,6 +8,11 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.12-3: Sharper surfer face, Santa hat for Christmas
+- Display only; no figures are worked out differently.
+- The surfer face on the site's share cards, the daily and weekly Reels, the 7am story and the group cards is redrawn in higher quality, with every mood (and the rain, storm and hot weather looks) updated.
+- From 1 to 25 December he swaps his blue cap for a Santa hat. The cap is back from 26 December.
+
 ## v2026.12.12-2: Morning story has its own look
 - Display only; no figures are worked out differently.
 - The 7am Facebook and Instagram story now has a "MORNING UPDATE" banner and its own violet colour, so it can't be taken for a copy of the 5:30pm daily Reel (blue) while both are showing. The daily Reel, Monday weekly Reel, group cards and Saturday time-lapse are unchanged.
