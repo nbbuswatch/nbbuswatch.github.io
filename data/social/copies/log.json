@@ -1,5 +1,43 @@
 [
  {
+  "id": "BW-121226-T",
+  "ref": "BW-121226-T",
+  "kind": "timelapse",
+  "posted_at": "2026-12-12T10:04+11:00",
+  "facebook_text": "🎬 Watch last Friday's buses, all 24 hours\n\nFriday 11 Dec was the worst day of the week: 154 of 3,416 trips cancelled (about 1 in 22).\n\n💬 Did one of those red rings catch you out on Friday? Tell us below 👇\n\n👉 https://nbbuswatch.github.io\n👍 Follow for tomorrow's numbers 🚌\n🧾 Ref BW-121226-T\n\n#NorthernBeachesBusWatch #NorthernBeaches #NorthernBeachesBuses",
+  "facebook_has_image": true,
+  "instagram_caption": "🎬 Watch last Friday's buses, all 24 hours\n\nFriday 11 Dec was the worst day of the week: 154 of 3,416 trips cancelled (about 1 in 22).\n\n💬 Did one of those red rings catch you out on Friday? Tell us below 👇\n\n👉 Link in bio\n👍 Follow for tomorrow's numbers 🚌\n🧾 Ref BW-121226-T\n\n#NorthernBeachesBusWatch #NorthernBeaches #NorthernBeachesBuses",
+  "instagram": "ok (reel, music: own track)",
+  "image": "BW-121226-T.png",
+  "figures": {
+   "day": "2026-12-11",
+   "scheduled": 3416,
+   "cancelled": 154
+  },
+  "data_updated": "2026-12-12T10:03:22+11:00",
+  "daily_row": {
+   "date": "2026-12-12",
+   "scheduled": "591",
+   "cancelled": "17",
+   "observed": "549",
+   "late": "13",
+   "am_scheduled": "348",
+   "am_cancelled": "7",
+   "pm_scheduled": "0",
+   "pm_cancelled": "0",
+   "longest_gap_min": "60",
+   "longest_gap_route": "166 to Frenchs Forest",
+   "am_observed": "329",
+   "am_late": "4",
+   "pm_observed": "0",
+   "pm_late": "0",
+   "late_minutes": "113",
+   "ontime": "536",
+   "anywhere_observed": "549",
+   "anywhere_late": "105"
+  }
+ },
+ {
   "id": "BW-121226-0903-H5",
   "ref": "BW-121226-0903-H5",
   "kind": "manual",
