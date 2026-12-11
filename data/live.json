@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-12T03:29:27+11:00",
+ "updated": "2026-12-12T03:34:03+11:00",
  "status": "ok",
  "date": "2026-12-12",
  "count_due": 0,
- "count_ahead": 0,
+ "count_ahead": 11,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -31,8 +31,91 @@
   "ontime": 0,
   "late": 0
  },
- "trips": [],
+ "trips": [
+  {
+   "start_time": "04:36",
+   "route": "199",
+   "headsign": "Manly",
+   "trip_id": "2375156",
+   "from": "Ocean Pl at Ocean Rd"
+  },
+  {
+   "start_time": "05:35",
+   "route": "199",
+   "headsign": "Palm Beach",
+   "trip_id": "2374425",
+   "from": "Manly Wharf, West Esplanade, Stand B"
+  },
+  {
+   "start_time": "05:57",
+   "route": "166",
+   "headsign": "Frenchs Forest",
+   "trip_id": "1891459",
+   "from": "Howard Ave before Pittwater Rd"
+  },
+  {
+   "start_time": "06:25",
+   "route": "166",
+   "headsign": "Manly",
+   "trip_id": "2628271",
+   "from": "Forestway Shopping Centre, Forest Way"
+  },
+  {
+   "start_time": "07:10",
+   "route": "166",
+   "headsign": "Frenchs Forest",
+   "trip_id": "1891276",
+   "from": "Manly Wharf, West Esplanade, Stand A"
+  },
+  {
+   "start_time": "08:15",
+   "route": "280",
+   "headsign": "Warringah Mall",
+   "trip_id": "2589813",
+   "from": "Chatswood Station, Stand C"
+  },
+  {
+   "start_time": "09:07",
+   "route": "180",
+   "headsign": "Collaroy Plateau",
+   "trip_id": "2255327",
+   "from": "Warringah Mall, Green St"
+  },
+  {
+   "start_time": "09:12",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2376551",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
+   "start_time": "09:42",
+   "route": "180",
+   "headsign": "Warringah Mall",
+   "trip_id": "2255241",
+   "from": "Hall Ave before Heather St"
+  },
+  {
+   "start_time": "11:40",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2713997",
+   "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
+   "start_time": "11:40",
+   "route": "199",
+   "headsign": "Palm Beach",
+   "trip_id": "2376992",
+   "from": "Manly Wharf, West Esplanade, Stand B"
+  }
+ ],
  "active": {
+  "2087635": [
+   0,
+   0,
+   null
+  ],
   "2087725": [
    0,
    0,
@@ -54,6 +137,11 @@
    null
   ],
   "2375925": [
+   0,
+   0,
+   null
+  ],
+  "2376084": [
    0,
    0,
    null
