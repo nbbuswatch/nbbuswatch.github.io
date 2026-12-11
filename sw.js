@@ -1,7 +1,7 @@
 // Lets the tracker install like an app. Data is always fetched fresh;
 // the saved page is only used if there's no connection.
-const CACHE = "nb-buses-v2";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png"];
+const CACHE = "nb-buses-v3";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./assets/icons.svg", "./fonts/inter-var-latin.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener("fetch", e => {

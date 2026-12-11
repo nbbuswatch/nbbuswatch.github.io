@@ -8,6 +8,15 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.12: New look
+- Display only; no figures are worked out differently.
+- Clean line icons in place of emoji, and the Inter typeface across the site and route pages.
+- Home opens with one card for "Keolis buses right now": the dial, its rating and the weather side by side.
+- New "Last 14 days" chart of cancelled trips on Home, and a day-by-day chart on every route page.
+- Overnight, before the first bus is due, Home shows yesterday's final figures and rating instead of zeros.
+- Shorter notes under each section; one blue colour for every selected button; route pages now match Home's width, header and link style.
+- The school map opens on the whole peninsula, and the tab bar no longer stretches across wide screens.
+
 ## v2026.12.11-5: 26 Nov left out of worst routes and regions; area names for regions
 - **Counting change** (from 11 Dec 2026): the 30-day worst-routes table (by cancelled and by late) and the 7- and 30-day regions tables now leave out 26 Nov, which was only partly tracked, matching the route pages and posts. These tables are rebuilt from the saved daily records at every update, so all days in them were recalculated. The Home page's 30-day and all-time totals still include 26 Nov, as noted there.
 - The regions table now shows the main area each operator runs buses in under its name (for example "Busways R1: Penrith and Blacktown"), so names like "CDC NSW R4" make sense.

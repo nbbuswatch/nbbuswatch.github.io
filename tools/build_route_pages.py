@@ -166,24 +166,61 @@ def wait_cell(w):
 
 CSS = """:root{color-scheme:light dark;--bg:#f6f6f4;--card:#fff;--t:#191919;--t2:#666;--b:#e2e2e2;--a:#1a5fb4}
 @media (prefers-color-scheme:dark){:root{--bg:#111;--card:#191919;--t:#efefef;--t2:#9c9c9c;--b:#2e2e2e;--a:#78aeed}}
-body{margin:0;background:var(--bg);color:var(--t);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-main{max-width:720px;margin:0 auto;padding:16px}a{color:var(--a)}h1{font-size:26px;line-height:1.2;margin:8px 0}
+@font-face{font-family:Inter;src:url(/fonts/inter-var-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1080px;margin:0 auto;padding:16px}a{color:inherit;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}h1{font-size:24px;line-height:1.2;margin:8px 0}
+.ic{width:1.1em;height:1.1em;vertical-align:-.18em;flex:none;display:inline-block}
+.tag{font-size:13px;color:var(--t2);margin:0 0 4px}.tag .s{display:none}@media(max-width:600px){.tag .l{display:none}.tag .s{display:inline}.site{font-size:19px}}
+.chart{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:10px 10px 4px;margin:8px 0}.chart svg{width:100%;height:auto;display:block}
 .sub{color:var(--t2);font-size:14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
-.box{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:12px;text-align:center}
-.big{font-size:26px;font-weight:800;line-height:1.15}.lbl{font-size:13px;color:var(--t2)}\n@media (max-width:420px){.grid{grid-template-columns:1fr 1fr}.grid .box:first-child{grid-column:1/-1}.big{font-size:22px}}\nhtml,body{overflow-x:hidden}h1,h2,p{overflow-wrap:anywhere}td,th{white-space:nowrap}td:last-child,th:last-child{white-space:normal}h2{font-size:20px;margin:20px 0 8px}\n.note{background:var(--card);border:1px solid var(--b);border-left:4px solid #e5a50a;border-radius:10px;padding:10px 12px;font-size:14px;margin:12px 0}\n.up td{color:var(--t2)}\n.cx{font-size:14px}.cx td,.cx th{padding:8px 6px}.cx td{white-space:normal}.cx td:first-child,.cx td:nth-child(2){white-space:nowrap}
+.box{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:12px}
+.big{font-size:26px;font-weight:650;line-height:1.15;font-variant-numeric:tabular-nums}.lbl{font-size:13px;color:var(--t2)}\n@media (max-width:420px){.grid{grid-template-columns:1fr 1fr}.grid .box:first-child{grid-column:1/-1}.big{font-size:22px}}\nhtml,body{overflow-x:hidden}h1,h2,p{overflow-wrap:anywhere}td,th{white-space:nowrap}td:last-child,th:last-child{white-space:normal}h2{font-size:20px;margin:20px 0 8px}\n.note{background:var(--card);border:1px solid var(--b);border-left:4px solid #e5a50a;border-radius:10px;padding:10px 12px;font-size:14px;margin:12px 0}\n.up td{color:var(--t2)}\n.cx{font-size:14px}.cx td,.cx th{padding:8px 6px}.cx td{white-space:normal}.cx td:first-child,.cx td:nth-child(2){white-space:nowrap}
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:15px}
 td,th{padding:8px 10px;border-bottom:1px solid var(--b);text-align:left}th{font-size:13px;color:var(--t2)}
 .btn{display:block;text-align:center;background:var(--t);color:var(--card);text-decoration:none;font-weight:700;padding:12px;border-radius:99px;margin:16px 0}
-.chips a{display:inline-block;margin:4px;padding:6px 12px;border:1px solid var(--b);border-radius:20px;background:var(--card);text-decoration:none}
+.chips a{display:inline-block;margin:4px;padding:6px 12px;border:1px solid var(--b);border-radius:20px;background:var(--card);text-decoration:none;font-weight:600}.chips a:hover{border-color:var(--a);color:var(--a)}
 .homebar{display:flex;align-items:center;gap:10px;margin:0 0 8px}.homebtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:99px;background:var(--a);color:#fff!important;font-weight:700;text-decoration:none;font-size:15px}
-.site{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700;color:var(--t);text-decoration:none;margin:0 0 2px}.site img{width:36px;height:36px;border-radius:50%}
+.site{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:700;color:var(--t);text-decoration:none;margin:0 0 2px}.site img{width:36px;height:36px;border-radius:50%}
 .tabs{position:sticky;top:0;z-index:5;display:flex;gap:4px;margin:10px -16px 12px;padding:6px 10px;background:var(--card);border-top:1px solid var(--b);border-bottom:3px solid #d93636;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .tabs a{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px 6px;border-radius:12px;color:var(--t);text-decoration:none;white-space:nowrap}
-.tabs .ti{font-size:20px;line-height:1}.tabs .tl{font-size:13px;font-weight:700;letter-spacing:-.01em}.tabs a:hover{background:var(--b)}
-@media (max-width:370px){.tabs .tl{font-size:11.5px}.tabs .ti{font-size:18px}}
+.tabs .ti{line-height:1;display:flex}.tabs .ti .ic{width:22px;height:22px;vertical-align:0}.tabs .tl{font-size:13px;font-weight:700;letter-spacing:-.01em}.tabs a:hover{background:var(--b)}
+@media (max-width:370px){.tabs .tl{font-size:11.5px}.tabs .ti .ic{width:20px;height:20px}}
+@media (min-width:900px){.tabs{justify-content:center;gap:8px}.tabs a{flex:0 1 150px}}
 .w2{display:block;font-size:12px;color:var(--t2);white-space:nowrap}"""
 
 GC = ('<script data-goatcounter="https://nbbuswatch.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>')
+
+
+def day_chart(daily, today):
+    """Bars of trips cancelled each day, last 14 days, drawn as plain SVG (no script needed)."""
+    rows = daily[-14:]
+    if len(rows) < 2:
+        return ""
+    W, H, L, B, T = 640, 180, 34, 22, 10
+    vmax = max([4] + [x[2] for x in rows])
+    step = 1 if vmax <= 4 else 2 if vmax <= 10 else 5 if vmax <= 25 else 10 if vmax <= 50 else 25 if vmax <= 125 else 50 if vmax <= 250 else 100
+    top = -(-vmax // step) * step
+    bw = (W - L - 4) / len(rows)
+    y = lambda v: (H - T - B) * v / top
+    g = []
+    for v in range(0, top + 1, step):
+        yy = H - B - y(v)
+        g.append(f'<line x1="{L}" x2="{W - 4}" y1="{yy:.1f}" y2="{yy:.1f}" stroke="var(--b)"/>'
+                 f'<text x="{L - 6}" y="{yy + 4:.1f}" text-anchor="end" font-size="13" fill="var(--t2)">{v}</text>')
+    for i, x in enumerate(rows):
+        d, sch, c = x[0], x[1], x[2]
+        w = min(34, bw - 3)
+        x0 = L + i * bw + (bw - w) / 2
+        h = y(c)
+        lbl = "Today so far" if d == today else nice_date(d)[:-5]
+        tip = f"{lbl}: {c} of {sch} trips cancelled" + (f" ({PART_DAYS[d]})" if d in PART_DAYS else "")
+        if c:
+            g.append(f'<rect x="{x0:.1f}" y="{H - B - h:.1f}" width="{w:.1f}" height="{h:.1f}" rx="3" fill="var(--a)"><title>{html.escape(tip)}</title></rect>')
+        if i % 2 == (len(rows) - 1) % 2:
+            dd = int(d[8:]); mm = int(d[5:7])
+            g.append(f'<text x="{x0 + w / 2:.1f}" y="{H - 6}" text-anchor="middle" font-size="13" fill="var(--t2)">{dd}/{mm}</text>')
+    return (f'<div class="chart"><svg viewBox="0 0 {W} {H}" role="img" aria-label="Trips cancelled each day, last {len(rows)} days">'
+            + "".join(g) + "</svg></div>")
 
 
 def head(title, desc, url):
@@ -195,8 +232,9 @@ def head(title, desc, url):
 <meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:url" content="{url}">
 <meta property="og:image" content="{SITE}/icons/facebook-cover.png"><link rel="icon" href="/icons/icon-192.png">
 <style>{CSS}</style></head><body><main>
-<a class="site" href="/"><img src="/icons/icon-192.png" alt="">Northern Beaches Bus Watch</a>
-<nav class="tabs"><a href="/#home"><span class="ti" aria-hidden="true">🏠</span><span class="tl">Home</span></a><a href="/#next"><span class="ti" aria-hidden="true">🚌</span><span class="tl">Next bus</span></a><a href="/#near"><span class="ti" aria-hidden="true">📍</span><span class="tl">Near me</span></a><a href="/#school"><span class="ti" aria-hidden="true">🎒</span><span class="tl">School</span></a><a href="/#report"><span class="ti" aria-hidden="true">📝</span><span class="tl">Report</span></a></nav>"""
+<a class="site" href="/" style="text-decoration:none"><img src="/icons/icon-192.png" alt="">Northern Beaches Bus Watch</a>
+<p class="tag"><span class="l">Independent tracking of cancelled and late buses on the Northern Beaches and Lower North Shore, worked out from Keolis's own live data, published by Transport for NSW.</span><span class="s">Independent tracking of cancelled and late local buses.</span></p>
+<nav class="tabs"><a href="/#home"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#house"/></svg></span><span class="tl">Home</span></a><a href="/#next"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#bus"/></svg></span><span class="tl">Next bus</span></a><a href="/#near"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#map-pin"/></svg></span><span class="tl">Near me</span></a><a href="/#school"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#backpack"/></svg></span><span class="tl">School</span></a><a href="/#report"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#message-square-warning"/></svg></span><span class="tl">Report</span></a></nav>"""
 
 
 def adjusted(rid, r, now, today, t_sched, t_cx):
@@ -286,7 +324,7 @@ def route_page(rid, r, since, updated, now, today, t_sched, t_cx):
     return head(title, desc, url) + f"""
 <p class="sub"><a href="/">Northern Beaches Bus Watch</a> › <a href="/route/">Routes</a> › {html.escape(rid)}</p>
 <h1>Route {html.escape(rid)} cancellations and delays</h1>
-<p class="sub">Keolis Downer Northern Beaches (Region 8). Counting trips due to have left since {since} (26 Nov was only part-tracked, so it's left out of the totals). School services and charters excluded.</p>
+<p class="sub">Keolis Northern Beaches (Region 8), trips due to have left since {since}. School services and charters aren't counted.</p>
 <div class="grid">
 <div class="box"><div class="big">{a['cancelled']:,} cancelled</div><div class="lbl">out of {a['scheduled']:,} trips since {since}</div></div>
 <div class="box"><div class="big">{rate.replace('about ', '').replace(' trips', '')}</div><div class="lbl">{'trips cancelled' if a['cancelled'] and a['scheduled'] else 'cancellation rate'}</div></div>
@@ -294,11 +332,12 @@ def route_page(rid, r, since, updated, now, today, t_sched, t_cx):
 <a class="btn" href="/#route={quote(rid)}">Is the {html.escape(rid)} running now? Live times →</a>
 {ahead_block}
 <h2>Recently cancelled {html.escape(rid)} trips</h2>
-<p class="sub">Only trips that didn't run are listed here. Most trips did run (see the totals below).
-"Wait" is how long people at the first stop waited: from the bus before to the next bus on this route that ran, whatever its destination (before 7 Dec 2026, only buses to the same destination counted).</p>
+<p class="sub">Wait = from the bus before to the next {html.escape(rid)} that ran, at the first stop.</p>
 {ran_note}
 <table class="cx"><tr><th>Date</th><th>Was due</th><th>Towards</th><th>Wait</th></tr>{recent}</table>
 <h2>Day by day</h2>
+<p class="sub">Trips cancelled each day.</p>
+{day_chart(daily, today)}
 <table><tr><th>Date</th><th>Due</th><th>Cancelled</th><th>Rate</th></tr>{days}</table>
 <p class="sub">Today only counts buses that were due to have left by the time the page was updated.
 *On time = left its first stop no more than 59 seconds early or 5 minutes 59 seconds late (TfNSW definition), out of trips with live tracking.
@@ -340,7 +379,7 @@ def main():
                f"Cancellations and delays for every Keolis Northern Beaches bus route (B1, 199, 100 and more), tracked since {since}.",
                f"{SITE}/route/") + f"""
 <p class="sub"><a href="/">Northern Beaches Bus Watch</a> › Routes</p><h1>Cancellations by route</h1>
-<p class="sub">Keolis Downer Northern Beaches (Region 8), trips due to have left since {since} (26 Nov was only part-tracked, so it's left out of the totals). School services and charters excluded.</p>
+<p class="sub">Keolis Northern Beaches (Region 8), trips due to have left since {since}. School services and charters aren't counted.</p>
 <div class="chips">{chips}</div><h2>Most cancelled routes</h2>
 <table><tr><th>Route</th><th>Cancelled</th><th>Rate</th></tr>{rows}</table>
 <p class="sub">Routes with at least {MIN_TRIPS} trips so far. Today only counts buses due to have left. Figures calculated from Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>); our figures <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Worked out from the live feed, which can contain errors (<a href="/#about">how this is measured</a>). Independent; not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p><p class="sub" style="font-size:11px">© 2026 <a href="/">Northern Beaches Bus Watch</a></p></main>{GC}</body></html>"""

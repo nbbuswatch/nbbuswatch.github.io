@@ -21,11 +21,13 @@
 <meta property="og:image" content="https://nbbuswatch.github.io/icons/facebook-cover.png">
 <style>
 .viz-root{color-scheme:light;--bg:#f6f6f4;--surface-1:#fff;--text-primary:#191919;--text-secondary:#666;--grid:#e6e6e6;--border:#e2e2e2;
---series-1:#257de0;--muted:#c9c9c9;--critical:#d93636;--good:#008a17;--warn:#b86e00;--event:#f2a600}
+--series-1:#257de0;--accent:#1a5fb4;--muted:#c9c9c9;--critical:#d93636;--good:#008a17;--warn:#b86e00;--event:#f2a600}
 @media (prefers-color-scheme:dark){.viz-root{color-scheme:dark;--bg:#111;--surface-1:#191919;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#2c2c2c;--border:#2e2e2e;
---series-1:#338ced;--muted:#4a4a4a;--critical:#eb6263;--good:#0aac23;--warn:#e0a030;--event:#d28e05}}
+--series-1:#338ced;--accent:#2f6fc4;--muted:#4a4a4a;--critical:#eb6263;--good:#0aac23;--warn:#e0a030;--event:#d28e05}}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+@font-face{font-family:Inter;src:url(/fonts/inter-var-latin.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+body{margin:0;font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
+.ic{width:1.1em;height:1.1em;vertical-align:-.18em;flex:none;display:inline-block}
 .viz-root{background:var(--bg);color:var(--text-primary);min-height:100vh;padding:16px;max-width:1080px;margin:0 auto}
 .mbgrid{display:grid;gap:0 14px;align-items:start}.mbgrid>*{min-width:0}
 @media(min-width:900px){.mbgrid{grid-template-columns:3fr 2fr}.lede-top{max-width:70ch}#installBar{display:none!important}}
@@ -61,7 +63,8 @@ td.r,th.r{text-align:right}
 tr.home td{font-weight:650}
 .seg{display:flex;gap:6px;margin:8px 0 10px;flex-wrap:wrap}
 .seg button,.btn,select{font:inherit;font-size:13px;padding:5px 11px;border-radius:99px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);cursor:pointer}
-.seg button[aria-pressed=true],.btn.primary{background:var(--text-primary);color:var(--surface-1)}
+.seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary{background:var(--text-primary);border-color:var(--text-primary);color:var(--surface-1)}
 select{border-radius:8px;padding:6px 10px;min-width:140px}
 .chart{position:relative;overflow:hidden}
 .tip{position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:6px 8px;font-size:12px;box-shadow:0 2px 8px #0002;display:none;white-space:nowrap;z-index:2}
@@ -104,11 +107,11 @@ a.rl{color:inherit;text-decoration:underline;text-decoration-style:dotted;text-u
 .tabs{position:sticky;top:0;z-index:5;display:flex;gap:4px;margin:10px -16px 12px;padding:6px 10px;background:var(--surface-1);border-top:1px solid var(--border);border-bottom:3px solid #d93636;box-shadow:0 2px 8px rgba(0,0,0,.08);overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{font:inherit;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px 6px;border:0;border-radius:12px;background:transparent;color:var(--text-primary);cursor:pointer;white-space:nowrap}
-.tabs .ti{font-size:20px;line-height:1}
+.tabs .ti{line-height:1;display:flex}.tabs .ti .ic{width:22px;height:22px;vertical-align:0}
 .tabs .tl{font-size:13px;font-weight:700;letter-spacing:-.01em}
 .tabs button:hover{background:var(--grid)}
 .tabs button[aria-selected=true]{background:#d93636;color:#fff}
-@media(max-width:370px){.tabs .tl{font-size:11.5px}.tabs .ti{font-size:18px}}
+@media(max-width:370px){.tabs .tl{font-size:11.5px}.tabs .ti .ic{width:20px;height:20px}}
 section[hidden]{display:none}
 .trip{display:grid;grid-template-columns:78px 1fr;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--grid)}
 .trip .t{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}
@@ -125,16 +128,22 @@ section[hidden]{display:none}
 .fleet{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid var(--text-secondary);color:var(--text-primary);text-decoration:none;margin-right:6px;cursor:pointer;background:var(--surface-1)}
 .fleet:hover{border-color:var(--series-1);color:var(--series-1)}
 .busbox{display:flex;gap:8px;margin-top:10px}.busbox input{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text-primary)}
-.status-row{display:flex;gap:10px;align-items:stretch;margin:0 0 10px}
-.status-side{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:8px}
-.status-side .wx{margin:0}
-.dial{flex:0 0 auto;width:150px;text-align:center;padding:6px 8px 8px;margin-top:0;display:flex;flex-direction:column;justify-content:center}
-.dial svg{width:100%;display:block;margin:0 auto}
-.dial .lvl{font-size:15px;font-weight:750;line-height:1.2;display:flex;align-items:center;justify-content:center;gap:6px}.dial .lvl .lvd{width:11px;height:11px;border-radius:99px;flex:none}
-.dial .act{font-size:12px;font-weight:600;line-height:1.25}
-.dial .dlab{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:4px;line-height:1.2}
-.dial .dsub{font-size:11px;color:var(--text-secondary);margin-top:4px;line-height:1.25}
-@media(max-width:480px){.dial{width:118px;padding:5px 6px 6px}}
+.status-row{margin:0 0 12px;padding:12px 14px}
+.st-head{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;margin-bottom:6px}
+.st-head .dlab{margin:0}
+.st-live{font-size:12px}
+.st-body{display:flex;gap:14px;align-items:center}
+.status-side{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.status-side .wx{margin:4px 0 0}
+.status-side .wx:not(.rain):not(.storm){border:0;background:none;padding:0;font-size:13px;color:var(--text-secondary)}
+.dial{flex:0 0 auto;width:132px}
+.dial svg{width:100%;display:block}
+.st-lvl{font-size:22px;font-weight:750;line-height:1.15;display:flex;align-items:center;gap:8px;letter-spacing:-.01em}
+.st-lvl .lvd{width:12px;height:12px;border-radius:99px;flex:none}
+.st-act{font-size:14px;font-weight:600}
+.dlab{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:4px;line-height:1.2}
+@media(max-width:480px){.dial{width:104px}.st-lvl{font-size:19px}.st-body{gap:12px}}
+@media(min-width:900px){.tabs{justify-content:center;gap:8px}.tabs button{flex:0 1 150px}.st-body{gap:20px}.dial{width:150px}}
 
 body.is-next .status-row,body.is-home .allroutes,body.is-home #history-note{display:none}
 .hm{padding:16px}
@@ -147,11 +156,11 @@ body.is-next .status-row,body.is-home .allroutes,body.is-home #history-note{disp
 .hmyb .to{font-size:18px;font-weight:700}
 .hmchips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .hmchips button,.hmchips select{font:inherit;font-size:15px;font-weight:700;min-height:44px;min-width:56px;padding:0 14px;border-radius:12px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);cursor:pointer}
-.hmchips button[aria-pressed=true]{background:#1a5fb4;border-color:#1a5fb4;color:#fff}
+.hmchips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 .hmchips select{font-weight:600;color:var(--text-secondary);border-style:dashed}
 .hmdirs{display:flex;gap:8px;margin:0 0 6px}
 .hmdirs button{font:inherit;flex:1;font-size:14px;font-weight:600;min-height:44px;border-radius:99px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);cursor:pointer;padding:0 8px}
-.hmdirs button[aria-pressed=true]{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+.hmdirs button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
 .hmdirs select{font:inherit;width:100%;min-height:44px;border-radius:12px;padding:0 10px}
 .hmrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
 .hmrow .tm{width:auto;min-width:84px;white-space:nowrap;font-size:19px;font-weight:800;flex:none}
@@ -171,7 +180,7 @@ img.gh{width:22px;height:22px;vertical-align:-6px;margin:-4px 4px -4px -2px}
 .hmn.us{color:var(--warn)}
 .mbx .rm{font:inherit;font-size:16px;width:40px;height:40px;border-radius:99px;border:1px solid var(--border);background:var(--surface-1);color:var(--critical);cursor:pointer}
 .hmdays{display:flex;gap:4px;margin:0 0 4px}.hmdays button{font:inherit;flex:1;font-size:13px;font-weight:700;min-height:40px;border-radius:10px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);cursor:pointer;padding:0}
-.hmdays button[aria-pressed=true]{background:#1a5fb4;border-color:#1a5fb4;color:#fff}
+.hmdays button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 .hmpart{margin:12px 0 0}.hmlater{margin-top:10px}.hmlater>summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--text-secondary);padding:6px 0}
 .hmadd{width:100%;margin-top:12px;min-height:46px;font-weight:700}
 .hmtime{display:block;margin:12px 0 0}.hmtime select{font:inherit;width:100%;min-height:44px;border-radius:12px;padding:0 10px;margin-top:6px}
@@ -216,17 +225,21 @@ body:not([data-tab=next]) #installBar{display:none!important}
   <h1 class="tohome" onclick="history.replaceState(null,'','#home');showTab('stats');window.scrollTo(0,0)"><img src="icons/icon-192.png" alt="">Northern Beaches Bus Watch</h1>
   <p class="lede lede-top"><span class="lt-l">Independent tracking of cancelled and late buses on the Northern Beaches and Lower North Shore, worked out from Keolis's own live data, published by Transport for NSW.</span><span class="lt-s">Independent tracking of cancelled and late local buses.</span></p>
 <nav class="tabs" role="tablist">
-    <button role="tab" data-tab="stats"><span class="ti" aria-hidden="true">🏠</span><span class="tl">Home</span></button>
-    <button role="tab" data-tab="next"><span class="ti" aria-hidden="true">🚌</span><span class="tl">Next bus</span></button>
-    <button role="tab" data-tab="near"><span class="ti" aria-hidden="true">📍</span><span class="tl">Near me</span></button>
-    <button role="tab" data-tab="school"><span class="ti" aria-hidden="true">🎒</span><span class="tl">School</span></button>
-    <button role="tab" data-tab="report"><span class="ti" aria-hidden="true">📝</span><span class="tl">Report</span></button>
+    <button role="tab" data-tab="stats"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#house"/></svg></span><span class="tl">Home</span></button>
+    <button role="tab" data-tab="next"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#bus"/></svg></span><span class="tl">Next bus</span></button>
+    <button role="tab" data-tab="near"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#map-pin"/></svg></span><span class="tl">Near me</span></button>
+    <button role="tab" data-tab="school"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#backpack"/></svg></span><span class="tl">School</span></button>
+    <button role="tab" data-tab="report"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#message-square-warning"/></svg></span><span class="tl">Report</span></button>
   </nav>
-  <div class="status-row">
-    <div id="dial" class="card dial" aria-live="polite"></div>
-    <div class="status-side">
-      <div id="wx" class="wx" hidden></div>
-      <div class="sub"><span id="live" class="pill">Loading…</span> <span id="upd"></span><span id="dialWhy"></span></div>
+  <div class="status-row card">
+    <div class="st-head"><span class="dlab" id="dialLab">Keolis buses right now</span><span class="sub st-live"><span id="live" class="pill">Loading…</span> <span id="upd"></span></span></div>
+    <div class="st-body">
+      <div id="dial" class="dial" aria-hidden="true"></div>
+      <div class="status-side" aria-live="polite">
+        <div id="dialTxt"></div>
+        <div class="sub" id="dialWhy"></div>
+        <div id="wx" class="wx" hidden></div>
+      </div>
     </div>
   </div>
   <p class="allroutes"><a href="route/" style="font-weight:600">Cancellations for every route →</a></p>
@@ -239,7 +252,7 @@ body:not([data-tab=next]) #installBar{display:none!important}
     <button class="btn primary hmsave" id="hmSave" type="button" hidden>Save as my bus</button>
     <a class="hmalert" id="hmAlert" href="#mybus" hidden>Alerts and the full timetable →</a>
   </div>
-  <div id="installBar" hidden style="margin:14px 0 0"><button class="btn" id="installBtn" type="button">📲 Install app</button>
+  <div id="installBar" hidden style="margin:14px 0 0"><button class="btn" id="installBtn" type="button"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#smartphone"/></svg> Install app</button>
   <p class="sub" id="installHelp" hidden style="margin-top:6px"></p> <a class="sub" href="install/">How to install</a></div>
   </section>
   <section data-tab="mybus" hidden>
@@ -281,9 +294,9 @@ body:not([data-tab=next]) #installBar{display:none!important}
   <section data-tab="near" hidden>
   <div class="card">
     <h2>Buses near me</h2>
-    <p class="lede">Your closest Keolis stops and the next hour of buses from each, with cancellations and live delays.</p>
+    <p class="lede">Your closest Keolis stops and the next hour of buses, with cancellations and delays.</p>
     <div class="form">
-      <label><span class="sp">&nbsp;</span><button class="btn primary" id="nrLoc" type="button">📍 Use my location</button></label>
+      <label><span class="sp">&nbsp;</span><button class="btn primary" id="nrLoc" type="button"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#locate-fixed"/></svg> Use my location</button></label>
       <label>Or search a stop or street<input id="nrQ" type="search" placeholder="e.g. Pittwater Rd, Dee Why" autocomplete="off"></label>
     </div>
     <p class="sub" id="nrMsg" style="margin-top:8px">Your location stays on your phone. It's only used to find stops and is never sent or saved.</p>
@@ -292,7 +305,7 @@ body:not([data-tab=next]) #installBar{display:none!important}
   </div>
   <div class="card" id="busCard" style="margin-top:14px">
     <h2>Find a bus by its number</h2>
-    <p class="lede">Type the fleet number shown on the front, side or back of the bus (e.g. 1666) to see what route it's on, where it is and how late it's running. Tap a 🚌 number anywhere on the site to look that bus up.</p>
+    <p class="lede">Type the fleet number on the front, side or back of the bus (e.g. 1666) to see its route and where it is.</p>
     <form class="busbox" id="busForm"><input id="busQ" inputmode="numeric" placeholder="Bus number, e.g. 1666" autocomplete="off" aria-label="Bus number"><button class="btn primary" type="submit">Find bus</button></form>
     <div id="busOut" style="margin-top:10px"></div>
   </div>
@@ -300,7 +313,7 @@ body:not([data-tab=next]) #installBar{display:none!important}
   <section data-tab="school" hidden>
   <div class="card">
     <h2>Find your school bus</h2>
-    <p class="lede">For school services run by Keolis on the Northern Beaches and Lower North Shore. Choose the school, then your home, to see which bus to catch and where.</p>
+    <p class="lede">Choose the school, then your home, to see which Keolis school bus to catch and where.</p>
     <div class="form">
       <label class="full">School<select id="scSchool"><option value="">Loading schools…</option></select></label>
       <label class="full">Home address<input id="scAddr" placeholder="e.g. 12 Pittwater Rd, Manly" autocomplete="street-address"></label>
@@ -327,10 +340,15 @@ body:not([data-tab=next]) #installBar{display:none!important}
     <h2 class="rowh">CDC · Region 14 routes through the Northern Beaches</h2>
     <div class="tiles" id="cdcTiles" style="margin-top:6px"></div>
   </div>
-  <p class="sub" style="margin:8px 2px 0">All figures exclude school services. Charter work isn't in the public timetable, so it's never counted. <span id="schoolNote"></span></p>
+  <p class="sub" style="margin:8px 2px 0">School services and charters aren't counted. <span id="schoolNote"></span></p>
+  <div class="card opk" id="homeChartCard">
+    <h2>Last 14 days</h2>
+    <p class="lede" id="homeChartSub">Keolis trips cancelled each day.</p>
+    <div class="chart" id="homeChart"><div class="tip" id="tipH"></div></div>
+  </div>
   <div class="card opk" id="routeReport">
-    <h2>📄 Reports</h2>
-    <p class="lede">A report on the whole network, one route or one trip. See it here, download it as a PDF, or make an image to share.</p>
+    <h2>Reports</h2>
+    <p class="lede">The whole network, one route or one trip, as a PDF or an image to share.</p>
     <div class="rstep">1 · What's the report on?</div>
     <div class="seg" id="rpWhat"></div>
     <div id="rpRouteRow" hidden><div class="rstep">2 · Which route?</div><select id="routeSel" aria-label="Choose a route"></select></div>
@@ -368,7 +386,7 @@ body:not([data-tab=next]) #installBar{display:none!important}
   </div>
   <div class="card opk">
     <h2>Longest waits caused by cancellations today</h2>
-    <p class="lede">How long people at the first stop waited: from the bus before a cancelled trip to the next bus that ran. The card at the top only counts routes that usually run at least hourly.</p>
+    <p class="lede">From the bus before a cancelled trip to the next one that ran, at the first stop.</p>
     <table><thead><tr><th>Route</th><th>Towards</th><th class="r">Wait</th></tr></thead><tbody id="gaps"></tbody></table>
     <div id="gapsEmpty" class="empty" hidden>No gaps caused by cancellations yet today.</div>
   </div>
@@ -382,14 +400,14 @@ body:not([data-tab=next]) #installBar{display:none!important}
     </div>
     <div class="card opk" style="margin-top:14px">
       <h2>Latest-running routes today, by time of day</h2>
-      <p class="lede">Routes where trips got 6+ minutes behind timetable somewhere along the route, grouped by time of day. "Late" is late trips out of those tracked; "Avg late" is how far behind they got. Shown only where at least 3 trips were tracked and 2 ran late.</p>
+      <p class="lede">Routes with 2+ trips running 6+ min behind in the same part of the day.</p>
       <table><thead><tr><th>Route</th><th>Time of day</th><th class="r">Late</th><th class="r">Avg late</th></tr></thead><tbody id="lateTrips"></tbody></table>
       <div id="lateEmpty" class="empty" hidden>No route has had 2 or more trips running 6+ minutes late in the same part of the day yet today.</div>
     </div>
   </div>
   <div class="card">
     <h2>How the Northern Beaches compares</h2>
-    <p class="lede" id="regLede">Every Sydney bus contract region, measured the same way, worst first by share of trips cancelled. "Late start" is the share leaving their first stop 6+ minutes late.</p>
+    <p class="lede" id="regLede">Every Sydney bus region, measured the same way, worst first.</p>
     <div class="seg" id="regSeg"></div>
     <table class="rg"><thead><tr><th>Operator</th><th>Cancelled</th><th class="r">Rate</th><th class="r">Late start</th></tr></thead><tbody id="regions"></tbody></table>
     <div id="regEmpty" class="empty" hidden>Other regions' timetables are still loading (this takes about an hour after setup).</div>
@@ -452,7 +470,7 @@ body:not([data-tab=next]) #installBar{display:none!important}
   <!-- Report -->
   <div class="card" id="report">
     <h2>Report a problem or compliment a driver</h2>
-    <p class="lede">Complaints and compliments sent to Transport for NSW are recorded and counted in the official figures. Keolis also asks customers to use this channel. Fill this in, and it writes the message for you.</p>
+    <p class="lede">Fill this in and it writes the message for you. Messages to Transport for NSW count in the official figures.</p>
     <div class="seg" id="repType"></div>
     <div class="form">
       <label id="issueWrap">What happened
@@ -553,11 +571,11 @@ body:not([data-tab=next]) #installBar{display:none!important}
     </ul>
   </div>
   </section>
-  <p class="sub"><a href="route/">📋 Cancellations for every route (B1, 199, 100 and more)</a></p>
+  <p class="sub"><a href="route/"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#list"/></svg> Cancellations for every route (B1, 199, 100 and more)</a></p>
   <p class="sub">Updated about every 5 minutes. Source: Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Our figures: <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>. Cancellations and lateness are worked out from the live feed, which can contain errors (<a href="#about">how this is measured</a>). Independent; not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p>
-  <p class="sub"><a href="#about" style="font-weight:600">About Bus Watch</a> · <a href="mailto:nbbuswatch@gmail.com?subject=Bus%20Watch" style="font-weight:600">📧 Contact: nbbuswatch@gmail.com</a></p>
+  <p class="sub"><a href="#about" style="font-weight:600">About Bus Watch</a> · <a href="mailto:nbbuswatch@gmail.com?subject=Bus%20Watch" style="font-weight:600"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#mail"/></svg> Contact: nbbuswatch@gmail.com</a></p>
   <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch</p>
-  <p class="sub" id="visits" hidden>👀 <b id="visitCount"></b> visits to this site</p>
+  <p class="sub" id="visits" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> <b id="visitCount"></b> visits to this site</p>
 </div>
 <script>
 let S, L, R, G, O, TT, TS, CD = null, E = [], BOT = null, F = null, DEP = null, VEH = null;
@@ -568,6 +586,7 @@ const REG_AREA = {GSBC001: "Penrith and Blacktown", GSBC002: "Campbelltown, Camd
   GSBC004: "Hills District and Parramatta", SBSC006: "Inner West and St George", GSBC007: "Ryde, Chatswood and Macquarie Park",
   GSBC008: "Northern Beaches and Lower North Shore", GSBC009: "Eastern Suburbs", GSBC010: "Sutherland Shire and Georges River",
   GSBC014: "Upper North Shore and Hornsby"};
+const ic = n => `<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#${n}"/></svg>`;
 let state = {op: "k", off: 60, metric: "rate", range: 30, peak: "30", reg: "d30", share: "today", route: null, league: "cxl", rr: "30", rw: "net", trip: null};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -685,20 +704,30 @@ function dialScore(cxl, otr) {
   dialScore.by = b > a ? "otr" : "cxl";   // which measure set the rating
   return Math.max(0, Math.min(4.97, Math.max(a, b)));
 }
+function yesterdayRow() {   // yesterday's final day row, for the overnight view (12 Dec 2026)
+  if (!S || !S.daily || !L || !L.date) return null;
+  const y = S.daily.filter(d => d.date < L.date && d.scheduled).pop();
+  return y && !PART_DAYS[y.date] ? y : null;
+}
+const overnight = () => !!(L && !L.scheduled && yesterdayRow());
 function renderDial() {
-  const h = L.last_hour, el = $("dial");
+  const h = L.last_hour, el = $("dial"), Y = overnight() ? yesterdayRow() : null;
   let cxl, otr, why, grey = false, basis = "Last hour";
-  if (h && h.scheduled >= 30) {
+  $("dialLab").textContent = Y ? "Keolis buses yesterday" : "Keolis buses right now";
+  if (Y) {
+    cxl = 100 * Y.cancelled / Y.scheduled; otr = Y.observed >= 20 ? 100 * Y.ontime / Y.observed : null; basis = "Yesterday";
+    why = `Yesterday: ${nf(Y.cancelled)} of ${nf(Y.scheduled)} trips cancelled` + (otr != null ? ` · ${pc(otr)} on time` : "") + ". Today's buses haven't started yet.";
+  } else if (h && h.scheduled >= 30) {
     cxl = 100 * h.cancelled / h.scheduled;
     otr = h.observed >= 20 ? 100 * h.ontime / h.observed : null;
     why = `Last hour: ${nf(h.cancelled)} of ${nf(h.scheduled)} trips cancelled` + (otr != null ? ` · ${pc(otr)} on time` : "");
-  } else if (!h && L.scheduled) {
+  } else if (L.scheduled) {
     cxl = L.cancel_pct || 0; otr = L.observed >= 20 ? L.ontime_pct : null; basis = "Today so far";
     why = `Today so far: ${oneIn(L.count, L.scheduled)} trips cancelled` + (otr != null ? ` · ${pc(otr)} on time` : "");
   } else { grey = true; why = "Not enough buses running right now to rate the service."; }
   // Speedo style: five-colour arc band with small gaps, slim needle and pivot (chosen 6 Dec 2026).
-  const C = 160, Y = 158, R = 124, W = 30, GAP = 1.2;
-  const pt = (deg, r) => [C + r * Math.cos(deg * Math.PI / 180), Y - r * Math.sin(deg * Math.PI / 180)];
+  const C = 160, Yc = 158, R = 124, W = 30, GAP = 1.2;
+  const pt = (deg, r) => [C + r * Math.cos(deg * Math.PI / 180), Yc - r * Math.sin(deg * Math.PI / 180)];
   let svg = `<svg viewBox="0 0 320 175" role="img" aria-label="Service status dial"><g fill="none" stroke-width="${W}">`;
   DIAL.forEach(([name, col], i) => {
     const a0 = 180 - i * 36 - (i ? GAP : 0), a1 = 180 - (i + 1) * 36 + (i < 4 ? GAP : 0);
@@ -709,22 +738,23 @@ function renderDial() {
   let lvl = null;
   if (!grey) {
     const s = dialScore(cxl, otr), ang = 180 - s * 36, [nx, ny] = pt(ang, R + 4);
-    svg += `<line x1="${C}" y1="${Y}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="var(--text-primary)" stroke-width="7" stroke-linecap="round"/>`;
+    svg += `<line x1="${C}" y1="${Yc}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="var(--text-primary)" stroke-width="7" stroke-linecap="round"/>`;
     lvl = DIAL[Math.floor(s)];
   }
-  svg += `<circle cx="${C}" cy="${Y}" r="13" fill="var(--text-primary)"/></svg>`;
+  svg += `<circle cx="${C}" cy="${Yc}" r="13" fill="var(--text-primary)"/></svg>`;
   const reason = lvl ? (dialScore.by === "otr" ? `${pc(otr)} on time` : `${pc(cxl)} cancelled`) : "";
-  el.innerHTML = `<div class="dlab">Keolis buses right now</div>` + svg + (lvl
-    ? `<div class="lvl"><span class="lvd" style="background:${lvl[1]}"></span>${lvl[0]}</div><div class="act">${lvl[2]}</div><div class="dsub">${basis}: ${reason}</div>`
-    : `<div class="lvl" style="color:var(--text-secondary)">No rating</div>`);
-  $("dialWhy").textContent = " · " + why;
+  el.innerHTML = svg;
+  $("dialTxt").innerHTML = lvl
+    ? `<div class="st-lvl"><span class="lvd" style="background:${lvl[1]}"></span>${lvl[0]}</div>` + (Y ? "" : `<div class="st-act">${lvl[2]}</div>`)
+    : `<div class="st-lvl" style="color:var(--text-secondary)">No rating yet</div>`;
+  $("dialWhy").textContent = why;
   renderDial.net = lvl ? {name: lvl[0], col: lvl[1], reason} : null;
 }
 
 function render() {
   const upd = new Date(L.updated), mins = Math.round((Date.now() - upd) / 60000), fresh = mins <= 30 && L.status === "ok";
   $("live").innerHTML = `<span class="dot" style="background:var(${fresh ? "--good" : "--critical"})"></span>${fresh ? "Live" : "Delayed"}`;
-  $("upd").textContent = `Updated ${upd.toLocaleTimeString("en-AU", {hour: "numeric", minute: "2-digit", timeZone: "Australia/Sydney"})} (${mins} min ago)${L.status !== "ok" ? " · " + L.status : ""}`;
+  $("upd").textContent = `${upd.toLocaleTimeString("en-AU", {hour: "numeric", minute: "2-digit", timeZone: "Australia/Sydney"})} · ${mins} min ago${L.status !== "ok" ? " · " + L.status : ""}`;
   try { renderDial(); } catch (e) { $("dial").hidden = true; }
   const hasCdc = !!(CD && CD.today && CD.today.scheduled);
   if (!hasCdc) state.op = "k";
@@ -740,12 +770,18 @@ function render() {
   // Headline wait: only routes that normally run at least hourly, so a twice-a-day route doesn't top it with its usual gap (11 Dec 2026).
   const g0 = (L.gaps || []).find(g => g.gap_min && g.normal_min && g.normal_min <= 60) || (L.gaps || []).find(g => g.gap_min);
   const peakS = (L.am?.scheduled || 0) + (L.pm?.scheduled || 0), peakC = (L.am?.cancelled || 0) + (L.pm?.cancelled || 0);
-  $("tiles").innerHTML = [
+  const YD = overnight() ? yesterdayRow() : null;
+  $("tiles").innerHTML = (YD ? [
+    ["Cancelled yesterday", nf(YD.cancelled), `out of ${nf(YD.scheduled)} trips (${pcOf(YD.cancelled, YD.scheduled)}), final`],
+    ["On time yesterday", YD.observed ? pc(100 * YD.ontime / YD.observed) : "–", YD.observed ? `${pc(100 * YD.late / YD.observed)} left 6+ min late` : "Not tracked"],
+    ["Cancelled last 7 days", S.totals["7"] ? nf(S.totals["7"].cancelled) : "–", S.totals["7"] ? `out of ${nf(S.totals["7"].scheduled)} trips (${pcOf(S.totals["7"].cancelled, S.totals["7"].scheduled)})` : ""],
+    ["Longest wait yesterday", YD.longest_gap_min ? YD.longest_gap_min + " min" : "–", YD.longest_gap_min ? "caused by a cancellation" : "No gaps from cancellations"],
+  ] : [
     ["Cancelled today so far", nf(L.count), (L.scheduled ? `out of ${nf(L.scheduled)} trips due (${pcOf(L.count, L.scheduled)})` : "No trips due yet") + ((L.count_ahead || peakC) ? "<br>" + [L.count_ahead ? `+${nf(L.count_ahead)} already cancelled for later` : "", peakC ? `${nf(peakC)} in peak hours` : ""].filter(Boolean).join(" · ") : "")],
     ["On time today", pc(L.ontime_pct), L.observed ? `${pc(L.late_pct)} left 6+ min late${officialOtr() ? ` · TfNSW's official 12-month figure: ${officialOtr()}%` : ""}` : "No departures tracked yet"],
     ["Cancelled last 7 days", S.totals["7"] ? nf(S.totals["7"].cancelled) : "–", S.totals["7"] ? `out of ${nf(S.totals["7"].scheduled)} trips (${pcOf(S.totals["7"].cancelled, S.totals["7"].scheduled)}), incl. today so far` : ""],
     ["Longest wait today", g0 ? g0.gap_min + " min" : "–", g0 ? `Route ${rl(g0.route)}, ${fmtT(g0.from)}–${fmtT(g0.to)}${g0.normal_min ? ` · usually ${Math.round(g0.normal_min)} min` : ""}` : "No gaps yet today"],
-  ].map(([l, n, s]) => `<div class="tile"><div class="l">${l}</div><div class="n">${n}</div><div class="s">${s}</div></div>`).join("");
+  ]).map(([l, n, s]) => `<div class="tile"><div class="l">${l}</div><div class="n">${n}</div><div class="s">${s}</div></div>`).join("");
 
   // gaps
   const gaps = (L.gaps || []).slice(0, 10);
@@ -766,6 +802,7 @@ function render() {
   seg($("metricSeg"), [["rate", "% cancelled"], ["count", "Number cancelled"], ["late", "% left late"], ["gap", "Longest wait"]], state.metric, v => { state.metric = v; render(); });
   seg($("range"), [[7, "7 days"], [30, "30 days"], [90, "90 days"], [365, "1 year"]], state.range, v => { state.range = +v; render(); });
   dailyChart();
+  homeChart();
 
   seg($("peakSeg"), [["7", "7 days"], ["30", "30 days"], ["all", "All time"]], state.peak, v => { state.peak = v; render(); });
   const T = S.totals[state.peak];
@@ -785,12 +822,12 @@ function render() {
   seg($("leagueSeg"), [["cxl", "By cancellations"], ["late", "By lateness"]], state.league, v => { state.league = v; render(); });
   const byLate = state.league === "late", LG = (byLate ? S.league_late : S.league) || [];
   $("leagueHead").textContent = `Worst routes (${l30()})`;
-  $("leagueLede").textContent = (byLate ? "Routes with at least 30 tracked trips, worst first by share leaving their first stop 6+ minutes late (\"Late\")." : "Routes with at least 50 scheduled trips, worst first by share of trips cancelled. \"Late\" is the share leaving their first stop 6+ minutes late.") + (PART_DAYS[S.first_date] && S.days_tracked <= 30 ? ` Leaves out ${dfmt(S.first_date, {day: "numeric", month: "short"})}, which was only partly tracked.` : "");
+  $("leagueLede").textContent = (byLate ? "Routes with 30+ tracked trips, worst first by share leaving 6+ min late." : "Routes with 50+ trips, worst first. Late = left the first stop 6+ min late.") + (PART_DAYS[S.first_date] && S.days_tracked <= 30 ? ` Leaves out ${dfmt(S.first_date, {day: "numeric", month: "short"})} (part-tracked).` : "");
   $("league").innerHTML = LG.length ? LG.slice(0, 10).map(r => `<tr><td><b>${rl(r.route)}</b></td><td class="sub">${byLate ? `${nf(r.late)} of ${nf(r.observed)} late` : `${nf(r.cancelled)} of ${nf(r.scheduled)} cancelled`}</td><td class="r">${byLate ? oneIn(r.cancelled, r.scheduled) : `<b>${oneIn(r.cancelled, r.scheduled)}</b>`}</td><td class="r">${byLate ? `<b>${pc(r.late_pct)}</b>` : pc(r.late_pct)}</td></tr>`).join("") : `<tr><td class="empty">Not enough data yet</td></tr>`;
 
   seg($("regSeg"), [["today", "Today"], ["d7", "7 days"], ["d30", "30 days"]], state.reg, v => { state.reg = v; render(); });
   const regs = (G[state.reg] || []).slice().sort((a, b) => (b.scheduled ? b.cancelled / b.scheduled : 0) - (a.scheduled ? a.cancelled / a.scheduled : 0)), rmx = Math.max(1, ...regs.map(r => r.cancel_pct || 0));
-  $("regLede").textContent = "Every Sydney bus contract region, measured the same way, worst first by share of trips cancelled. Under each operator is the main area it runs buses in. \"Late start\" is the share leaving their first stop 6+ minutes late." + (state.reg === "d30" && PART_DAYS[S.first_date] && S.days_tracked <= 30 ? ` The 30-day view leaves out ${dfmt(S.first_date, {day: "numeric", month: "short"})}, which was only partly tracked.` : "");
+  $("regLede").textContent = "Every Sydney bus region, measured the same way, worst first. Late start = left the first stop 6+ min late." + (state.reg === "d30" && PART_DAYS[S.first_date] && S.days_tracked <= 30 ? ` Leaves out ${dfmt(S.first_date, {day: "numeric", month: "short"})} (part-tracked).` : "");
   $("regions").innerHTML = regs.map((r, i) => `<tr class="${r.home ? "home" : ""}"><td>${i + 1}. ${esc(r.name)}${r.home ? " ◀" : ""}${REG_AREA[r.code] ? `<br><span class="sub">${REG_AREA[r.code]}</span>` : ""}</td><td>${nf(r.cancelled)} <span class="sub wt">of ${nf(r.scheduled)}</span></td><td class="r"><span class="bar ${r.home ? "" : "muted"}" style="width:${Math.max(4, (r.cancel_pct || 0) / rmx * 60)}px;margin-right:6px"></span><span class="wt">${oneIn(r.cancelled, r.scheduled)}</span></td><td class="r">${pc(r.late_pct)}</td></tr>`).join("");
   $("regEmpty").hidden = regs.filter(r => !r.home).length > 0;
   ["gaps", "lateTrips", "league"].forEach(cutRows);
@@ -852,6 +889,18 @@ function dailyChart() {
   bars($("chart"), $("tip"), ds.map(d => { const x = new Date(d + "T12:00:00"); return x.getDate() + "/" + (x.getMonth() + 1); }), vals,
     i => { const d = byD[ds[i]]; return `<b>${dfmt(ds[i])}</b><br>` + (d ? `${nf(d.cancelled)} cancelled of ${nf(d.scheduled)} (${pc(pct(d.cancelled, d.scheduled))})<br>Left 6+ min late: ${pc(pct(d.late, d.observed))}${d.longest_gap_min ? `<br>Longest wait: ${d.longest_gap_min} min` : ""}` : "Not tracked") + (PART_DAYS[ds[i]] ? `<br><i>${PART_DAYS[ds[i]]}</i>` : "") + (ev[ds[i]] ? `<br><i>${esc(ev[ds[i]])}</i>` : ""); },
     Math.ceil(state.range / 6), {unit: M[1] === "%" ? "%" : "", marks: ds.map(d => !!ev[d])});
+}
+
+// Home chart (12 Dec 2026): trips cancelled each day, last 14 days, so Home isn't only tables.
+function homeChart() {
+  const ds = datesBack(14), byD = Object.fromEntries(S.daily.map(d => [d.date, d])), today = L && L.date;
+  const vals = ds.map(d => byD[d] && byD[d].scheduled ? byD[d].cancelled : null);
+  bars($("homeChart"), $("tipH"), ds.map(d => { const x = new Date(d + "T12:00:00"); return x.getDate() + "/" + (x.getMonth() + 1); }), vals,
+    i => { const d = byD[ds[i]]; return `<b>${dfmt(ds[i])}</b><br>` + (d && d.scheduled ? `${nf(d.cancelled)} cancelled of ${nf(d.scheduled)} (${pc(pct(d.cancelled, d.scheduled))})${ds[i] === today ? "<br><i>Today so far</i>" : ""}` : "Not tracked") + (PART_DAYS[ds[i]] ? `<br><i>${PART_DAYS[ds[i]]}</i>` : ""); },
+    2, {minMax: 10});
+  const known = ds.filter(d => byD[d] && byD[d].scheduled && !PART_DAYS[d] && d !== today);
+  const tot = known.reduce((a, d) => a + byD[d].cancelled, 0);
+  $("homeChartSub").textContent = known.length ? `Keolis trips cancelled each day. Average ${nf(Math.round(tot / known.length))} a day over the last ${known.length} full days.` : "Keolis trips cancelled each day.";
 }
 
 function hourChart() {
@@ -1151,7 +1200,7 @@ async function schoolInit() {
   $("scSchool").innerHTML = `<option value="">Choose a school…</option>` + Object.keys(SC.schools).sort().map(n => `<option>${esc(n)}</option>`).join("");
   try { await loadLeaflet(); } catch (e) { $("scMap").innerHTML = `<p class="empty" style="padding:10px">The map couldn't load. Results still work.</p>`; }
   if (window.leaflet && window.leaflet.map) {
-    scMap = leaflet.map("scMap").setView([-33.75, 151.28], 11);
+    scMap = leaflet.map("scMap").fitBounds([[-33.845, 151.17], [-33.59, 151.33]]);
     leaflet.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "© OpenStreetMap contributors"}).addTo(scMap);
     scLayer = leaflet.layerGroup().addTo(scMap);
     scMap.on("click", e => { scHome = [e.latlng.lat, e.latlng.lng]; $("scAddr").value = "Point on map"; schoolFind(); });
@@ -1257,7 +1306,7 @@ function alertLink(route, time, dir) {
 function tgCard() {
   $("tgWrap").hidden = !BOT;
   if (!BOT) return;
-  $("tgCard").innerHTML = `<p class="sub">Get a free Telegram message when your usual bus is cancelled, often hours before it's due. Tap <b>🔔 Alert me</b> under any bus above, or open the bot and send your route and time, e.g. <b>199 7:30</b> or <b>B1 17:15 Mona Vale</b>.</p>
+  $("tgCard").innerHTML = `<p class="sub">Get a free Telegram message when your usual bus is cancelled, often hours before it's due. Tap <b>${ic("bell")} Alert me</b> under any bus above, or open the bot and send your route and time, e.g. <b>199 7:30</b> or <b>B1 17:15 Mona Vale</b>.</p>
     <a class="btn primary" href="https://t.me/${BOT}" target="_blank" rel="noopener" style="margin-top:6px">Open the alerts bot</a>
     <p class="sub" style="margin-top:8px">You'll need the free Telegram app. Send /list to see your alerts or /stop to turn them all off.</p>`;
 }
@@ -1363,7 +1412,7 @@ function homeList(all) {
   const when = x => x.t ? fmtT(x.t[1]) : x.s.time ? fmtT(x.s.time) : "–";
   const minsTo = x => { if (x.done || x.k === "bad" || x.k === "ghost" || x.k === "none" || x.exp == null) return ""; const d = x.exp - now; return d < -1 ? "" : d <= 0 ? "Due" : d < 90 ? `${d} min` : ""; };
   $("hmHead").innerHTML = `<div class="hmtop"><span class="hmlab">MY BUSES</span><button type="button" class="linkbtn" id="hmEditBtn">${hmEdit ? "Done" : "Edit"}</button></div>` +
-    warn.map(x => `<div class="hmwarn ${x.k}">${x.k === "ghost" ? `<img class="gh" src="assets/ghost.gif" alt="">` : "⚠️"} <b>Your ${when(x)} ${esc(x.s.route)} ${x.k === "bad" ? "is cancelled" : x.k === "ghost" ? "has no GPS showing" : `is running ${x.exp - x.m} min late`}.</b> ${esc(x.note || "")}</div>`).join("");
+    warn.map(x => `<div class="hmwarn ${x.k}">${x.k === "ghost" ? `<img class="gh" src="assets/ghost.gif" alt="">` : ic("triangle-alert")} <b>Your ${when(x)} ${esc(x.s.route)} ${x.k === "bad" ? "is cancelled" : x.k === "ghost" ? "has no GPS showing" : `is running ${x.exp - x.m} min late`}.</b> ${esc(x.note || "")}</div>`).join("");
   $("hmEditBtn").onclick = () => { hmEdit = !hmEdit; homeView(); };
   $("hmPick").innerHTML = "";
   let lastPart = null;
@@ -1376,7 +1425,7 @@ function homeList(all) {
       ${hmEdit ? `<button type="button" class="rm" data-rm="${x.i}" aria-label="Remove">✕</button>` : `<div class="mins">${minsTo(x)}</div>`}</div>`).join("") +
     (later.length ? `<details class="hmlater" ${hmEdit ? "open" : ""}><summary>${later.length} more on other days</summary>${later.map(({s, i}) => `<div class="hmrow"><div class="tm">${s.time ? fmtT(s.time) : "Any"}</div><div class="mid"><div class="mbl"><span class="rtb">${esc(s.route)}</span><span class="to">To ${esc(s.dir)}</span></div><div class="hmn">${esc(daysLabel(busDays(s)))}</div></div>${hmEdit ? `<button type="button" class="rm" data-rm="${i}" aria-label="Remove">✕</button>` : ""}</div>`).join("")}</details>` : "") +
     `<button class="btn hmadd" id="hmAdd" type="button">＋ Add a regular bus</button>` +
-    (BOT ? `<p class="sub" style="margin:10px 0 0">🔔 Want a message when one is cancelled? <a href="https://t.me/${BOT}" target="_blank" rel="noopener">Free Telegram alerts</a></p>` : "");
+    (BOT ? `<p class="sub" style="margin:10px 0 0">${ic("bell")} Want a message when one is cancelled? <a href="https://t.me/${BOT}" target="_blank" rel="noopener">Free Telegram alerts</a></p>` : "");
   $("hmSave").hidden = true; $("hmAlert").hidden = true;
   $("hmAdd").onclick = () => { hmEdit = false; hmS = {route: "", dir: "", time: "", picking: true}; homeView(); };
   $("hmBody").querySelectorAll("[data-rm]").forEach(b => b.onclick = e => { e.stopPropagation(); const l = myBuses(); l.splice(+b.dataset.rm, 1); setMyBuses(l); if (!l.length) hmEdit = false; homeView(); });
@@ -1536,18 +1585,18 @@ const BUS = {q: "", map: null, layer: null, idx: null, idxFor: null};
 const depotOf = b => DEP && DEP.buses ? DEP.buses[b] : null;
 const isCdc = b => F && F.trips && Object.entries(F.trips).some(([t, x]) => x === b && String(t).startsWith("c:"));
 const depotLine = b => { const d = depotOf(b);
-  if (!d) return `<div class="meta">🏠 Depot: ${isCdc(b) ? "CDC bus (only Keolis depots are tracked)" : "not worked out yet"}</div>`;
+  if (!d) return `<div class="meta">${ic("warehouse")} Depot: ${isCdc(b) ? "CDC bus (only Keolis depots are tracked)" : "not worked out yet"}</div>`;
   const how = {2: "", 1: " · seen at the depot", 0: " · best guess from where it starts and finishes its day",
     "-1": " · likely, from the routes it's running", "-2": ` · worked out ${d[2] ? "on " + esc(new Date(d[2] + "T12:00").toLocaleDateString("en-AU", {day: "numeric", month: "short"})) : "earlier"}`}[d[1]] || "";
-  return `<div class="meta">🏠 <b>${esc(d[0])} depot</b>${how}</div>`; };
+  return `<div class="meta">${ic("warehouse")} <b>${esc(d[0])} depot</b>${how}</div>`; };
 // VEH: fleet number -> {m: "Make~Chassis~Body maker~Body", ac, wc, op} from TfNSW's live feed
 function busKind(m) {
   const s = String(m || "");
-  if (/BYD|Yutong|BZL|\bE12\b|electric|\beBus|e-?Citaro|Foton|Higer|Zhongtong|King ?Long|Element/i.test(s)) return ["Electric", "⚡"];
-  if (/hybrid|B5LH|B5RLEH/i.test(s)) return ["Hybrid", "🔋"];
-  if (/MAN~A95|\bA95\b|B8L\b|B9TL|B10TL|B5TL|Enviro ?500|E500|double|\bDD\b/i.test(s)) return ["Double-decker", "🚌"];
-  if (/B12BLEA|B7LA|B8RLEA|B9SA|O530G|Citaro ?G|artic|\bBLEA\b/i.test(s)) return ["Artic (bendy)", "🚌"];
-  return s ? ["Rigid", "🚌"] : null;
+  if (/BYD|Yutong|BZL|\bE12\b|electric|\beBus|e-?Citaro|Foton|Higer|Zhongtong|King ?Long|Element/i.test(s)) return ["Electric", ic("zap")];
+  if (/hybrid|B5LH|B5RLEH/i.test(s)) return ["Hybrid", ic("battery-charging")];
+  if (/MAN~A95|\bA95\b|B8L\b|B9TL|B10TL|B5TL|Enviro ?500|E500|double|\bDD\b/i.test(s)) return ["Double-decker", ic("bus")];
+  if (/B12BLEA|B7LA|B8RLEA|B9SA|O530G|Citaro ?G|artic|\bBLEA\b/i.test(s)) return ["Artic (bendy)", ic("bus")];
+  return s ? ["Rigid", ic("bus")] : null;
 }
 const vehLine = b => { const v = VEH && VEH.buses ? VEH.buses[b] : null;
   if (!v || !v.m) return "";
@@ -1557,10 +1606,10 @@ const vehLine = b => { const v = VEH && VEH.buses ? VEH.buses[b] : null;
   const bodyTxt = body && body !== chassis ? [bodyMk, body].filter(Boolean).join(" ") : "";
   const model = [[make, chassis].filter(Boolean).join(" "), bodyTxt].filter(Boolean).join(" · body: ")
     + (/PANTOGRAPH/i.test(v.m) ? " · charges by pantograph" : "");
-  const extras = [v.ac ? "❄️ Air-con" : "", v.wc === 1 ? "♿ Wheelchair accessible" : ""].filter(Boolean).join(" · ");
+  const extras = [v.ac ? ic("snowflake") + " Air-con" : "", v.wc === 1 ? ic("accessibility") + " Wheelchair accessible" : ""].filter(Boolean).join(" · ");
   return `<div class="meta">${k ? k[1] + " <b>" + esc(k[0]) + "</b> · " : ""}${esc(model)}${extras ? "<br>" + extras : ""}</div>`; };
 const fleetOf = tid => F && F.date === (L && L.date) && F.trips ? F.trips[tid] : null;
-const fleetTag = tid => { const b = fleetOf(tid), d = b && depotOf(b); return b ? `<a class="fleet" href="#bus=${esc(b)}" data-bus="${esc(b)}" title="Look up bus ${esc(b)}${d ? " (" + esc(d[0]) + " depot)" : ""}">🚌 ${esc(b)}</a>` : ""; };
+const fleetTag = tid => { const b = fleetOf(tid), d = b && depotOf(b); return b ? `<a class="fleet" href="#bus=${esc(b)}" data-bus="${esc(b)}" title="Look up bus ${esc(b)}${d ? " (" + esc(d[0]) + " depot)" : ""}">${ic("bus")} ${esc(b)}</a>` : ""; };
 function tripIndex() {   // trip id -> [route, start, headsign, first stop]
   if (BUS.idxFor === TT) return BUS.idx;
   BUS.idx = {}; BUS.idxFor = TT;
@@ -2310,8 +2359,9 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
 {
   const el = document.getElementById("wx");
   const U = "https://api.open-meteo.com/v1/forecast?latitude=-33.75&longitude=151.29&current=temperature_2m,weather_code,precipitation&hourly=precipitation_probability,precipitation,weather_code&forecast_hours=4&timezone=Australia%2FSydney";
-  const WC = c => c === 0 ? ["☀️","Clear"] : c <= 2 ? ["⛅","Partly cloudy"] : c === 3 ? ["☁️","Cloudy"] : c <= 48 ? ["🌫️","Fog"]
-    : c <= 57 ? ["🌦️","Drizzle"] : c <= 67 ? ["🌧️","Rain"] : c <= 77 ? ["🌨️","Hail/snow"] : c <= 82 ? ["🌧️","Showers"] : ["⛈️","Thunderstorms"];
+  const wi = n => `<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#${n}"/></svg>`;
+  const WC = c => c === 0 ? ["sun","Clear"] : c <= 2 ? ["cloud-sun","Partly cloudy"] : c === 3 ? ["cloud","Cloudy"] : c <= 48 ? ["cloud-fog","Fog"]
+    : c <= 57 ? ["cloud-drizzle","Drizzle"] : c <= 67 ? ["cloud-rain","Rain"] : c <= 77 ? ["cloud-snow","Hail/snow"] : c <= 82 ? ["cloud-rain","Showers"] : ["cloud-lightning","Thunderstorms"];
   const show = () => fetch(U).then(r => r.json()).then(d => {
     const c = d.current, h = d.hourly;
     const [icon, label] = WC(c.weather_code);
@@ -2319,13 +2369,13 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     const storm = c.weather_code >= 95 || next.some(x => x.code >= 95 && x.p >= 40);
     const wet = c.precipitation > 0 || next.find(x => x.p >= 50 || x.mm >= 0.5);
     let msg = "";
-    if (storm) msg = "⚠️ <b>Storms possible in the next few hours.</b> Expect delays and allow extra time.";
-    else if (c.precipitation > 0) msg = "☔ <b>Raining now.</b> Buses often run late in the wet. Allow extra time.";
-    else if (wet) msg = "☔ <b>Rain likely from about " + (h => (h % 12 || 12) + (h < 12 ? "am" : "pm"))(+wet.t.slice(11, 13)) + ".</b> Bring an umbrella for the wait.";
+    if (storm) msg = wi("triangle-alert") + " <b>Storms possible in the next few hours.</b> Expect delays and allow extra time.";
+    else if (c.precipitation > 0) msg = wi("umbrella") + " <b>Raining now.</b> Buses often run late in the wet. Allow extra time.";
+    else if (wet) msg = wi("umbrella") + " <b>Rain likely from about " + (h => (h % 12 || 12) + (h < 12 ? "am" : "pm"))(+wet.t.slice(11, 13)) + ".</b> Bring an umbrella for the wait.";
     el.className = "wx" + (storm ? " storm" : (msg ? " rain" : ""));
     el.textContent = "";
     const now = document.createElement("span");
-    now.textContent = icon + " " + Math.round(c.temperature_2m) + "° " + label + " on the Northern Beaches";
+    now.innerHTML = wi(icon) + " " + Math.round(c.temperature_2m) + "° " + label + " on the Northern Beaches";
     el.appendChild(now);
     if (msg) { const w = document.createElement("span"); w.innerHTML = msg; el.appendChild(w); }
     el.hidden = false;
