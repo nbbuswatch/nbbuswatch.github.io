@@ -11,6 +11,8 @@ on:
 jobs:
   geometry:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -35,8 +37,15 @@ jobs:
           openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in k.bin -out k.enc
           mkdir out && mv geo.enc k.enc out/
           rm -rf k.bin geo.tgz geo
-      - uses: actions/upload-artifact@v4
-        with:
-          name: route-geometry
-          path: ${{ runner.temp }}/out/
-          retention-days: 3
+      - name: Hand over (encrypted, temporary branch)
+        run: |
+          cd "$RUNNER_TEMP/out"
+          for f in *; do split -b 45m -d "$f" "$f.part"; rm "$f"; done
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "Northern Beaches Bus Watch"
+          git config user.email "nbbuswatch@users.noreply.github.com"
+          git checkout -q --orphan "tmp-study-${{ github.run_id }}-geo"
+          git rm -rfq . >/dev/null 2>&1 || true
+          rm -rf ./*
+          cp "$RUNNER_TEMP"/out/* .
+          git add -A && git commit -qm "temporary encrypted study output" && git push -q origin HEAD

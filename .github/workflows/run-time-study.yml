@@ -18,6 +18,8 @@ on:
 jobs:
   part1:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
@@ -27,7 +29,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests gtfs-realtime-bindings
-      - run: python tools/manual/run_time_study.py "$RUNNER_TEMP/study" "${{ inputs.minutes }}" 30 p1
+      - run: python tools/manual/run_time_study.py "$RUNNER_TEMP/study" "${{ inputs.minutes }}" 20 p1
         env:
           TFNSW_API_KEY: ${{ secrets.TFNSW_API_KEY }}
       - name: Encrypt
@@ -42,15 +44,24 @@ jobs:
           openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in k.bin -out k.enc
           mkdir out && mv study.enc k.enc out/
           rm -rf k.bin study.tgz study
-      - uses: actions/upload-artifact@v4
-        with:
-          name: study-part1
-          path: ${{ runner.temp }}/out/
-          retention-days: 3
+      - name: Hand over (encrypted, temporary branch)
+        run: |
+          cd "$RUNNER_TEMP/out"
+          for f in *; do split -b 45m -d "$f" "$f.part"; rm "$f"; done
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "Northern Beaches Bus Watch"
+          git config user.email "nbbuswatch@users.noreply.github.com"
+          git checkout -q --orphan "tmp-study-${{ github.run_id }}-p1"
+          git rm -rfq . >/dev/null 2>&1 || true
+          rm -rf ./*
+          cp "$RUNNER_TEMP"/out/* .
+          git add -A && git commit -qm "temporary encrypted study output" && git push -q origin HEAD
   part2:
     needs: part1
     if: ${{ inputs.second_part }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
@@ -60,7 +71,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests gtfs-realtime-bindings
-      - run: python tools/manual/run_time_study.py "$RUNNER_TEMP/study" "${{ inputs.minutes }}" 30 p2
+      - run: python tools/manual/run_time_study.py "$RUNNER_TEMP/study" "${{ inputs.minutes }}" 20 p2
         env:
           TFNSW_API_KEY: ${{ secrets.TFNSW_API_KEY }}
       - name: Encrypt
@@ -75,8 +86,15 @@ jobs:
           openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in k.bin -out k.enc
           mkdir out && mv study.enc k.enc out/
           rm -rf k.bin study.tgz study
-      - uses: actions/upload-artifact@v4
-        with:
-          name: study-part2
-          path: ${{ runner.temp }}/out/
-          retention-days: 3
+      - name: Hand over (encrypted, temporary branch)
+        run: |
+          cd "$RUNNER_TEMP/out"
+          for f in *; do split -b 45m -d "$f" "$f.part"; rm "$f"; done
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "Northern Beaches Bus Watch"
+          git config user.email "nbbuswatch@users.noreply.github.com"
+          git checkout -q --orphan "tmp-study-${{ github.run_id }}-p2"
+          git rm -rfq . >/dev/null 2>&1 || true
+          rm -rf ./*
+          cp "$RUNNER_TEMP"/out/* .
+          git add -A && git commit -qm "temporary encrypted study output" && git push -q origin HEAD
