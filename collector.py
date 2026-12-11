@@ -2242,6 +2242,13 @@ def main():
     try:   # "Find a bus" is an extra; never let it break tracking
         write_fleet(iso(now_syd().date()))
         fleet_ok = True
+        try:   # one-off (11 Dec 2026): rebuild trip stats now if the file still holds per-trip late counts
+            ts = read_json(TRIP_STATS, {}) or {}
+            if any(v[2] is not None for d in (ts.get("slots") or {}).values() for t in d.values() for v in t.values()) \
+                    and os.path.isdir(TRIPS_HIST):
+                build_trip_stats()
+        except Exception as exc:
+            print("trip stats not rebuilt:", exc)
         try:
             log_untracked(iso(now_syd().date()))
         except Exception as exc:
