@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12T04:20:09+11:00",
+ "updated": "2026-12-12T04:24:45+11:00",
  "status": "ok",
  "date": "2026-12-12",
  "count_due": 1,
@@ -179,8 +179,8 @@
    null
   ],
   "2087950": [
-   1,
-   1,
+   2,
+   2,
    null
   ],
   "2088134": [
@@ -209,6 +209,11 @@
    null
   ],
   "2088433": [
+   0,
+   0,
+   null
+  ],
+  "2088548": [
    0,
    0,
    null
@@ -310,14 +315,14 @@
   ],
   "2714032": [
    0,
-   0,
+   2,
    1
   ]
  },
  "school_cancelled": [],
  "ghosts": [],
  "ghost_count": 0,
- "ghost_due": 0,
+ "ghost_due": 4,
  "ghost_routes": [],
  "ghost_since": "00:01",
  "cdc_ghost_count": 0
