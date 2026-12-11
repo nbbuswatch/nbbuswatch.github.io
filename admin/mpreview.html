@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f2747">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bus Watch">
+<title>Northern Beaches Bus Watch</title>
+<meta name="google-site-verification" content="NBejDuHY6ygWRu3JvR73j0596AhwpgaStRD35TSkMMM" />
+<meta name="description" content="Independent daily tracking of cancelled and late Keolis Northern Beaches bus services, from Transport for NSW open data.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Northern Beaches Bus Watch">
+<meta property="og:title" content="Northern Beaches Bus Watch">
+<meta property="og:description" content="Live tracking of cancelled and late Keolis Northern Beaches buses, from Transport for NSW data.">
+<meta property="og:url" content="https://nbbuswatch.github.io/">
+<meta property="og:image" content="https://nbbuswatch.github.io/icons/facebook-cover.png">
+<style>
+.viz-root{color-scheme:light;--bg:#f6f6f4;--surface-1:#fff;--text-primary:#191919;--text-secondary:#666;--grid:#e6e6e6;--border:#e2e2e2;
+--series-1:#257de0;--muted:#c9c9c9;--critical:#d93636;--good:#008a17;--warn:#b86e00;--event:#f2a600}
+@media (prefers-color-scheme:dark){.viz-root{color-scheme:dark;--bg:#111;--surface-1:#191919;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#2c2c2c;--border:#2e2e2e;
+--series-1:#338ced;--muted:#4a4a4a;--critical:#eb6263;--good:#0aac23;--warn:#e0a030;--event:#d28e05}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.viz-root{background:var(--bg);color:var(--text-primary);min-height:100vh;padding:16px;max-width:1080px;margin:0 auto}
+.mbgrid{display:grid;gap:0 14px;align-items:start}.mbgrid>*{min-width:0}
+@media(min-width:900px){.mbgrid{grid-template-columns:3fr 2fr}.lede-top{max-width:70ch}#installBar{display:none!important}}
+@media(max-width:600px){h1{font-size:19px}.lede-top{font-size:12.5px;margin-bottom:6px}}
+h1{font-size:21px;margin:0 0 2px;display:flex;align-items:center;gap:10px}
+h1 img{width:36px;height:36px;border-radius:50%;flex:none}
+h2{font-size:16px;margin:0 0 4px}
+.lede{font-size:13px;color:var(--text-secondary);margin:0 0 10px}
+.sub{color:var(--text-secondary);font-size:13px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:14px}
+.rowh{font-size:15px;margin:16px 2px 0}
+.rstep{font-weight:700;margin:14px 0 6px;font-size:15px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+@media(min-width:680px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.tile{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:12px}
+.tile .n{font-size:28px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.15}
+.tile .l{font-size:13px;color:var(--text-secondary)}
+.tile .s{font-size:12px;color:var(--text-secondary);margin-top:2px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none;vertical-align:middle}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--border)}
+.wx{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:14px;background:var(--surface-1);border:1px solid var(--border)}
+.wx.rain{background:#e8f1fc;border-color:#9cc3ef;color:#0f3a6b}.wx.storm{background:#fde9e7;border-color:#f0a59c;color:#7a1a10}
+@media (prefers-color-scheme:dark){.wx.rain{background:#14304f;border-color:#2f5f94;color:#cfe3fb}.wx.storm{background:#3d1814;border-color:#8a3a30;color:#ffd6d0}}
+.wx b{font-weight:600}
+.wx[hidden]{display:none}
+.note{background:var(--surface-1);border:1px dashed var(--border);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--text-secondary);margin-top:12px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--grid);font-size:14px;vertical-align:middle}
+th{color:var(--text-secondary);font-weight:500;font-size:12px}
+td.r,th.r{text-align:right}
+@media(max-width:480px){th,td{padding:6px 3px;font-size:13px}.rg .bar{display:none}td .sub{font-size:12px}}
+.wt{white-space:nowrap}.w2{display:block;font-size:12px;color:var(--text-secondary);font-weight:400;white-space:nowrap}
+tr.home td{font-weight:650}
+.seg{display:flex;gap:6px;margin:8px 0 10px;flex-wrap:wrap}
+.seg button,.btn,select{font:inherit;font-size:13px;padding:5px 11px;border-radius:99px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);cursor:pointer}
+.seg button[aria-pressed=true],.btn.primary{background:var(--text-primary);color:var(--surface-1)}
+select{border-radius:8px;padding:6px 10px;min-width:140px}
+.chart{position:relative;overflow:hidden}
+.tip{position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:6px 8px;font-size:12px;box-shadow:0 2px 8px #0002;display:none;white-space:nowrap;z-index:2}
+.scroll{max-height:340px;overflow:auto}
+tbody.cut tr:nth-child(n+6){display:none}
+.showall{width:100%;margin-top:8px}
+.bar{height:8px;border-radius:0 4px 4px 0;display:inline-block;vertical-align:middle;background:var(--series-1)}
+.bar.muted{background:var(--muted)}
+.empty{color:var(--text-secondary);font-size:14px;padding:6px 0}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--text-secondary);flex-wrap:wrap;margin-bottom:4px}
+.legend span{display:flex;align-items:center;gap:6px}
+.grid2{display:grid;gap:14px}
+.grid2>*{min-width:0}
+@media(min-width:680px){.grid2{grid-template-columns:1fr 1fr}}
+.share-out{margin-top:10px}
+.share-out canvas{max-width:100%;border-radius:10px;border:1px solid var(--border)}
+textarea{width:100%;font:inherit;font-size:13px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text-primary);padding:8px;min-height:84px}
+details summary{cursor:pointer;font-weight:600}
+a{color:var(--series-1)}
+.warn{color:var(--critical);font-weight:600}
+.form{display:grid;gap:10px;margin-top:10px}
+@media(min-width:680px){.form{grid-template-columns:1fr 1fr}}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--text-secondary)}
+.form .full{grid-column:1/-1}
+@media(max-width:679px){.form .sp{display:none}}
+.sendto{font-size:13px;color:var(--text-secondary)}
+.sendto-h{margin-bottom:6px}
+.sendto label.tick{flex-direction:row;align-items:center;gap:10px;font-size:15px;color:var(--text-primary);padding:6px 0}
+.sendto label.tick input{width:20px;height:20px;flex:none;margin:0}
+.sendto label.tick.off{opacity:.4;cursor:not-allowed}
+.form [hidden]{display:none}
+.form label{min-width:0}
+.form input,.form select,.form textarea{width:100%}
+.form input,.form select,.form textarea{font:inherit;font-size:15px;color:var(--text-primary);background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;min-width:0}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.topnav{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+a.btn{text-decoration:none;display:inline-block}
+a.rl{color:inherit;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+.allroutes{margin:0 2px 12px;font-size:14px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:4px;margin:10px -16px 12px;padding:6px 10px;background:var(--surface-1);border-top:1px solid var(--border);border-bottom:3px solid #d93636;box-shadow:0 2px 8px rgba(0,0,0,.08);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{font:inherit;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px 6px;border:0;border-radius:12px;background:transparent;color:var(--text-primary);cursor:pointer;white-space:nowrap}
+.tabs .ti{font-size:20px;line-height:1}
+.tabs .tl{font-size:13px;font-weight:700;letter-spacing:-.01em}
+.tabs button:hover{background:var(--grid)}
+.tabs button[aria-selected=true]{background:#d93636;color:#fff}
+@media(max-width:370px){.tabs .tl{font-size:11.5px}.tabs .ti{font-size:18px}}
+section[hidden]{display:none}
+.trip{display:grid;grid-template-columns:64px 1fr;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--grid)}
+.trip .t{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}
+.trip .past{opacity:.55}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid var(--border);margin-right:6px}
+.badge.bad{color:var(--critical);border-color:var(--critical)}
+.badge.ok{color:var(--good);border-color:var(--good)}
+.badge.warn{color:var(--warn);border-color:var(--warn)}
+.trip .meta{grid-column:2;font-size:13px;color:var(--text-secondary)}
+.nstop{margin-top:14px;padding-top:10px;border-top:2px solid var(--grid)}
+.nstop h3{font-size:16px;margin:0}
+.nstop .d{font-size:13px;color:var(--text-secondary);margin:2px 0 4px}
+.rt{display:inline-block;min-width:44px;text-align:center;font-weight:800;font-size:13px;padding:2px 6px;border-radius:6px;background:var(--text-primary);color:var(--surface-1);margin-right:6px}
+.fleet{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid var(--text-secondary);color:var(--text-primary);text-decoration:none;margin-right:6px;cursor:pointer;background:var(--surface-1)}
+.fleet:hover{border-color:var(--series-1);color:var(--series-1)}
+.busbox{display:flex;gap:8px;margin-top:10px}.busbox input{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text-primary)}
+.status-row{display:flex;gap:10px;align-items:stretch;margin:0 0 10px}
+.status-side{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.status-side .wx{margin:0}
+.dial{flex:0 0 auto;width:150px;text-align:center;padding:6px 8px 8px;margin-top:0;display:flex;flex-direction:column;justify-content:center}
+.dial svg{width:100%;display:block;margin:0 auto}
+.dial .lvl{font-size:15px;font-weight:750;line-height:1.2;display:flex;align-items:center;justify-content:center;gap:6px}.dial .lvl .lvd{width:11px;height:11px;border-radius:99px;flex:none}
+.dial .act{font-size:12px;font-weight:600;line-height:1.25}
+.dial .dlab{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:4px;line-height:1.2}
+.dial .dsub{font-size:11px;color:var(--text-secondary);margin-top:4px;line-height:1.25}
+@media(max-width:480px){.dial{width:118px;padding:5px 6px 6px}}
+
+body.is-home .status-row,body.is-home .allroutes,body.is-home #history-note{display:none}
+.hm{padding:16px}
+.hmh{font-size:26px;font-weight:800;margin:0 0 12px;letter-spacing:-.02em;line-height:1.15}
+.hmtop{display:flex;align-items:center;margin-bottom:10px}
+.hmlab{font-size:13px;font-weight:700;color:var(--text-secondary);letter-spacing:.05em}
+.linkbtn{font:inherit;font-size:14px;font-weight:600;margin-left:auto;background:none;border:0;padding:8px 0;color:var(--series-1);text-decoration:underline;cursor:pointer}
+.hmyb{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.hmyb .rt{font-size:22px;font-weight:800;color:#fff;background:#1a5fb4;border-radius:12px;padding:8px 12px}
+.hmyb .to{font-size:18px;font-weight:700}
+.hmchips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.hmchips button,.hmchips select{font:inherit;font-size:15px;font-weight:700;min-height:44px;min-width:56px;padding:0 14px;border-radius:12px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);cursor:pointer}
+.hmchips button[aria-pressed=true]{background:#1a5fb4;border-color:#1a5fb4;color:#fff}
+.hmchips select{font-weight:600;color:var(--text-secondary);border-style:dashed}
+.hmdirs{display:flex;gap:8px;margin:0 0 6px}
+.hmdirs button{font:inherit;flex:1;font-size:14px;font-weight:600;min-height:44px;border-radius:99px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);cursor:pointer;padding:0 8px}
+.hmdirs button[aria-pressed=true]{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+.hmdirs select{font:inherit;width:100%;min-height:44px;border-radius:12px;padding:0 10px}
+.hmrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.hmrow .tm{width:62px;font-size:20px;font-weight:800;flex:none}
+.hmrow .tm.x{text-decoration:line-through;color:var(--text-secondary)}
+.hmrow .mid{flex:1;min-width:0}
+.hmrow .hmn{font-size:13px;color:var(--text-secondary);margin-top:3px}
+.hmrow .mins{font-size:14px;font-weight:700;color:var(--text-secondary);white-space:nowrap}
+.pb{display:inline-block;font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px}
+.pb.ghost{color:#4b3f72;background:#efeafb}.badge.ghost{color:#6a5acd;border-color:#6a5acd;border-style:dashed}
+img.gh{width:22px;height:22px;vertical-align:-6px;margin:-4px 4px -4px -2px}
+.pb.ok{color:#1d6b32;background:#e6f4ea}.pb.bad{color:#a3201b;background:#fde8e7}.pb.late{color:#8a4a00;background:#fff1dc}.pb.sch{color:var(--text-secondary);background:var(--grid)}
+.hmwarn{border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px;background:#fde8e7;color:#7a1712}
+.hmwarn.late{background:#fff1dc;color:#5c3a00}.hmwarn.ghost{background:#efeafb;color:#3b2f66}
+.mbx{cursor:pointer}.mbx.done{opacity:.5}.mbx .mbl{display:flex;align-items:center;gap:8px;margin-bottom:4px;min-width:0}
+.rtb{font-size:13px;font-weight:800;color:#fff;background:#1a5fb4;border-radius:7px;padding:2px 7px;flex:none}
+.mbx .to{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hmn.us{color:var(--warn)}
+.mbx .rm{font:inherit;font-size:16px;width:40px;height:40px;border-radius:99px;border:1px solid var(--border);background:var(--surface-1);color:var(--critical);cursor:pointer}
+.hmdays{display:flex;gap:4px;margin:0 0 4px}.hmdays button{font:inherit;flex:1;font-size:13px;font-weight:700;min-height:40px;border-radius:10px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);cursor:pointer;padding:0}
+.hmdays button[aria-pressed=true]{background:#1a5fb4;border-color:#1a5fb4;color:#fff}
+.hmpart{margin:12px 0 0}.hmlater{margin-top:10px}.hmlater>summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--text-secondary);padding:6px 0}
+.hmadd{width:100%;margin-top:12px;min-height:46px;font-weight:700}
+.hmtime{display:block;margin:12px 0 0}.hmtime select{font:inherit;width:100%;min-height:44px;border-radius:12px;padding:0 10px;margin-top:6px}
+.lede-top .lt-s{display:none}
+@media(max-width:600px){.lede-top .lt-l{display:none}.lede-top .lt-s{display:inline}}
+details.tripd{border-bottom:1px solid var(--grid)}details.tripd>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 0;cursor:pointer}
+details.tripd>summary::-webkit-details-marker{display:none}
+details.tripd .t{width:58px;flex:none;font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}details.tripd .t.past{opacity:.55}
+details.tripd .bx{flex:1;min-width:0}details.tripd .mins{font-size:14px;font-weight:700;color:var(--text-secondary);white-space:nowrap}
+details.tripd .more{padding:0 0 10px 68px}details.tripd .meta{font-size:13px;color:var(--text-secondary);margin-top:2px}
+details.tripd .ex{font-size:13px;font-weight:700;margin-top:4px}
+details.tripd>summary::after{content:"›";color:var(--text-secondary);font-size:20px;transition:transform .15s}details.tripd[open]>summary::after{transform:rotate(90deg)}
+details.fold>summary{cursor:pointer}
+.hmhero{border-radius:14px;padding:14px;margin:4px 0 6px;background:#e6f4ea;color:#1d4d2a}
+.hmhero.late{background:#fff1dc;color:#5c3a00}.hmhero.sch{background:var(--grid);color:var(--text-primary)}
+.hmhero .lb{font-size:14px;font-weight:600}.hmhero .big{font-size:40px;font-weight:800;line-height:1.05;letter-spacing:-.02em}
+.hmhero .st{font-size:16px;font-weight:700;margin-left:8px}.hmhero .sm{font-size:14px;margin-top:2px}
+.hmsave{width:100%;min-height:48px;font-size:16px!important;font-weight:700;margin-top:12px;border-radius:14px!important}
+.hmalert{display:block;margin-top:12px;font-size:14px;font-weight:600}
+.hmnet{display:flex;align-items:center;gap:8px;font-size:14px;margin:0 0 10px;padding:10px 12px;background:var(--surface-1);border:1px solid var(--border);border-radius:12px}
+.hmnet .d{width:10px;height:10px;border-radius:99px;flex:none}
+.hmnet a{margin-left:auto;font-weight:600}
+.hmmore{font-size:13px;font-weight:700;color:var(--text-secondary);letter-spacing:.05em;margin:14px 4px 8px}
+.hmgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hmgrid a{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 12px;background:var(--surface-1);border:1px solid var(--border);border-radius:14px;text-decoration:none;color:var(--text-primary);font-size:14px;font-weight:600}
+.hmgrid svg{flex:none;stroke:var(--series-1)}
+h1.tohome{cursor:pointer}
+.seg button,.btn{min-height:40px}
+body[data-op=c] .opk{display:none!important}
+body:not([data-op=c]) .opc{display:none!important}
+.opseg button{font-size:14px!important;font-weight:700}
+section[data-tab=stats] h2.rowh{display:none}
+.morestats{margin:14px 0}.morestats>summary{cursor:pointer;font-weight:700;font-size:15px;padding:14px 16px;border:1px solid var(--border);border-radius:14px;background:var(--surface-1);list-style-position:inside}
+.morestats[open]>summary{margin-bottom:12px}
+body:not([data-tab=stats]) .status-row,body:not([data-tab=stats]) .allroutes{display:none!important}
+body:not([data-tab=home]) #installBar{display:none!important}
+.hmalert[hidden],.hmnet[hidden],.hmsave[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="viz-root">
+  <h1 class="tohome" onclick="history.replaceState(null,'','#home');showTab('home');window.scrollTo(0,0)"><img src="icons/icon-192.png" alt="">Northern Beaches Bus Watch</h1>
+  <p class="lede lede-top"><span class="lt-l">Independent tracking of cancelled and late buses on the Northern Beaches and Lower North Shore, using Transport for NSW's own live data.</span><span class="lt-s">Independent tracking of cancelled and late local buses.</span></p>
+<nav class="tabs" role="tablist">
+    <button role="tab" data-tab="home"><span class="ti" aria-hidden="true">🏠</span><span class="tl">Home</span></button>
+    <button role="tab" data-tab="near"><span class="ti" aria-hidden="true">📍</span><span class="tl">Near me</span></button>
+    <button role="tab" data-tab="school"><span class="ti" aria-hidden="true">🎒</span><span class="tl">School</span></button>
+    <button role="tab" data-tab="stats"><span class="ti" aria-hidden="true">📊</span><span class="tl">Stats</span></button>
+    <button role="tab" data-tab="report"><span class="ti" aria-hidden="true">📝</span><span class="tl">Report</span></button>
+  </nav>
+  <div class="status-row">
+    <div id="dial" class="card dial" aria-live="polite"></div>
+    <div class="status-side">
+      <div id="wx" class="wx" hidden></div>
+      <div class="sub"><span id="live" class="pill">Loading…</span> <span id="upd"></span><span id="dialWhy"></span></div>
+    </div>
+  </div>
+  <p class="allroutes"><a href="route/" style="font-weight:600">Cancellations for every route →</a></p>
+  <section data-tab="home" hidden>
+  <div class="hmnet" id="hmNet" hidden></div>
+  <div class="card hm" id="hmBox">
+    <div id="hmHead"></div>
+    <div id="hmPick"></div>
+    <div id="hmBody"><p class="empty">Loading today's buses…</p></div>
+    <button class="btn primary hmsave" id="hmSave" type="button" hidden>Save as my bus</button>
+    <a class="hmalert" id="hmAlert" href="#mybus" hidden>Alerts and the full timetable →</a>
+  </div>
+  <div id="installBar" hidden style="margin:14px 0 0"><button class="btn" id="installBtn" type="button">📲 Install app</button>
+  <p class="sub" id="installHelp" hidden style="margin-top:6px"></p> <a class="sub" href="install/">How to install</a></div>
+  </section>
+  <section data-tab="mybus" hidden>
+  <div class="note" id="todayStrip" style="border-style:solid" hidden></div>
+
+  <div class="mbgrid"><div>
+  <div class="card">
+    <h2>Today's buses</h2>
+    <p class="lede">Pick a route, direction and time. Tap a bus for details. Times are when each bus leaves the start of its route.</p>
+    <div class="form">
+      <label>Route<select id="mbRoute"></select></label>
+      <label>Departing<select id="mbDir"></select></label>
+      <label>Around<input id="mbTime" type="time"></label>
+      <label>&nbsp;<button class="btn" id="mbSave" type="button">＋ Add to my buses</button></label>
+    </div>
+    <div id="mbList" style="margin-top:12px"></div>
+    <button class="btn" id="mbMore" type="button" hidden style="margin-top:10px;width:100%">Show more buses</button>
+    <p class="sub" style="margin-top:10px">For live arrival times at your stop, use the <a href="https://transportnsw.info/trip" target="_blank" rel="noopener">Transport for NSW trip planner</a> or the Opal Travel app. Crowding is shown only when the bus reports it.</p>
+  </div>
+
+  </div><div>
+  <details class="card fold">
+    <summary><h2 style="display:inline">Most reliable buses near your time</h2></summary>
+    <p class="lede">Over the last 30 days, for the route and direction above.</p>
+    <div id="mbBest"></div>
+  </details>
+
+  <div class="card" id="tgWrap" hidden>
+    <h2>Cancellation alerts</h2>
+    <div id="tgCard"></div>
+  </div>
+
+  <div class="card" id="appCard" hidden>
+    <h2>Use it like an app</h2>
+    <p class="sub"><b>Android (Chrome):</b> tap ⋮ then <b>Install app</b> or <b>Add to Home screen</b>.<br><b>iPhone (Safari):</b> tap the Share button then <b>Add to Home Screen</b>.<br>It then opens straight to My bus, full screen, with its own icon.<br><a href="install/">Step-by-step install guide</a></p>
+  </div>
+  </div></div>
+  </section>
+  <section data-tab="near" hidden>
+  <div class="card">
+    <h2>Buses near me</h2>
+    <p class="lede">Your closest Keolis stops and the next hour of buses from each, with cancellations and live delays.</p>
+    <div class="form">
+      <label><span class="sp">&nbsp;</span><button class="btn primary" id="nrLoc" type="button">📍 Use my location</button></label>
+      <label>Or search a stop or street<input id="nrQ" type="search" placeholder="e.g. Pittwater Rd, Dee Why" autocomplete="off"></label>
+    </div>
+    <p class="sub" id="nrMsg" style="margin-top:8px">Your location stays on your phone. It's only used to find stops and is never sent or saved.</p>
+    <div id="nrList" style="margin-top:6px"></div>
+    <p class="sub" style="margin-top:10px">Times are scheduled times at the stop, adjusted for live delays where the bus is reporting. Keolis (Region 8) services only. School buses are in the School bus tab.</p>
+  </div>
+  <div class="card" id="busCard" style="margin-top:14px">
+    <h2>Find a bus by its number</h2>
+    <p class="lede">Type the fleet number shown on the front, side or back of the bus (e.g. 1666) to see what route it's on, where it is and how late it's running. Tap a 🚌 number anywhere on the site to look that bus up.</p>
+    <form class="busbox" id="busForm"><input id="busQ" inputmode="numeric" placeholder="Bus number, e.g. 1666" autocomplete="off" aria-label="Bus number"><button class="btn primary" type="submit">Find bus</button></form>
+    <div id="busOut" style="margin-top:10px"></div>
+  </div>
+  </section>
+  <section data-tab="school" hidden>
+  <div class="card">
+    <h2>Find your school bus</h2>
+    <p class="lede">For school services run by Keolis on the Northern Beaches and Lower North Shore. Choose the school, then your home, to see which bus to catch and where.</p>
+    <div class="form">
+      <label class="full">School<select id="scSchool"><option value="">Loading schools…</option></select></label>
+      <label class="full">Home address<input id="scAddr" placeholder="e.g. 12 Pittwater Rd, Manly" autocomplete="street-address"></label>
+    </div>
+    <div class="steps">
+      <button class="btn primary" id="scFind" type="button">Find buses</button>
+      <button class="btn" id="scLoc" type="button">Use my location</button>
+    </div>
+    <p class="sub" id="scMsg" style="margin-top:8px">You can also tap your home on the map.</p>
+    <div id="scMap" style="height:320px;border-radius:10px;margin-top:10px;border:1px solid var(--border)"></div>
+    <div id="scResults" style="margin-top:12px"></div>
+    <p class="sub" style="margin-top:10px">School services run on school days only and times are from the published timetable. To save the map, take a screenshot. Need a free or discounted school Opal card? See <a href="https://transportnsw.info/school-travel-apply" target="_blank" rel="noopener">school travel passes</a>. For regular (non-school) buses, use the <a href="https://transportnsw.info/trip" target="_blank" rel="noopener">Transport for NSW trip planner</a>.</p>
+    <p class="sub">Your address isn't stored. Looking it up sends it to OpenStreetMap's free address search; tap the map instead if you'd rather not.</p>
+  </div>
+  </section>
+
+  <section data-tab="stats" hidden>
+  <div class="seg opseg" id="opSeg" style="margin:0 0 6px"></div>
+  <p class="sub" id="opNote" style="margin:0 2px 10px"></p>
+  <div id="history-note" class="note" hidden></div>
+  <h2 class="rowh opk">Keolis · Region 8</h2>
+  <div class="tiles opk" id="tiles" style="margin-top:6px"></div>
+  <div id="cdcRow" class="opc" hidden>
+    <h2 class="rowh">CDC · Region 14 routes through the Northern Beaches</h2>
+    <div class="tiles" id="cdcTiles" style="margin-top:6px"></div>
+  </div>
+  <p class="sub" style="margin:8px 2px 0">All figures exclude school services. Charter work isn't in the public timetable, so it's never counted. <span id="schoolNote"></span></p>
+  <div class="card opk" id="routeReport">
+    <h2>📄 Reports</h2>
+    <p class="lede">A report on the whole network, one route or one trip. See it here, download it as a PDF, or make an image to share.</p>
+    <div class="rstep">1 · What's the report on?</div>
+    <div class="seg" id="rpWhat"></div>
+    <div id="rpRouteRow" hidden><div class="rstep">2 · Which route?</div><select id="routeSel" aria-label="Choose a route"></select></div>
+    <div id="rpTripRow" hidden><div class="rstep">3 · Which trip?</div><select id="tripSel" aria-label="Choose a trip"></select>
+      <p class="sub" style="margin:4px 0 0">A trip is one timetabled service, e.g. the 7:42am 199 to Manly, on every day it runs.</p></div>
+    <div class="rstep" id="rpPerHead">2 · What period?</div>
+    <div class="seg" id="rrSeg"></div>
+    <p class="sub" id="rpPerNote" style="margin:4px 0 0" hidden></p>
+    <div class="rstep" id="rpGetHead">3 · Get the report</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="rrPdf">Download PDF</button><button class="btn" id="rrShare">Make an image</button><button class="btn" id="rrLink">Copy link</button></div>
+    <div class="share-out" id="rrOut" hidden>
+      <canvas id="rrCanvas" width="1080" height="1350"></canvas>
+      <div style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap"><button class="btn" id="rrDl">Download image</button><button class="btn" id="rrCopy">Copy text</button></div>
+      <textarea id="rrText" readonly></textarea>
+    </div>
+    <h2 style="margin-top:16px" id="rpPrevHead">Preview</h2>
+    <div id="routeOut"></div>
+  </div>
+  <div class="card opk">
+    <h2>Worst routes (last 30 days)</h2>
+    <div class="seg" id="leagueSeg"></div>
+    <p class="lede" id="leagueLede"></p>
+    <table><thead><tr><th>Route</th><th></th><th class="r">Cancelled</th><th class="r">Late</th></tr></thead><tbody id="league"></tbody></table>
+    <p class="sub" style="margin:8px 0 0">Tap a route number for its own page. <a href="route/">See every route, including ones with fewer trips →</a></p>
+  </div>
+  <div class="card opc" id="cdcCard" hidden>
+    <h2>CDC NSW (Region 14) routes through the Northern Beaches</h2>
+    <p class="lede">Counted separately from Keolis. Routes: <span id="cdcRoutes"></span>.</p>
+    <div id="cdcNote" class="note" hidden></div>
+    <p class="lede" style="margin-top:10px">Most cancelled CDC routes today: <span id="cdcTop"></span></p>
+    <details><summary id="cdcSum">Show every cancelled CDC trip</summary>
+    <div class="scroll"><table><thead><tr><th>Time</th><th>Route</th><th>To</th></tr></thead><tbody id="cdcToday"></tbody></table></div></details>
+    <h2 style="margin-top:12px">Worst CDC routes (last 30 days)</h2>
+    <table><thead><tr><th>Route</th><th></th><th class="r">Cancelled</th><th class="r">Late</th></tr></thead><tbody id="cdcLeague"></tbody></table>
+  </div>
+  <div class="card opk">
+    <h2>Longest waits caused by cancellations today</h2>
+    <p class="lede">The time between the bus before and the bus after a cancelled service, measured at the start of the route.</p>
+    <table><thead><tr><th>Route</th><th>Towards</th><th class="r">Wait</th></tr></thead><tbody id="gaps"></tbody></table>
+    <div id="gapsEmpty" class="empty" hidden>No gaps caused by cancellations yet today.</div>
+  </div>
+  <div class="grid2">
+    <div class="card opk" style="margin-top:14px">
+      <h2>Today's cancelled Keolis (Region 8) trips</h2>
+      <p class="lede">Most cancelled routes today: <span id="todayRoutes"></span></p>
+      <details id="todayDet"><summary id="todaySum">Show every cancelled trip</summary>
+      <div class="scroll"><table><thead><tr><th>Time</th><th>Route</th><th>To</th></tr></thead><tbody id="today"></tbody></table></div></details>
+      <div id="todayEmpty" class="empty" hidden>No cancellations logged yet today.</div>
+    </div>
+    <div class="card opk" style="margin-top:14px">
+      <h2>Latest-running trips today</h2>
+      <p class="lede">How far behind timetable each bus got at any point on its route.</p>
+      <table><thead><tr><th>Time</th><th>Route</th><th>To</th><th class="r">Late</th></tr></thead><tbody id="lateTrips"></tbody></table>
+      <div id="lateEmpty" class="empty" hidden>No trips more than 5 minutes 59 seconds late yet today.</div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>How the Northern Beaches compares</h2>
+    <p class="lede">Every Sydney bus contract region, measured the same way. Ranked by share of trips cancelled.</p>
+    <div class="seg" id="regSeg"></div>
+    <table class="rg"><thead><tr><th>Operator</th><th>Cancelled</th><th class="r">Rate</th><th class="r">Late start</th></tr></thead><tbody id="regions"></tbody></table>
+    <div id="regEmpty" class="empty" hidden>Other regions' timetables are still loading (this takes about an hour after setup).</div>
+  </div>
+  <details class="morestats opk" id="moreStats"><summary>More stats: day by day, peak hours, official figures, totals</summary>
+  <div class="card opk">
+    <h2>Day by day</h2>
+    <div class="seg" id="metricSeg"></div>
+    <div class="seg" id="range" style="margin-top:-4px"></div>
+    <div class="legend" id="chartLegend"></div>
+    <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
+  </div>
+  <div class="card opk">
+    <h2>Peak hour vs off peak</h2>
+    <p class="lede">Peaks are trips starting 6–9am and 4–7pm.</p>
+    <div class="seg" id="peakSeg"></div>
+    <table><thead><tr><th></th><th class="r">Cancelled</th><th class="r">Left 6+ min late</th></tr></thead><tbody id="peak"></tbody></table>
+    <div class="sub" id="avgLate" style="margin-top:6px"></div>
+  </div>
+  <div class="grid2">
+    <div class="card opk" style="margin-top:14px">
+      <h2>Cancellations by start hour</h2>
+      <div class="chart" id="hours"><div class="tip" id="tip2"></div></div>
+    </div>
+    <div class="card opk" style="margin-top:14px">
+      <h2>Average cancellations by weekday</h2>
+      <table><tbody id="wd"></tbody></table>
+    </div>
+  </div>
+  <div class="card" id="officialCard" hidden>
+    <h2>Official Transport for NSW figures</h2>
+    <p class="lede">On-time running is the share of trips leaving their first stop no more than 59 seconds early or 5 minutes 59 seconds late, as published monthly by Transport for NSW.</p>
+    <div class="seg" id="offSeg"></div>
+    <div class="legend"><span><span class="dot" style="background:var(--series-1)"></span>Northern Beaches</span><span><span class="dot" style="background:var(--muted)"></span>Average of other Sydney regions</span></div>
+    <div class="chart" id="offChart"><div class="tip" id="tip4"></div></div>
+    <h2 style="margin-top:14px">On-time running, last 12 months</h2>
+    <table><tbody id="offRank"></tbody></table>
+    <p class="sub" id="offCancel" style="margin-top:8px"></p>
+    <p class="sub" id="offSrc"></p>
+  </div>
+  <div class="card opk">
+    <h2>Totals</h2>
+    <table><thead><tr><th></th><th class="r">7 days</th><th class="r">30 days</th><th class="r">All</th></tr></thead><tbody id="totals"></tbody></table>
+    <div class="sub" id="since" style="margin-top:6px"></div>
+  </div>
+  <div class="card opk">
+    <h2>Share these numbers</h2>
+    <p class="lede">Make an image and a short post for Facebook, X or a community group.</p>
+    <div class="seg" id="shareSeg"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="makeShare">Create image</button><button class="btn" id="sharePdf">Download PDF report</button></div>
+    <div class="share-out" id="shareOut" hidden>
+      <canvas id="shareCanvas" width="1080" height="1350"></canvas>
+      <div style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap"><button class="btn" id="dlShare">Download image</button><button class="btn" id="copyShare">Copy text</button></div>
+      <textarea id="shareText" readonly></textarea>
+    </div>
+  </div>
+  </details>
+  </section>
+  <section data-tab="report" hidden>
+  <!-- Report -->
+  <div class="card" id="report">
+    <h2>Report a problem or compliment a driver</h2>
+    <p class="lede">Complaints and compliments sent to Transport for NSW are recorded and counted in the official figures. Keolis also asks customers to use this channel. Fill this in, and it writes the message for you.</p>
+    <div class="seg" id="repType"></div>
+    <div class="form">
+      <label id="issueWrap">What happened
+        <select id="fIssue">
+          <option>Bus didn't turn up / was cancelled</option>
+          <option>Bus was late</option>
+          <option>Bus left early</option>
+          <option>Bus drove past my stop</option>
+          <option>Bus was too full to board</option>
+          <option>Bus condition or cleanliness</option>
+          <option>Safety concern</option>
+          <option>Driver conduct</option>
+          <option>Other</option>
+        </select>
+      </label>
+      <label>Route<input id="fRoute" list="routeList" placeholder="e.g. B1, 199, E65" autocomplete="off"><datalist id="routeList"></datalist></label>
+      <label>Travelling towards<input id="fDir" placeholder="e.g. City Wynyard, Mona Vale"></label>
+      <label>Stop or location<input id="fStop" placeholder="e.g. Dee Why B-Line stop, Pittwater Rd"></label>
+      <label>Date<input id="fDate" type="date"></label>
+      <label>Scheduled time<input id="fTime" type="time"></label>
+      <label>Bus number (optional)<input id="fBus" placeholder="Fleet number on the front or side"></label>
+      <label id="driverWrap" hidden>Driver number (optional)<input id="fDriver" placeholder="On the driver's ID badge"></label>
+      <label id="waitWrap">How long did you wait or how late were you? (optional)<input id="fWait" placeholder="e.g. waited 40 min, late for work"></label>
+      <label class="full">Details<textarea id="fDetails" rows="4" placeholder="Describe what happened, in your own words."></textarea></label>
+      <div class="full sendto">
+        <div class="sendto-h">Send the email to</div>
+        <div id="sendList"></div>
+        <span class="sub" id="sendNote"></span>
+      </div>
+    </div>
+    <button class="btn primary" id="repMake" style="margin-top:12px">Write my message</button>
+    <div id="repOut" hidden>
+      <textarea id="repText" rows="9" style="margin-top:10px"></textarea>
+      <div class="steps">
+        <a class="btn primary" id="repTf" href="https://transportnsw.info/contact-us/feedback" target="_blank" rel="noopener">1. Copy &amp; open Transport for NSW form</a>
+        <a class="btn" id="repMail" href="#">2. Email Keolis</a>
+      </div>
+      <p class="sub" style="margin-top:8px">Step 1 copies your message and opens the Transport for NSW form. Choose Buses, then paste it in. This is the one that gets counted in the official figures. Prefer to call? Ring 131 500. "Email" opens your own email app with the message ready, addressed to everyone you ticked. Add your own address to keep a copy. This site doesn't store or send anything.</p>
+    </div>
+  </div>
+  </section>
+  <section data-tab="about" hidden>
+  <div class="card">
+    <h2>Contact</h2>
+    <p class="sub">Spotted a problem, got a tip or a media enquiry? Email <a href="mailto:nbbuswatch@gmail.com?subject=Bus%20Watch" style="font-weight:600">nbbuswatch@gmail.com</a> or message the Northern Beaches Bus Watch Facebook Page.</p>
+  </div>
+  <div class="card" id="eventsCard" hidden>
+    <h2>Marked days</h2>
+    <table><tbody id="events"></tbody></table>
+  </div>
+
+  <div class="card">
+    <details open>
+      <summary>How this is measured</summary>
+      <ul class="sub" style="padding-left:18px">
+        <li><b>What's covered.</b> The headline figures are services run by Keolis Downer Northern Beaches under Sydney bus contract Region 8. CDC NSW (Region 14) routes with at least one stop in the Northern Beaches council area are tracked separately with the same method, and never added into the Keolis figures. Other CDC routes, and other operators, aren't included except in the region comparison.</li>
+        <li><b>Source.</b> Transport for NSW open data: the live bus trip-updates feed (GTFS-realtime) and the published timetables. The data is checked about every 5 minutes.</li>
+        <li><b>Changed 9 Dec 2026 (ghost buses).</b> When Keolis runs a replacement for a timetabled trip, the live feed shows it under a new trip number that isn't in the timetable. From 9 Dec, a trip with no bus seen isn't counted as a ghost if a replacement bus on the same route and direction appeared from 5 minutes before to 20 minutes after it was due. Each replacement clears one trip at most. On 7 Dec this would have cleared 3 of 140. Earlier days were not recalculated. Ghost trips are now labelled "No GPS seen" on live times, as some are buses running with their tracker off.</li>
+        <li><b>Changed 7 Dec 2026 (finished days locked).</b> Each day's totals are now locked once the day's trip-by-trip record is saved, after 4am the next morning. Before, a new timetable could still change the previous day's trip count. Sunday 6 Dec was put back to 2,455 trips (10 cancelled); no other day changed.</li>
+        <li><b>Changed 7 Dec 2026 (longest waits).</b> A wait now ends when the next bus on the same route leaves the same stop, whatever its destination. Before, only buses to the same destination counted, which overstated some waits (6 Dec: 155 to Bayview Gardens showed 239 min, though 155s to Mona Vale left the same stop at 10:22am and 12:21pm). It also catches some real waits that were hidden by buses leaving a different stop. Earlier days were not recalculated.</li>
+        <li><b>Changed 6 Dec 2026 (ghost buses).</b> A trip now counts as "bus seen" if any bus reports on it, even without a fleet number or position. Before, those trips were wrongly counted as suspected ghost buses. "Trips checked" now only counts trips the bus-position feed was read often enough to judge. 5 Dec (Keolis) was corrected from 137 to 86. 4 Dec and CDC figures for 4 and 5 Dec could not be rechecked and are likely too high.</li>
+        <li><b>Changed 6 Dec 2026 (regions table).</b> For other operators, trips marked cancelled that then ran after all are now taken off their cancelled count, as Keolis's already were. Earlier days were not recalculated.</li>
+        <li><b>Corrected 5 Dec 2026.</b> The 26 Nov longest wait was shown as 218 min; it was a timetable break, not a cancellation gap. It's now 120 min (199 to Manly), recalculated from that day's trip records.</li>
+        <li><b>Changed 6 Dec 2026.</b> On time and late now only count trips a bus actually reported its position on. The live feed gives nearly every trip a timetable-based "on time" reading even when no bus is tracked on it, so those trips (including suspected ghost buses) were being counted as on time. They now count as neither, so on-time reads a little lower from 6 Dec. Ghost buses are also now checked on trips after midnight and just before it, which were missed before. Earlier days were not recalculated. The all-Sydney regions table keeps the old basis so every region is measured the same way.</li>
+        <li><b>Changed 5 Dec 2026.</b> Route pages' totals ("X cancelled since…", the "1 in N" rate and on time) now start from 27 Nov, leaving out 26 Nov, which was only partly tracked, to match the posts. 26 Nov still shows, labelled, in each route's day-by-day table. All route pages were rebuilt this way, so every route uses the same start date.</li>
+        <li><b>Changed 4 Dec 2026.</b> In Facebook and Instagram posts, "last 7 days" and "last 30 days" figures no longer include 26 Nov, which was only partly tracked; they start from 27 Nov. Only posts from 4 Dec on use this; the site's own figures are unchanged.</li>
+        <li><b>Cancelled.</b> A trip the live feed marks as cancelled. Each trip is counted once per day.</li>
+        <li><b>Cancellation rate.</b> Cancelled trips out of trips scheduled in the published timetable, shown as a count with the percentage on the main cards (e.g. "32 out of 2,884 trips due (1.1%)"), and as "1 in N trips" in tables. For today, only trips due to have left by now are counted; trips Transport for NSW has already cancelled for later in the day are listed separately as "already cancelled for later".</li>
+        <li><b>Announced for later.</b> Keolis often marks trips as cancelled hours before they're due. Today's count includes these, shown separately from trips whose time has already passed. A trip that later runs after all is removed from the count.</li>
+        <li><b>Glitch filter.</b> Readings showing a bus more than 90 minutes behind are almost always feed errors, so they're ignored.</li>
+        <li><b>School services excluded.</b> School routes (numbered like 560n, or marked as school buses in the timetable) are left out of every figure, including the comparison with other regions. Any cancelled school service is listed separately under the headline figures. Charter work isn't in the public timetable, so it's never counted.</li>
+        <li><b>On time / late.</b> Measured when the bus leaves its first stop, the same point Transport for NSW uses for its official on-time running figures. On time means no more than 59 seconds early or 5 minutes 59 seconds late, the Transport for NSW contract definition. Late means 6+ minutes late. The live feed from Transport for NSW doesn't report Northern Beaches buses running early, so early departures can't be tracked; if it ever does, live times will show "X min early". This uses the live feed's latest reading for the first stop, checked every 5 minutes, so it's close to but not identical to the official figure.</li>
+        <li><b>Late anywhere on the route.</b> Shown separately: a bus that was 6+ minutes behind timetable at any stop we checked. This is much higher than the first-stop figure, because delays build up along a route, so don't compare it with official on-time running.</li>
+        <li><b>Longest waits.</b> The gap between the scheduled start of the bus before and the bus after a cancelled trip, counting any bus on the same route leaving the same first stop, whatever its destination.</li>
+        <li><b>Privacy.</b> This site has no logins and no tracking cookies. Visits are counted with GoatCounter, which stores no personal data and doesn't follow you to other sites. In the School bus tab, a home address you type is looked up with OpenStreetMap's free address search and never stored. "Save as my bus" is stored only on your own phone. If Telegram alerts are switched on, they store only your chat number and chosen buses, encrypted, so the bot can message you; send /stop to delete them.</li>
+        <li><b>Comparisons.</b> Every Sydney contract region is measured with exactly the same method. Operators may differ in how promptly they mark trips as cancelled in the live feed, so treat region comparisons alongside the official Transport for NSW figures.</li>
+        <li><b>Ghost buses (new 4 Dec 2026).</b> A trip that's 5+ minutes past its departure time, isn't cancelled, but no bus has reported its position on it. Live times show these as "No GPS seen" with a little ghost. Some will be real buses with a broken tracker, so treat it as "may not have run", not proof. Only checked while the bus-position feed is working, and only from 4 Dec 2026 (part of that day). From 6 Dec 2026 they're left out of the on-time figure, along with any trip no bus reported on, and late-night trips are checked too.</li>
+        <li><b>Changes to the method.</b> How the figures are counted was fine-tuned in the first days of tracking (26–30 Nov 2026), so figures from those days may not match the current method exactly. Every change is dated in the <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md">changelog</a>.</li>
+        <li><b>Limits.</b> If the live feed is down, nothing is recorded for that time. Tracking began on <span id="mStart"></span>. Marked days (strikes, storms) are shown on the charts so they can be read in context.</li>
+      </ul>
+      <p class="sub">This site is independent and not affiliated with Keolis or Transport for NSW. For official figures see <a href="https://www.transport.nsw.gov.au/data-and-research/data-and-insights/bus-performance-reports" target="_blank" rel="noopener">Transport for NSW bus performance reports</a>.</p>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>Download the data</h2>
+    <ul class="sub" style="padding-left:18px">
+      <li><a href="data/cancellations.csv" download>Every cancelled trip (CSV)</a></li>
+      <li><a href="data/history/r8_daily.csv" download>Daily Northern Beaches totals (CSV)</a></li>
+      <li><a href="data/history/r8_routes_daily.csv" download>Daily totals by route (CSV)</a></li>
+      <li><a href="data/history/regions_daily.csv" download>Daily totals for all Sydney regions (CSV)</a></li>
+    </ul>
+  </div>
+  </section>
+  <p class="sub"><a href="route/">📋 Cancellations for every route (B1, 199, 100 and more)</a></p>
+  <p class="sub">Figures calculated from Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>); our figures <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>, updated about every 5 minutes. Independent; not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p>
+  <p class="sub"><a href="#about" style="font-weight:600">About Bus Watch</a> · <a href="mailto:nbbuswatch@gmail.com?subject=Bus%20Watch" style="font-weight:600">📧 Contact: nbbuswatch@gmail.com</a></p>
+  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch</p>
+  <p class="sub" id="visits" hidden>👀 <b id="visitCount"></b> visits to this site</p>
+</div>
+<script>
+let S, L, R, G, O, TT, TS, CD = null, E = [], BOT = null, F = null, DEP = null, VEH = null;
+let rangeInit = false;
+const PART_DAYS = {"2026-11-26": "Part day: tracking started part-way through, so not comparable with full days"};
+let state = {op: "k", off: 60, metric: "rate", range: 30, peak: "30", reg: "d30", share: "today", route: null, league: "cxl", rr: "30", rw: "net", trip: null};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rslug = r => String(r).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const rl = r => (typeof R === "object" && R && R[r]) ? `<a class="rl" href="route/${rslug(r)}/">${esc(r)}</a>` : esc(r);
+const pc = v => v == null ? "–" : v.toFixed(1) + "%";
+const pct = (a, b) => b ? 100 * a / b : null;
+// Cancellation rate in plain words ("1 in 22") instead of a percentage.
+const oneIn = (c, s) => !s ? "–" : !c ? "none" : `1 in ${nf(Math.max(1, Math.round(s / c)))}`;
+const pcOf = (c, s) => !s ? "–" : (c / s * 100).toFixed(1) + "%";
+const nf = n => (n ?? 0).toLocaleString("en-AU");
+const dfmt = (d, o) => new Date(d + "T12:00:00").toLocaleDateString("en-AU", o || {weekday: "short", day: "numeric", month: "short"});
+
+// "Due 12 min ago" while recent; "Was due at 08:40" once it's over an hour old
+const dueAgo = (m, now) => now - m <= 60 ? `Due ${now - m} min ago` : `Was due at ${hhmm(m)}`;
+const GHOST_TIP = "It isn't cancelled, but no GPS has shown on this trip. The bus may be running with its tracker off, or may not be running.";
+const ghostTag = (txt = "No GPS seen") => `<img class="gh" src="assets/ghost.gif" alt="Ghost bus">${txt}`;
+const ghostSet = () => new Set([...((L && L.ghosts) || []), ...(DONE && L && DONE.date === L.date ? DONE.ghosts || [] : [])]);
+// Live files: cache key changes each minute (data updates every ~5 min), so repeat
+// visits inside a minute hit the browser/CDN cache. Slow-changing files: hourly key,
+// and only re-fetched every 30 min while the page is open.
+async function j(path, slow) {
+  const key = slow ? "v=" + Math.floor(Date.now() / 3600000) : "t=" + Math.floor(Date.now() / 60000);
+  const r = await fetch(path + "?" + key); if (!r.ok) throw new Error(path); return r.json();
+}
+let loading = false, lastSlow = 0, lastLoad = 0, DONE = null;
+// Today's live status by trip: last 3 hours + next hour from live.json, plus earlier trips' saved delays (departed.json)
+function actMap() {
+  const a = L.active || {}, d = DONE && L && DONE.date === L.date ? DONE.trips || {} : null;
+  return d ? {...d, ...a} : a;
+}
+async function load() {
+  if (loading) return; loading = true; lastLoad = Date.now();
+  try {
+    // Start every download at once instead of one after another.
+    const core = Promise.all([j("data/live.json"), j("data/summary.json")]);
+    const slow = Date.now() - lastSlow > 30 * 60000;
+    const get = (path, fallback, isSlow) => j(path, isSlow).catch(() => fallback);
+    const ex = {
+      CD: get("data/cdc.json", CD),
+      O: slow ? get("data/official/official.json", O, true) : null,
+      R: slow ? get("data/routes.json", R || {}, true) : null,
+      G: slow ? get("data/regions.json", G || {}, true) : null,
+      E: slow ? get("events.json", {events: E}, true) : null,
+      F: slow ? get("data/fleet.json", F, true) : null,
+      DEP: slow ? get("data/depots.json", DEP, true) : null,
+      VEH: get("data/vehicles.json", VEH),
+      TS: TS ? null : get("data/trip_stats.json", null, true),
+
+      BOT: BOT === null ? get("data/telegram.json", {}, true) : null,
+    };
+    if (slow) lastSlow = Date.now();
+    try { [L, S] = await core; }
+    catch (e) { if (!S) $("live").textContent = "No data yet"; return; }
+    // Earlier trips: fetch only when the collector has written a newer copy than ours (same run as live.json)
+    ex.DONE = !DONE || DONE.updated !== L.updated ? j("data/departed.json").catch(() => DONE) : null;
+    const tt = (!TT || TT.date !== L.date) ? j("data/timetable_today.json").catch(() => TT) : null;
+    if (!rangeInit) { rangeInit = true; if ((S.days_tracked || 0) < 8) state.range = 7; }
+    // Show the headline numbers straight away; the rest fills in as it arrives.
+    if (!R) R = {}; if (!G) G = {};
+    render();
+    const v = {}; await Promise.all(Object.entries(ex).filter(([, p]) => p).map(async ([k, p]) => { v[k] = await p; }));
+    if ("CD" in v) CD = v.CD; if ("O" in v) O = v.O; if ("R" in v) R = v.R || {}; if ("G" in v) G = v.G || {};
+    if ("E" in v) E = (v.E && v.E.events) || []; if ("F" in v) F = v.F; if ("DEP" in v) DEP = v.DEP;
+    if ("VEH" in v) VEH = v.VEH; if ("TS" in v) TS = v.TS; if ("DONE" in v) DONE = v.DONE; if ("BOT" in v) BOT = (v.BOT || {}).bot || "";
+    if (tt) TT = await tt;
+    if (BUS.q) busLookup(BUS.q, false);
+    render();
+  } finally { loading = false; }
+}
+// Don't download in the background when the page isn't being looked at.
+document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lastLoad > 110000) load(); });
+
+document.addEventListener("toggle", e => { if (e.target.id === "moreStats" && e.target.open && S) render(); }, true);
+// On a phone, long tables show their first 5 rows and a "Show all" button (11 Dec 2026).
+const CUT_OPEN = {};
+function cutRows(id) {
+  const tb = $(id), n = tb.rows.length, tbl = tb.closest("table");
+  let b = tbl.nextElementSibling && tbl.nextElementSibling.classList.contains("showall") ? tbl.nextElementSibling : null;
+  if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "btn showall"; tbl.after(b);
+    b.onclick = () => { CUT_OPEN[id] = !CUT_OPEN[id]; cutRows(id); }; }
+  const cut = n > 6 && !CUT_OPEN[id];
+  tb.classList.toggle("cut", cut);
+  b.hidden = n <= 6;
+  b.textContent = cut ? `Show all ${n}` : "Show fewer";
+}
+function seg(el, opts, cur, cb) {
+  el.innerHTML = opts.map(([v, l]) => `<button aria-pressed="${String(v) === String(cur)}" data-v="${v}">${l}</button>`).join("");
+  el.onclick = e => { const v = e.target.dataset.v; if (v !== undefined) cb(v); };
+}
+
+// Live status dial: worse of cancellations and on-time running over the last hour.
+// Bands anchor on the TfNSW contract on-time target (95%) and match the 3% / 6% cut-offs used in the daily posts.
+const DIAL = [
+  ["Good", "#2e9e3e", "Buses running normally"],
+  ["Fair", "#f2c200", "Minor disruption"],
+  ["Poor", "#f08a00", "Expect some waits"],
+  ["Bad", "#d62d20", "Allow extra time"],
+  ["Extremely bad", "#8e0e0e", "Have a backup plan"],
+];
+const CXL_STEPS = [1, 3, 6, 10];      // % cancelled: upper edge of Good, Fair, Poor, Bad
+const OTR_STEPS = [95, 90, 85, 75];   // % on time: lower edge of Good, Fair, Poor, Bad
+function dialScore(cxl, otr) {
+  // returns a position 0..5 (band index + fraction through the band)
+  const pos = (v, steps, up) => {
+    v = Math.round(v * 10) / 10;   // rate the same one-decimal figure people see
+    const e = [up ? 0 : 100, ...steps, up ? 20 : 50];
+    for (let i = 0; i < 5; i++) {
+      const lo = e[i], hi = e[i + 1];
+      if (up ? v <= hi : v >= hi) return i + Math.min((v - lo) / (hi - lo), 0.999);   // a value on the edge belongs to the better band
+    }
+    return 4.97;
+  };
+  const a = pos(cxl, CXL_STEPS, true), b = otr == null ? 0 : pos(otr, OTR_STEPS, false);
+  dialScore.by = b > a ? "otr" : "cxl";   // which measure set the rating
+  return Math.max(0, Math.min(4.97, Math.max(a, b)));
+}
+function renderDial() {
+  const h = L.last_hour, el = $("dial");
+  let cxl, otr, why, grey = false, basis = "Last hour";
+  if (h && h.scheduled >= 30) {
+    cxl = 100 * h.cancelled / h.scheduled;
+    otr = h.observed >= 20 ? 100 * h.ontime / h.observed : null;
+    why = `Last hour: ${nf(h.cancelled)} of ${nf(h.scheduled)} trips cancelled` + (otr != null ? ` · ${pc(otr)} on time` : "");
+  } else if (!h && L.scheduled) {
+    cxl = L.cancel_pct || 0; otr = L.observed >= 20 ? L.ontime_pct : null; basis = "Today so far";
+    why = `Today so far: ${oneIn(L.count, L.scheduled)} trips cancelled` + (otr != null ? ` · ${pc(otr)} on time` : "");
+  } else { grey = true; why = "Not enough buses running right now to rate the service."; }
+  // Speedo style: five-colour arc band with small gaps, slim needle and pivot (chosen 6 Dec 2026).
+  const C = 160, Y = 158, R = 124, W = 30, GAP = 1.2;
+  const pt = (deg, r) => [C + r * Math.cos(deg * Math.PI / 180), Y - r * Math.sin(deg * Math.PI / 180)];
+  let svg = `<svg viewBox="0 0 320 175" role="img" aria-label="Service status dial"><g fill="none" stroke-width="${W}">`;
+  DIAL.forEach(([name, col], i) => {
+    const a0 = 180 - i * 36 - (i ? GAP : 0), a1 = 180 - (i + 1) * 36 + (i < 4 ? GAP : 0);
+    const [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R);
+    svg += `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" stroke="${grey ? "#9a9a9a" : col}"><title>${name}</title></path>`;
+  });
+  svg += `</g>`;
+  let lvl = null;
+  if (!grey) {
+    const s = dialScore(cxl, otr), ang = 180 - s * 36, [nx, ny] = pt(ang, R + 4);
+    svg += `<line x1="${C}" y1="${Y}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="var(--text-primary)" stroke-width="7" stroke-linecap="round"/>`;
+    lvl = DIAL[Math.floor(s)];
+  }
+  svg += `<circle cx="${C}" cy="${Y}" r="13" fill="var(--text-primary)"/></svg>`;
+  const reason = lvl ? (dialScore.by === "otr" ? `${pc(otr)} on time` : `${pc(cxl)} cancelled`) : "";
+  el.innerHTML = `<div class="dlab">Keolis buses right now</div>` + svg + (lvl
+    ? `<div class="lvl"><span class="lvd" style="background:${lvl[1]}"></span>${lvl[0]}</div><div class="act">${lvl[2]}</div><div class="dsub">${basis}: ${reason}</div>`
+    : `<div class="lvl" style="color:var(--text-secondary)">No rating</div>`);
+  $("dialWhy").textContent = " · " + why;
+  renderDial.net = lvl ? {name: lvl[0], col: lvl[1], reason} : null;
+}
+
+function render() {
+  const upd = new Date(L.updated), mins = Math.round((Date.now() - upd) / 60000), fresh = mins <= 30 && L.status === "ok";
+  $("live").innerHTML = `<span class="dot" style="background:var(${fresh ? "--good" : "--critical"})"></span>${fresh ? "Live" : "Delayed"}`;
+  $("upd").textContent = `Updated ${upd.toLocaleTimeString("en-AU", {hour: "numeric", minute: "2-digit", timeZone: "Australia/Sydney"})} (${mins} min ago)${L.status !== "ok" ? " · " + L.status : ""}`;
+  try { renderDial(); } catch (e) { $("dial").hidden = true; }
+  const hasCdc = !!(CD && CD.today && CD.today.scheduled);
+  if (!hasCdc) state.op = "k";
+  $("opSeg").hidden = !hasCdc;
+  if (hasCdc) seg($("opSeg"), [["k", "Keolis · Region 8"], ["c", "CDC · Region 14"]], state.op, v => { state.op = v; render(); });
+  document.body.dataset.op = state.op;
+  $("opNote").textContent = state.op === "c" ? "CDC NSW – the Forest district routes that also run through the Beaches." : "Keolis Downer Northern Beaches – the main Beaches operator. Most routes on this site." + (hasCdc ? " Switch to CDC for the Forest routes." : "");
+  const days = S.days_tracked || 1;
+  $("history-note").hidden = days >= 7;
+  $("history-note").textContent = `Building history: ${days} day${days === 1 ? "" : "s"} tracked so far. Weekly and monthly figures become meaningful after the first week.${days <= 1 ? " Today's figures started part-way through the first day." : ""}`;
+
+  // headline tiles
+  // Headline wait: only routes that normally run at least hourly, so a twice-a-day route doesn't top it with its usual gap (11 Dec 2026).
+  const g0 = (L.gaps || []).find(g => g.gap_min && g.normal_min && g.normal_min <= 60) || (L.gaps || []).find(g => g.gap_min);
+  const peakS = (L.am?.scheduled || 0) + (L.pm?.scheduled || 0), peakC = (L.am?.cancelled || 0) + (L.pm?.cancelled || 0);
+  $("tiles").innerHTML = [
+    ["Cancelled today so far", nf(L.count), (L.scheduled ? `out of ${nf(L.scheduled)} trips due (${pcOf(L.count, L.scheduled)})` : "No trips due yet") + ((L.count_ahead || peakC) ? "<br>" + [L.count_ahead ? `+${nf(L.count_ahead)} already cancelled for later` : "", peakC ? `${nf(peakC)} in peak hours` : ""].filter(Boolean).join(" · ") : "")],
+    ["On time today", pc(L.ontime_pct), L.observed ? `${pc(L.late_pct)} left 6+ min late${officialOtr() ? ` · TfNSW's official 12-month figure: ${officialOtr()}%` : ""}` : "No departures tracked yet"],
+    ["Cancelled last 7 days", S.totals["7"] ? nf(S.totals["7"].cancelled) : "–", S.totals["7"] ? `out of ${nf(S.totals["7"].scheduled)} trips (${pcOf(S.totals["7"].cancelled, S.totals["7"].scheduled)})` : ""],
+    ["Longest wait caused", g0 ? g0.gap_min + " min" : "–", g0 ? `Route ${rl(g0.route)}, ${g0.from}–${g0.to}${g0.normal_min ? ` · usually ${Math.round(g0.normal_min)} min` : ""}` : "No gaps yet today"],
+  ].map(([l, n, s]) => `<div class="tile"><div class="l">${l}</div><div class="n">${n}</div><div class="s">${s}</div></div>`).join("");
+
+  // gaps
+  const gaps = (L.gaps || []).slice(0, 10);
+  $("gaps").innerHTML = gaps.map(g => `<tr><td><b>${rl(g.route)}</b></td><td>${esc(g.headsign)}<span class="w2">${g.from}–${esc(g.to)}${g.cancelled_in_row > 1 ? ` · ${g.cancelled_in_row} in a row` : ""}</span></td><td class="r wt"><span class="${g.gap_min && g.normal_min && g.gap_min >= 2 * g.normal_min ? "warn" : ""}">${g.gap_min ? g.gap_min + " min" : "last bus"}</span><span class="w2">${g.normal_min ? "usually " + Math.round(g.normal_min) + " min" : ""}</span></td></tr>`).join("");
+  $("gapsEmpty").hidden = gaps.length > 0;
+
+  const sc = L.school_cancelled || [];
+  $("schoolNote").innerHTML = sc.length ? `<span class="warn">${sc.length} school service${sc.length === 1 ? " was" : "s were"} also cancelled today</span> (${sc.slice(0, 6).map(t => esc(t.route) + " " + esc(t.start_time)).join(", ")}${sc.length > 6 ? "…" : ""}).` : "";
+  const tripsAll = L.trips || [];
+  $("today").innerHTML = cancelRows(tripsAll);
+  $("todayRoutes").innerHTML = topRoutes(tripsAll);
+  $("todaySum").textContent = `Show all ${tripsAll.length} cancelled trips`;
+  $("todayEmpty").hidden = (L.trips || []).length > 0;
+  $("lateTrips").innerHTML = (L.late_trips || []).map(t => `<tr><td>${esc(t.start_time)}</td><td><b>${rl(t.route)}</b></td><td>${esc(t.headsign)}</td><td class="r">${t.late_min} min</td></tr>`).join("");
+  $("lateEmpty").hidden = (L.late_trips || []).length > 0;
+
+  seg($("shareSeg"), [["today", "Today"], ["7", "Last 7 days"], ["30", "Last 30 days"]], state.share, v => { state.share = v; render(); });
+  seg($("metricSeg"), [["rate", "% cancelled"], ["count", "Number cancelled"], ["late", "% late leaving"], ["gap", "Longest wait"]], state.metric, v => { state.metric = v; render(); });
+  seg($("range"), [[7, "7 days"], [30, "30 days"], [90, "90 days"], [365, "1 year"]], state.range, v => { state.range = +v; render(); });
+  dailyChart();
+
+  seg($("peakSeg"), [["7", "7 days"], ["30", "30 days"], ["all", "All time"]], state.peak, v => { state.peak = v; render(); });
+  const T = S.totals[state.peak];
+  $("peak").innerHTML = [["Morning peak", T.am_pct, T.am_cancelled, T.am_late_pct], ["Evening peak", T.pm_pct, T.pm_cancelled, T.pm_late_pct], ["Off peak", T.off_pct, T.cancelled - T.am_cancelled - T.pm_cancelled, T.off_late_pct]]
+    .map(([l, v, n, lt]) => `<tr><td>${l}</td><td class="r"><b>${pc(v)}</b> <span class="sub">(${nf(n)})</span></td><td class="r"><b>${pc(lt)}</b></td></tr>`).join("");
+  $("avgLate").textContent = T.avg_late_min ? `When buses were late, they were on average ${T.avg_late_min} minutes behind.` : "";
+
+  // route lookup
+  const names = Object.keys(R).sort((a, b) => a.localeCompare(b, "en", {numeric: true}));
+  if (RR_WANT && R[RR_WANT]) { state.route = RR_WANT; RR_WANT = null; }   // #report= deep link, once routes have loaded
+  if (!state.route || !R[state.route]) state.route = (S.league[0] && S.league[0].route) || names[0];
+  if (!$("routeList").children.length) $("routeList").innerHTML = names.map(n => `<option value="${esc(n)}">`).join("");
+  $("routeSel").innerHTML = names.map(n => `<option ${n === state.route ? "selected" : ""}>${esc(n)}</option>`).join("");
+  $("routeSel").onchange = e => { state.route = e.target.value; render(); };
+  reportsView();
+
+  seg($("leagueSeg"), [["cxl", "By cancellations"], ["late", "By lateness"]], state.league, v => { state.league = v; render(); });
+  const byLate = state.league === "late", LG = (byLate ? S.league_late : S.league) || [];
+  $("leagueLede").textContent = (byLate ? "Routes with at least 30 tracked trips, ranked by share leaving their first stop 6+ minutes late." : "Routes with at least 50 scheduled trips, ranked by share of trips cancelled.") + (PART_DAYS[S.first_date] ? ` Includes ${dfmt(S.first_date, {day: "numeric", month: "short"})}, which was only partly tracked, so totals can differ slightly from route pages (they start the day after).` : "");
+  $("league").innerHTML = LG.length ? LG.slice(0, 10).map(r => `<tr><td><b>${rl(r.route)}</b></td><td class="sub">${byLate ? `${nf(r.late)} of ${nf(r.observed)} late` : `${nf(r.cancelled)} of ${nf(r.scheduled)} cancelled`}</td><td class="r">${byLate ? oneIn(r.cancelled, r.scheduled) : `<b>${oneIn(r.cancelled, r.scheduled)}</b>`}</td><td class="r">${byLate ? `<b>${pc(r.late_pct)}</b>` : pc(r.late_pct)}</td></tr>`).join("") : `<tr><td class="empty">Not enough data yet</td></tr>`;
+
+  seg($("regSeg"), [["today", "Today"], ["d7", "7 days"], ["d30", "30 days"]], state.reg, v => { state.reg = v; render(); });
+  const regs = (G[state.reg] || []), rmx = Math.max(1, ...regs.map(r => r.cancel_pct || 0));
+  $("regions").innerHTML = regs.map((r, i) => `<tr class="${r.home ? "home" : ""}"><td>${i + 1}. ${esc(r.name)}${r.home ? " ◀" : ""}</td><td>${nf(r.cancelled)} <span class="sub wt">of ${nf(r.scheduled)}</span></td><td class="r"><span class="bar ${r.home ? "" : "muted"}" style="width:${Math.max(4, (r.cancel_pct || 0) / rmx * 60)}px;margin-right:6px"></span><span class="wt">${oneIn(r.cancelled, r.scheduled)}</span></td><td class="r">${pc(r.late_pct)}</td></tr>`).join("");
+  $("regEmpty").hidden = regs.filter(r => !r.home).length > 0;
+  ["gaps", "lateTrips", "league"].forEach(cutRows);
+
+  officialSection();
+  cdcSection();
+  myBus();
+  try { homeView(); } catch (e) { console.error(e); }
+  if (NR.pos && !document.querySelector('section[data-tab="near"]').hidden) nearRender();
+  hourChart();
+  const names7 = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], wv = S.by_weekday_avg, wmx = Math.max(1, ...wv.map(v => v || 0));
+  $("wd").innerHTML = wv.map((v, i) => `<tr><td style="width:50px">${names7[i]}</td><td><span class="bar" style="width:${v == null ? 0 : Math.max(3, v / wmx * 100)}%"></span></td><td class="r" style="width:60px">${v == null ? "–" : (Math.round(v * 10) % 10 === 0 ? Math.round(v) : v.toFixed(1))}</td></tr>`).join("");
+
+  const TT = S.totals, row = (l, f) => `<tr><td>${l}</td>${["7", "30", "all"].map(k => `<td class="r">${f(TT[k])}</td>`).join("")}</tr>`;
+  $("totals").innerHTML = row("Scheduled trips", t => nf(t.scheduled)) + row("Cancelled", t => `<b>${nf(t.cancelled)}</b>`) + row("Cancelled", t => oneIn(t.cancelled, t.scheduled)) + row("On time at first stop", t => pc(t.ontime_pct)) + row("Left first stop 6+ min late", t => pc(t.late_pct)) + row("6+ min late somewhere en route", t => pc(t.anywhere_late_pct));
+  $("since").textContent = `Tracking since ${dfmt(S.first_date, {day: "numeric", month: "short", year: "numeric"})} (${days} day${days === 1 ? "" : "s"})` + (PART_DAYS[S.first_date] ? `. ${dfmt(S.first_date, {day: "numeric", month: "short"})} was only partly tracked; the 30-day and all-time columns include it.` : "");
+  $("mStart").textContent = dfmt(S.first_date, {day: "numeric", month: "long", year: "numeric"});
+
+  $("eventsCard").hidden = !E.length;
+  $("events").innerHTML = E.map(e => `<tr><td style="width:120px">${dfmt(e.date)}</td><td>${esc(e.note)}</td></tr>`).join("");
+}
+
+function datesBack(n) { const out = [], end = new Date(L.date + "T12:00:00"); for (let i = n - 1; i >= 0; i--) out.push(new Date(end - i * 864e5).toISOString().slice(0, 10)); return out; }
+
+function bars(el, tip, labels, vals, tipText, every, opts = {}) {
+  el.querySelector("svg")?.remove(); // measure the space without the old chart propping it open
+  const w = el.clientWidth || 600, h = 210, p = {l: 38, r: 6, t: 12, b: 24}, n = vals.length;
+  const vmax = Math.max(opts.minMax || 4, ...vals.map(v => v || 0));
+  const step = vmax <= 4 ? 1 : vmax <= 10 ? 2.5 : Math.pow(10, Math.floor(Math.log10(vmax))) / (vmax / Math.pow(10, Math.floor(Math.log10(vmax))) < 2.5 ? 2 : 1);
+  const yMax = Math.ceil(vmax / step) * step, bw = (w - p.l - p.r) / n, y = v => (h - p.t - p.b) * v / yMax;
+  let g = "";
+  for (let k = 0; k <= 4; k++) { const v = yMax * k / 4, yy = h - p.b - y(v); g += `<line x1="${p.l}" x2="${w - p.r}" y1="${yy}" y2="${yy}" stroke="var(--grid)"/><text x="${p.l - 6}" y="${yy + 4}" text-anchor="end" font-size="11" fill="var(--text-secondary)">${+v.toFixed(1)}${opts.unit || ""}</text>`; }
+  vals.forEach((v, i) => {
+    const gap = n > 60 ? 1 : 2, bwid = Math.max(1, Math.min(36, bw - gap)), x0 = p.l + i * bw + (bw - bwid) / 2, hh = y(v || 0), r = Math.min(4, bwid / 2), b = h - p.b;
+    if (opts.marks && opts.marks[i]) g += `<rect x="${x0}" y="${p.t}" width="${bwid}" height="${h - p.t - p.b}" fill="var(--event)" opacity=".18"/>`;
+    if (v > 0) g += `<path d="M${x0},${b}V${b - hh + r}Q${x0},${b - hh} ${x0 + r},${b - hh}H${x0 + bwid - r}Q${x0 + bwid},${b - hh} ${x0 + bwid},${b - hh + r}V${b}Z" fill="var(--series-1)"/>`;
+    if (i % every === 0) g += `<text x="${x0 + bwid / 2}" y="${h - 6}" text-anchor="middle" font-size="11" fill="var(--text-secondary)">${labels[i]}</text>`;
+    g += `<rect x="${p.l + i * bw}" y="0" width="${bw}" height="${h}" fill="transparent" data-i="${i}"/>`;
+  });
+  el.querySelector("svg")?.remove();
+  el.insertAdjacentHTML("afterbegin", `<svg width="${w}" height="${h}">${g}</svg>`);
+  const svg = el.querySelector("svg");
+  const show = e => { const t = document.elementFromPoint(e.clientX, e.clientY), i = t?.dataset?.i; if (i === undefined) return;
+    tip.innerHTML = tipText(+i); tip.style.display = "block"; tip.style.left = Math.min(p.l + i * bw + bw, w - 170) + "px"; tip.style.top = "8px"; };
+  svg.addEventListener("pointermove", show); svg.addEventListener("pointerdown", show);
+  svg.addEventListener("pointerleave", () => tip.style.display = "none");
+}
+
+function dailyChart() {
+  const ds = datesBack(state.range), byD = Object.fromEntries(S.daily.map(d => [d.date, d])), ev = Object.fromEntries(E.map(e => [e.date, e.note]));
+  const M = {
+    rate: [d => d && d.scheduled ? pct(d.cancelled, d.scheduled) : null, "%", "Share of scheduled trips cancelled"],
+    count: [d => d ? d.cancelled : null, "", "Trips cancelled"],
+    late: [d => d && d.observed ? pct(d.late, d.observed) : null, "%", "Share of trips leaving their first stop 6+ min late"],
+    gap: [d => d ? d.longest_gap_min || null : null, "m", "Longest wait caused by a cancellation (minutes)"],
+  }[state.metric];
+  const vals = ds.map(d => M[0](byD[d]));
+  $("chartLegend").innerHTML = `<span><span class="dot" style="background:var(--series-1)"></span>${M[2]}</span>` + (E.length ? `<span><span class="dot" style="background:var(--event)"></span>Marked day</span>` : "");
+  bars($("chart"), $("tip"), ds.map(d => { const x = new Date(d + "T12:00:00"); return x.getDate() + "/" + (x.getMonth() + 1); }), vals,
+    i => { const d = byD[ds[i]]; return `<b>${dfmt(ds[i])}</b><br>` + (d ? `${nf(d.cancelled)} cancelled of ${nf(d.scheduled)} (${pc(pct(d.cancelled, d.scheduled))})<br>Left 6+ min late: ${pc(pct(d.late, d.observed))}${d.longest_gap_min ? `<br>Longest wait: ${d.longest_gap_min} min` : ""}` : "Not tracked") + (PART_DAYS[ds[i]] ? `<br><i>${PART_DAYS[ds[i]]}</i>` : "") + (ev[ds[i]] ? `<br><i>${esc(ev[ds[i]])}</i>` : ""); },
+    Math.ceil(state.range / 6), {unit: M[1] === "%" ? "%" : "", marks: ds.map(d => !!ev[d])});
+}
+
+function hourChart() {
+  bars($("hours"), $("tip2"), [...Array(24)].map((_, i) => i), S.by_hour, i => `<b>${String(i).padStart(2, "0")}:00–${String(i).padStart(2, "0")}:59</b><br>${nf(S.by_hour[i])} cancelled`, 3);
+}
+
+// Route report (11 Dec 2026): any route, 7 days / 30 days / since tracking, with its most-often-cancelled trips
+// and a shareable image in the standard ticket layout.
+function routeReport(route, per) {
+  const r = R[route]; if (!r) return null;
+  const today = L && L.date, full = (r.daily || []).filter(d => !PART_DAYS[d[0]]);
+  const n = per === "all" ? full.length : +per, dd = full.slice(-n);
+  const t = dd.reduce((a, d) => { a.s += d[1]; a.c += d[2]; a.o += d[3]; a.l += d[4]; return a; }, {s: 0, c: 0, o: 0, l: 0});
+  const worst = dd.filter(d => d[0] !== today).reduce((w, d) => (!w || d[2] > w[2]) ? d : w, null);
+  const trips = [];
+  const sl = (TS && TS.slots && TS.slots[route]) || {};
+  for (const [to, times] of Object.entries(sl)) for (const [tm, v] of Object.entries(times)) if (v[1] >= 2) trips.push({to, tm, days: v[0], cxl: v[1]});
+  trips.sort((a, b) => b.cxl / b.days - a.cxl / a.days || b.cxl - a.cxl);
+  return {route, per, dd, t, worst, trips: trips.slice(0, 5), first: dd.length ? dd[0][0] : null, last: dd.length ? dd[dd.length - 1][0] : null,
+    hasToday: dd.length && dd[dd.length - 1][0] === today,
+    label: per === "all" || dd.length < n ? `since tracking began, ${dd.length} days` : `last ${per} days`};
+}
+const t12 = tm => { const [h, m] = tm.split(":").map(Number); return `${(h % 12) || 12}:${String(m).padStart(2, "0")}${h < 12 || h >= 24 ? "am" : "pm"}`; };
+function routePreview() {
+  const q = routeReport(state.route, state.rr);
+  if (!q || !q.dd.length) { $("routeOut").innerHTML = `<p class="empty">No data for this route yet.</p>`; return; }
+  const {t, dd, worst, trips} = q;
+  const ontime = t.o ? 100 * (t.o - t.l) / t.o : null;
+  $("routeOut").innerHTML = `<p class="sub" style="margin:10px 0 0">Route <b>${esc(state.route)}</b>, ${dfmt(q.first, {day: "numeric", month: "short"})} – ${dfmt(q.last, {day: "numeric", month: "short", year: "numeric"})} (${dd.length} day${dd.length === 1 ? "" : "s"}${q.hasToday ? ", today so far" : ""})</p>
+    <div class="tiles" style="margin-top:8px">
+    <div class="tile"><div class="l">Cancelled</div><div class="n">${nf(t.c)}</div><div class="s">of ${nf(t.s)} scheduled (${pcOf(t.c, t.s)})</div></div>
+    <div class="tile"><div class="l">Cancellation rate</div><div class="n">${oneIn(t.c, t.s)}</div><div class="s">trips cancelled</div></div>
+    <div class="tile"><div class="l">On time at first stop</div><div class="n">${pc(ontime)}</div><div class="s">${pc(t.o ? 100 * t.l / t.o : null)} left 6+ min late</div></div>
+    <div class="tile"><div class="l">Worst day</div><div class="n">${worst && worst[2] ? nf(worst[2]) : "–"}</div><div class="s">${worst && worst[2] ? "cancelled, " + dfmt(worst[0]) : "no cancellations"}</div></div></div>
+    <div class="chart" id="routeChart" style="margin-top:12px"><div class="tip" id="tip3"></div></div>
+    <h2 style="margin-top:12px">Trips most often cancelled</h2>
+    <p class="sub" style="margin:0 0 4px">Each timetabled trip, since tracking began (${TS && TS.days ? TS.days + " days" : ""}). School trips excluded.</p>
+    <table><tbody>${trips.length ? trips.map(x => `<tr><td style="width:90px"><b>${t12(x.tm)}</b></td><td>to ${esc(x.to)}</td><td class="r">cancelled <b>${x.cxl}</b> of ${x.days} days</td></tr>`).join("") : `<tr><td class="empty">No trip cancelled more than once yet</td></tr>`}</tbody></table>
+    <h2 style="margin-top:12px">Recent cancellations on route ${esc(state.route)}</h2>
+    <div class="scroll" style="max-height:220px"><table><tbody>${R[state.route].recent.length ? R[state.route].recent.map(c => `<tr><td style="width:130px">${dfmt(c[0])}</td><td style="width:70px">${esc(/^\d\d:\d\d$/.test(c[1]) ? t12(c[1]) : c[1])}</td><td>${esc(c[2])}</td></tr>`).join("") : `<tr><td class="empty">None recorded</td></tr>`}</tbody></table></div>
+    <p class="sub" style="margin:8px 0 0"><a href="route/${rslug(state.route)}/">Route ${esc(state.route)}'s own page →</a></p>`;
+  bars($("routeChart"), $("tip3"), dd.map(d => { const x = new Date(d[0] + "T12:00:00"); return x.getDate() + "/" + (x.getMonth() + 1); }), dd.map(d => d[2]),
+    i => `<b>${dfmt(dd[i][0])}</b><br>${dd[i][2]} cancelled of ${dd[i][1]}<br>Left 6+ min late: ${dd[i][4]} of ${dd[i][3]}`, Math.max(1, Math.ceil(dd.length / 6)));
+}
+
+// Reports card (11 Dec 2026): 1 what (whole network / one route / one trip), 2 which, 3 period, then PDF / image / link
+let CXROWS = null, cxP = null;
+function loadCx() {
+  return cxP || (cxP = fetch("data/cancellations.csv?v=" + Math.floor(Date.now() / 600000)).then(r => r.ok ? r.text() : "").then(t => {
+    const [h, ...ls] = t.trim().split("\n"), k = h.split(",");
+    CXROWS = ls.map(l => { const v = l.split(","); const o = {}; k.forEach((n, i) => o[n] = v[i] || ""); return o; });
+    if (state.rw === "trip") render();
+  }).catch(() => { CXROWS = []; }));
+}
+function tripList(route) {
+  const out = [];
+  for (const [dir, times] of Object.entries((TS && TS.slots && TS.slots[route]) || {})) for (const tm of Object.keys(times)) out.push([dir, tm]);
+  return out.sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]));
+}
+function tripReport(route, key) {
+  const [dir, tm] = (key || "").split("@"), v = TS && TS.slots && ((TS.slots[route] || {})[dir] || {})[tm];
+  if (!v) return null;
+  const dates = (CXROWS || []).filter(c => c.route === route && c.headsign.startsWith(dir) && c.start_time.slice(0, 5) === tm && !c.school && !c.reinstated).map(c => c.service_date).sort().reverse();
+  const all = Object.entries(TS.slots[route][dir]).sort((a, b) => a[0].localeCompare(b[0])), ix = all.findIndex(([t2]) => t2 === tm);
+  const near = all.slice(Math.max(0, ix - 4), ix + 5);   // 4 trips before and 4 after
+  return {route, dir, tm, days: v[0], cxl: v[1], tracked: v[2], late: v[3], occ: v[4], crowded: v[5], dates, near, name: `${t12(tm)} ${route} to ${dir}`};
+}
+function reportsView() {
+  seg($("rpWhat"), [["net", "Whole network"], ["route", "One route"], ["trip", "One trip"]], state.rw, v => { state.rw = v; render(); });
+  const w = state.rw, pers = w === "net" ? [["today", "Today so far"], ["7", "Last 7 days"], ["30", "Last 30 days"], ["all", "Since tracking began"]]
+    : w === "route" ? [["7", "Last 7 days"], ["30", "Last 30 days"], ["all", "Since tracking began"]] : [["all", "Since tracking began"]];
+  if (!pers.some(p => p[0] === state.rr)) state.rr = w === "trip" ? "all" : "30";
+  $("rpRouteRow").hidden = w === "net"; $("rpTripRow").hidden = w !== "trip";
+  if (w === "trip") {
+    if (!CXROWS) loadCx();
+    const tl = tripList(state.route);
+    if (tl.length && (!state.trip || !tl.some(([d, t]) => `${d}@${t}` === state.trip))) {   // (keep a linked trip until trip data has loaded)
+      // default: the next trip in the route's busiest direction
+      const cnt = {}; tl.forEach(([d]) => cnt[d] = (cnt[d] || 0) + 1);
+      const main = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0], nowM = nowMin() % 1440, mt = tl.filter(([d]) => d === main);
+      const nx = mt.find(([, t]) => hm(t) >= nowM) || mt[0]; state.trip = `${nx[0]}@${nx[1]}`;
+    }
+    let last = "";
+    $("tripSel").innerHTML = tl.map(([d, t]) => { const g = d !== last ? (last ? "</optgroup>" : "") + `<optgroup label="To ${esc(d)}">` : ""; last = d; return g + `<option value="${esc(d + "@" + t)}" ${d + "@" + t === state.trip ? "selected" : ""}>${t12(t)} to ${esc(d)}</option>`; }).join("") + (last ? "</optgroup>" : "");
+    $("tripSel").onchange = e => { state.trip = e.target.value; render(); };
+  }
+  const n0 = w === "net" ? 2 : w === "route" ? 3 : 4;
+  $("rpPerHead").textContent = `${n0} · What period?`; $("rpGetHead").textContent = `${n0 + 1} · Get the report`;
+  seg($("rrSeg"), pers, state.rr, v => { state.rr = v; render(); });
+  $("rpPerNote").hidden = w !== "trip";
+  $("rpPerNote").textContent = "A trip report covers every day the trip has run since tracking began.";
+  if (w === "route") return routePreview();
+  if (w === "net") {
+    const sp = networkPdfSpec(state.rr);
+    $("routeOut").innerHTML = `<p class="sub" style="margin:0">${esc(sp.subtitle.split(" · Made")[0])}</p><div class="tiles" style="margin-top:8px">${sp.boxes.map(([l, v, sub]) => `<div class="tile"><div class="l">${esc(l)}</div><div class="n">${esc(v)}</div><div class="s">${esc(sub)}</div></div>`).join("")}</div>
+      <p class="sub" style="margin:8px 0 0">The PDF adds the charts, day-by-day table, peak hours and worst routes.</p>`;
+    return;
+  }
+  const q = tripReport(state.route, state.trip);
+  if (!q) { $("routeOut").innerHTML = `<p class="empty">No trip history for route ${esc(state.route)} yet.</p>`; return; }
+  $("routeOut").innerHTML = `<p class="sub" style="margin:0">The <b>${esc(q.name)}</b>, since tracking began (${q.days} day${q.days === 1 ? "" : "s"} it was timetabled)</p>
+    <div class="tiles" style="margin-top:8px">
+    <div class="tile"><div class="l">Cancelled</div><div class="n">${q.cxl} of ${q.days}</div><div class="s">days (${pcOf(q.cxl, q.days)})</div></div>
+    <div class="tile"><div class="l">Left 6+ min late</div><div class="n">${q.tracked ? `${q.late} of ${q.tracked}` : "–"}</div><div class="s">tracked days${q.tracked ? ` (${pcOf(q.late, q.tracked)})` : ""}</div></div>
+    <div class="tile"><div class="l">Standing room or fuller</div><div class="n">${q.occ ? `${q.crowded} of ${q.occ}` : "–"}</div><div class="s">${q.occ ? "days with a passenger count" : "no passenger counts"}</div></div>
+    <div class="tile"><div class="l">Last cancelled</div><div class="n">${q.dates[0] ? dfmt(q.dates[0], {day: "numeric", month: "short"}) : "–"}</div><div class="s">${CXROWS ? (q.dates[0] ? dfmt(q.dates[0], {weekday: "long"}) : "not cancelled since tracking began") : "loading…"}</div></div></div>
+    <h2 style="margin-top:12px">Days it was cancelled</h2>
+    <p class="sub" style="margin:0 0 4px">${CXROWS ? (q.dates.length ? q.dates.map(d => dfmt(d)).join(" · ") : "None since tracking began.") : "Loading…"}</p>
+    <h2 style="margin-top:12px">Trips either side (to ${esc(q.dir)})</h2>
+    <table><tbody>${q.near.map(([t2, v]) => `<tr${t2 === q.tm ? ' style="font-weight:700"' : ""}><td style="width:90px">${t12(t2)}</td><td>cancelled ${v[1]} of ${v[0]} days</td><td class="r">${v[2] ? pcOf(v[3], v[2]) + " late" : ""}</td></tr>`).join("")}</tbody></table>`;
+}
+function tripPdfSpec() {
+  const q = tripReport(state.route, state.trip), ref = refFor(`J${String(state.route).replace(/[^A-Za-z0-9]/g, "")}-${q.tm.replace(":", "")}`);
+  return {ref, file: `trip-${String(state.route).toLowerCase()}-${q.tm.replace(":", "")}-report-${ref}.pdf`, title: `The ${q.name}`,
+    subtitle: `Every day it was timetabled since tracking began (${q.days} days) · Made ${madeAt()}`,
+    boxes: [["Cancelled", `${q.cxl} of ${q.days}`, `days (${pcOf(q.cxl, q.days)})`], ["Cancellation rate", oneIn(q.cxl, q.days), "days cancelled"],
+      ["Left 6+ min late", q.tracked ? `${q.late} of ${q.tracked}` : "–", q.tracked ? `tracked days (${pcOf(q.late, q.tracked)})` : "not tracked"],
+      ["Standing room or fuller", q.occ ? `${q.crowded} of ${q.occ}` : "–", q.occ ? "days with a passenger count" : "no passenger counts"]],
+    charts: [{labels: q.near.map(([t2]) => t12(t2)), vals: q.near.map(([, v]) => v[1]), opts: {title: `Cancellations on the trips either side (route ${state.route} to ${q.dir})`, colour: () => "#d62d20"}}],
+    sections: [{h: "Days it was cancelled", empty: "Not cancelled since tracking began.", head: ["Date", "Day"], widths: [60, 120], rows: q.dates.map(d => [dfmt(d, {day: "numeric", month: "short", year: "numeric"}), dfmt(d, {weekday: "long"})])},
+      {h: "Trips either side", note: "The 4 trips before and after it on the same route and direction, since tracking began.", head: ["Time", "Cancelled", "Left 6+ min late", "Standing room+"], widths: [30, 50, 55, 45],
+        rows: q.near.map(([t2, v]) => [t12(t2) + (t2 === q.tm ? "  ◀" : ""), `${v[1]} of ${v[0]} days`, v[2] ? `${v[3]} of ${v[2]} (${pcOf(v[3], v[2])})` : "–", v[4] ? `${v[5]} of ${v[4]}` : "–"])}],
+    measured: "Keolis Downer Northern Beaches (Region 8) trips from Transport for NSW open data. A trip counts as cancelled when the official real-time feed marks it cancelled. 'Late' means leaving the first stop 6 or more minutes after the timetable, on days the bus was tracked. 'Standing room or fuller' uses the passenger load the bus reports on days it reports one. Figures are Keolis's own as published to TfNSW; Northern Beaches Bus Watch is an independent local page."};
+}
+function cancelRows(trips) {
+  const nowM = nowMin() % 1440, isDue = t => hm(t.start_time) != null && hm(t.start_time) <= nowM;
+  const tRow = t => `<tr><td>${esc(t.start_time)}</td><td><b>${rl(t.route)}</b></td><td>${esc(t.headsign)}${t.from ? `<div class="sub">from ${esc(t.from)}</div>` : ""}</td></tr>`;
+  const dueT = trips.filter(isDue), aheadT = trips.filter(t => !isDue(t));
+  return (dueT.length ? `<tr><th colspan="3">Already due (${dueT.length})</th></tr>` + dueT.map(tRow).join("") : "")
+    + (aheadT.length ? `<tr><th colspan="3">Announced for later today (${aheadT.length})</th></tr>` + aheadT.map(tRow).join("") : "");
+}
+function topRoutes(trips) {
+  const byR = {}; trips.forEach(t => byR[t.route] = (byR[t.route] || 0) + 1);
+  return Object.entries(byR).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([r, n]) => `<b>${esc(r)}</b> (${n})`).join(", ") || "none yet";
+}
+function cdcSection() {
+  $("cdcCard").hidden = !CD || !CD.today || !CD.today.scheduled;
+  $("cdcRow").hidden = $("cdcCard").hidden;
+  if ($("cdcCard").hidden) return;
+  const t = CD.today, tr = t.trips || [], T7 = CD.totals && CD.totals["7"];
+  $("cdcRoutes").textContent = (CD.routes || []).join(", ");
+  const since = CD.since ? new Date(CD.since) : null, days = CD.days_tracked || 1;
+  $("cdcNote").hidden = days >= 7;
+  $("cdcNote").textContent = since ? `CDC tracking started ${since.toLocaleString("en-AU", {weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Australia/Sydney"})}. Trips before then aren't counted, and weekly figures become meaningful after the first week.` : "";
+  $("cdcTiles").innerHTML = [
+    ["Cancelled today so far", nf(t.cancelled), (t.scheduled ? `out of ${nf(t.scheduled)} trips due (${pcOf(t.cancelled, t.scheduled)})` : "No trips due yet") + (t.ahead ? `<br>+${nf(t.ahead)} already cancelled for later` : "")],
+    ["Buses on time", pc(t.ontime_pct), t.observed ? `${pc(t.late_pct)} left 6+ min late` : "No departures tracked yet"],
+    ["Cancelled last 7 days", T7 ? nf(T7.cancelled) : "–", T7 ? `out of ${nf(T7.scheduled)} trips (${pcOf(T7.cancelled, T7.scheduled)})` : ""],
+    ["Longest wait caused", t.longest_gap_min ? t.longest_gap_min + " min" : "–", (t.gaps || []).find(g => g.gap_min) ? `Route ${esc(t.gaps.find(g => g.gap_min).route)}` : "No gaps yet today"],
+  ].map(([l, n, x]) => `<div class="tile"><div class="l">${l}</div><div class="n">${n}</div><div class="s">${x}</div></div>`).join("");
+  $("cdcTop").innerHTML = topRoutes(tr);
+  $("cdcSum").textContent = `Show all ${tr.length} cancelled CDC trips`;
+  $("cdcToday").innerHTML = cancelRows(tr);
+  const lg = CD.league || [];
+  $("cdcLeague").innerHTML = lg.length ? lg.map(r => `<tr><td><b>${rl(r.route)}</b></td><td class="sub">${nf(r.cancelled)} of ${nf(r.scheduled)} cancelled</td><td class="r"><b>${oneIn(r.cancelled, r.scheduled)}</b></td><td class="r">${pc(r.late_pct)}</td></tr>`).join("") : `<tr><td class="empty">Not enough data yet</td></tr>`;
+}
+
+function officialOtr() {
+  const r = O && (O.otr_ranking_12m || []).find(x => x.home);
+  return r ? r.otr_12m.toFixed(1) : null;
+}
+
+function officialSection() {
+  $("officialCard").hidden = !O || !O.otr_series.length;
+  if ($("officialCard").hidden) return;
+  seg($("offSeg"), [[24, "2 years"], [60, "5 years"], [999, "Since 2010"]], state.off, v => { state.off = +v; render(); });
+  const ser = O.otr_series.filter(r => r.home != null || r.others_avg != null).slice(-state.off);
+  const el = $("offChart"), tip = $("tip4");
+  el.querySelector("svg")?.remove();
+  const w = el.clientWidth || 600, h = 220, p = {l: 38, r: 8, t: 12, b: 24};
+  const vals = ser.flatMap(r => [r.home, r.others_avg]).filter(v => v != null);
+  const lo = Math.floor(Math.min(...vals) - 1), hi = Math.min(100, Math.ceil(Math.max(...vals) + 0.5));
+  const x = i => p.l + (ser.length < 2 ? 0 : i * (w - p.l - p.r) / (ser.length - 1)), y = v => p.t + (h - p.t - p.b) * (1 - (v - lo) / (hi - lo));
+  let g = "";
+  for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; g += `<line x1="${p.l}" x2="${w - p.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${p.l - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--text-secondary)">${v.toFixed(0)}%</text>`; }
+  const take = ser.findIndex(r => r.month >= "2021-10");
+  if (take > 0) g += `<line x1="${x(take)}" x2="${x(take)}" y1="${p.t}" y2="${h - p.b}" stroke="var(--event)" stroke-dasharray="4 3"/><text x="${x(take) + 4}" y="${p.t + 10}" font-size="11" fill="var(--text-secondary)">Keolis takes over</text>`;
+  const path = k => { let d = "", on = false; ser.forEach((r, i) => { if (r[k] == null) { on = false; return; } d += `${on ? "L" : "M"}${x(i).toFixed(1)},${y(r[k]).toFixed(1)}`; on = true; }); return d; };
+  g += `<path d="${path("others_avg")}" fill="none" stroke="var(--muted)" stroke-width="2"/><path d="${path("home")}" fill="none" stroke="var(--series-1)" stroke-width="2"/>`;
+  const every = Math.max(1, Math.ceil(ser.length / 6));
+  ser.forEach((r, i) => { if (i % every === 0) g += `<text x="${x(i)}" y="${h - 6}" text-anchor="${i === 0 ? "start" : "middle"}" font-size="11" fill="var(--text-secondary)">${r.month.slice(5)}/${r.month.slice(2, 4)}</text>`; });
+  g += `<line id="offX" y1="${p.t}" y2="${h - p.b}" stroke="var(--text-secondary)" stroke-dasharray="3 3" visibility="hidden"/>`;
+  el.querySelector("svg")?.remove();
+  el.insertAdjacentHTML("afterbegin", `<svg width="${w}" height="${h}" role="img" aria-label="Official on-time running">${g}</svg>`);
+  const svg = el.querySelector("svg"), xh = svg.querySelector("#offX");
+  const mv = e => { const r = svg.getBoundingClientRect(), cx = e.clientX - r.left, i = Math.max(0, Math.min(ser.length - 1, Math.round((cx - p.l) / ((w - p.l - p.r) / Math.max(1, ser.length - 1))))), d = ser[i];
+    xh.setAttribute("x1", x(i)); xh.setAttribute("x2", x(i)); xh.setAttribute("visibility", "visible");
+    tip.innerHTML = `<b>${new Date(d.month + "-15").toLocaleDateString("en-AU", {month: "long", year: "numeric"})}</b><br><span class="dot" style="background:var(--series-1)"></span> Northern Beaches: ${d.home ?? "–"}%${d.home_operator ? ` <span class="sub">(${esc(d.home_operator)})</span>` : ""}<br><span class="dot" style="background:var(--muted)"></span> Other regions: ${d.others_avg ?? "–"}%`;
+    tip.style.display = "block"; tip.style.left = Math.min(x(i) + 8, w - 230) + "px"; tip.style.top = "8px"; };
+  svg.addEventListener("pointermove", mv); svg.addEventListener("pointerdown", mv);
+  svg.addEventListener("pointerleave", () => { tip.style.display = "none"; xh.setAttribute("visibility", "hidden"); });
+
+  const rk = O.otr_ranking_12m, mx = Math.max(...rk.map(r => r.otr_12m)), mn = Math.min(...rk.map(r => r.otr_12m)) - 1;
+  $("offRank").innerHTML = rk.map((r, i) => `<tr class="${r.home ? "home" : ""}"><td>${i + 1}. ${esc(r.operator)} <span class="sub">(Region ${r.region})</span>${r.home ? " ◀" : ""}</td><td class="r" style="width:150px;white-space:nowrap"><span class="bar ${r.home ? "" : "muted"}" style="width:${Math.max(4, (r.otr_12m - mn) / (mx - mn) * 70)}px;margin-right:6px"></span>${r.otr_12m.toFixed(1)}%</td></tr>`).join("");
+  const sm = O.sydney_monthly.filter(r => r.cancelled != null).slice(-1)[0];
+  $("offCancel").innerHTML = sm ? `Transport for NSW's official cancellation rate across all Sydney buses was <b>${sm.cancelled.toFixed(1)}%</b> in ${new Date(sm.month + "-15").toLocaleDateString("en-AU", {month: "long", year: "numeric"})}. It isn't published separately for each region. This site's own Northern Beaches figure for the last 7 days is <b>${pc(S.totals["7"].cancel_pct)}</b>, measured differently (from the live feed, excluding school services), so treat the two as a guide rather than a like-for-like comparison.` : "";
+  $("offSrc").textContent = `Latest official month: ${new Date(O.latest_month + "-15").toLocaleDateString("en-AU", {month: "long", year: "numeric"})}. Refreshed monthly from Transport for NSW open data.`;
+}
+
+
+// ---------- tabs
+let MBR = null, HMR = null, RR_WANT = null;
+function showTab(name) {
+  const bm = /^bus=(\d+)$/.exec(name || "");
+  const rp = /^report=([^&]+)(?:&p=(today|7|30|all))?(?:&t=([^&]+))?$/.exec(name || "");
+  if (rp) { name = "stats"; const who = decodeURIComponent(rp[1]);
+    if (who === "net") state.rw = "net"; else { state.route = RR_WANT = who.toUpperCase(); state.rw = rp[3] ? "trip" : "route"; if (rp[3]) state.trip = decodeURIComponent(rp[3]); }
+    if (rp[2]) state.rr = rp[2]; setTimeout(() => { if (S) render(); $("routeReport").scrollIntoView({behavior: "smooth", block: "start"}); }, 400); }
+  const rm = /^route=([^&]+)$/.exec(name || "");
+  if (rm) { name = "home"; HMR = decodeURIComponent(rm[1]).toUpperCase(); }
+  if (bm) { name = "near"; setTimeout(() => { $("busQ").value = bm[1]; if (L) busLookup(bm[1], false); else BUS.q = bm[1]; }, 0); }
+  const names = ["home", "mybus", "near", "school", "stats", "report", "about"];
+  if (!names.includes(name)) name = "home";
+  document.body.classList.toggle("is-home", name === "home");
+  document.body.dataset.tab = name;
+  document.querySelectorAll("section[data-tab]").forEach(sec => sec.hidden = sec.dataset.tab !== name);
+  document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+  if (S) render();
+  if (name === "school") schoolInit();
+  if (name === "near") nearInit();
+  countTab(name);
+}
+// Count tab opens in GoatCounter as "tab-<name>" events (no cookies). The default tab on a plain page load isn't counted.
+let lastTab = null;
+function countTab(name) {
+  if (name === lastTab) return;
+  const first = lastTab === null; lastTab = name;
+  if (first && !location.hash) return;
+  const go = () => window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path: "tab-" + name, title: "Tab: " + name, event: true });
+  if (window.goatcounter && window.goatcounter.count) go(); else setTimeout(go, 3000);
+}
+function tabsInit() {
+  document.querySelector(".tabs").onclick = e => { const bt = e.target.closest("button"), t = bt && bt.dataset.tab; if (t) { history.replaceState(null, "", "#" + t); showTab(t); window.scrollTo(0, 0); } };
+  addEventListener("hashchange", () => showTab(location.hash.slice(1)));
+  document.querySelectorAll('a[href="#home"],a[href="#stats"],a[href="#report"],a[href="#about"],a[href="#mybus"],a[href="#near"],a[href="#school"]').forEach(a => a.onclick = e => { e.preventDefault(); history.replaceState(null, "", a.getAttribute("href")); showTab(a.getAttribute("href").slice(1)); window.scrollTo(0, 0); });
+  showTab(returnHome() ? "home" : location.hash.slice(1));
+  // Coming back to the site after 30+ min away (phone app switcher, PWA resume): back to Home if they have saved buses
+  let hiddenAt = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (hiddenAt && Date.now() - hiddenAt > 30 * 60000 && myBuses().length && document.body.dataset.tab !== "home") {
+      hmS = null; hmEdit = false; history.replaceState(null, "", location.pathname + location.search); showTab("home"); window.scrollTo(0, 0);
+    }
+  });
+}
+// Returning users with saved buses land on Home (their buses), even if the address still has an old tab (#stats etc.)
+// from last time. Deep links (#route=…, #bus=…) and links clicked on another site still open where they point.
+function returnHome() {
+  const h = location.hash.slice(1);
+  if (!h || h === "home" || !myBuses().length) return false;
+  if (!["mybus", "near", "school", "stats", "report", "about"].includes(h)) return false;
+  let nav = "navigate"; try { nav = (performance.getEntriesByType("navigation")[0] || {}).type || "navigate"; } catch (e) {}
+  const outside = document.referrer && !document.referrer.startsWith(location.origin);
+  if (nav === "navigate" && outside) return false;
+  history.replaceState(null, "", location.pathname + location.search);
+  return true;
+}
+
+
+
+// ---------- install button
+(() => {
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  if (standalone) { const c = $("appCard"); if (c) c.hidden = true; return; }
+  const bar = $("installBar"), btn = $("installBtn"), help = $("installHelp");
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  let prompt = null;
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); prompt = e; });
+  addEventListener("appinstalled", () => { bar.hidden = true; });
+  bar.hidden = false;
+  btn.onclick = async () => {
+    if (prompt) { prompt.prompt(); await prompt.userChoice; prompt = null; return; }
+    help.hidden = false;
+    help.innerHTML = ios
+      ? "On iPhone: open this page in <b>Safari</b>, tap the <b>Share</b> button (square with an arrow) at the bottom, then <b>Add to Home Screen</b>."
+      : "<b>Chrome:</b> tap <b>⋮</b> (top right), then <b>Install app</b> or <b>Add to Home screen</b>.<br><b>Samsung Internet:</b> tap <b>☰</b> (bottom right), then <b>Add page to</b> → <b>Home screen</b>.<br>Opened from Facebook, Messenger or another app? Use its menu to <b>open in your browser</b> first.";
+  };
+})();
+// ---------- school bus finder
+let SC = null, scMap = null, scLayer = null, scHome = null, scStarted = false;
+function loadLeaflet() {
+  if (window.leaflet && window.leaflet.map) return Promise.resolve();
+  return new Promise((ok, bad) => {
+    const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"; document.head.appendChild(css);
+    const js = document.createElement("script"); js.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"; js.onload = ok; js.onerror = bad; document.head.appendChild(js);
+  });
+}
+function decodePolyline(str) {
+  const pts = []; let i = 0, lat = 0, lon = 0;
+  while (i < str.length) {
+    for (const k of [0, 1]) {
+      let b, shift = 0, res = 0;
+      do { b = str.charCodeAt(i++) - 63; res |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20);
+      const d = res & 1 ? ~(res >> 1) : res >> 1;
+      if (k === 0) lat += d; else lon += d;
+    }
+    pts.push([lat / 1e5, lon / 1e5]);
+  }
+  return pts;
+}
+function distM(a, b) { const R = 6371000, r = Math.PI / 180, dLat = (b[0] - a[0]) * r, dLon = (b[1] - a[1]) * r; const x = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLon / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
+const fmtM = m => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+async function schoolInit() {
+  if (scStarted) { if (scMap) setTimeout(() => scMap.invalidateSize(), 50); return; }
+  scStarted = true;
+  try { SC = await j("data/school.json", true); } catch (e) { $("scMsg").textContent = "School bus information is still being prepared. Please check back in a little while."; return; }
+  $("scSchool").innerHTML = `<option value="">Choose a school…</option>` + Object.keys(SC.schools).sort().map(n => `<option>${esc(n)}</option>`).join("");
+  try { await loadLeaflet(); } catch (e) { $("scMap").innerHTML = `<p class="empty" style="padding:10px">The map couldn't load. Results still work.</p>`; }
+  if (window.leaflet && window.leaflet.map) {
+    scMap = leaflet.map("scMap").setView([-33.75, 151.28], 11);
+    leaflet.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "© OpenStreetMap contributors"}).addTo(scMap);
+    scLayer = leaflet.layerGroup().addTo(scMap);
+    scMap.on("click", e => { scHome = [e.latlng.lat, e.latlng.lng]; $("scAddr").value = "Point on map"; schoolFind(); });
+  }
+  $("scFind").onclick = async () => {
+    const q = $("scAddr").value.trim();
+    if (q && q !== "Point on map" && q !== "My location") {
+      $("scMsg").textContent = "Looking up the address…";
+      try {
+        const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=au&viewbox=151.15,-33.55,151.36,-33.87&bounded=1&q=${encodeURIComponent(q)}`, {headers: {"Accept-Language": "en-AU"}});
+        const a = await r.json();
+        if (!a.length) { $("scMsg").textContent = "Couldn't find that address on the Northern Beaches or Lower North Shore. Try adding the suburb, or tap your home on the map."; return; }
+        scHome = [+a[0].lat, +a[0].lon];
+      } catch (e) { $("scMsg").textContent = "The address search isn't available right now. Tap your home on the map instead."; return; }
+    }
+    schoolFind();
+  };
+  $("scLoc").onclick = () => {
+    if (!navigator.geolocation) { $("scMsg").textContent = "Your browser can't share its location. Tap your home on the map instead."; return; }
+    $("scMsg").textContent = "Finding your location…";
+    navigator.geolocation.getCurrentPosition(p => { scHome = [p.coords.latitude, p.coords.longitude]; $("scAddr").value = "My location"; schoolFind(); },
+      () => { $("scMsg").textContent = "Couldn't get your location. Type your address or tap the map instead."; }, {timeout: 10000});
+  };
+  $("scSchool").onchange = () => { if (scHome) schoolFind(); else showSchool(); };
+}
+function schoolName() {
+  const v = $("scSchool").value;
+  return SC.schools[v] ? v : null;
+}
+function showSchool() {
+  const n = schoolName(); if (!n || !scMap) return;
+  scLayer.clearLayers();
+  const pts = SC.schools[n].map(i => [SC.stops[i][1], SC.stops[i][2]]);
+  pts.forEach(p => leaflet.circleMarker(p, {radius: 8, color: "#d93636", fillOpacity: .9}).addTo(scLayer).bindTooltip(n));
+  scMap.fitBounds(leaflet.latLngBounds(pts).pad(0.5));
+}
+function schoolFind() {
+  if (!SC) return;
+  const name = schoolName();
+  if (!name) { $("scMsg").textContent = "Choose the school from the list first."; return; }
+  if (!scHome) { $("scMsg").textContent = "Now enter your home address, use your location, or tap your home on the map."; showSchool(); return; }
+  const sset = new Set(SC.schools[name]), stopPt = i => [SC.stops[i][1], SC.stops[i][2]];
+  let found = [];
+  for (const radius of [800, 1500]) {
+    found = [];
+    SC.trips.forEach((t, ti) => {
+      const seq = t[3], schoolPos = seq.map((s, k) => sset.has(s[0]) ? k : -1).filter(k => k >= 0);
+      if (!schoolPos.length) return;
+      let best = null;
+      seq.forEach((s, k) => {
+        if (sset.has(s[0])) return;
+        const d = distM(scHome, stopPt(s[0])); if (d > radius) return;
+        // morning buses take kids to school, afternoon buses bring them home (a 3pm bus passing the school again isn't a morning option)
+        const toSchool = s[1] < 720 && schoolPos.some(p => p > k), fromSchool = schoolPos.some(p => p < k && seq[p][1] >= 720);
+        if (!toSchool && !fromSchool) return;
+        if (!best || d < best.d) best = {d, k, dir: toSchool ? "am" : "pm", sk: toSchool ? schoolPos.find(p => p > k) : [...schoolPos].reverse().find(p => p < k && seq[p][1] >= 720)};
+      });
+      if (best) found.push({ti, t, ...best});
+    });
+    if (found.length) break;
+  }
+  const seen = new Set();
+  found = found.sort((a, b) => a.d - b.d).filter(f => { const key = f.t[0] + f.t[3][f.k][1] + f.dir; if (seen.has(key)) return false; seen.add(key); return true; });
+  const am = found.filter(f => f.dir === "am").sort((a, b) => a.t[3][a.k][1] - b.t[3][b.k][1]).slice(0, 6);
+  const pm = found.filter(f => f.dir === "pm").sort((a, b) => a.t[3][a.k][1] - b.t[3][b.k][1]).slice(0, 6);
+  const cx = (S && S.school_cxl_30) || {};
+  const row = f => {
+    const board = f.t[3][f.k], sch = f.t[3][f.sk], walk = Math.round(f.d * 1.3 / 10) * 10, c = cx[f.t[0]] || 0;
+    const times = f.dir === "am" ? `Catch at <b>${fmtM(board[1])}</b> · arrives school ${fmtM(sch[1])}` : `Leaves school <b>${fmtM(sch[1])}</b> · gets to your stop ${fmtM(board[1])}`;
+    return `<div class="trip"><div class="t">${esc(f.t[0])}</div><div>${times}
+      <div class="meta">${f.dir === "am" ? "Board at" : "Get off at"}: ${esc(SC.stops[board[0]][0])} (about ${walk} m walk) · ${esc(f.t[4])}</div>
+      <div class="meta">${c ? `<span class="warn">Cancelled ${c} time${c === 1 ? "" : "s"} in the last 30 days</span>` : "No cancellations recorded in the last 30 days"}</div>
+      <div class="meta"><a href="#" data-show="${f.ti}|${f.k}|${f.sk}">Show on map</a></div></div></div>`;
+  };
+  $("scResults").innerHTML = (am.length || pm.length) ? `<h2>To ${esc(name)} (morning)</h2>${am.length ? am.map(row).join("") : `<p class="empty">No morning school bus stops near your home.</p>`}
+    <h2 style="margin-top:14px">Home from school (afternoon)</h2>${pm.length ? pm.map(row).join("") : `<p class="empty">No afternoon school bus stops near your home.</p>`}`
+    : `<p class="empty">No ${esc(name)} school bus stops within 1.5 km of your home. Your child may need a regular route bus. Try the <a href="https://transportnsw.info/trip" target="_blank" rel="noopener">Transport for NSW trip planner</a>.</p>`;
+  $("scMsg").textContent = found.length ? "" : "";
+  $("scResults").querySelectorAll("a[data-show]").forEach(a => a.onclick = e => { e.preventDefault(); const [ti, k, sk] = a.dataset.show.split("|").map(Number); drawTrip(ti, k, sk); $("scMap").scrollIntoView({behavior: "smooth", block: "center"}); });
+  const first = am[0] || pm[0];
+  if (first) drawTrip(first.ti, first.k, first.sk); else showSchool();
+}
+function drawTrip(ti, k, sk) {
+  if (!scMap) return;
+  const t = SC.trips[ti], pts = t[3].map(s => [SC.stops[s[0]][1], SC.stops[s[0]][2]]);
+  scLayer.clearLayers();
+  const line = t[2] >= 0 && SC.shapes[t[2]] ? decodePolyline(SC.shapes[t[2]]) : pts;
+  leaflet.polyline(line, {color: "#257de0", weight: 5, opacity: .85}).addTo(scLayer);
+  t[3].forEach((s, i) => { if (i !== k && i !== sk) leaflet.circleMarker(pts[i], {radius: 4, color: "#257de0", fillColor: "#fff", fillOpacity: 1, weight: 2}).addTo(scLayer).bindTooltip(`${fmtM(s[1])} ${SC.stops[s[0]][0]}`); });
+  leaflet.circleMarker(pts[k], {radius: 9, color: "#008a17", fillOpacity: .95}).addTo(scLayer).bindTooltip(`Bus stop: ${SC.stops[t[3][k][0]][0]} (${fmtM(t[3][k][1])})`, {permanent: true, direction: "top"});
+  leaflet.circleMarker(pts[sk], {radius: 9, color: "#d93636", fillOpacity: .95}).addTo(scLayer).bindTooltip(`School: ${fmtM(t[3][sk][1])}`, {permanent: true, direction: "top"});
+  if (scHome) leaflet.circleMarker(scHome, {radius: 7, color: "#191919", fillColor: "#ffd400", fillOpacity: 1}).addTo(scLayer).bindTooltip("Home");
+  scMap.fitBounds(leaflet.latLngBounds(line.concat(scHome ? [scHome] : [])).pad(0.1));
+}
+
+// ---------- telegram alerts
+function alertLink(route, time, dir) {
+  if (!BOT) return "";
+  const b64 = btoa(unescape(encodeURIComponent(dir))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const p = `${route}_${fmtT(time).replace(":", "")}_${b64}`;
+  return `https://t.me/${BOT}` + (/^[A-Za-z0-9_-]{1,64}$/.test(p) ? `?start=${p}` : "");
+}
+function tgCard() {
+  $("tgWrap").hidden = !BOT;
+  if (!BOT) return;
+  $("tgCard").innerHTML = `<p class="sub">Get a free Telegram message when your usual bus is cancelled, often hours before it's due. Tap <b>🔔 Alert me</b> under any bus above, or open the bot and send your route and time, e.g. <b>199 7:30</b> or <b>B1 17:15 Mona Vale</b>.</p>
+    <a class="btn primary" href="https://t.me/${BOT}" target="_blank" rel="noopener" style="margin-top:6px">Open the alerts bot</a>
+    <p class="sub" style="margin-top:8px">You'll need the free Telegram app. Send /list to see your alerts or /stop to turn them all off.</p>`;
+}
+
+// ---------- my bus
+const OCC = ["Empty", "Plenty of seats", "Few seats left", "Standing room only", "Very crowded", "Full", "Not taking passengers"];
+let mb = null;
+function nowMin() { const p = new Date().toLocaleTimeString("en-GB", {timeZone: "Australia/Sydney", hour: "2-digit", minute: "2-digit", hour12: false}).split(":"); let m = +p[0] * 60 + +p[1]; if (m < 240) m += 1440; return m; }
+const hm = t => { const [h, m] = (t || "").split(":"); return h === undefined || m === undefined ? null : +h * 60 + +m; };
+const fmtT = t => { const m = hm(t); return m == null ? t : `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
+// ---- Home: "My buses" (regular trips saved on this phone) + quick "Is my bus running?" look-up ----
+let hmS = null, hmEdit = false;
+const hhmm = m => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+const MYB_KEY = "nbbus.mybuses";
+function myBuses() {
+  try {
+    let l = JSON.parse(localStorage.getItem(MYB_KEY) || "null");
+    if (!Array.isArray(l)) {   // older versions saved a single bus
+      const o = JSON.parse(localStorage.getItem("nbbus.mybus") || "null");
+      l = o && o.route ? [{route: o.route, dir: o.dir || "", time: o.time || ""}] : [];
+    }
+    return l.filter(x => x && x.route).slice(0, 8);
+  } catch (e) { return []; }
+}
+function setMyBuses(l) {
+  try { localStorage.setItem(MYB_KEY, JSON.stringify(l)); localStorage.setItem("nbbus.mybus", JSON.stringify(l[0] || null)); return true; }
+  catch (e) { return false; }
+}
+function hmSaved() { return myBuses()[0] || null; }
+const DAYN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+function sydDow() {   // today's service day, Mon=0 … Sun=6 (before 4am counts as the day before)
+  const d = new Date(new Date().toLocaleString("en-US", {timeZone: "Australia/Sydney"}));
+  if (d.getHours() < 4) d.setDate(d.getDate() - 1);
+  return (d.getDay() + 6) % 7;
+}
+const busDays = s => Array.isArray(s.days) && s.days.length ? s.days : [0, 1, 2, 3, 4, 5, 6];
+function daysLabel(days) {
+  const k = [...days].sort().join("");
+  return k === "0123456" ? "Every day" : k === "01234" ? "Weekdays" : k === "56" ? "Weekends" : [...days].sort().map(d => DAYN[d]).join(", ");
+}
+const tmin = t => { let m = hm(t); if (m != null && m < 240) m += 1440; return m; };
+// Today's status of one trip t = [trip id, "HH:MM", direction, from], within its direction's list
+function tripState(t, dirTrips, now, cset, gset, act) {
+  const m = tmin(t[1]), a = act[t[0]], from = t[3] ? t[3].split(",")[0].trim() : "";
+  if (cset.has(t[0])) {
+    const nx = dirTrips.find(u => tmin(u[1]) > m && !cset.has(u[0]));
+    return {t, m, k: "bad", txt: "Cancelled", exp: null, note: nx ? `Next bus ${fmtT(nx[1])} (${tmin(nx[1]) - m} min later)` : "No later bus today", next: nx};
+  }
+  if (gset.has(t[0])) return {t, m, k: "ghost", txt: ghostTag("No GPS seen"), exp: m, note: `${dueAgo(m, now)}, but no GPS has shown on this trip.`};
+  if (a && a[0] != null) {
+    const d = a[0], up = m + Math.max(d, 0) >= now;
+    if (d > 5) return {t, m, k: "late", txt: up ? `${d} min late` : `Left ${d} min late`, exp: m + d, note: up ? `Now expected ${hhmm(m + d)}` : ""};
+    return {t, m, k: "ok", txt: m >= now ? "On time" : "Left on time", exp: m, note: m >= now && from ? `Leaves ${from}` : ""};
+  }
+  return {t, m, k: "sch", txt: m >= now ? "Scheduled" : "No live data", exp: m, note: m >= now && from ? `Leaves ${from}` : ""};
+}
+function usualLine(route, dir, time) {
+  const s = TS && TS.slots && ((TS.slots[route] || {})[dir] || {})[time];
+  if (!s || s[0] < 5) return "";
+  const bits = [];
+  if (s[1] / s[0] >= 0.1) bits.push(`cancelled ${s[1]} of the last ${s[0]} days`);
+  if (s[2] >= 5 && s[3] / s[2] >= 0.3) bits.push(`left late ${Math.round(100 * s[3] / s[2])}% of the time`);
+  if (s[4] >= 5 && s[5] / s[4] >= 0.3) bits.push(`often standing room only`);
+  return bits.length ? "Usually: " + bits.join(", ") : "";
+}
+function homeView() {
+  if (!$("hmBox")) return;
+  const net = renderDial.net;
+  $("hmNet").hidden = !net;
+  if (net) $("hmNet").innerHTML = `<span class="d" style="background:${net.col}"></span><span>Network right now: <b>${esc(net.name.toLowerCase())}</b> · ${esc(net.reason)}</span><a href="#stats">Details</a>`;
+  if (!TT || !TT.routes) { $("hmBody").innerHTML = `<p class="empty">Loading today's buses…</p>`; return; }
+  const list = myBuses();
+  if (HMR) { hmS = {route: HMR, dir: "", time: "", picking: true}; HMR = null; }
+  if (list.length && !(hmS && hmS.picking)) return homeList(list);
+  homePick(list);
+}
+function homeList(all) {
+  const dow = sydDow(), withIdx = all.map((s, i) => ({s, i}));
+  const todays = withIdx.filter(x => busDays(x.s).includes(dow)), later = withIdx.filter(x => !busDays(x.s).includes(dow));
+  const list = all;
+  const cset = new Set((L.trips || []).map(t => t.trip_id)), gset = ghostSet(), act = actMap(), now = nowMin();
+  const items = todays.map(({s, i}) => {
+    const dirTrips = (TT.routes[s.route] || []).filter(t => t[2] === s.dir).sort((a, b) => tmin(a[1]) - tmin(b[1]));
+    let x;
+    if (!dirTrips.length) x = {k: "none", txt: "Doesn't run today", m: tmin(s.time) || 9999, note: ""};
+    else if (!s.time) {
+      const nx = dirTrips.map(t => tripState(t, dirTrips, now, cset, gset, act))
+        .find(y => y.k === "ghost" ? now - y.m <= 30 : (y.exp == null ? y.m : y.exp) >= now - 1);
+      x = nx ? {...nx, any: true} : {k: "none", txt: "No more today", m: 9999, note: "", any: true};
+    } else {
+      const want = tmin(s.time);
+      const t = dirTrips.reduce((b, u) => Math.abs(tmin(u[1]) - want) < Math.abs(tmin(b[1]) - want) ? u : b, dirTrips[0]);
+      x = Math.abs(tmin(t[1]) - want) <= 10 ? tripState(t, dirTrips, now, cset, gset, act) : {k: "none", txt: "Not running at this time today", m: want, note: ""};
+    }
+    x.s = s; x.i = i;
+    x.done = !x.any && x.m < now - 30 && x.k !== "none";
+    x.usual = x.t && !x.any ? usualLine(s.route, s.dir, x.t[1]) : "";
+    return x;
+  });
+  const warn = items.filter(x => !x.done && (x.k === "bad" || x.k === "ghost" || x.k === "late"));
+  items.sort((a, b) => (a.done - b.done) || (a.m - b.m));
+  const part = x => x.any ? "" : x.m < 720 ? "MORNING" : "AFTERNOON & EVENING";
+  const split = new Set(items.map(part).filter(Boolean)).size > 1;
+  const when = x => x.t ? fmtT(x.t[1]) : x.s.time ? fmtT(x.s.time) : "–";
+  const minsTo = x => { if (x.done || x.k === "bad" || x.k === "ghost" || x.k === "none" || x.exp == null) return ""; const d = x.exp - now; return d < -1 ? "" : d <= 0 ? "Due" : d < 90 ? `${d} min` : ""; };
+  $("hmHead").innerHTML = `<div class="hmtop"><span class="hmlab">MY BUSES</span><button type="button" class="linkbtn" id="hmEditBtn">${hmEdit ? "Done" : "Edit"}</button></div>` +
+    warn.map(x => `<div class="hmwarn ${x.k}">${x.k === "ghost" ? `<img class="gh" src="assets/ghost.gif" alt="">` : "⚠️"} <b>Your ${when(x)} ${esc(x.s.route)} ${x.k === "bad" ? "is cancelled" : x.k === "ghost" ? "has no GPS showing" : `is running ${x.exp - x.m} min late`}.</b> ${esc(x.note || "")}</div>`).join("");
+  $("hmEditBtn").onclick = () => { hmEdit = !hmEdit; homeView(); };
+  $("hmPick").innerHTML = "";
+  let lastPart = null;
+  const head = x => { if (!split || x.done) return ""; const p = part(x) || "ANY TIME"; if (p === lastPart) return ""; lastPart = p; return `<div class="hmlab hmpart">${p}</div>`; };
+  $("hmBody").innerHTML = (items.length ? "" : `<p class="empty">None of your buses run on ${["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"][dow]}.</p>`) + items.map(x => head(x) + `<div class="hmrow mbx ${x.done ? "done" : ""}" data-i="${x.i}" role="button" tabindex="0">
+      <div class="tm ${x.k === "bad" ? "x" : ""}">${x.any ? "Next" : when(x)}</div>
+      <div class="mid"><div class="mbl"><span class="rtb">${esc(x.s.route)}</span><span class="to">To ${esc(x.s.dir)}</span></div>
+        ${hmEdit ? `<span class="hmn" style="display:inline">${esc(daysLabel(busDays(x.s)))} · </span>` : ""}<span class="pb ${x.k === "none" ? "sch" : x.k}">${x.txt}</span>${x.any && x.t ? ` <span class="hmn" style="display:inline">${fmtT(x.t[1])}</span>` : ""}
+        ${x.note && !x.done ? `<div class="hmn">${esc(x.note)}</div>` : ""}${x.usual && !x.done ? `<div class="hmn us">${esc(x.usual)}</div>` : ""}</div>
+      ${hmEdit ? `<button type="button" class="rm" data-rm="${x.i}" aria-label="Remove">✕</button>` : `<div class="mins">${minsTo(x)}</div>`}</div>`).join("") +
+    (later.length ? `<details class="hmlater" ${hmEdit ? "open" : ""}><summary>${later.length} more on other days</summary>${later.map(({s, i}) => `<div class="hmrow"><div class="tm">${s.time ? fmtT(s.time) : "Any"}</div><div class="mid"><div class="mbl"><span class="rtb">${esc(s.route)}</span><span class="to">To ${esc(s.dir)}</span></div><div class="hmn">${esc(daysLabel(busDays(s)))}</div></div>${hmEdit ? `<button type="button" class="rm" data-rm="${i}" aria-label="Remove">✕</button>` : ""}</div>`).join("")}</details>` : "") +
+    `<button class="btn hmadd" id="hmAdd" type="button">＋ Add a regular bus</button>` +
+    (BOT ? `<p class="sub" style="margin:10px 0 0">🔔 Want a message when one is cancelled? <a href="https://t.me/${BOT}" target="_blank" rel="noopener">Free Telegram alerts</a></p>` : "");
+  $("hmSave").hidden = true; $("hmAlert").hidden = true;
+  $("hmAdd").onclick = () => { hmEdit = false; hmS = {route: "", dir: "", time: "", picking: true}; homeView(); };
+  $("hmBody").querySelectorAll("[data-rm]").forEach(b => b.onclick = e => { e.stopPropagation(); const l = myBuses(); l.splice(+b.dataset.rm, 1); setMyBuses(l); if (!l.length) hmEdit = false; homeView(); });
+  $("hmBody").querySelectorAll(".mbx").forEach(r => r.onclick = () => {
+    if (hmEdit) return;
+    const s = list[+r.dataset.i]; mb = {route: s.route, dir: s.dir, time: s.time || ""}; mbShow = 7;
+    history.replaceState(null, "", "#mybus"); showTab("mybus"); window.scrollTo(0, 0);
+  });
+}
+function homePick(list) {
+  const all = Object.keys(TT.routes).sort((a, b) => a.localeCompare(b, "en", {numeric: true}));
+  if (!hmS || !hmS.route) hmS = {route: all.includes("B1") ? "B1" : all[0], dir: "", time: "", picking: !!list.length};
+  if (!hmS.days) hmS.days = sydDow() >= 5 ? [5, 6] : [0, 1, 2, 3, 4];
+  const trips = TT.routes[hmS.route] || [], runs = trips.length > 0;
+  const cnt = {}; trips.forEach(t => cnt[t[2]] = (cnt[t[2]] || 0) + 1);
+  const dirs = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b));
+  if (runs && !dirs.includes(hmS.dir)) hmS.dir = dirs[0];
+  $("hmHead").innerHTML = list.length
+    ? `<div class="hmtop"><span class="hmlab">ADD A REGULAR BUS</span><button type="button" class="linkbtn" id="hmCancel">Cancel</button></div>`
+    : `<h2 class="hmh">Is my bus running?</h2><p class="sub" style="margin:-6px 0 12px">Add the buses you catch and this page will remember them and warn you when one is cancelled or late.</p>`;
+  if ($("hmCancel")) $("hmCancel").onclick = () => { hmS = null; homeView(); };
+  const pop = [...new Set(["B1", "199", "160X", "144", "100", hmS.route].filter(r => r && TT.routes[r]))];
+  const chips = pop.slice(0, 6); if (!chips.includes(hmS.route)) chips[chips.length - 1] = hmS.route;
+  const dirUI = !runs ? "" : dirs.length <= 2
+    ? `<div class="hmdirs">${dirs.map(d => `<button type="button" data-d="${esc(d)}" aria-pressed="${d === hmS.dir}">To ${esc(d)}</button>`).join("")}</div>`
+    : `<div class="hmdirs"><select id="hmDirSel" aria-label="Direction">${dirs.map(d => `<option value="${esc(d)}" ${d === hmS.dir ? "selected" : ""}>To ${esc(d)}</option>`).join("")}</select></div>`;
+  const times = trips.filter(t => t[2] === hmS.dir).sort((a, b) => tmin(a[1]) - tmin(b[1]));
+  const timeUI = !runs ? "" : `<label class="hmtime"><span class="hmlab">WHICH BUS DO YOU CATCH?</span><select id="hmTimeSel">
+      <option value="">Any – just show me the next bus</option>${times.map(t => `<option value="${t[1]}" ${t[1] === hmS.time ? "selected" : ""}>${fmtT(t[1])}${t[3] ? " from " + esc(t[3].split(",")[0].trim()) : ""}</option>`).join("")}</select></label>
+    <p class="sub" style="margin:6px 0 0">Times are today's timetable. On other days we match the bus leaving within 10 minutes of it.</p>`;
+  const dk = [...hmS.days].sort().join("");
+  const dayUI = !runs ? "" : `<div class="hmlab" style="margin:12px 0 6px">WHICH DAYS?</div>
+    <div class="hmdirs">${[["Weekdays", "01234"], ["Weekends", "56"], ["Every day", "0123456"]].map(([l, k]) => `<button type="button" data-dp="${k}" aria-pressed="${dk === k}">${l}</button>`).join("")}</div>
+    <div class="hmdays">${DAYN.map((n, d) => `<button type="button" data-day="${d}" aria-pressed="${hmS.days.includes(d)}">${n}</button>`).join("")}</div>`;
+  $("hmPick").innerHTML = `<div class="hmlab" style="margin-bottom:6px">ROUTE</div>
+    <div class="hmchips">${chips.map(r => `<button type="button" data-r="${esc(r)}" aria-pressed="${r === hmS.route}">${esc(r)}</button>`).join("")}
+    <select id="hmMore" aria-label="More routes"><option value="">More…</option>${all.map(r => `<option>${esc(r)}</option>`).join("")}</select></div>${dirUI}${timeUI}${dayUI}`;
+  $("hmPick").querySelectorAll("[data-r]").forEach(b => b.onclick = () => { hmS.route = b.dataset.r; hmS.dir = ""; hmS.time = ""; homeView(); });
+  $("hmPick").querySelectorAll("[data-d]").forEach(b => b.onclick = () => { hmS.dir = b.dataset.d; hmS.time = ""; homeView(); });
+  $("hmMore").onchange = e => { if (e.target.value) { hmS.route = e.target.value; hmS.dir = ""; hmS.time = ""; homeView(); } };
+  if ($("hmDirSel")) $("hmDirSel").onchange = e => { hmS.dir = e.target.value; hmS.time = ""; homeView(); };
+  if ($("hmTimeSel")) $("hmTimeSel").onchange = e => { hmS.time = e.target.value; homeView(); };
+  $("hmPick").querySelectorAll("[data-dp]").forEach(b => b.onclick = () => { hmS.days = b.dataset.dp.split("").map(Number); homeView(); });
+  $("hmPick").querySelectorAll("[data-day]").forEach(b => b.onclick = () => { const d = +b.dataset.day; hmS.days = hmS.days.includes(d) ? hmS.days.filter(x => x !== d) : [...hmS.days, d]; if (!hmS.days.length) hmS.days = [d]; homeView(); });
+  $("hmSave").hidden = !runs;
+  $("hmSave").textContent = "＋ Add to my buses";
+  $("hmSave").onclick = () => {
+    const days = [...hmS.days].sort();
+    const l = myBuses().filter(x => !(x.route === hmS.route && x.dir === hmS.dir && (x.time || "") === (hmS.time || "") && busDays(x).join("") === days.join("")));
+    l.push({route: hmS.route, dir: hmS.dir, time: hmS.time || "", days});
+    l.sort((a, b) => (tmin(a.time) ?? 9999) - (tmin(b.time) ?? 9999));
+    if (!setMyBuses(l)) { $("hmSave").textContent = "Couldn't save on this phone"; return; }
+    hmS = null; homeView(); window.scrollTo(0, 0);
+  };
+  $("hmAlert").hidden = !runs;
+  $("hmAlert").onclick = e => { e.preventDefault(); mb = {route: hmS.route, dir: hmS.dir, time: hmS.time || ""}; mbShow = 7; history.replaceState(null, "", "#mybus"); showTab("mybus"); window.scrollTo(0, 0); };
+  $("hmAlert").textContent = `See all of today's ${hmS.route} buses →`;
+  if (!runs) { $("hmBody").innerHTML = `<p class="empty">No ${esc(hmS.route)} buses run today. It may only run on weekdays or in peak hours. Pick another route above.</p>`; return; }
+  const cset = new Set((L.trips || []).map(t => t.trip_id)), gset = ghostSet(), act = actMap(), now = nowMin();
+  const st = times.map(t => tripState(t, times, now, cset, gset, act));
+  let rows;
+  if (hmS.time) { const i = Math.max(0, times.findIndex(t => t[1] === hmS.time)); rows = st.slice(i, i + 1); }
+  else rows = st.filter(x => x.k === "ghost" ? now - x.m <= 30 : (x.exp == null ? x.m : x.exp) >= now - 1).slice(0, 3);
+  if (!rows.length) { $("hmBody").innerHTML = `<p class="empty">No more ${esc(hmS.route)} buses to ${esc(hmS.dir)} today. You can still add it for tomorrow.</p>`; return; }
+  const minsTo = x => { if (x.k === "bad" || x.k === "ghost" || x.exp == null) return ""; const d = x.exp - now; return d < -1 ? "" : d <= 0 ? "Due" : d < 90 ? `${d} min` : ""; };
+  $("hmBody").innerHTML = `<div class="hmlab" style="margin:14px 0 0">${hmS.time ? "TODAY" : "NEXT BUSES"}</div>` + rows.map(x => `<div class="hmrow"><div class="tm ${x.k === "bad" ? "x" : ""}">${fmtT(x.t[1])}</div><div class="mid"><span class="pb ${x.k}">${x.txt}</span>${x.note ? `<div class="hmn">${esc(x.note)}</div>` : ""}</div><div class="mins">${minsTo(x)}</div></div>`).join("");
+}
+let mbShow = 7;
+const MBOPEN = new Set();   // trips opened on My bus, kept open across the 2-minute refresh
+function myBus() {
+  tgCard();
+  const cx = L.trips || [];
+  if (!TT || !TT.routes) { $("mbList").innerHTML = `<p class="empty">Today's timetable is loading. Check back in a few minutes.</p>`; return; }
+  const routes = Object.keys(TT.routes).sort((a, b) => a.localeCompare(b, "en", {numeric: true}));
+  let mbMiss = null;
+  if (MBR && !TT.routes[MBR]) { mbMiss = MBR; MBR = null; }
+  if (MBR && TT.routes[MBR]) { const t = nowMin() % 1440; mb = {route: MBR, dir: "", time: `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`}; MBR = null; }
+  if (!mb) {
+    let saved = null; try { saved = JSON.parse(localStorage.getItem("nbbus.mybus") || "null"); } catch (e) {}
+    const t = nowMin() % 1440;
+    mb = saved && TT.routes[saved.route] ? saved : {route: routes.includes("B1") ? "B1" : routes[0], dir: "", time: `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`};
+    if (!saved) mb.time = "";
+  }
+  const trips = TT.routes[mb.route] || [], dirs = [...new Set(trips.map(t => t[2]))].sort();
+  if (mb.dir && !dirs.includes(mb.dir)) mb.dir = "";
+  $("mbRoute").innerHTML = routes.map(r => `<option ${r === mb.route ? "selected" : ""}>${esc(r)}</option>`).join("");
+  const origin = d => { const c = {}; trips.forEach(t => { if (t[2] === d && t[3]) { const o = t[3].split(",")[0].trim(); c[o] = (c[o] || 0) + 1; } }); return Object.keys(c).sort((x, y) => c[y] - c[x])[0] || ""; };
+  $("mbDir").innerHTML = `<option value="">All departures</option>` + dirs.map(d => { const o = origin(d); return `<option value="${esc(d)}" ${d === mb.dir ? "selected" : ""}>${o ? `${esc(o)} → ` : "To "}${esc(d)}</option>`; }).join("");
+  if (document.activeElement !== $("mbTime")) $("mbTime").value = mb.time || "";
+  $("mbRoute").onchange = e => { mb.route = e.target.value; mb.dir = ""; mbShow = 7; myBus(); };
+  $("mbDir").onchange = e => { mb.dir = e.target.value; mbShow = 7; myBus(); };
+  $("mbTime").onchange = e => { mb.time = e.target.value; mbShow = 7; myBus(); };
+  $("mbSave").onclick = () => {
+    const flash = t => { $("mbSave").textContent = t; setTimeout(() => $("mbSave").textContent = "＋ Add to my buses", 1800); };
+    if (!mb.dir) return flash("Pick a direction first");
+    let time = mb.time || $("mbTime").value || "";
+    if (time) {   // save the actual departure nearest the time typed
+      const want = tmin(time), opts = trips.filter(t => t[2] === mb.dir);
+      const best = opts.reduce((b, u) => !b || Math.abs(tmin(u[1]) - want) < Math.abs(tmin(b[1]) - want) ? u : b, null);
+      if (best && Math.abs(tmin(best[1]) - want) <= 30) time = best[1];
+    }
+    const days = sydDow() >= 5 ? [5, 6] : [0, 1, 2, 3, 4];   // change days from Home > Edit
+    const l = myBuses().filter(x => !(x.route === mb.route && x.dir === mb.dir && (x.time || "") === time && busDays(x).join("") === days.join("")));
+    l.push({route: mb.route, dir: mb.dir, time, days});
+    l.sort((a, b) => (tmin(a.time) ?? 9999) - (tmin(b.time) ?? 9999));
+    flash(setMyBuses(l) ? `Added ✓ ${time ? fmtT(time) + " " : ""}${mb.route} (${daysLabel(days).toLowerCase()})` : "Couldn't save on this phone");
+  };
+
+  const cset = new Set([...cx.map(t => t.trip_id), ...((CD && CD.today && CD.today.trips) || []).map(t => "c:" + t.trip_id)]), gset = ghostSet(), act = actMap(), now = nowMin();
+  let centre = mb.time ? hm(mb.time) : now; if (mb.time && centre < 240) centre += 1440;
+  const list = trips.filter(t => !mb.dir || t[2] === mb.dir);
+  const sorted = [...list].sort((a, b) => tmin(a[1]) - tmin(b[1]));
+  const first = Math.max(0, sorted.findIndex(t => tmin(t[1]) >= centre) - (mb.time ? 2 : 1));
+  const startAt = sorted.findIndex(t => tmin(t[1]) >= centre) < 0 ? Math.max(0, sorted.length - 3) : first;
+  const win = sorted.slice(startAt, startAt + mbShow);
+  $("mbMore").hidden = startAt + mbShow >= sorted.length;
+  $("mbMore").onclick = () => { mbShow += 10; myBus(); };
+  setTimeout(() => $("mbList").querySelectorAll("details.tripd").forEach(d => d.ontoggle = () => d.open ? MBOPEN.add(d.dataset.id) : MBOPEN.delete(d.dataset.id)), 0);
+  const slot = t => TS && TS.slots && ((TS.slots[mb.route] || {})[t[2]] || {})[t[1]];
+  const rel = t => { const s = slot(t); if (!s || s[0] < 3) return ""; const bits = [`cancelled ${s[1]} of the last ${s[0]} days`]; if (s[2] >= 3) bits.push(`left late ${Math.round(100 * s[3] / s[2])}% of the time`); if (s[4] >= 3 && s[5] / s[4] >= 0.3) bits.push(`often standing room only (${Math.round(100 * s[5] / s[4])}%)`); return "Usually: " + bits.join(", "); };
+  $("mbList").innerHTML = win.length ? win.map(t => {
+    const m = hm(t[1]), a = act[t[0]], past = m < now - 5;
+    let badges = "", extra = "";
+    if (cset.has(t[0])) {
+      badges = `<span class="badge bad">Cancelled</span>`;
+      const nxt = list.find(u => hm(u[1]) > m && u[2] === t[2] && !cset.has(u[0]));
+      extra = nxt ? `Next bus: ${fmtT(nxt[1])} (${hm(nxt[1]) - m} min later)` : "No later bus today in this direction";
+    } else if (gset.has(t[0])) {
+      badges = `<span class="badge ghost" title="${GHOST_TIP}">${ghostTag()}</span>`;
+      extra = `${dueAgo(m, now)}. ${GHOST_TIP}`;
+    } else if (a && a[0] != null) {
+      const d = a[0], verb = m > now ? "Expected to leave" : "Left";
+      badges = d > 5 ? `<span class="badge warn">${verb} ${d} min late</span>` : d < -1 ? `<span class="badge warn">${verb} ${-d} min early</span>` : `<span class="badge ok">${m > now ? "On time" : "Left on time"}</span>`;
+      if (a[1] != null && a[1] > 5 && a[1] > d + 2) badges += `<span class="badge warn">${(L.active || {})[t[0]] && m > now - 120 ? `Now ${a[1]} min behind` : `Ran up to ${a[1]} min behind`}</span>`;
+    } else {
+      badges = m > now ? `<span class="badge">Scheduled</span>` : `<span class="badge">No live data</span>`;
+    }
+    const r = rel(t), al = alertLink(mb.route, t[1], t[2]);
+    const mins = !past && !cset.has(t[0]) ? (d => d <= 0 ? "Due" : d < 90 ? `${d} min` : "")(m + Math.max((a && a[0]) || 0, 0) - now) : "";
+    const ft = fleetTag(t[0]);
+    return `<details class="tripd" data-id="${esc(t[0])}" ${MBOPEN.has(t[0]) ? "open" : ""}><summary><span class="t ${past ? "past" : ""}">${fmtT(t[1])}</span><span class="bx">${badges.replace(/<span class="badge (?:warn|)">(?:Empty|Plenty|Few|Standing|Very|Full|Not taking)[^<]*<\/span>/g, "")}${mb.dir ? "" : `<div class="meta">To ${esc(t[2])}</div>`}${extra && (cset.has(t[0]) || gset.has(t[0])) ? `<div class="ex">${extra}</div>` : ""}</span><span class="mins">${mins}</span></summary>
+      <div class="more">${ft ? `<div class="meta">${ft}</div>` : ""}<div class="meta">To ${esc(t[2])}${t[3] ? ` · from ${esc(t[3])}` : ""}</div>${a && a[2] != null ? `<div class="meta">Crowding: ${OCC[a[2]] || ""}</div>` : ""}${r ? `<div class="meta">${r}</div>` : ""}${al ? `<div class="meta"><a href="${al}" target="_blank" rel="noopener">🔔 Alert me if this bus is cancelled</a></div>` : ""}</div></details>`;
+  }).join("") : `<p class="empty">No ${esc(mb.route)} buses in this direction around that time today.</p>`;
+  if (mbMiss) $("mbList").insertAdjacentHTML("afterbegin", `<div class="note">No ${esc(mbMiss)} buses run today. It may only run on weekdays or in peak hours. <a href="route/${rslug(mbMiss)}/">Back to the ${esc(mbMiss)} page</a></div>`);
+
+  // best bets
+  const near = list.filter(t => Math.abs(hm(t[1]) - centre) <= 60).map(t => ({t, s: slot(t)})).filter(x => x.s && x.s[0] >= 5);
+  near.sort((a, b) => (a.s[1] / a.s[0]) - (b.s[1] / b.s[0]) || ((a.s[2] ? a.s[3] / a.s[2] : 0) - (b.s[2] ? b.s[3] / b.s[2] : 0)));
+  $("mbBest").innerHTML = near.length ? `<table><thead><tr><th>Leaves</th><th>Towards</th><th class="r">Cancelled</th><th class="r">Left late</th></tr></thead><tbody>${near.slice(0, 5).map(({t, s}) => `<tr><td><b>${fmtT(t[1])}</b></td><td>${esc(t[2])}</td><td class="r">${s[1]} of ${s[0]}</td><td class="r">${s[2] ? Math.round(100 * s[3] / s[2]) + "%" : "–"}</td></tr>`).join("")}</tbody></table>`
+    : `<p class="empty">Not enough history yet. This fills in after about a week of tracking${TS && TS.days ? ` (${TS.days} day${TS.days === 1 ? "" : "s"} so far)` : ""}.</p>`;
+}
+
+
+// ---------- find a bus by fleet number (and the bus running each trip)
+const BUS = {q: "", map: null, layer: null, idx: null, idxFor: null};
+// DEP: fleet number -> [depot, 0 best guess | 1 seen at the depot | 2 confirmed]
+const depotOf = b => DEP && DEP.buses ? DEP.buses[b] : null;
+const isCdc = b => F && F.trips && Object.entries(F.trips).some(([t, x]) => x === b && String(t).startsWith("c:"));
+const depotLine = b => { const d = depotOf(b);
+  if (!d) return `<div class="meta">🏠 Depot: ${isCdc(b) ? "CDC bus (only Keolis depots are tracked)" : "not worked out yet"}</div>`;
+  const how = {2: "", 1: " · seen at the depot", 0: " · best guess from where it starts and finishes its day",
+    "-1": " · likely, from the routes it's running", "-2": ` · worked out ${d[2] ? "on " + esc(new Date(d[2] + "T12:00").toLocaleDateString("en-AU", {day: "numeric", month: "short"})) : "earlier"}`}[d[1]] || "";
+  return `<div class="meta">🏠 <b>${esc(d[0])} depot</b>${how}</div>`; };
+// VEH: fleet number -> {m: "Make~Chassis~Body maker~Body", ac, wc, op} from TfNSW's live feed
+function busKind(m) {
+  const s = String(m || "");
+  if (/BYD|Yutong|BZL|\bE12\b|electric|\beBus|e-?Citaro|Foton|Higer|Zhongtong|King ?Long|Element/i.test(s)) return ["Electric", "⚡"];
+  if (/hybrid|B5LH|B5RLEH/i.test(s)) return ["Hybrid", "🔋"];
+  if (/MAN~A95|\bA95\b|B8L\b|B9TL|B10TL|B5TL|Enviro ?500|E500|double|\bDD\b/i.test(s)) return ["Double-decker", "🚌"];
+  if (/B12BLEA|B7LA|B8RLEA|B9SA|O530G|Citaro ?G|artic|\bBLEA\b/i.test(s)) return ["Artic (bendy)", "🚌"];
+  return s ? ["Rigid", "🚌"] : null;
+}
+const vehLine = b => { const v = VEH && VEH.buses ? VEH.buses[b] : null;
+  if (!v || !v.m) return "";
+  const tidy = x => (x || "").replace(/PANTOGRAPH/i, "").replace(/ELEMENT ?2/i, "Element 2").replace(/ECORANGE/i, "EcoRange")
+    .replace(/EVO ?2$/i, " Evo II").replace(/OPTIMUS/i, "Optimus").trim();
+  const [make, chassis, bodyMk, body] = v.m.split("~").map(tidy), k = busKind(v.m);
+  const bodyTxt = body && body !== chassis ? [bodyMk, body].filter(Boolean).join(" ") : "";
+  const model = [[make, chassis].filter(Boolean).join(" "), bodyTxt].filter(Boolean).join(" · body: ")
+    + (/PANTOGRAPH/i.test(v.m) ? " · charges by pantograph" : "");
+  const extras = [v.ac ? "❄️ Air-con" : "", v.wc === 1 ? "♿ Wheelchair accessible" : ""].filter(Boolean).join(" · ");
+  return `<div class="meta">${k ? k[1] + " <b>" + esc(k[0]) + "</b> · " : ""}${esc(model)}${extras ? "<br>" + extras : ""}</div>`; };
+const fleetOf = tid => F && F.date === (L && L.date) && F.trips ? F.trips[tid] : null;
+const fleetTag = tid => { const b = fleetOf(tid), d = b && depotOf(b); return b ? `<a class="fleet" href="#bus=${esc(b)}" data-bus="${esc(b)}" title="Look up bus ${esc(b)}${d ? " (" + esc(d[0]) + " depot)" : ""}">🚌 ${esc(b)}</a>` : ""; };
+function tripIndex() {   // trip id -> [route, start, headsign, first stop]
+  if (BUS.idxFor === TT) return BUS.idx;
+  BUS.idx = {}; BUS.idxFor = TT;
+  if (TT && TT.routes) Object.entries(TT.routes).forEach(([r, ts]) => ts.forEach(t => BUS.idx[t[0]] = [r, t[1], t[2], t[3]]));
+  return BUS.idx;
+}
+function goBus(num) { history.replaceState(null, "", "#bus=" + num); showTab("near"); $("busQ").value = num; busLookup(num, true); $("busCard").scrollIntoView({behavior: "smooth", block: "start"}); }
+document.addEventListener("click", e => { const a = e.target.closest("a.fleet"); if (!a) return; e.preventDefault(); e.stopPropagation(); goBus(a.dataset.bus); });
+async function busLookup(raw, scroll) {
+  const num = String(raw || "").replace(/\D/g, ""), out = $("busOut");
+  BUS.q = num;
+  if (!num) { out.innerHTML = ""; return; }
+  if (!F || F.date !== L.date) { out.innerHTML = `<p class="empty">Bus numbers are still loading. Try again in a few minutes.</p>`; return; }
+  const idx = tripIndex(), now = F.now[num], today = Object.entries(F.trips).filter(([, b]) => b === num).map(([t]) => t)
+    .filter(t => idx[t]).sort((a, b) => hm(idx[a][1]) - hm(idx[b][1]));
+  if (!now && !today.length) { out.innerHTML = `<p class="empty">Bus ${esc(num)} hasn't been seen on a timetabled trip today. Check the number on the front, side or back of the bus. Only Keolis and CDC buses on Northern Beaches routes are covered.</p>`; return; }
+  let html = "";
+  const onTrip = now && now[0] && idx[now[0]];
+  if (now) {
+    const ago = Math.max(0, Math.round((Date.now() / 1000 - now[3]) / 60));
+    const where = `<div class="meta">${ago <= 1 ? "Position from just now" : "Last seen " + ago + " min ago"} · <a href="https://www.google.com/maps/search/?api=1&query=${now[1]},${now[2]}" target="_blank" rel="noopener">Open in Google Maps</a></div>`;
+    if (onTrip) {
+      const [route, start, hs, from] = idx[now[0]], a = (L.active || {})[now[0]];
+      const live = a && (a[1] != null ? a[1] : a[0]);
+      const late = live == null ? `<span class="badge">No delay info</span>` : live > 5 ? `<span class="badge warn">${live} min late</span>` : live < -1 ? `<span class="badge warn">${-live} min early</span>` : `<span class="badge ok">On time</span>`;
+      const occ = a && a[2] != null ? `<span class="badge ${a[2] >= 3 ? "warn" : ""}">${OCC[a[2]] || ""}</span>` : "";
+      html += `<div class="trip"><div class="t"><span class="sub" style="display:block;font-size:11px;font-weight:600">BUS</span>${esc(num)}</div><div><span class="rt">${esc(route)}</span>${late}${occ}
+        <div class="meta">To <b>${esc(hs)}</b>${from ? ` · left ${esc(from)}` : ""} at ${fmtT(start)}</div>
+        ${depotLine(num)}${vehLine(num)}${where}</div></div>`;
+    } else {
+      html += `<div class="trip"><div class="t"><span class="sub" style="display:block;font-size:11px;font-weight:600">BUS</span>${esc(num)}</div><div><span class="badge">Between trips</span>
+        <div class="meta">Not carrying passengers right now (layover, running empty or heading to the depot).</div>
+        ${depotLine(num)}${vehLine(num)}${where}</div></div>`;
+    }
+    html += `<div id="busMap" style="height:220px;border-radius:10px;margin-top:8px;border:1px solid var(--border)"></div>`;
+  } else {
+    html += `<p class="sub">Bus ${esc(num)} isn't reporting its position right now (it may be between trips, out of service or back at the depot).</p>${depotLine(num)}${vehLine(num)}`;
+  }
+  if (today.length) {
+    const nowM = new Date().getHours() * 60 + new Date().getMinutes();
+    const row = t => { const [r, st, hs] = idx[t]; const cur = onTrip && t === now[0]; return `<div class="trip" style="padding:6px 0"><div class="t" style="font-size:15px">${fmtT(st)}</div><div><span class="rt">${esc(r)}</span> To ${esc(hs)}${cur ? ` <span class="badge ok">Now</span>` : ""}</div></div>`; };
+    const done = today.filter(t => hm(idx[t][1]) <= nowM), next = today.filter(t => hm(idx[t][1]) > nowM);
+    if (done.length) html += `<h2 style="margin-top:12px;font-size:15px">Trips bus ${esc(num)} has run today</h2>` + done.map(row).join("");
+    if (next.length) html += `<h2 style="margin-top:12px;font-size:15px">Coming up next</h2>` + next.map(row).join("");
+  }
+  out.innerHTML = html;
+  if (now) {
+    try {
+      await loadLeaflet();
+      if (BUS.map) { BUS.map.remove(); BUS.map = null; }
+      BUS.map = leaflet.map("busMap", {zoomControl: true, attributionControl: true}).setView([now[1], now[2]], 15);
+      leaflet.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "© OpenStreetMap contributors"}).addTo(BUS.map);
+      leaflet.circleMarker([now[1], now[2]], {radius: 10, color: "#d93636", fillOpacity: .9}).addTo(BUS.map).bindTooltip("Bus " + num, {permanent: true, direction: "top"});
+    } catch (e) { const m = $("busMap"); if (m) m.remove(); }
+  }
+  if (scroll) $("busCard").scrollIntoView({behavior: "smooth", block: "start"});
+}
+$("busForm").onsubmit = e => { e.preventDefault(); const v = $("busQ").value.replace(/\D/g, ""); if (v) { history.replaceState(null, "", "#bus=" + v); busLookup(v, false); } };
+
+// ---------- near me
+const NR = {data: null, idx: null, pos: null, label: "", busy: false};
+async function nearData() {
+  if (NR.data) return NR.data;
+  NR.data = await j("data/stops.json", true).catch(() => null);
+  if (NR.data) {   // stop -> [[pattern, minutes after start], ...]
+    NR.idx = NR.data.stops.map(() => []);
+    NR.data.pats.forEach(([, flat], p) => { for (let i = 0; i < flat.length; i += 2) NR.idx[flat[i]].push([p, flat[i + 1]]); });
+  }
+  return NR.data;
+}
+function nearInit() {
+  if (NR.inited) return; NR.inited = true;
+  $("nrLoc").onclick = () => {
+    if (!navigator.geolocation) { $("nrMsg").textContent = "Your browser can't share its location. Search for a stop instead."; return; }
+    $("nrMsg").textContent = "Finding you…";
+    navigator.geolocation.getCurrentPosition(p => { NR.pos = [p.coords.latitude, p.coords.longitude]; NR.label = "you"; nearRender(); },
+      e => { $("nrMsg").textContent = e.code === 1 ? "Location is blocked. Allow it for this site in your browser settings, or search for a stop instead." : "Couldn't get your location. Try again, or search for a stop."; },
+      {enableHighAccuracy: true, timeout: 15000, maximumAge: 60000});
+  };
+  let tmr; $("nrQ").oninput = () => { clearTimeout(tmr); tmr = setTimeout(nearSearch, 350); };
+}
+async function nearSearch() {
+  const q = $("nrQ").value.trim().toLowerCase(); if (q.length < 3) return;
+  const D = await nearData(); if (!D) { $("nrMsg").textContent = "Stop locations are still being built. Check back in an hour or so."; return; }
+  const words = q.split(/[\s,]+/).filter(Boolean);
+  const hit = D.stops.findIndex(([n]) => { const l = n.toLowerCase(); return words.every(w => l.includes(w)); });
+  if (hit < 0) { $("nrMsg").textContent = `No stop matching "${$("nrQ").value.trim()}".`; $("nrList").innerHTML = ""; return; }
+  NR.pos = [D.stops[hit][1], D.stops[hit][2]]; NR.label = D.stops[hit][0]; nearRender();
+}
+async function nearRender() {
+  if (!NR.pos) return;
+  const D = await nearData();
+  if (!D) { $("nrMsg").textContent = "Stop locations are still being built. Check back in an hour or so."; return; }
+  if (!TT || !TT.routes) { $("nrMsg").textContent = "Today's timetable is still loading."; return; }
+  const [la, lo] = NR.pos;
+  let near = D.stops.map((s, i) => [i, distM([la, lo], [s[1], s[2]])]).filter(([i, d]) => d <= 800 && NR.idx[i].length).sort((a, b) => a[1] - b[1]).slice(0, 6);
+  if (!near.length) {
+    $("nrMsg").textContent = NR.label === "you" ? "No Keolis stops within 800 m of you. Bus Watch covers the Northern Beaches and Lower North Shore." : "No buses use that stop today.";
+    $("nrList").innerHTML = ""; return;
+  }
+  // today's trips by pattern
+  const byPat = {}, now = nowMin();
+  Object.entries(TT.routes).forEach(([route, trips]) => trips.forEach(t => { const p = D.trips[t[0]]; if (p != null) (byPat[p] = byPat[p] || []).push([t, route]); }));
+  const cset = new Set((L.trips || []).map(t => t.trip_id)), gset = ghostSet(), act = actMap();
+  $("nrMsg").textContent = NR.label === "you" ? `Showing the ${near.length} stops closest to you.` : `Showing stops near ${NR.label}.`;
+  $("nrList").innerHTML = near.map(([i, d]) => {
+    const [name] = D.stops[i], deps = [];
+    NR.idx[i].forEach(([p, off]) => (byPat[p] || []).forEach(([t, route]) => {
+      const start = hm(t[1]); if (start == null) return;
+      const a = act[t[0]], delay = a && a[1] != null ? a[1] : a && a[0] != null ? a[0] : 0, at = start + off;
+      const gh = gset.has(t[0]);
+      if ((gh ? at < now - 30 : at + delay < now - 1) || at > now + 60) return;
+      const cx = cset.has(t[0]), live = a && (a[1] != null ? a[1] : a[0]);
+      deps.push({t, route, at, a, cx, gh, exp: !cx && !gh && live != null && Math.abs(live) > 1 ? at + live : at});
+    }));
+    deps.sort((x, y) => x.exp - y.exp);
+    const seen = new Set(), list = deps.filter(x => { const k = x.t[0]; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 8);
+    const walk = Math.max(1, Math.round(d / 80));
+    const rows = list.length ? list.map(x => {
+      const a = x.a, live = a && (a[1] != null ? a[1] : a[0]);
+      let badge;
+      if (x.cx) badge = `<span class="badge bad">Cancelled</span>`;
+      else if (x.gh) badge = `<span class="badge ghost" title="${GHOST_TIP}">${ghostTag()}</span>`;
+      else if (live != null) badge = live > 5 ? `<span class="badge warn">${live} min late</span>` : live < -1 ? `<span class="badge warn">${-live} min early</span>` : `<span class="badge ok">On time</span>`;
+      else badge = `<span class="badge">Scheduled</span>`;
+      if (a && a[2] != null && a[2] >= 3) badge += `<span class="badge warn">${OCC[a[2]] || ""}</span>`;
+      const exp = x.exp, mins = exp - now;
+      const when = mins <= 0 ? "Due" : mins < 60 ? `${mins} min` : fmtM(exp);
+      return `<div class="trip"><div class="t">${x.cx ? `<s>${fmtM(x.at)}</s>` : x.gh ? fmtM(x.at) : when}</div><div><span class="rt">${esc(x.route)}</span>${fleetTag(x.t[0])}${badge}<div class="meta">To ${esc(x.t[2])} · scheduled ${fmtM(x.at)}</div></div></div>`;
+    }).join("") : `<p class="empty">No buses from this stop in the next hour.</p>`;
+    return `<div class="nstop"><h3>${esc(name)}</h3><div class="d">${d < 1000 ? Math.round(d / 10) * 10 + " m" : (d / 1000).toFixed(1) + " km"} · about ${walk} min walk${NR.label === "you" ? "" : " from " + esc(NR.label)}</div>${rows}</div>`;
+  }).join("");
+}
+
+// ---------- report / compliment
+const KEOLIS = ["communications@keolis.com.au", "Keolis Northern Beaches"];
+const MPS = {M: ["manly@parliament.nsw.gov.au", "Member for Manly"], W: ["wakehurst@parliament.nsw.gov.au", "Member for Wakehurst"],
+  P: ["pittwater@parliament.nsw.gov.au", "Member for Pittwater"], D: ["davidson@parliament.nsw.gov.au", "Member for Davidson"],
+  N: ["northshore@parliament.nsw.gov.au", "Member for North Shore"], L: ["willoughby@parliament.nsw.gov.au", "Member for Willoughby"]};
+// Electorates each route runs through (city end ignored); first = main local area, ticked by default
+const ROUTE_MP = {"100":"N","111":"N","114":"N","144":"MNL","150X":"MN","154X":"WN","155":"P","156":"P","160X":"WL",
+  "162":"M","165X":"M","166":"MW","167":"M","168X":"M","170X":"M","171X":"M","172X":"M","173X":"MW","174X":"WM","176X":"W",
+  "177":"WM","177X":"W","178":"WM","179":"W","180":"W","180X":"W","181X":"W","182":"P","185":"P","190X":"P","191":"P","192":"P",
+  "199":"PWM","225":"N","228":"N","229":"N","230":"N","238":"N","243":"N","246":"N","249":"N","263":"N","280":"LWM","B1":"PWM","BN1":"PWM"};
+let sendTicked = null, sendRoute = null;
+function renderSendTo() {
+  const r = $("fRoute").value.trim().toUpperCase(), codes = ROUTE_MP[r];
+  if (r !== sendRoute) { sendRoute = r; sendTicked = new Set([KEOLIS[0], ...(codes ? [MPS[codes[0]][0]] : [])]); }
+  const mps = (codes ? [...codes] : Object.keys(MPS)).map(c => MPS[c]), comp = repType === "compliment";
+  // Compliments go to Keolis only: MPs are shown greyed out, and their ticks come back when switching to a complaint.
+  $("sendList").innerHTML = [KEOLIS, ...mps].map(([em, name]) => {
+    const k = em === KEOLIS[0], off = comp && !k, on = comp ? k : sendTicked.has(em);
+    return `<label class="tick${off ? " off" : ""}"><input type="checkbox" value="${em}"${on ? " checked" : ""}${off ? " disabled" : ""}${comp && k ? ' data-lock="1"' : ""}>${name}</label>`;
+  }).join("");
+  $("sendList").querySelectorAll("input[data-lock]").forEach(cb => cb.onclick = e => e.preventDefault()); // Keolis stays ticked for compliments
+  $("sendList").querySelectorAll("input:not([data-lock])").forEach(cb => cb.onchange = () => { cb.checked ? sendTicked.add(cb.value) : sendTicked.delete(cb.value); updateMail(); });
+  $("sendNote").textContent = comp ? "Compliments go to Keolis, who pass them on to the driver and their depot."
+    : codes ? `Local MPs picked from route ${r}. The first is where the route mostly runs.`
+    : (r ? "Couldn't match that route. Tick your local MP if you want them copied in." : "Enter the route and your local MP will be picked for you.");
+  updateMail();
+}
+let mailSubj = "", mailBody = "";
+function updateMail() {
+  const to = repType === "compliment" ? [KEOLIS[0]] : [...sendTicked];
+  $("repMail").href = to.length ? `mailto:${to.join(",")}?subject=${encodeURIComponent(mailSubj)}&body=${encodeURIComponent(mailBody)}` : "#";
+  $("repMail").textContent = to.length ? `2. Email ${to.length === 1 ? (to[0] === KEOLIS[0] ? "Keolis" : "your MP") : to.length + " recipients"}` : "2. Tick someone to email";
+}
+let repType = "complaint";
+function reportInit() {
+  const t = new Date(); $("fDate").value = t.toLocaleDateString("en-CA", {timeZone: "Australia/Sydney"});
+  renderRepType();
+  $("repMake").onclick = makeReport;
+  $("repTf").onclick = () => { navigator.clipboard?.writeText($("repText").value).then(() => { $("repTf").textContent = "Copied ✓ now paste it into the form"; }).catch(() => {}); };
+  $("fIssue").onchange = renderRepType;
+  $("fRoute").addEventListener("input", renderSendTo);
+  renderSendTo();
+}
+function renderRepType() {
+  seg($("repType"), [["complaint", "Report a problem"], ["compliment", "Compliment a driver"]], repType, v => { repType = v; renderRepType(); });
+  const comp = repType === "compliment";
+  $("issueWrap").hidden = comp; $("waitWrap").hidden = comp;
+  $("driverWrap").hidden = !(comp || $("fIssue").value === "Driver conduct");
+  $("fDetails").placeholder = comp ? "What did the driver do well?" : "Describe what happened, in your own words.";
+  if (sendTicked) renderSendTo();
+}
+function makeReport() {
+  const v = id => $(id).value.trim(), comp = repType === "compliment";
+  const when = v("fDate") ? new Date(v("fDate") + "T12:00:00").toLocaleDateString("en-AU", {weekday: "long", day: "numeric", month: "long", year: "numeric"}) : "";
+  const lines = [];
+  lines.push(comp ? "I'd like to compliment a Keolis Northern Beaches bus driver." : `I'd like to report a problem with a Keolis Northern Beaches bus service: ${v("fIssue")}.`);
+  lines.push("");
+  if (v("fRoute")) lines.push(`Route: ${v("fRoute")}`);
+  if (v("fDir")) lines.push(`Travelling towards: ${v("fDir")}`);
+  if (v("fStop")) lines.push(`Stop / location: ${v("fStop")}`);
+  if (when) lines.push(`Date: ${when}`);
+  if (v("fTime")) lines.push(`Scheduled time: ${v("fTime")}`);
+  if (v("fBus")) lines.push(`Bus number: ${v("fBus")}`);
+  if (!$("driverWrap").hidden && v("fDriver")) lines.push(`Driver number: ${v("fDriver")}`);
+  if (!comp && v("fWait")) lines.push(`Impact: ${v("fWait")}`);
+  lines.push("");
+  if (v("fDetails")) lines.push(v("fDetails"), "");
+  lines.push(comp ? "Please pass this on to the driver and their depot." : "Please investigate and let me know what will be done to stop this happening again.");
+  const text = lines.join("\n");
+  $("repText").value = text;
+  const subj = comp ? `Compliment: route ${v("fRoute") || ""} driver`.trim() : `Bus complaint: route ${v("fRoute") || ""} ${v("fIssue")}`.trim();
+  mailSubj = subj; mailBody = text; updateMail();
+  $("repOut").hidden = false;
+  $("repText").scrollIntoView({behavior: "smooth", block: "center"});
+}
+
+// ---------- share card
+function shareData() {
+  if (state.share === "trip") {
+    const q = tripReport(state.route, state.trip);
+    return {title: `The ${q.name}, since tracking began`, big: `How has the ${t12(q.tm)} ${state.route} gone?`, sub: `${t12(q.tm)} to ${q.dir}, every day since tracking began`,
+      period: `${q.days} days timetabled`, when: `${q.days} days since tracking began`, unit: "DAYS CANCELLED",
+      cancelled: q.cxl, scheduled: q.days, rate: q.days ? 100 * q.cxl / q.days : 0, late: q.tracked ? 100 * q.late / q.tracked : null,
+      extra: q.dates[0] ? `Last cancelled: ${dfmt(q.dates[0], {weekday: "long", day: "numeric", month: "short"})}` : ""};
+  }
+  if (state.share === "all") {
+    const sp = networkPdfSpec("all"), t = S.totals.all;
+    return {title: "Since tracking began", sub: "Northern Beaches buses since tracking began", period: sp.subtitle.split(" (")[0], when: sp.subtitle.split(" (")[0],
+      cancelled: t.cancelled, scheduled: t.scheduled, rate: t.cancel_pct, late: t.late_pct, extra: S.league[0] ? `Worst route (last 30 days): ${S.league[0].route} (${oneIn(S.league[0].cancelled, S.league[0].scheduled)} trips cancelled)` : ""};
+  }
+  if (state.share === "route") {
+    const q = routeReport(state.route, state.rr), t = q.t, f = (d, y) => dfmt(d, Object.assign({day: "numeric", month: "short"}, y ? {year: "numeric"} : {}));
+    const top = q.trips[0];
+    return {title: `Route ${state.route}, ${q.label}`, big: `How has route ${state.route} gone?`, sub: `Route ${state.route}, ${q.label}${q.hasToday ? " (incl. today so far)" : ""}`,
+      period: `${f(q.first)} – ${f(q.last, true)}`, when: `${f(q.first)} – ${f(q.last, true)}`,
+      cancelled: t.c, scheduled: t.s, rate: t.s ? 100 * t.c / t.s : 0, late: t.o ? 100 * t.l / t.o : null,
+      extra: top ? `Most cancelled trip: ${t12(top.tm)} to ${top.to} (${top.cxl} of ${top.days} days)` : ""};
+  }
+  if (state.share === "today") {
+    const g = (L.gaps || []).find(x => x.gap_min);
+    return {title: "Today", when: dfmt(L.date, {weekday: "long", day: "numeric", month: "long", year: "numeric"}), cancelled: L.count, scheduled: L.scheduled, rate: L.cancel_pct, late: L.late_pct,
+      extra: g ? `Longest wait: ${g.gap_min} min on route ${g.route}` : ""};
+  }
+  const t = S.totals[state.share], days = Math.min(+state.share, S.days_tracked || 1), worst = S.league[0];
+  return {title: `Last ${state.share} days`, when: days < +state.share ? `${days} day${days === 1 ? "" : "s"} tracked` : `to ${dfmt(L.date, {day: "numeric", month: "long", year: "numeric"})}`,
+    cancelled: t.cancelled, scheduled: t.scheduled, rate: t.cancel_pct, late: t.late_pct,
+    // The worst-route table covers the last 30 days (since tracking began while that's under 30 days),
+    // so say so on the 7-day card rather than implying it's this week's worst route.
+    extra: worst ? `Worst route${state.share === "7" ? ((S.days_tracked || 0) < 30 && S.first_date ? " since " + dfmt(S.first_date, {day: "numeric", month: "short"}) : " (last 30 days)") : ""}: ${worst.route} (${oneIn(worst.cancelled, worst.scheduled)} trips cancelled)` : ""};
+}
+function shareRef() {
+  // Receipt number for a site-made image: data update date + time (Sydney, as in live.json) + period.
+  // Matches the 'ref_stamp' column in data/history/snapshots/YYYY-MM.csv, so the figures can be checked later.
+  const u = L.updated || "";
+  if (state.share === "trip") { const q = tripReport(state.route, state.trip); return refFor(`J${String(state.route).replace(/[^A-Za-z0-9]/g, "")}-${q.tm.replace(":", "")}`); }
+  const kind = state.share === "today" ? "T" : state.share === "all" ? "A" : state.share === "route" ? `R${String(state.route).replace(/[^A-Za-z0-9]/g, "")}-${state.rr === "all" ? "A" : state.rr}` : state.share;
+  return `BW-${u.slice(8, 10)}${u.slice(5, 7)}${u.slice(2, 4)}-${u.slice(11, 13)}${u.slice(14, 16)}-SITE-${kind}`;
+}
+// Same standard ticket look as the daily/weekly Reels and the 7am story (6 Dec 2026): blue bar, title inside
+// the ticket, DAY & TIME (+ PERIOD), big "N of M" coloured by the service rating with the surfer face,
+// % line, fact rows, grey REF row; site link + source line below.
+let shareAssets = null;
+function loadShareAssets() {
+  if (shareAssets) return shareAssets;
+  const fonts = [["900", "Inter-Black"], ["800", "Inter-ExtraBold"], ["700", "Inter-Bold"], ["600", "Inter-SemiBold"]]
+    .map(([w, f]) => new FontFace("BWInter", `url(fonts/${f}.otf)`, {weight: w}).load().then(ff => document.fonts.add(ff)).catch(() => {}));
+  const faces = [0, 1, 2, 3, 4].map(i => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = `assets/face${i}.png`; }));
+  shareAssets = Promise.all([Promise.all(fonts), Promise.all(faces)]).then(([, f]) => f);
+  return shareAssets;
+}
+const SHARE_RATINGS = [["Good", "#2e9e3e"], ["Fair", "#f2c200"], ["Poor", "#f08a00"], ["Bad", "#d62d20"], ["Extremely bad", "#8e0e0e"]];
+function shareRating(rate, late) {
+  // Same bands as the posts' dial: worse of % cancelled (1/3/6/10) and % on time (95/90/85/75)
+  const band = (v, edges, up) => { let i = 0; while (i < 4 && (up ? v > edges[i] : v < edges[i])) i++; return i; };
+  let i = band(Math.round(rate * 10) / 10, [1, 3, 6, 10], true);
+  if (late != null) i = Math.max(i, band(100 - late, [95, 90, 85, 75], false));
+  return i;
+}
+async function drawShare(canvasId = "shareCanvas") {
+  const faces = await loadShareAssets();
+  const d = shareData(), c = $(canvasId), x = c.getContext("2d"), ref = shareRef(), today = state.share === "today";
+  const W = 1080, H = 1350, NAVY = "#0f2747", GREY = "#4a5a6e", MUTED = "#7c8a9a", ACC = "#1f5fbf", PAPER = "#fffdf7";
+  c.width = W; c.height = H;
+  const F = (w, px) => `${w} ${px}px BWInter, system-ui, sans-serif`;
+  const fit = (t, w, px, max) => { x.font = F(w, px); while (px > 16 && x.measureText(t).width > max) { px -= 2; x.font = F(w, px); } return px; };
+  const txt = (t, X, Y, w, px, col, align = "left", max = 9999) => { fit(t, w, px, max); x.fillStyle = col; x.textAlign = align; x.textBaseline = "middle"; x.fillText(t, X, Y); };
+  const line = (Y, a = .15) => { x.strokeStyle = `rgba(15,39,71,${a})`; x.lineWidth = 3; x.beginPath(); x.moveTo(115, Y); x.lineTo(965, Y); x.stroke(); };
+  const rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect ? x.roundRect(X, Y, w, h, r) : x.rect(X, Y, w, h); };
+  // background stripes
+  x.fillStyle = "#cfe4ff"; x.fillRect(0, 0, W, H);
+  x.strokeStyle = "rgba(255,255,255,.35)"; x.lineWidth = 14;
+  for (let y = 0; y < W + H; y += 60) { x.beginPath(); x.moveTo(0, y); x.lineTo(y, 0); x.stroke(); }
+  // ticket
+  const x0 = 60, y0 = 50, x1 = 1020, y1 = 1150;
+  x.save(); x.shadowColor = "rgba(15,39,71,.18)"; x.shadowBlur = 30; x.shadowOffsetY = 10;
+  x.fillStyle = PAPER; rr(x0, y0, x1 - x0, y1 - y0, 36); x.fill(); x.restore();
+  x.save(); rr(x0, y0, x1 - x0, y1 - y0, 36); x.clip(); x.fillStyle = ACC; x.fillRect(x0, y0, x1 - x0, 110); x.restore();
+  // bus icon + header
+  x.fillStyle = "#fff"; rr(x0 + 45, y0 + 33, 62, 38, 9); x.fill();
+  x.fillStyle = ACC; for (let k = 0; k < 4; k++) { rr(x0 + 51 + k * 14, y0 + 39, 11, 13, 2); x.fill(); }
+  x.fillStyle = "#fff"; x.beginPath(); x.arc(x0 + 60, y0 + 74, 6, 0, 7); x.arc(x0 + 93, y0 + 74, 6, 0, 7); x.fill();
+  txt("NORTHERN BEACHES BUSES", x0 + 130, y0 + 55, "900", 38, "#fff", "left", 760);
+  const title = d.big || (today ? "How are the buses going today?" : "How have the buses gone?");
+  txt(title, 540, y0 + 170, "900", 52, NAVY, "center", 860);
+  txt(d.sub || (today ? "Northern Beaches buses so far today" : `Northern Beaches buses, ${d.title.toLowerCase()}`), 540, y0 + 228, "600", 30, GREY, "center", 860);
+  line(y0 + 265);
+  const upd = L.updated ? new Date(L.updated) : new Date();
+  const dayTime = upd.toLocaleDateString("en-AU", {weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Australia/Sydney"}).replace(",", "")
+    + " · " + upd.toLocaleTimeString("en-AU", {hour: "numeric", minute: "2-digit", timeZone: "Australia/Sydney"}).replace(" ", "").toLowerCase();
+  let yd = y0 + 310;
+  const head = [["DAY & TIME", dayTime]];
+  if (d.period) head.push(["PERIOD", d.period]);
+  else if (!today) {
+    const n = Math.min(+state.share, S.days_tracked || +state.share), end = new Date(L.date + "T12:00:00"), st = new Date(end - (n - 1) * 864e5);
+    const f = (dt, y) => dt.toLocaleDateString("en-AU", Object.assign({day: "numeric", month: "short"}, y ? {year: "numeric"} : {}));
+    head.push(["PERIOD", `${f(st)} – ${f(end, true)}${n < +state.share ? ` (${n} days tracked)` : ""}`]);
+  }
+  for (const [lab, val] of head) { txt(lab, 115, yd, "700", 26, MUTED); txt(val, 965, yd, "800", 34, NAVY, "right", 600); line(yd + 38, .08); yd += 72; }
+  // big count + "of N" + face, coloured by the service rating
+  const ri = shareRating(d.rate || 0, d.late), [rname, rcol] = SHARE_RATINGS[ri];
+  txt(d.unit || (today ? "TRIPS CANCELLED SO FAR" : "TRIPS CANCELLED"), 540, yd + 10, "700", 30, MUTED, "center");
+  const num = nf(d.cancelled), of = d.scheduled ? ` of ${nf(d.scheduled)}` : "", face = faces[ri], fs = today ? 170 : 140;
+  let bp = today ? 180 : 145, op = Math.round(bp * .38);
+  const meas = () => { x.font = F("900", bp); const a = x.measureText(num).width; x.font = F("800", op); return [a, x.measureText(of).width]; };
+  let [wn, wo] = meas();
+  while (wn + wo > 860 - fs - 20 && bp > 100) { bp -= 10; op = Math.round(bp * .38); [wn, wo] = meas(); }
+  let gx = 540 - (fs + 20) / 2 - (wn + wo) / 2; let base = yd + (today ? 175 : 145);
+  x.textBaseline = "alphabetic"; x.textAlign = "left";
+  x.font = F("900", bp); x.fillStyle = rcol; x.fillText(num, gx, base);
+  x.font = F("800", op); x.fillStyle = NAVY; x.fillText(of, gx + wn, base);
+  if (face) x.drawImage(face, gx + wn + wo + 20, base - fs + 18, fs, fs);
+  if (d.scheduled) txt(`${(100 * d.cancelled / d.scheduled).toFixed(1)}% of ${d.unit ? "days" : "trips"} cancelled`, 540, base + (today ? 60 : 50), "800", today ? 46 : 40, NAVY, "center", 860);
+  if (!today) base -= 20;
+  line(base + 110);
+  // fact rows
+  const rows = [[today ? "SERVICE TODAY" : "SERVICE", rname.toUpperCase(), rcol]];
+  if (d.extra) { const [lab, ...rest] = d.extra.split(": "); rows.push([lab.toUpperCase(), rest.join(": "), NAVY]); }
+  if (d.late != null) rows.push(["ON TIME", `${pc(100 - d.late)} of buses`, NAVY]);
+  const step = Math.min(118, Math.floor((y1 - 95 - (base + 140)) / rows.length));
+  let yr = base + 150;
+  for (const [lab, val, col] of rows) { txt(lab, 115, yr, "700", 26, MUTED); txt(val, 115, yr + 46, "800", 44, col, "left", 850); yr += step; }
+  // REF row at the bottom of the ticket
+  line(y1 - 80); txt("REF", 115, y1 - 40, "700", 28, MUTED); txt(ref, 965, y1 - 40, "900", 32, MUTED, "right", 700);
+  // below the ticket
+  x.fillStyle = ACC; rr(150, 1180, 780, 80, 40); x.fill();
+  txt("Live times: " + location.host, 540, 1220, "800", 36, "#fff", "center", 720);
+  txt("Northern Beaches bus network (Keolis Region 8) · School & charter excluded · Data: TfNSW", 540, 1300, "600", 22, "#2a4a7a", "center", 1000);
+  x.textAlign = "left"; x.textBaseline = "alphabetic";
+  if (canvasId === "rrCanvas" && state.share !== "route") {
+    const link = reportLink();
+    $("rrText").value = state.share === "trip"
+      ? `The ${tripReport(state.route, state.trip).name} on the Northern Beaches was cancelled on ${nf(d.cancelled)} of the ${nf(d.scheduled)} days it was timetabled since tracking began (${pcOf(d.cancelled, d.scheduled)})${d.late != null ? `, and left its first stop 6+ minutes late ${pc(d.late)} of the time` : ""}.${d.extra ? " " + d.extra + "." : ""} Keolis's own figures from Transport for NSW open data. Full report: ${link} (Ref ${ref})`
+      : `Northern Beaches buses, ${d.title.toLowerCase()} (${d.when}): ${nf(d.cancelled)} Keolis services cancelled${d.scheduled ? ` (out of ${nf(d.scheduled)} trips, ${pcOf(d.cancelled, d.scheduled)})` : ""}${d.late != null ? `, and ${pc(d.late)} of buses left their first stop 6+ minutes late` : ""}.${d.extra ? " " + d.extra + "." : ""} Data from Transport for NSW. Full report: ${link} (Ref ${ref})`;
+    $("rrOut").hidden = false;
+    return;
+  }
+  if (state.share === "route") {
+    $("rrText").value = `Route ${state.route} on the Northern Beaches, ${d.title.split(", ").slice(1).join(", ")} (${d.when}): ${nf(d.cancelled)} of ${nf(d.scheduled)} trips cancelled (about ${oneIn(d.cancelled, d.scheduled)})${d.late != null ? `, and ${pc(d.late)} of buses left their first stop 6+ minutes late` : ""}.${d.extra ? " " + d.extra + "." : ""} Keolis's own figures from Transport for NSW open data. Full report: ${reportLink()} (Ref ${ref})`;
+    $("rrOut").hidden = false;
+    return;
+  }
+  $("shareText").value = `Northern Beaches buses, ${d.title.toLowerCase()} (${d.when}): ${nf(d.cancelled)} Keolis services cancelled${d.scheduled ? ` (out of ${nf(d.scheduled)} trips${today ? " due so far" : ""}, ${pcOf(d.cancelled, d.scheduled)})` : ""}${d.late != null ? `, and ${pc(d.late)} of buses left their first stop 6+ minutes late` : ""}.${d.extra ? " " + d.extra + "." : ""} Data from Transport for NSW: ${location.href.split("?")[0]} (Ref ${ref})`;
+  $("shareOut").hidden = false;
+}
+$("makeShare").onclick = () => drawShare();
+const reportKind = () => state.rw === "route" ? "route" : state.rw === "trip" ? "trip" : state.rr;
+function reportLink() {
+  const base = location.href.split("#")[0].split("?")[0];
+  return state.rw === "net" ? `${base}#report=net&p=${state.rr}` : state.rw === "trip" ? `${base}#report=${encodeURIComponent(state.route)}&t=${encodeURIComponent(state.trip)}` : `${base}#report=${encodeURIComponent(state.route)}&p=${state.rr}`;
+}
+$("rrShare").onclick = async () => { if (state.rw === "trip") await loadCx(); const keep = state.share; state.share = reportKind(); try { await drawShare("rrCanvas"); } finally { state.share = keep; } $("rrOut").scrollIntoView({behavior: "smooth", block: "start"}); };
+$("rrDl").onclick = () => { const keep = state.share; state.share = reportKind(); const a = document.createElement("a"); a.download = `nb-buses-${shareRef()}.png`; state.share = keep; a.href = $("rrCanvas").toDataURL("image/png"); a.click(); };
+$("rrCopy").onclick = async () => { try { await navigator.clipboard.writeText($("rrText").value); $("rrCopy").textContent = "Copied"; setTimeout(() => $("rrCopy").textContent = "Copy text", 1500); } catch (e) { $("rrText").select(); } };
+// PDF route report (11 Dec 2026): made in the browser with jsPDF (self-hosted in assets/vendor, MIT licence).
+// Ref in the header, on every footer and on every chart.
+let jsPdfP = null;
+const loadJsPdf = () => jsPdfP || (jsPdfP = new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "assets/vendor/jspdf.umd.min.js"; sc.onload = () => res(window.jspdf.jsPDF); sc.onerror = () => { jsPdfP = null; rej(new Error("PDF library didn't load")); }; document.head.appendChild(sc); }));
+function pdfChart(labels, vals, opts) {
+  // light-theme bar chart as a PNG data URL, with the ref stamped bottom-right
+  const W = 1600, H = 620, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d"), L0 = 110, R0 = 30, T0 = 70, B0 = 90, pw = W - L0 - R0, ph = H - T0 - B0;
+  x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#0f2747"; x.font = "bold 34px Helvetica, Arial, sans-serif"; x.textBaseline = "middle"; x.fillText(opts.title, 20, 32);
+  const mx = opts.max || Math.max(1, ...vals.map(v => v || 0)), nice = mx <= 5 ? 5 : Math.ceil(mx / 5) * 5;
+  x.font = "24px Helvetica, Arial, sans-serif";
+  for (let i = 0; i <= 5; i++) { const y = T0 + ph - ph * i / 5; x.strokeStyle = "#e3e8ef"; x.lineWidth = 2; x.beginPath(); x.moveTo(L0, y); x.lineTo(W - R0, y); x.stroke();
+    x.fillStyle = "#6b7a8c"; x.textAlign = "right"; x.fillText((nice * i / 5).toFixed(opts.dec || 0) + (opts.unit || ""), L0 - 12, y); }
+  const bw = pw / Math.max(1, vals.length);
+  vals.forEach((v, i) => { if (v == null) return; const h = ph * Math.min(1, v / nice); x.fillStyle = opts.colour ? opts.colour(v) : "#1f5fbf"; x.fillRect(L0 + i * bw + bw * .15, T0 + ph - h, bw * .7, h); });
+  const every = Math.max(1, Math.ceil(labels.length / 12));
+  x.fillStyle = "#4a5a6e"; x.textAlign = "center";
+  labels.forEach((l, i) => { if (i % every === 0) x.fillText(l, L0 + i * bw + bw / 2, T0 + ph + 30); });
+  x.textAlign = "right"; x.fillStyle = "#9aa6b4"; x.font = "22px Helvetica, Arial, sans-serif"; x.fillText("Ref " + opts.ref + " · nbbuswatch.github.io · Data: TfNSW", W - R0, H - 22);
+  return c.toDataURL("image/png");
+}
+// Shared PDF builder: blue header with ref, title, summary boxes, charts, tables, notes; footer with ref on every page.
+async function buildPdf(spec) {
+  const jsPDF = await loadJsPdf();
+  const doc = new jsPDF({unit: "mm", format: "a4"}), PW = 210, M = 15, NAVY = [15, 39, 71], GREY = [107, 122, 140], BLUE = [31, 95, 191], ref = spec.ref;
+  let y = 0;
+  const header = () => { doc.setFillColor(...BLUE); doc.rect(0, 0, PW, 18, "F"); doc.setTextColor(255); doc.setFont("helvetica", "bold"); doc.setFontSize(13);
+    doc.text("NORTHERN BEACHES BUS WATCH", M, 11.5); doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.text("Ref " + ref, PW - M, 11.5, {align: "right"}); y = 28; };
+  const need = h => { if (y + h > 280) { doc.addPage(); header(); } };
+  const h2 = s => { need(16); doc.setTextColor(...NAVY); doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.text(s, M, y); y += 7; };
+  const para = (s, size = 9.5, col = GREY) => { doc.setFont("helvetica", "normal"); doc.setFontSize(size); doc.setTextColor(...col); const ls = doc.splitTextToSize(s, PW - 2 * M); need(ls.length * 4.6); doc.text(ls, M, y); y += ls.length * 4.6 + 2; };
+  const table = (head, rows, widths) => {
+    doc.setFontSize(9.5); const rowH = 6.5;
+    const drawRow = (cells, bold, fill) => { need(rowH); if (fill) { doc.setFillColor(240, 244, 249); doc.rect(M, y - 4.5, PW - 2 * M, rowH, "F"); }
+      doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setTextColor(...(bold ? NAVY : [40, 50, 64])); let xx = M + 2;
+      cells.forEach((c, i) => { const al = i > 0 && i === cells.length - 1 ? "right" : "left"; doc.text(doc.splitTextToSize(String(c), Math.max(20, (widths[i] || 60) - 2))[0], al === "right" ? PW - M - 2 : xx, y, {align: al}); xx += widths[i]; }); y += rowH; };
+    drawRow(head, true, true); rows.forEach((r, i) => drawRow(r, false, i % 2 === 1));
+    y += 3;
+  };
+  header();
+  doc.setTextColor(...NAVY); doc.setFont("helvetica", "bold"); doc.setFontSize(22); doc.text(spec.title, M, y + 4); y += 12;
+  para(spec.subtitle, 10);
+  const bw = (PW - 2 * M - 9) / 4; y += 2;
+  spec.boxes.slice(0, 4).forEach(([l, v, sub], i) => { const bx = M + i * (bw + 3); doc.setDrawColor(220, 226, 234); doc.setFillColor(250, 251, 253); doc.roundedRect(bx, y, bw, 26, 2, 2, "FD");
+    doc.setFontSize(8); doc.setTextColor(...GREY); doc.setFont("helvetica", "normal"); doc.text(l, bx + 3, y + 6);
+    doc.setFontSize(17); doc.setTextColor(...NAVY); doc.setFont("helvetica", "bold"); doc.text(String(v), bx + 3, y + 15);
+    doc.setFontSize(7.5); doc.setTextColor(...GREY); doc.setFont("helvetica", "normal"); doc.text(doc.splitTextToSize(sub, bw - 6), bx + 3, y + 20.5); });
+  y += 33;
+  for (const ch of spec.charts) { if (!ch.vals.some(v => v)) continue; need(65); doc.addImage(pdfChart(ch.labels, ch.vals, Object.assign({ref}, ch.opts)), "PNG", M, y, PW - 2 * M, 62); y += 67; }
+  for (const sec of spec.sections) { if (!sec.rows.length && !sec.empty) continue; h2(sec.h); if (sec.note) para(sec.note, 8.5);
+    if (sec.rows.length) table(sec.head, sec.rows, sec.widths); else para(sec.empty, 9); }
+  h2("How this is measured");
+  para(spec.measured || "Keolis Downer Northern Beaches (Region 8) trips from Transport for NSW open data. A trip counts as cancelled when the official real-time feed marks it cancelled and it was due by the time of the report. School and charter services are excluded. 'Late' means leaving the first stop 6 or more minutes after the timetable. Figures are Keolis's own as published to TfNSW; Northern Beaches Bus Watch is an independent local page.", 8.5);
+  const n = doc.getNumberOfPages();
+  for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setDrawColor(220, 226, 234); doc.line(M, 286, PW - M, 286); doc.setFontSize(8); doc.setTextColor(...GREY); doc.setFont("helvetica", "normal");
+    doc.text(`Ref ${ref} · nbbuswatch.github.io · Data: TfNSW (CC BY 4.0)`, M, 291); doc.text(`Page ${i} of ${n}`, PW - M, 291, {align: "right"}); }
+  doc.save(spec.file);
+}
+async function pdfButton(btn, make) {
+  const was = btn.textContent; btn.textContent = "Making PDF…"; btn.disabled = true;
+  try { await buildPdf(await make()); } catch (e) { console.error(e); alert("Sorry, the PDF couldn't be made: " + e.message); }
+  finally { btn.textContent = was; btn.disabled = false; }
+}
+const madeAt = () => (L.updated ? new Date(L.updated) : new Date()).toLocaleString("en-AU", {weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Australia/Sydney"});
+const hourLabels = () => Array.from({length: 24}, (_, h) => `${(h % 12) || 12}${h < 12 ? "am" : "pm"}`);
+const otColour = v => v >= 95 ? "#2e9e3e" : v >= 90 ? "#f2c200" : v >= 85 ? "#f08a00" : "#d62d20";
+const tFix = tm => /^\d\d:\d\d$/.test(tm || "") ? t12(tm) : (tm || "");
+function refFor(kind) { const u = L.updated || ""; return `BW-${u.slice(8, 10)}${u.slice(5, 7)}${u.slice(2, 4)}-${u.slice(11, 13)}${u.slice(14, 16)}-SITE-${kind}`; }
+function routePdfSpec() {
+  const q = routeReport(state.route, state.rr), t = q.t, ref = refFor(`R${String(state.route).replace(/[^A-Za-z0-9]/g, "")}-${state.rr === "all" ? "A" : state.rr}`);
+  const f = (d, y) => dfmt(d, Object.assign({day: "numeric", month: "short"}, y ? {year: "numeric"} : {}));
+  const worst = q.worst, labs = q.dd.map(d => { const x = new Date(d[0] + "T12:00:00"); return x.getDate() + "/" + (x.getMonth() + 1); });
+  const hrs = Array(24).fill(0);
+  const all = [];
+  for (const [to, times] of Object.entries((TS && TS.slots && TS.slots[state.route]) || {})) for (const [tm, v] of Object.entries(times)) { hrs[(+tm.slice(0, 2)) % 24] += v[1]; if (v[1] >= 2) all.push([tm, to, v[0], v[1]]); }
+  all.sort((a, b) => b[3] / b[2] - a[3] / a[2] || b[3] - a[3]);
+  return {ref, file: `route-${String(state.route).toLowerCase()}-report-${ref}.pdf`, title: `Route ${state.route} report`,
+    subtitle: `${f(q.first)} – ${f(q.last, true)} (${q.label}${q.hasToday ? ", today so far" : ""}) · Made ${madeAt()}`,
+    boxes: [["Cancelled", nf(t.c), `of ${nf(t.s)} trips (${pcOf(t.c, t.s)})`], ["Cancellation rate", oneIn(t.c, t.s), "trips cancelled"],
+      ["On time at first stop", pc(t.o ? 100 * (t.o - t.l) / t.o : null), `${pc(t.o ? 100 * t.l / t.o : null)} left 6+ min late`], ["Worst day", worst && worst[2] ? nf(worst[2]) : "–", worst && worst[2] ? "cancelled, " + dfmt(worst[0]) : "no cancellations"]],
+    charts: [{labels: labs, vals: q.dd.map(d => d[2]), opts: {title: `Trips cancelled each day, route ${state.route}`}},
+      {labels: labs, vals: q.dd.map(d => d[3] ? 100 * (d[3] - d[4]) / d[3] : null), opts: {title: "On time at first stop each day (%)", max: 100, unit: "%", colour: otColour}},
+      {labels: hourLabels(), vals: hrs, opts: {title: "Cancellations by start hour (since tracking began)", colour: () => "#d62d20"}}],
+    sections: [{h: "Day by day", head: ["Date", "Scheduled", "Cancelled", "Rate", "Left 6+ min late"], widths: [40, 32, 30, 30, 50],
+        rows: q.dd.slice().reverse().map(d => [dfmt(d[0]) + (d[0] === L.date ? " (so far)" : ""), nf(d[1]), nf(d[2]), oneIn(d[2], d[1]), d[3] ? `${d[4]} of ${d[3]} (${pcOf(d[4], d[3])})` : "–"])},
+      {h: "Trips most often cancelled", note: `Each timetabled trip since tracking began (${TS && TS.days ? TS.days + " days" : ""}), cancelled at least twice. School trips excluded.`, empty: "No trip cancelled more than once yet.",
+        head: ["Time", "Towards", "Cancelled", "Share of days"], widths: [25, 75, 40, 40], rows: all.slice(0, 10).map(r => [t12(r[0]), r[1], `${r[3]} of ${r[2]} days`, pcOf(r[3], r[2])])},
+      {h: "Recent cancellations", head: ["Date", "Time", "Towards"], widths: [45, 30, 100], rows: (R[state.route].recent || []).slice(0, 25).map(c => [dfmt(c[0]), tFix(c[1]), c[2]])}]};
+}
+// Whole Keolis Region 8 network: today so far, 7 days, 30 days or since tracking began
+function networkPdfSpec(per) {
+  const ref = refFor(per === "today" ? "NT" : per === "all" ? "NA" : "N" + per);
+  const f = (d, y) => dfmt(d, Object.assign({day: "numeric", month: "short"}, y ? {year: "numeric"} : {}));
+  const lg = (list, n) => (list || []).slice(0, n).map(r => [r.route, `${nf(r.cancelled)} of ${nf(r.scheduled)}`, oneIn(r.cancelled, r.scheduled), pc(r.late_pct)]);
+  if (per === "today") {
+    const trips = L.trips || [], hrs = Array(24).fill(0), byR = {};
+    trips.forEach(x => { const m = hm(x.start_time); if (m != null) hrs[Math.floor(m / 60) % 24]++; byR[x.route] = (byR[x.route] || 0) + 1; });
+    const g = (L.gaps || []).filter(x => x.gap_min);
+    return {ref, file: `northern-beaches-buses-today-${ref}.pdf`, title: "Northern Beaches buses today",
+      subtitle: `${dfmt(L.date, {weekday: "long", day: "numeric", month: "long", year: "numeric"})}, so far · Keolis Region 8 · Made ${madeAt()}`,
+      boxes: [["Cancelled so far", nf(L.count), `of ${nf(L.scheduled)} trips due (${pcOf(L.count, L.scheduled)})`], ["Cancellation rate", oneIn(L.count, L.scheduled), "trips cancelled"],
+        ["On time at first stop", pc(L.ontime_pct), `${pc(L.late_pct)} left 6+ min late`], ["Longest wait", g[0] ? g[0].gap_min + " min" : "–", g[0] ? `route ${g[0].route} to ${g[0].headsign}` : "no long gaps"]],
+      charts: [{labels: hourLabels(), vals: hrs, opts: {title: "Cancelled trips by start hour, today", colour: () => "#d62d20"}}],
+      sections: [{h: "Most cancelled routes today", head: ["Route", "Cancelled"], widths: [40, 140], rows: Object.entries(byR).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([r, n]) => [r, nf(n)])},
+        {h: "Longest waits caused by cancellations", head: ["Route", "Towards", "Gap", "Wait"], widths: [25, 75, 50, 30], rows: g.slice(0, 10).map(x => [x.route, x.headsign, `${tFix(x.from)} – ${tFix(x.to)}`, x.gap_min + " min"])},
+        {h: "Latest-running trips", head: ["Time", "Route", "Towards", "Late"], widths: [25, 25, 100, 30], rows: (L.late_trips || []).slice(0, 15).map(x => [tFix(x.start_time), x.route, x.headsign, x.late_min + " min"])},
+        {h: "Every cancelled trip today", head: ["Time", "Route", "Towards"], widths: [25, 25, 130], rows: trips.map(x => [tFix(x.start_time), x.route, x.headsign])}]};
+  }
+  const full = (S.daily || []).filter(d => !PART_DAYS[d.date]), dd = per === "all" ? full : full.slice(-(+per));
+  const t = dd.reduce((a, d) => { a.s += d.scheduled; a.c += d.cancelled; a.o += d.observed || 0; a.l += d.late || 0; return a; }, {s: 0, c: 0, o: 0, l: 0});
+  const worst = dd.filter(d => d.date !== L.date).reduce((w, d) => (!w || d.cancelled > w.cancelled) ? d : w, null);
+  const label = per === "all" || dd.length < +per ? `since tracking began, ${dd.length} days` : `last ${per} days`;
+  const labs = dd.map(d => { const x = new Date(d.date + "T12:00:00"); return x.getDate() + "/" + (x.getMonth() + 1); });
+  const T = S.totals[per === "all" ? "all" : per] || {};
+  const pk = T.am_scheduled ? [["Morning peak (6–9am)", pcOf(T.am_cancelled, T.am_scheduled), nf(T.am_cancelled)], ["Evening peak (4–7pm)", pcOf(T.pm_cancelled, T.pm_scheduled), nf(T.pm_cancelled)],
+    ["Off peak", pcOf(T.cancelled - T.am_cancelled - T.pm_cancelled, T.scheduled - T.am_scheduled - T.pm_scheduled), nf(T.cancelled - T.am_cancelled - T.pm_cancelled)]] : [];
+  const names7 = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  return {ref, file: `northern-beaches-buses-${per === "all" ? "all-time" : per + "-days"}-${ref}.pdf`, title: "Northern Beaches buses report",
+    subtitle: `${f(dd[0].date)} – ${f(dd[dd.length - 1].date, true)} (${label}${dd[dd.length - 1].date === L.date ? ", today so far" : ""}) · Keolis Region 8 · Made ${madeAt()}`,
+    boxes: [["Cancelled", nf(t.c), `of ${nf(t.s)} trips (${pcOf(t.c, t.s)})`], ["Cancellation rate", oneIn(t.c, t.s), "trips cancelled"],
+      ["On time at first stop", pc(t.o ? 100 * (t.o - t.l) / t.o : null), `${pc(t.o ? 100 * t.l / t.o : null)} left 6+ min late`], ["Worst day", worst ? nf(worst.cancelled) : "–", worst ? "cancelled, " + dfmt(worst.date) : ""]],
+    charts: [{labels: labs, vals: dd.map(d => d.cancelled), opts: {title: "Trips cancelled each day"}},
+      {labels: labs, vals: dd.map(d => d.observed ? 100 * (d.observed - d.late) / d.observed : null), opts: {title: "On time at first stop each day (%)", max: 100, unit: "%", colour: otColour}},
+      {labels: hourLabels(), vals: S.by_hour || [], opts: {title: "Cancellations by start hour (since tracking began)", colour: () => "#d62d20"}},
+      {labels: names7, vals: (S.by_weekday_avg || []).map(v => v || 0), opts: {title: "Average cancellations by weekday (since tracking began)", dec: 0}}],
+    sections: [{h: "Day by day", head: ["Date", "Scheduled", "Cancelled", "Rate", "Left 6+ min late"], widths: [40, 32, 30, 30, 50],
+        rows: dd.slice().reverse().map(d => [dfmt(d.date) + (d.date === L.date ? " (so far)" : ""), nf(d.scheduled), nf(d.cancelled), oneIn(d.cancelled, d.scheduled), d.observed ? `${nf(d.late)} of ${nf(d.observed)} (${pcOf(d.late, d.observed)})` : "–"])},
+      {h: "Peak hours vs off peak", note: "Peaks are trips starting 6–9am and 4–7pm." + (per !== "7" && PART_DAYS[S.first_date] ? ` Includes ${dfmt(S.first_date, {day: "numeric", month: "short"})}, which was only partly tracked (as on the Stats page).` : ""), head: ["", "Share cancelled", "Trips cancelled"], widths: [70, 60, 50], rows: pk},
+      {h: "Worst routes (last 30 days)", note: "Routes with at least 50 scheduled trips, ranked by share of trips cancelled.", head: ["Route", "Cancelled", "Rate", "Late"], widths: [30, 60, 50, 40], rows: lg(S.league, 15)},
+      {h: "Latest-running routes (last 30 days)", note: "Routes with at least 30 tracked trips, ranked by share leaving their first stop 6+ minutes late.", head: ["Route", "Cancelled", "Rate", "Late"], widths: [30, 60, 50, 40], rows: lg(S.league_late, 10)}]};
+}
+$("rrPdf").onclick = () => pdfButton($("rrPdf"), async () => state.rw === "net" ? networkPdfSpec(state.rr) : state.rw === "route" ? routePdfSpec() : (await loadCx(), tripPdfSpec()));
+$("sharePdf").onclick = () => pdfButton($("sharePdf"), () => networkPdfSpec(state.share));
+document.querySelectorAll("[data-pdf]").forEach(b => b.onclick = () => pdfButton(b, () => networkPdfSpec(b.dataset.pdf)));
+$("rrLink").onclick = async () => { const u = reportLink(); try { await navigator.clipboard.writeText(u); $("rrLink").textContent = "Link copied"; setTimeout(() => $("rrLink").textContent = "Copy link", 1500); } catch (e) { prompt("Copy this link", u); } };
+$("dlShare").onclick = () => { const a = document.createElement("a"); a.download = `nb-buses-${shareRef()}.png`; a.href = $("shareCanvas").toDataURL("image/png"); a.click(); };
+$("copyShare").onclick = async () => { try { await navigator.clipboard.writeText($("shareText").value); $("copyShare").textContent = "Copied"; setTimeout(() => $("copyShare").textContent = "Copy text", 1500); } catch (e) { $("shareText").select(); } };
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+reportInit();
+tabsInit();
+load(); setInterval(() => { if (!document.hidden) load(); }, 120000);
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => S && render(), 150); });
+</script>
+<script>
+// Visitor counter (GoatCounter, free, no cookies). Hidden if the count can't be loaded.
+fetch("https://nbbuswatch.goatcounter.com/counter/TOTAL.json")
+  .then(r => r.ok ? r.json() : Promise.reject())
+  .then(d => { if (d && d.count && d.count !== "0") { document.getElementById("visitCount").textContent = d.count; document.getElementById("visits").hidden = false; } })
+  .catch(() => {});
+</script>
+<script>
+// Home-screen app opens are logged as "/app" so they show separately from website visits.
+window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches || navigator.standalone) ? "/app" : location.pathname };
+</script>
+
+<script>
+// ---------- weather strip (Open-Meteo, free, no key). Centred on Dee Why.
+{
+  const el = document.getElementById("wx");
+  const U = "https://api.open-meteo.com/v1/forecast?latitude=-33.75&longitude=151.29&current=temperature_2m,weather_code,precipitation&hourly=precipitation_probability,precipitation,weather_code&forecast_hours=4&timezone=Australia%2FSydney";
+  const WC = c => c === 0 ? ["☀️","Clear"] : c <= 2 ? ["⛅","Partly cloudy"] : c === 3 ? ["☁️","Cloudy"] : c <= 48 ? ["🌫️","Fog"]
+    : c <= 57 ? ["🌦️","Drizzle"] : c <= 67 ? ["🌧️","Rain"] : c <= 77 ? ["🌨️","Hail/snow"] : c <= 82 ? ["🌧️","Showers"] : ["⛈️","Thunderstorms"];
+  const show = () => fetch(U).then(r => r.json()).then(d => {
+    const c = d.current, h = d.hourly;
+    const [icon, label] = WC(c.weather_code);
+    const next = h.time.map((t, i) => ({ t, p: h.precipitation_probability[i] || 0, mm: h.precipitation[i] || 0, code: h.weather_code[i] }));
+    const storm = c.weather_code >= 95 || next.some(x => x.code >= 95 && x.p >= 40);
+    const wet = c.precipitation > 0 || next.find(x => x.p >= 50 || x.mm >= 0.5);
+    let msg = "";
+    if (storm) msg = "⚠️ <b>Storms possible in the next few hours.</b> Expect delays and allow extra time.";
+    else if (c.precipitation > 0) msg = "☔ <b>Raining now.</b> Buses often run late in the wet. Allow extra time.";
+    else if (wet) msg = "☔ <b>Rain likely from about " + (h => (h % 12 || 12) + (h < 12 ? "am" : "pm"))(+wet.t.slice(11, 13)) + ".</b> Bring an umbrella for the wait.";
+    el.className = "wx" + (storm ? " storm" : (msg ? " rain" : ""));
+    el.textContent = "";
+    const now = document.createElement("span");
+    now.textContent = icon + " " + Math.round(c.temperature_2m) + "° " + label + " on the Northern Beaches";
+    el.appendChild(now);
+    if (msg) { const w = document.createElement("span"); w.innerHTML = msg; el.appendChild(w); }
+    el.hidden = false;
+  }).catch(() => {});
+  show(); setInterval(show, 15 * 60 * 1000);
+}
+</script>
+</body>
+</html>
