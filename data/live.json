@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-12T03:52:29+11:00",
+ "updated": "2026-12-12T03:57:08+11:00",
  "status": "ok",
  "date": "2026-12-12",
  "count_due": 0,
- "count_ahead": 11,
+ "count_ahead": 17,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -33,6 +33,13 @@
  },
  "trips": [
   {
+   "start_time": "04:06",
+   "route": "199",
+   "headsign": "Manly",
+   "trip_id": "2375925",
+   "from": "Ocean Pl at Ocean Rd"
+  },
+  {
    "start_time": "04:36",
    "route": "199",
    "headsign": "Manly",
@@ -47,11 +54,25 @@
    "from": "Manly Wharf, West Esplanade, Stand B"
   },
   {
+   "start_time": "05:49",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2088377",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
    "start_time": "05:57",
    "route": "166",
    "headsign": "Frenchs Forest",
    "trip_id": "1891459",
    "from": "Howard Ave before Pittwater Rd"
+  },
+  {
+   "start_time": "06:20",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2376520",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
   },
   {
    "start_time": "06:25",
@@ -75,6 +96,20 @@
    "from": "Chatswood Station, Stand C"
   },
   {
+   "start_time": "08:19",
+   "route": "173X",
+   "headsign": "City Wynyard",
+   "trip_id": "2389391",
+   "from": "Warringah Mall, Pittwater Rd, Stand B"
+  },
+  {
+   "start_time": "09:00",
+   "route": "173X",
+   "headsign": "Warringah Mall",
+   "trip_id": "2374895",
+   "from": "Wynyard Station, Carrington St, Stand A"
+  },
+  {
    "start_time": "09:07",
    "route": "180",
    "headsign": "Collaroy Plateau",
@@ -94,6 +129,13 @@
    "headsign": "Warringah Mall",
    "trip_id": "2255241",
    "from": "Hall Ave before Heather St"
+  },
+  {
+   "start_time": "10:10",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2377257",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
   },
   {
    "start_time": "11:40",
@@ -119,7 +161,7 @@
   "2087725": [
    0,
    0,
-   null
+   1
   ],
   "2087946": [
    0,
@@ -132,6 +174,11 @@
    null
   ],
   "2088134": [
+   0,
+   0,
+   1
+  ],
+  "2088143": [
    0,
    0,
    null
@@ -151,15 +198,15 @@
    0,
    1
   ],
-  "2375595": [
+  "2374637": [
    0,
    0,
    null
   ],
-  "2375925": [
+  "2375595": [
    0,
    0,
-   null
+   1
   ],
   "2376084": [
    0,
@@ -172,6 +219,16 @@
    null
   ],
   "2420803": [
+   0,
+   0,
+   null
+  ],
+  "2420888": [
+   0,
+   0,
+   null
+  ],
+  "2424315": [
    0,
    0,
    null
