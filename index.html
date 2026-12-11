@@ -1200,7 +1200,7 @@ async function schoolInit() {
   $("scSchool").innerHTML = `<option value="">Choose a school…</option>` + Object.keys(SC.schools).sort().map(n => `<option>${esc(n)}</option>`).join("");
   try { await loadLeaflet(); } catch (e) { $("scMap").innerHTML = `<p class="empty" style="padding:10px">The map couldn't load. Results still work.</p>`; }
   if (window.leaflet && window.leaflet.map) {
-    scMap = leaflet.map("scMap").fitBounds([[-33.845, 151.17], [-33.59, 151.33]]);
+    scMap = leaflet.map("scMap", {zoomSnap: 0.25}).fitBounds([[-33.845, 151.17], [-33.59, 151.33]]);
     leaflet.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "© OpenStreetMap contributors"}).addTo(scMap);
     scLayer = leaflet.layerGroup().addTo(scMap);
     scMap.on("click", e => { scHome = [e.latlng.lat, e.latlng.lng]; $("scAddr").value = "Point on map"; schoolFind(); });
