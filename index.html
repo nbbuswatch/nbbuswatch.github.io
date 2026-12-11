@@ -110,7 +110,7 @@ a.rl{color:inherit;text-decoration:underline;text-decoration-style:dotted;text-u
 .tabs button[aria-selected=true]{background:#d93636;color:#fff}
 @media(max-width:370px){.tabs .tl{font-size:11.5px}.tabs .ti{font-size:18px}}
 section[hidden]{display:none}
-.trip{display:grid;grid-template-columns:64px 1fr;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--grid)}
+.trip{display:grid;grid-template-columns:78px 1fr;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--grid)}
 .trip .t{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}
 .trip .past{opacity:.55}
 .badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid var(--border);margin-right:6px}
@@ -154,7 +154,7 @@ body.is-next .status-row,body.is-home .allroutes,body.is-home #history-note{disp
 .hmdirs button[aria-pressed=true]{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
 .hmdirs select{font:inherit;width:100%;min-height:44px;border-radius:12px;padding:0 10px}
 .hmrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
-.hmrow .tm{width:62px;font-size:20px;font-weight:800;flex:none}
+.hmrow .tm{width:auto;min-width:84px;white-space:nowrap;font-size:19px;font-weight:800;flex:none}
 .hmrow .tm.x{text-decoration:line-through;color:var(--text-secondary)}
 .hmrow .mid{flex:1;min-width:0}
 .hmrow .hmn{font-size:13px;color:var(--text-secondary);margin-top:3px}
@@ -179,7 +179,7 @@ img.gh{width:22px;height:22px;vertical-align:-6px;margin:-4px 4px -4px -2px}
 @media(max-width:600px){.lede-top .lt-l{display:none}.lede-top .lt-s{display:inline}}
 details.tripd{border-bottom:1px solid var(--grid)}details.tripd>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 0;cursor:pointer}
 details.tripd>summary::-webkit-details-marker{display:none}
-details.tripd .t{width:58px;flex:none;font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}details.tripd .t.past{opacity:.55}
+details.tripd .t{width:auto;min-width:74px;white-space:nowrap;flex:none;font-size:17px;font-weight:650;font-variant-numeric:tabular-nums}details.tripd .t.past{opacity:.55}
 details.tripd .bx{flex:1;min-width:0}details.tripd .mins{font-size:14px;font-weight:700;color:var(--text-secondary);white-space:nowrap}
 details.tripd .more{padding:0 0 10px 68px}details.tripd .meta{font-size:13px;color:var(--text-secondary);margin-top:2px}
 details.tripd .ex{font-size:13px;font-weight:700;margin-top:4px}
