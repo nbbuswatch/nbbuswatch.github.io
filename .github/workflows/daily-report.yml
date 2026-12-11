@@ -1,0 +1,28 @@
+name: daily-report
+# The daily email report normally goes out by itself at 6:13pm from the collect job (tools/post_social.py auto).
+# Run this by hand to send one now, e.g. to test it. It always goes to the Bus Watch inbox.
+on:
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Mark the subject [Test]"
+        type: boolean
+        default: true
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests pillow
+      - name: Email the report
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
+          PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
+          OWNER_LOGINS: ${{ secrets.OWNER_LOGINS }}
+        run: python tools/daily_report.py --email ${{ inputs.test && '--test' || '' }}

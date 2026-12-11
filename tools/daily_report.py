@@ -4,7 +4,8 @@ Runs at 6:13pm from post_social.py auto (after the 5:30pm daily, 6pm on Sundays)
 post health, site/data health, today's numbers, automatic consistency checks, new inbox mail (sender + subject
 only, read-only) and today's posts ready to paste (text + images).
   python tools/daily_report.py          -> print the report, no email
-  python tools/daily_report.py --email  -> email it
+  python tools/daily_report.py --email  -> email it (always to the Bus Watch inbox, nbbuswatch@gmail.com)
+  python tools/daily_report.py --email --test  -> same, subject starts "[Test]"
 """
 import csv
 import datetime as dt
@@ -27,6 +28,9 @@ SOC = os.path.join(DATA, "social")
 COPIES = os.path.join(SOC, "copies")
 SKIP_SUBJECTS = ("Daily group posts", "Bus Watch daily", "Bus Watch weekly numbers", "Bus Watch post copy",
                  "OK to post?", "Bus Watch check")
+# 11 Dec 2026: the sending Gmail (GMAIL_USER secret) isn't the Bus Watch account, so mail used to go to that
+# account's own inbox and never reached Bus Watch. Always send to the Bus Watch inbox (REPORT_TO overrides).
+BUS_WATCH_INBOX = os.environ.get("REPORT_TO") or "nbbuswatch@gmail.com"
 PHISH = re.compile(r"violat|suspend|disabled|verify your|appeal|copyright|restricted|unusual activity", re.I)
 
 
@@ -64,7 +68,11 @@ def post_health(now):
         bad.append("🔴 Facebook token dead: replace FB_PAGE_TOKEN in GitHub secrets")
     want = ["story", "summary"] + (["weekly"] if now.weekday() == 0 else []) + (["timelapse"] if now.weekday() == 5 else [])
     names = {"story": "7am story", "summary": "daily Reel", "weekly": "weekly", "timelapse": "Saturday time-lapse"}
+    due_at = {"story": (7, 0), "summary": (18, 0) if now.weekday() == 6 else (17, 30), "weekly": (9, 0), "timelapse": (10, 0)}
     for k in want:
+        if fb.get(k) != today and (now.hour, now.minute) < due_at[k]:
+            items.append(f"{names[k]} not due yet")
+            continue
         if fb.get(k) == today:
             igr = ig.get(k, "")
             ok_ig = igr.startswith(today) and " ok" in igr
@@ -247,6 +255,8 @@ def inbox(now):
     user, pw = os.environ.get("GMAIL_USER"), os.environ.get("GMAIL_APP_PASSWORD")
     if not (user and pw):
         return None
+    if user.strip().lower() != BUS_WATCH_INBOX.lower():
+        return "other"   # never read another account's inbox; only the Bus Watch inbox is checked
     out = []
     since = (now - dt.timedelta(days=1)).strftime("%d-%b-%Y")
     with imaplib.IMAP4_SSL("imap.gmail.com", timeout=30) as im:
@@ -280,6 +290,9 @@ def build(now):
         mail = inbox(now)
     except Exception as exc:
         mail, bad2 = None, bad2 + [f"⚠️ Inbox not checked: {type(exc).__name__}"]
+    inbox_off = mail == "other"
+    if inbox_off:
+        mail = None
     try:
         pv_line, bad4 = privacy(now)
     except Exception as exc:
@@ -287,7 +300,9 @@ def build(now):
     issues = bad1 + bad2 + bad3 + bad4
     rec = record(now)
     top = ([rec] if rec else []) + [ph, sh, numbers(now), "🔍 Checks: all good" if not bad3 else f"🔍 Checks: {len(bad3)} issue(s)", pv_line]
-    if mail is not None:
+    if inbox_off:
+        top.append("📬 Inbox: not checked here (check nbbuswatch@gmail.com yourself)")
+    elif mail is not None:
         top.append(f"📬 Inbox: {len(mail)} new" + (f" ({sum(m.startswith('🚩') for m in mail)} look like phishing, don't click)" if any(m.startswith('🚩') for m in mail) else ""))
     subject = (f"Bus Watch daily – {now:%a %-d %b}: " + ("🔥 RECORD BAD DAY · " if rec else "")
                + ("All OK" if not issues else f"{len(issues)} thing{'s' if len(issues) > 1 else ''} need you"))
@@ -319,7 +334,7 @@ def render(now):
     return subject, "\n".join(plain), "".join(h), imgs
 
 
-def email_report(now):
+def email_report(now, test=False):
     import smtplib
     from email.message import EmailMessage
     user, pw = os.environ.get("GMAIL_USER"), os.environ.get("GMAIL_APP_PASSWORD")
@@ -328,7 +343,9 @@ def email_report(now):
         return False
     subject, plain, body, imgs = render(now)
     m = EmailMessage()
-    m["Subject"], m["From"], m["To"] = subject, f"Bus Watch <{user}>", user
+    if test:
+        subject = "[Test] " + subject
+    m["Subject"], m["From"], m["To"] = subject, f"Bus Watch <{user}>", BUS_WATCH_INBOX
     m.set_content(plain)
     m.add_alternative(body, subtype="html")
     part = m.get_payload()[1]
@@ -338,14 +355,15 @@ def email_report(now):
     with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60) as s:
         s.login(user, pw)
         s.send_message(m)
-    print("Daily report emailed:", subject)
+    print("Daily report emailed to the Bus Watch inbox:", subject)
     return True
 
 
 if __name__ == "__main__":
     now = dt.datetime.now(SYD)
     if "--email" in sys.argv:
-        email_report(now)
+        if not email_report(now, test="--test" in sys.argv):
+            sys.exit(1)
     else:
         s, p, _, imgs = render(now)
         print(p, "\nimages:", imgs)

@@ -309,7 +309,7 @@ def email(posts, now):
     m = EmailMessage()
     m["Subject"] = "Daily group posts"
     m["From"] = f"Bus Watch <{user}>"
-    m["To"] = user
+    m["To"] = os.environ.get("REPORT_TO") or "nbbuswatch@gmail.com"   # Bus Watch inbox, not the sending account
     plain, parts, cids = [], [], []
     for x in posts:
         cid = make_msgid()
