@@ -11,10 +11,9 @@ on:
       minutes:
         description: "Minutes to sample in each part (max ~340)"
         default: "330"
-      second_part:
-        description: "Run a second part straight after the first"
-        type: boolean
-        default: true
+      parts:
+        description: "How many parts to run back to back (1-6)"
+        default: "2"
 jobs:
   part1:
     runs-on: ubuntu-latest
@@ -56,7 +55,7 @@ jobs:
           git push -q origin "$C:refs/heads/tmp-study-${{ github.run_id }}-p1"
   part2:
     needs: part1
-    if: ${{ inputs.second_part }}
+    if: ${{ fromJSON(inputs.parts) >= 2 }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -94,3 +93,163 @@ jobs:
           TREE=$(git write-tree)
           C=$(GIT_AUTHOR_NAME="Northern Beaches Bus Watch" GIT_AUTHOR_EMAIL="nbbuswatch@users.noreply.github.com" GIT_COMMITTER_NAME="Northern Beaches Bus Watch" GIT_COMMITTER_EMAIL="nbbuswatch@users.noreply.github.com" git commit-tree "$TREE" -m "temporary encrypted study output")
           git push -q origin "$C:refs/heads/tmp-study-${{ github.run_id }}-p2"
+  part3:
+    needs: part2
+    if: ${{ fromJSON(inputs.parts) >= 3 }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/manual
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests gtfs-realtime-bindings
+      - run: python tools/manual/run_time_study.py "$RUNNER_TEMP/study" "${{ inputs.minutes }}" 20 p3
+        env:
+          TFNSW_API_KEY: ${{ secrets.TFNSW_API_KEY }}
+      - name: Encrypt
+        env:
+          PUBKEY: ${{ inputs.pubkey }}
+        run: |
+          cd "$RUNNER_TEMP"
+          echo "$PUBKEY" | base64 -d > pub.pem
+          tar czf study.tgz study
+          openssl rand -out k.bin 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in study.tgz -out study.enc -pass file:k.bin
+          openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in k.bin -out k.enc
+          mkdir out && mv study.enc k.enc out/
+          rm -rf k.bin study.tgz study
+      - name: Hand over (encrypted, temporary branch)
+        run: |
+          cd "$RUNNER_TEMP/out"
+          for f in *; do split -b 45m -d "$f" "$f.part"; rm "$f"; done
+          cd "$GITHUB_WORKSPACE"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/handover.idx"
+          git --work-tree="$RUNNER_TEMP/out" add -A
+          TREE=$(git write-tree)
+          C=$(GIT_AUTHOR_NAME="Northern Beaches Bus Watch" GIT_AUTHOR_EMAIL="nbbuswatch@users.noreply.github.com" GIT_COMMITTER_NAME="Northern Beaches Bus Watch" GIT_COMMITTER_EMAIL="nbbuswatch@users.noreply.github.com" git commit-tree "$TREE" -m "temporary encrypted study output")
+          git push -q origin "$C:refs/heads/tmp-study-${{ github.run_id }}-p3"
+  part4:
+    needs: part3
+    if: ${{ fromJSON(inputs.parts) >= 4 }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/manual
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests gtfs-realtime-bindings
+      - run: python tools/manual/run_time_study.py "$RUNNER_TEMP/study" "${{ inputs.minutes }}" 20 p4
+        env:
+          TFNSW_API_KEY: ${{ secrets.TFNSW_API_KEY }}
+      - name: Encrypt
+        env:
+          PUBKEY: ${{ inputs.pubkey }}
+        run: |
+          cd "$RUNNER_TEMP"
+          echo "$PUBKEY" | base64 -d > pub.pem
+          tar czf study.tgz study
+          openssl rand -out k.bin 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in study.tgz -out study.enc -pass file:k.bin
+          openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in k.bin -out k.enc
+          mkdir out && mv study.enc k.enc out/
+          rm -rf k.bin study.tgz study
+      - name: Hand over (encrypted, temporary branch)
+        run: |
+          cd "$RUNNER_TEMP/out"
+          for f in *; do split -b 45m -d "$f" "$f.part"; rm "$f"; done
+          cd "$GITHUB_WORKSPACE"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/handover.idx"
+          git --work-tree="$RUNNER_TEMP/out" add -A
+          TREE=$(git write-tree)
+          C=$(GIT_AUTHOR_NAME="Northern Beaches Bus Watch" GIT_AUTHOR_EMAIL="nbbuswatch@users.noreply.github.com" GIT_COMMITTER_NAME="Northern Beaches Bus Watch" GIT_COMMITTER_EMAIL="nbbuswatch@users.noreply.github.com" git commit-tree "$TREE" -m "temporary encrypted study output")
+          git push -q origin "$C:refs/heads/tmp-study-${{ github.run_id }}-p4"
+  part5:
+    needs: part4
+    if: ${{ fromJSON(inputs.parts) >= 5 }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/manual
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests gtfs-realtime-bindings
+      - run: python tools/manual/run_time_study.py "$RUNNER_TEMP/study" "${{ inputs.minutes }}" 20 p5
+        env:
+          TFNSW_API_KEY: ${{ secrets.TFNSW_API_KEY }}
+      - name: Encrypt
+        env:
+          PUBKEY: ${{ inputs.pubkey }}
+        run: |
+          cd "$RUNNER_TEMP"
+          echo "$PUBKEY" | base64 -d > pub.pem
+          tar czf study.tgz study
+          openssl rand -out k.bin 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in study.tgz -out study.enc -pass file:k.bin
+          openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in k.bin -out k.enc
+          mkdir out && mv study.enc k.enc out/
+          rm -rf k.bin study.tgz study
+      - name: Hand over (encrypted, temporary branch)
+        run: |
+          cd "$RUNNER_TEMP/out"
+          for f in *; do split -b 45m -d "$f" "$f.part"; rm "$f"; done
+          cd "$GITHUB_WORKSPACE"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/handover.idx"
+          git --work-tree="$RUNNER_TEMP/out" add -A
+          TREE=$(git write-tree)
+          C=$(GIT_AUTHOR_NAME="Northern Beaches Bus Watch" GIT_AUTHOR_EMAIL="nbbuswatch@users.noreply.github.com" GIT_COMMITTER_NAME="Northern Beaches Bus Watch" GIT_COMMITTER_EMAIL="nbbuswatch@users.noreply.github.com" git commit-tree "$TREE" -m "temporary encrypted study output")
+          git push -q origin "$C:refs/heads/tmp-study-${{ github.run_id }}-p5"
+  part6:
+    needs: part5
+    if: ${{ fromJSON(inputs.parts) >= 6 }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/manual
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests gtfs-realtime-bindings
+      - run: python tools/manual/run_time_study.py "$RUNNER_TEMP/study" "${{ inputs.minutes }}" 20 p6
+        env:
+          TFNSW_API_KEY: ${{ secrets.TFNSW_API_KEY }}
+      - name: Encrypt
+        env:
+          PUBKEY: ${{ inputs.pubkey }}
+        run: |
+          cd "$RUNNER_TEMP"
+          echo "$PUBKEY" | base64 -d > pub.pem
+          tar czf study.tgz study
+          openssl rand -out k.bin 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in study.tgz -out study.enc -pass file:k.bin
+          openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in k.bin -out k.enc
+          mkdir out && mv study.enc k.enc out/
+          rm -rf k.bin study.tgz study
+      - name: Hand over (encrypted, temporary branch)
+        run: |
+          cd "$RUNNER_TEMP/out"
+          for f in *; do split -b 45m -d "$f" "$f.part"; rm "$f"; done
+          cd "$GITHUB_WORKSPACE"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/handover.idx"
+          git --work-tree="$RUNNER_TEMP/out" add -A
+          TREE=$(git write-tree)
+          C=$(GIT_AUTHOR_NAME="Northern Beaches Bus Watch" GIT_AUTHOR_EMAIL="nbbuswatch@users.noreply.github.com" GIT_COMMITTER_NAME="Northern Beaches Bus Watch" GIT_COMMITTER_EMAIL="nbbuswatch@users.noreply.github.com" git commit-tree "$TREE" -m "temporary encrypted study output")
+          git push -q origin "$C:refs/heads/tmp-study-${{ github.run_id }}-p6"
