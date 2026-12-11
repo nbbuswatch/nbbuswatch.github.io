@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from card_styles import F, fit, card, bus, mix, NAVY, GREY, TICKET, RATINGS, surfer_face   # noqa: E402
 from PIL import Image, ImageDraw   # noqa: E402
 import weather   # noqa: E402
+import caption_fit   # noqa: E402  every post at most 400 characters (12 Dec 2026)
 
 try:
     from zoneinfo import ZoneInfo
@@ -245,7 +246,7 @@ def text_for(g, A, day, ref, i, wx=None):
         lines += ["", "Routes counted: " + ", ".join(A["routes"])]
     lines += ["", question(g, A, i), "",
               "Worked out from Keolis's own live data, published by TfNSW as open data. School & charter excluded.", FOLLOW, "", f"🧾 Ref {ref}"]
-    return "\n".join(lines)
+    return caption_fit.fit("\n".join(lines))
 
 
 def make_all(now=None):

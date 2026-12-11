@@ -8,6 +8,10 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.12-4: Shorter posts, random hooks
+- Every Facebook and Instagram caption, and every group post, is now 400 characters at most. Extra lines and hashtags drop first; the hook, question, link, follow line and receipt always stay.
+- The opening hook is now picked at random each day (never the same kind as yesterday). Milestones, like the worst or best day since tracking began, still always lead.
+- Wording only; no figures are worked out differently.
 ## v2026.12.12-3: Sharper surfer face, Santa hat for Christmas
 - Display only; no figures are worked out differently.
 - The surfer face on the site's share cards, the daily and weekly Reels, the 7am story and the group cards is redrawn in higher quality, with every mood (and the rain, storm and hot weather looks) updated.

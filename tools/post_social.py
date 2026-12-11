@@ -14,6 +14,7 @@ import csv
 import datetime as dt
 import json
 import os
+import random
 import re
 import sys
 from collections import Counter
@@ -24,6 +25,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import card_styles  # noqa: E402  pool of 20 post image designs
+import caption_fit  # noqa: E402  every caption at most 400 characters (12 Dec 2026)
 import weather  # noqa: E402  live weather for the post images (11 Dec 2026)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -824,10 +826,10 @@ def daily_text():
     d = period(daily, routes, {today.isoformat()})
     w = period(daily, routes, {(today - dt.timedelta(days=i)).isoformat() for i in range(7)})
     lvl = int(rating(d)[0])
-    when, at = today.strftime("%A %-d %B"), f["at"]
+    when, at = today.strftime("%a %-d %b"), f["at"]
     today_line = (f"{d['cxl']:,} cancelled so far (about {one_in(d['cxl'], d['sched'])} trips)" if d["cxl"]
                   else "no trips cancelled so far 🙌")
-    tail = ["", f"👉 Live times and every route: {SITE}", FOLLOW]
+    tail = ["", f"👉 Live times: {SITE}", FOLLOW]
     global HOOK, QUESTION, WEATHER
     WEATHER = weather.now()
     wx = [f"{WEATHER['emoji']} Weather: {WEATHER['label']}"] if WEATHER and WEATHER["kind"] != "fine" else []
@@ -848,16 +850,18 @@ def daily_text():
     lead = []
     if g and g["gap_min"] >= 30:
         usual = f", when it's normally every {round(g['normal_min'])} min" if g.get("normal_min") else ""
-        lead.append(f"⏳ Longest wait today: {g['gap_min']} min for a {g['route']} to {g['headsign']} "
-                    f"({fmt_time(g['from'])} to {fmt_time(g['to'])}){usual}.")
+        lead.append(f"⏳ Longest wait: {g['gap_min']} min for a {g['route']} to {g['headsign']}{usual}.")
     if rt and rt[0][1] >= 3:
         lead.append(f"🚩 Worst route: {rt[0][0]}, with {rt[0][1]} trips cancelled." if "&" not in rt[0][0]
                     else f"🚩 Worst routes: {rt[0][0]}, with {rt[0][1]} trips cancelled each.")
     if DAILY_GHOSTS and ghost_info()[0]:
         lead.append(ghost_info()[1])
     since = worst_since(daily, today) if lvl >= 2 else ""
-    head = f"🚍 Northern Beaches buses, {when} (as at {at}): {today_line}"
-    if since == "start":
+    HOOK = pick_hook(today, d, since, g, rt[0] if rt else None, daily, routes)
+    head = f"🚍 {when}, as at {at}: {today_line}"
+    if "since" in HOOK.lower():   # the hook already says it
+        head += "."
+    elif since == "start":
         head += f". The worst day since we started tracking on {DATA_START.strftime('%-d %b')}."
     elif since:
         head += f". The worst day since {since}."
@@ -865,7 +869,6 @@ def daily_text():
         head += "."
     mood = tone(d, today)
     week = f"📅 Last 7 days: {w['cxl']:,} cancelled (about {one_in(w['cxl'], w['sched'])} trips)."
-    HOOK = pick_hook(today, d, since, g, rt[0] if rt else None, daily, routes)
     QUESTION = question_line(today, d, routes, {today.isoformat()}, rt[0] if rt and rt[0][1] >= 3 else None,
                              g if g and g["gap_min"] >= 30 else None)
     text = "\n".join([f"🚨 {HOOK}", ""] + ([mood, ""] if mood else []) + [head, ""] + lead + ([""] if lead else []) + [week]
@@ -1074,7 +1077,9 @@ def _words(k):
 
 
 def pick_hook(today, d, since, gap, worst, daily, routes, quiet=False):
-    """Strongest hook, but never the same kind as yesterday's (records excepted). Sets HOOK_TYPE."""
+    """Random hook each day (12 Dec 2026, Trappy): a milestone (worst or best day since tracking began, or a
+    week+) always leads; otherwise a random pick, never yesterday's kind and avoiding kinds used in the last
+    4 days where possible. Seeded by the date so every run that day gets the same hook. Sets HOOK_TYPE."""
     global HOOK_TYPE
     try:
         log = load_json(HOOK_LOG)
@@ -1082,10 +1087,11 @@ def pick_hook(today, d, since, gap, worst, daily, routes, quiet=False):
         log = {}
     yday = log.get((today - dt.timedelta(days=1)).isoformat(), "")
     recent = Counter(log.get((today - dt.timedelta(days=i)).isoformat(), "") for i in range(1, 5))
-    # fresh: each use in the last 4 days knocks 25 points off that kind (records excepted)
-    cands = sorted(((k, sc - (0 if k == "record" else 25 * recent[k]), t)
-                    for k, sc, t in hook_candidates(today, d, since, gap, worst, daily, routes, quiet)), key=lambda c: -c[1])
-    pick = next((c for c in cands if c[0] == "record" or c[0] != yday), cands[0])
+    cands = hook_candidates(today, d, since, gap, worst, daily, routes, quiet)
+    big = sorted((c for c in cands if c[0] == "record" or c[1] >= 80), key=lambda c: -c[1])
+    rng = random.Random(f"{today.isoformat()}-{quiet}")
+    fresh = [c for c in cands if not recent[c[0]]] or [c for c in cands if c[0] != yday] or cands
+    pick = big[0] if big else rng.choice(fresh)
     HOOK_TYPE = pick[0]
     return pick[2]
 
@@ -1123,6 +1129,7 @@ def load_json(path):
 
 def post_facebook_text(text):
     """Plain text post on the Page (no image)."""
+    text = caption_fit.fit(text)
     page, token = (os.environ.get("FB_PAGE_ID", "").strip() or PAGE_ID), os.environ.get("FB_PAGE_TOKEN", "").strip()
     r = requests.post(f"{FB_API}/{page}/feed", data={"message": text, "access_token": token}, timeout=60)
     if r.status_code >= 400:
@@ -1149,6 +1156,7 @@ def upload_hidden_photo(image_path):
 
 
 def post_facebook(text, image_path):
+    text = caption_fit.fit(text)
     page, token = (os.environ.get("FB_PAGE_ID", "").strip() or PAGE_ID), os.environ.get("FB_PAGE_TOKEN", "").strip()
     with open(image_path, "rb") as fh:
         r = requests.post(f"{FB_API}/{page}/photos", data={"caption": text, "access_token": token},
@@ -1171,6 +1179,7 @@ def post_facebook_reel(mp4, text, cover=None):
     """Daily Reel on the Facebook Page (standard daily release from 6 Dec 2026). Returns True if posted,
     False if it clearly didn't (caller then posts the photo instead), None if unsure (don't post again)."""
     global LAST_ERROR
+    text = caption_fit.fit(text)
     page, token = (os.environ.get("FB_PAGE_ID", "").strip() or PAGE_ID), os.environ.get("FB_PAGE_TOKEN", "").strip()
     try:
         r = requests.post(f"{FB_API}/{page}/video_reels", data={"upload_phase": "start", "access_token": token}, timeout=60)
@@ -1257,7 +1266,8 @@ def with_hashtags(text, kind, score, ref=""):
     if kind != "weekly" and score >= 3:   # Bad or Extremely bad on the dial
         kind = "bad"
     ref_line = f"\n🧾 Ref {ref}" if ref else ""
-    return f"{text}{ref_line}\n\n{HASHTAGS.get(kind, HASHTAGS['summary'])}"
+    mood = set(BAD_LINES + VERY_BAD_LINES + LATE_LINES + WEEK_BAD_LINES + WEEK_VERY_BAD_LINES + WEEK_LATE_LINES)
+    return caption_fit.fit(f"{text}{ref_line}\n\n{HASHTAGS.get(kind, HASHTAGS['summary'])}", mood=mood)
 
 
 def ig_caption(text):
@@ -1265,11 +1275,11 @@ def ig_caption(text):
     out = []
     for line in (text or "").splitlines():
         if "http" in line:
-            if "Full figures" in line:
-                out.append("👉 Full figures: link in bio")
+            if line.startswith("👉"):
+                out.append("👉 Link in bio")
             continue
         out.append(line)
-    return "\n".join(out).strip()[:2200]
+    return caption_fit.fit("\n".join(out).strip())
 
 
 def post_instagram(kind, caption=""):
@@ -1567,8 +1577,10 @@ def build(kind):
         f["text"], _big_day = daily_text()   # image goes on every day now, not just bad ones
         if HOOK:   # same hook leads the Instagram caption
             ig_text = f"{'✅' if HOOK_TYPE in GOOD_HOOKS else '🚨'} {HOOK}\n\n{ig_text}"
-        if QUESTION:   # and the same comment question closes it
-            ig_text = f"{ig_text}\n\n{QUESTION}"
+        if QUESTION:   # and the same comment question, just above the link and follow lines
+            ls = ig_text.split("\n")
+            at = next((i for i, ln in enumerate(ls) if ln.startswith(("ℹ️", "👉", "📲", "👍"))), len(ls))
+            ig_text = "\n".join(ls[:at] + [QUESTION, ""] + ls[at:])
         D = card_data()
         D["ref"] = ref
         D["hook"] = HOOK
