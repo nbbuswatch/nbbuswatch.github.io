@@ -511,6 +511,7 @@ body:not([data-tab=next]) #installBar{display:none!important}
         <li><b>Accuracy and corrections.</b> Every figure here is worked out by Northern Beaches Bus Watch from Transport for NSW&#39;s live feed and published timetables. A trip is counted as cancelled or late only because the feed says so, so if the feed is wrong or drops out, the figures here will be wrong too. They are estimates, not official figures, and no guarantee is given that they are complete or accurate. Spotted an error? Email <a href="mailto:nbbuswatch@gmail.com?subject=Bus%20Watch%20correction">nbbuswatch@gmail.com</a> and it will be checked, corrected and noted in the changelog.</li>
         <li><b>What's covered.</b> The headline figures are services run by Keolis Downer Northern Beaches under Sydney bus contract Region 8. CDC NSW (Region 14) routes with at least one stop in the Northern Beaches council area are tracked separately with the same method, and never added into the Keolis figures. Other CDC routes, and other operators, aren't included except in the region comparison.</li>
         <li><b>Source.</b> Transport for NSW open data: the live bus trip-updates feed (GTFS-realtime) and the published timetables. The data is checked about every 5 minutes.</li>
+        <li><b>Changed 11 Dec 2026 (longest waits).</b> A cancelled trip next to a break of more than 3 hours in the timetable (for example the last morning-peak trip from a stop that next has a bus in the evening) is now shown as "end of run", not as a wait of many hours. Before, on stops with only a few trips a day this could show a wait like 682 min (route 263, 11 Dec). 11 Dec was recalculated; earlier days had no such case.</li>
         <li><b>Changed 9 Dec 2026 (ghost buses).</b> When Keolis runs a replacement for a timetabled trip, the live feed shows it under a new trip number that isn't in the timetable. From 9 Dec, a trip with no bus seen isn't counted as a ghost if a replacement bus on the same route and direction appeared from 5 minutes before to 20 minutes after it was due. Each replacement clears one trip at most. On 7 Dec this would have cleared 3 of 140. Earlier days were not recalculated. Ghost trips are now labelled "No GPS seen" on live times, as some are buses running with their tracker off.</li>
         <li><b>Changed 7 Dec 2026 (finished days locked).</b> Each day's totals are now locked once the day's trip-by-trip record is saved, after 4am the next morning. Before, a new timetable could still change the previous day's trip count. Sunday 6 Dec was put back to 2,455 trips (10 cancelled); no other day changed.</li>
         <li><b>Changed 7 Dec 2026 (longest waits).</b> A wait now ends when the next bus on the same route leaves the same stop, whatever its destination. Before, only buses to the same destination counted, which overstated some waits (6 Dec: 155 to Bayview Gardens showed 239 min, though 155s to Mona Vale left the same stop at 10:22am and 12:21pm). It also catches some real waits that were hidden by buses leaving a different stop. Earlier days were not recalculated.</li>
@@ -528,7 +529,7 @@ body:not([data-tab=next]) #installBar{display:none!important}
         <li><b>On time / late.</b> Measured when the bus leaves its first stop, the same point Transport for NSW uses for its official on-time running figures. On time means no more than 59 seconds early or 5 minutes 59 seconds late, the Transport for NSW contract definition. Late means 6+ minutes late. The live feed from Transport for NSW doesn't report Northern Beaches buses running early, so early departures can't be tracked; if it ever does, live times will show "X min early". This uses the live feed's latest reading for the first stop, checked every 5 minutes, so it's close to but not identical to the official figure.</li>
         <li><b>Late anywhere on the route.</b> Shown separately: a bus that was 6+ minutes behind timetable at any stop we checked. This is much higher than the first-stop figure, because delays build up along a route, so don't compare it with official on-time running.</li>
         <li><b>Longest waits.</b> The gap between the scheduled start of the bus before and the bus after a cancelled trip, counting any bus on the same route leaving the same first stop, whatever its destination.</li>
-        <li><b>Privacy.</b> This site has no logins and no tracking cookies. Visits are counted with GoatCounter, which stores no personal data and doesn't follow you to other sites. In the School bus tab, a home address you type is looked up with OpenStreetMap's free address search and never stored. "Save as my bus" is stored only on your own phone. If Telegram alerts are switched on, they store only your chat number and chosen buses, encrypted, so the bot can message you; send /stop to delete them.</li>
+        <li><b>Privacy.</b> This site has no logins and no tracking cookies. Visits are counted with GoatCounter, which stores no personal data and doesn't follow you to other sites. In the School bus tab, a home address you type is looked up with OpenStreetMap's free address search and never stored. "Save as my bus" is stored only on your own phone. Bus positions kept for the time-lapse video are logged under a code that changes every day, never a fleet number, and one-trip reports show cancellations only, not lateness, so nothing here follows a particular bus or driver over time. If Telegram alerts are switched on, they store only your chat number and chosen buses, encrypted, so the bot can message you; send /stop to delete them.</li>
         <li><b>Comparisons.</b> Every Sydney contract region is measured with exactly the same method. Operators may differ in how promptly they mark trips as cancelled in the live feed, so treat region comparisons alongside the official Transport for NSW figures.</li>
         <li><b>Ghost buses (new 4 Dec 2026).</b> A trip that's 5+ minutes past its departure time, isn't cancelled, but no bus has reported its position on it. Live times show these as "No GPS seen" with a little ghost. Some will be real buses with a broken tracker, so treat it as "may not have run", not proof. Only checked while the bus-position feed is working, and only from 4 Dec 2026 (part of that day). From 6 Dec 2026 they're left out of the on-time figure, along with any trip no bus reported on, and late-night trips are checked too.</li>
         <li><b>Changes to the method.</b> How the figures are counted was fine-tuned in the first days of tracking (26–30 Nov 2026), so figures from those days may not match the current method exactly. Every change is dated in the <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md">changelog</a>.</li>
@@ -944,13 +945,12 @@ function reportsView() {
   $("routeOut").innerHTML = `<p class="sub" style="margin:0">The <b>${esc(q.name)}</b>, since tracking began (${q.days} day${q.days === 1 ? "" : "s"} it was timetabled)</p>
     <div class="tiles" style="margin-top:8px">
     <div class="tile"><div class="l">Cancelled</div><div class="n">${q.cxl} of ${q.days}</div><div class="s">days (${pcOf(q.cxl, q.days)})</div></div>
-    <div class="tile"><div class="l">Left 6+ min late</div><div class="n">${q.tracked ? `${q.late} of ${q.tracked}` : "–"}</div><div class="s">tracked days${q.tracked ? ` (${pcOf(q.late, q.tracked)})` : ""}</div></div>
     <div class="tile"><div class="l">Standing room or fuller</div><div class="n">${q.occ ? `${q.crowded} of ${q.occ}` : "–"}</div><div class="s">${q.occ ? "days with a passenger count" : "no passenger counts"}</div></div>
     <div class="tile"><div class="l">Last cancelled</div><div class="n">${q.dates[0] ? dfmt(q.dates[0], {day: "numeric", month: "short"}) : "–"}</div><div class="s">${CXROWS ? (q.dates[0] ? dfmt(q.dates[0], {weekday: "long"}) : "not cancelled since tracking began") : "loading…"}</div></div></div>
     <h2 style="margin-top:12px">Days it was cancelled</h2>
     <p class="sub" style="margin:0 0 4px">${CXROWS ? (q.dates.length ? q.dates.map(d => dfmt(d)).join(" · ") : "None since tracking began.") : "Loading…"}</p>
     <h2 style="margin-top:12px">Trips either side (to ${esc(q.dir)})</h2>
-    <table><tbody>${q.near.map(([t2, v]) => `<tr${t2 === q.tm ? ' style="font-weight:700"' : ""}><td style="width:90px">${t12(t2)}</td><td>cancelled ${v[1]} of ${v[0]} days</td><td class="r">${v[2] ? pcOf(v[3], v[2]) + " late" : ""}</td></tr>`).join("")}</tbody></table>`;
+    <table><tbody>${q.near.map(([t2, v]) => `<tr${t2 === q.tm ? ' style="font-weight:700"' : ""}><td style="width:90px">${t12(t2)}</td><td>cancelled ${v[1]} of ${v[0]} days</td></tr>`).join("")}</tbody></table>`;
 }
 function cancelRows(trips) {
   const nowM = nowMin() % 1440, isDue = t => hm(t.start_time) != null && hm(t.start_time) <= nowM;
@@ -1768,7 +1768,7 @@ function shareData() {
     const q = tripReport(state.route, state.trip);
     return {title: `The ${q.name}, since tracking began`, big: `How has the ${t12(q.tm)} ${state.route} gone?`, sub: `${t12(q.tm)} to ${q.dir}, every day since tracking began`,
       period: `${q.days} days timetabled`, when: `${q.days} days since tracking began`, unit: "DAYS CANCELLED",
-      cancelled: q.cxl, scheduled: q.days, rate: q.days ? 100 * q.cxl / q.days : 0, late: q.tracked ? 100 * q.late / q.tracked : null,
+      cancelled: q.cxl, scheduled: q.days, rate: q.days ? 100 * q.cxl / q.days : 0, late: null,   // no lateness for a single trip (could point to its regular driver)
       extra: q.dates[0] ? `Last cancelled: ${dfmt(q.dates[0], {weekday: "long", day: "numeric", month: "short"})}` : ""};
   }
   if (state.share === "all") {
@@ -1897,13 +1897,13 @@ async function drawShare(canvasId = "shareCanvas") {
   if (canvasId === "rrCanvas" && state.share !== "route") {
     const link = reportLink();
     $("rrText").value = state.share === "trip"
-      ? `The ${tripReport(state.route, state.trip).name} on the Northern Beaches was cancelled on ${nf(d.cancelled)} of the ${nf(d.scheduled)} days it was timetabled since tracking began (${pcOf(d.cancelled, d.scheduled)})${d.late != null ? `, and left its first stop 6+ minutes late ${pc(d.late)} of the time` : ""}.${d.extra ? " " + d.extra + "." : ""} Keolis's own figures from Transport for NSW open data. Full report: ${link} (Ref ${ref})`
+      ? `The ${tripReport(state.route, state.trip).name} on the Northern Beaches was cancelled on ${nf(d.cancelled)} of the ${nf(d.scheduled)} days it was timetabled since tracking began (${pcOf(d.cancelled, d.scheduled)}).${d.extra ? " " + d.extra + "." : ""} Worked out from Keolis's own live data, published by Transport for NSW as open data. Full report: ${link} (Ref ${ref})`
       : `Northern Beaches buses, ${d.title.toLowerCase()} (${d.when}): ${nf(d.cancelled)} Keolis services cancelled${d.scheduled ? ` (out of ${nf(d.scheduled)} trips, ${pcOf(d.cancelled, d.scheduled)})` : ""}${d.late != null ? `, and ${pc(d.late)} of buses left their first stop 6+ minutes late` : ""}.${d.extra ? " " + d.extra + "." : ""} Data from Transport for NSW. Full report: ${link} (Ref ${ref})`;
     $("rrOut").hidden = false;
     return;
   }
   if (state.share === "route") {
-    $("rrText").value = `Route ${state.route} on the Northern Beaches, ${d.title.split(", ").slice(1).join(", ")} (${d.when}): ${nf(d.cancelled)} of ${nf(d.scheduled)} trips cancelled (about ${oneIn(d.cancelled, d.scheduled)})${d.late != null ? `, and ${pc(d.late)} of buses left their first stop 6+ minutes late` : ""}.${d.extra ? " " + d.extra + "." : ""} Keolis's own figures from Transport for NSW open data. Full report: ${reportLink()} (Ref ${ref})`;
+    $("rrText").value = `Route ${state.route} on the Northern Beaches, ${d.title.split(", ").slice(1).join(", ")} (${d.when}): ${nf(d.cancelled)} of ${nf(d.scheduled)} trips cancelled (about ${oneIn(d.cancelled, d.scheduled)})${d.late != null ? `, and ${pc(d.late)} of buses left their first stop 6+ minutes late` : ""}.${d.extra ? " " + d.extra + "." : ""} Worked out from Keolis's own live data, published by Transport for NSW as open data. Full report: ${reportLink()} (Ref ${ref})`;
     $("rrOut").hidden = false;
     return;
   }
@@ -2110,7 +2110,7 @@ async function buildPdf(spec) {
   for (const ch of spec.charts) { if (!(ch.vals || []).some(v => v)) continue; if (ch.section) h2(ch.section, ch.sectionNote); chart(ch); }
   for (const s of spec.sections) { if (!s.rows.length && !s.empty) continue; h2(s.h, s.note); if (s.rows.length) table(s); else para(s.empty, 9); }
   // how this is measured
-  const mtext = spec.measured || "Keolis Downer Northern Beaches (Region 8) trips from Transport for NSW open data. A trip counts as cancelled when the official real-time feed marks it cancelled and it was due by the time of the report. School and charter services are excluded. 'Late' means leaving the first stop 6 or more minutes after the timetable. Figures are Keolis's own as published to TfNSW.";
+  const mtext = spec.measured || "Keolis Downer Northern Beaches (Region 8) trips from Transport for NSW open data. A trip counts as cancelled when the official real-time feed marks it cancelled and it was due by the time of the report. School and charter services are excluded. 'Late' means leaving the first stop 6 or more minutes after the timetable. They are worked out from the live data Keolis reports to TfNSW.";
   const mfull = mtext + " Cancellations and lateness are worked out by Northern Beaches Bus Watch from the TfNSW live feed, which can contain errors, so treat them as estimates, not official figures. Northern Beaches Bus Watch is independent and not affiliated with or endorsed by Keolis Downer or Transport for NSW. Data: Transport for NSW, CC BY 4.0. Full method and corrections: nbbuswatch.github.io/#about";
   font(7.8); const ml = doc.splitTextToSize(mfull, CW - 12), mh = 12 + ml.length * 3.4;
   y += 2; need(mh); fill(C.pale); stroke(C.line); doc.setLineWidth(0.25); doc.roundedRect(M, y, CW, mh, 2.5, 2.5, "FD");
@@ -2250,27 +2250,26 @@ function networkPdfSpec(per) {
 function tripPdfSpec() {
   const q = tripReport(state.route, state.trip), ref = refFor(`J${String(state.route).replace(/[^A-Za-z0-9]/g, "")}-${q.tm.replace(":", "")}`);
   const pi = q.near.findIndex(([t2]) => t2 === q.tm), others = q.near.filter(([t2]) => t2 !== q.tm), oc = others.reduce((a, [, v]) => a + v[1], 0), od = others.reduce((a, [, v]) => a + v[0], 0);
-  const cp = q.days ? 100 * q.cxl / q.days : null, ot = q.tracked ? 100 * (q.tracked - q.late) / q.tracked : null;
+  const cp = q.days ? 100 * q.cxl / q.days : null;   // one-trip reports show cancellations only, no lateness (11 Dec 2026)
   const findings = [q.dates[0] ? `Last cancelled on ${dfmt(q.dates[0], {weekday: "long", day: "numeric", month: "short", year: "numeric"})}.` : "Not cancelled since tracking began.",
     od ? `The trips either side were cancelled on ${pcOf(oc, od)} of their days, against ${pcOf(q.cxl, q.days)} for this trip.` : "",
-    q.tracked ? `Left its first stop 6 or more minutes late on ${q.late} of ${q.tracked} tracked days (${pcOf(q.late, q.tracked)}).` : "",
     q.occ ? `Standing room or fuller on ${q.crowded} of ${q.occ} days with a passenger count.` : ""];
   return {ref, file: `trip-${String(state.route).toLowerCase()}-${q.tm.replace(":", "")}-report-${ref}.pdf`, title: `The ${q.name}`, kicker: `Trip report · route ${state.route}`,
     period: `Every day it was timetabled since tracking began (${q.days} days)`,
     hero: {label: "Days cancelled", value: `${q.cxl} of ${q.days}`, unit: "days cancelled", detail: q.cxl ? `About ${oneIn(q.cxl, q.days)} days it was timetabled (${pcOf(q.cxl, q.days)}).` : "Ran every day it was timetabled.",
-      rating: pdfRating(cp, q.tracked >= 5 ? ot : null), ratingNote: "Same five-step scale as the live dial, applied to this trip's days.",
-      facts: [["Last cancelled", q.dates[0] ? dfmt(q.dates[0], {day: "numeric", month: "short", year: "numeric"}) : "Never"], ["Left 6+ min late", q.tracked ? `${q.late} of ${q.tracked} days` : "–"]]},
+      rating: pdfRating(cp, null), ratingNote: "Same five-step scale as the live dial, applied to this trip's days.",
+      facts: [["Last cancelled", q.dates[0] ? dfmt(q.dates[0], {day: "numeric", month: "short", year: "numeric"}) : "Never"], ["Trips either side", od ? `${pcOf(oc, od)} of days cancelled` : "–"]]},
     findings,
     boxes: [["Days timetabled", nf(q.days), "since tracking began"], ["Share cancelled", pcOf(q.cxl, q.days), `${q.cxl} of ${q.days} days`, cp != null ? DIAL[Math.floor(dialScore(cp, null))][1] : null],
-      ["Left 6+ min late", q.tracked ? `${q.late} of ${q.tracked}` : "–", q.tracked ? `tracked days (${pcOf(q.late, q.tracked)})` : "not tracked", ot != null ? otColour(ot) : null],
+      ["Trips either side", od ? pcOf(oc, od) : "–", od ? "of their days cancelled" : "no trips either side"],
       ["Standing room or fuller", q.occ ? `${q.crowded} of ${q.occ}` : "–", q.occ ? "days with a passenger count" : "no passenger counts"]],
     charts: [{section: "Compared with the trips either side", type: "col", title: `Days cancelled: this trip and the trips either side`, note: `Route ${state.route} to ${q.dir}, since tracking began. This trip is the dark bar.`,
       labels: q.near.map(([t2]) => t12(t2)), vals: q.near.map(([, v]) => v[1]), opts: {colour: (v, i) => i === pi ? PDFC.navy : [150, 178, 222], pick: pi, every: 1, h: 58}}],
     sections: [{h: "Days it was cancelled", empty: "Not cancelled since tracking began.", head: ["Date", "Day"], widths: [60, 122], firstBold: true, rows: q.dates.map(d => [dfmt(d, {day: "numeric", month: "short", year: "numeric"}), dfmt(d, {weekday: "long"})])},
-      {h: "Trips either side", note: "The 4 trips before and after it on the same route and direction, since tracking began.", head: ["Time", "Cancelled", "Left 6+ min late", "Standing room+"], widths: [28, 40, 50, 34],
-        bold: [pi], rows: q.near.map(([t2, v]) => [t12(t2) + (t2 === q.tm ? " (this trip)" : ""), `${v[1]} of ${v[0]} days`, v[2] ? `${v[3]} of ${v[2]} (${pcOf(v[3], v[2])})` : "–", v[4] ? `${v[5]} of ${v[4]}` : "–"]),
+      {h: "Trips either side", note: "The 4 trips before and after it on the same route and direction, since tracking began.", head: ["Time", "Cancelled", "Standing room+"], widths: [40, 70, 50],
+        bold: [pi], rows: q.near.map(([t2, v]) => [t12(t2) + (t2 === q.tm ? " (this trip)" : ""), `${v[1]} of ${v[0]} days`, v[4] ? `${v[5]} of ${v[4]}` : "–"]),
         viz: {label: "Share cancelled", vals: q.near.map(([, v]) => v[0] ? v[1] / v[0] : 0), col: i => i === pi ? PDFC.navy : PDFC.blue}}],
-    measured: "Keolis Downer Northern Beaches (Region 8) trips from Transport for NSW open data. A trip counts as cancelled when the official real-time feed marks it cancelled. 'Late' means leaving the first stop 6 or more minutes after the timetable, on days the bus was tracked. 'Standing room or fuller' uses the passenger load the bus reports on days it reports one. Figures are Keolis's own as published to TfNSW."};
+    measured: "Keolis Downer Northern Beaches (Region 8) trips from Transport for NSW open data. A trip counts as cancelled when the official real-time feed marks it cancelled. One-trip reports show cancellations only, not lateness, so no report points to a single driver's run. 'Standing room or fuller' uses the passenger load the bus reports on days it reports one. They are worked out from the live data Keolis reports to TfNSW."};
 }
 $("rrPdf").onclick = () => pdfButton($("rrPdf"), async () => state.rw === "net" ? networkPdfSpec(state.rr) : state.rw === "route" ? routePdfSpec() : (await loadCx(), tripPdfSpec()));
 $("sharePdf").onclick = () => pdfButton($("sharePdf"), () => networkPdfSpec(state.share));

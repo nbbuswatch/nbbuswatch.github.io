@@ -13,6 +13,8 @@ workflow keeps between runs with actions/cache. It is not published.
 import csv
 import datetime as dt
 import gzip
+import hashlib
+import hmac
 import io
 import json
 import math
@@ -637,6 +639,37 @@ UNTRACKED_EVERY_S = 180                   # log each bus at most every 3 minutes
 UNTRACKED_BOX = (-33.87, -33.56, 151.15, 151.36)   # lat min/max, lon min/max: Northern Beaches + Lower North Shore
 POSITIONS_DIR = os.path.join(HIST, "positions")   # every Keolis bus's GPS each run, for the depot tracker time-lapse
 POSITIONS_KEEP_DAYS = 7
+# The position log is public, so buses are logged under a code, not their fleet number (from 11 Dec 2026):
+# a keyed hash of day + fleet number, the same all day (so the time-lapse can follow a dot) but new each day and
+# not reversible without the secret key, so no bus or driver can be followed from this file.
+_POS_KEY = (os.environ.get("POSITIONS_SALT") or os.environ.get("TFNSW_API_KEY") or "").encode() or os.urandom(16)
+
+
+def pos_code(day, label):
+    return "x" + hmac.new(_POS_KEY, f"{day}|{label}".encode(), hashlib.sha256).hexdigest()[:8]
+
+
+def anonymise_position_files():
+    """One-off tidy: rewrite any position-log file that still holds fleet numbers so it uses codes instead."""
+    if not os.path.isdir(POSITIONS_DIR):
+        return
+    for fn in sorted(os.listdir(POSITIONS_DIR)):
+        if not fn.endswith(".csv"):
+            continue
+        path, day = os.path.join(POSITIONS_DIR, fn), fn[:10]
+        with open(path, newline="") as f:
+            rows = list(csv.reader(f))
+        if len(rows) < 2 or "bus" not in rows[0]:
+            continue
+        bi = rows[0].index("bus")
+        if all(r[bi].startswith("x") for r in rows[1:] if len(r) > bi):
+            continue
+        for r in rows[1:]:
+            if len(r) > bi and not r[bi].startswith("x"):
+                r[bi] = pos_code(day, r[bi])
+        with open(path + ".tmp", "w", newline="") as f:
+            csv.writer(f).writerows(rows)
+        os.replace(path + ".tmp", path)
 LASTPOS_MINUTES = 30                      # keep showing a bus's last known position for this long
 VEH_FEED = {"ok": False}   # set True when this run read the vehicle positions feed; ghost buses rely on it
 GHOST_AFTER_MIN = 5        # a trip this many minutes past departure, not cancelled, with no bus seen = ghost bus
@@ -840,7 +873,12 @@ def log_untracked(today):
 def log_positions(today):
     """Depot time-lapse (from 8 Dec 2026): one row per Keolis bus seen in the feed this run, on a trip or not,
     with its depot and how old its GPS fix is. A bus whose tracker goes dark simply stops appearing, or its fix
-    goes stale. Data only: nothing published is worked out from this. Kept for POSITIONS_KEEP_DAYS days."""
+    goes stale. Data only: nothing published is worked out from this. Kept for POSITIONS_KEEP_DAYS days.
+    Buses are logged under a daily code (pos_code), never their fleet number."""
+    try:
+        anonymise_position_files()
+    except Exception as exc:
+        print("position log tidy failed:", exc)
     state = load_state(today)
     keolis = set(state.get("fleet", {}).values())
     known = (read_json(VEHICLE_FILE, {}) or {}).get("buses", {})
@@ -874,7 +912,7 @@ def log_positions(today):
         for label in sorted(seen):
             lat, lon, ts, on = seen[label]
             dep = (depots.get(label) or [""])[0]
-            w.writerow([stamp, label, dep, lat, lon, max(nowts - ts, 0) if ts else "", on])
+            w.writerow([stamp, pos_code(today, label), dep, lat, lon, max(nowts - ts, 0) if ts else "", on])
     if new:   # first file of a day: drop old days
         cutoff = iso(dt.date.fromisoformat(today) - dt.timedelta(days=POSITIONS_KEEP_DAYS))
         for fn in os.listdir(POSITIONS_DIR):
@@ -1303,7 +1341,10 @@ def find_gaps(sched, cancelled, routes, trip_info=None):
                 # doesn't create a real wait of hours: report it like "end of service" instead of a huge gap.
                 block = [t[0] for t in trips[max(i - 1, 0):j + 1]]
                 longest_sched = max((b - a for a, b in zip(block, block[1:])), default=0)
-                brk = bool(normal and longest_sched > max(3 * normal, 90))
+                # From 11 Dec 2026 a scheduled gap of over 3 hours is always a break, whatever the median: on
+                # stops with only a few trips a day the median itself is huge (263 from Amherst St: 7:01, 8:05,
+                # 6:23pm gave a median of 341 min, so a cancelled 8:05 showed as a 682 min "wait").
+                brk = bool(longest_sched > 180 or (normal and longest_sched > max(3 * normal, 90)))
                 if brk:
                     next_run = None
                 if prev_run is not None and next_run is not None:

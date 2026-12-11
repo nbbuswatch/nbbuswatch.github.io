@@ -17,7 +17,16 @@ after that date may not be directly comparable. Those are also noted on the site
 - While there's less than 30 days of tracking, "last 30 days" labels now say how many days are really covered
   (e.g. "last 30 days, but tracking began 27 Nov, so 15 days"), and the worst-routes tables say "since tracking
   began". They switch to a true rolling 30 days by themselves once 30 days are tracked (25–26 Dec 2026).
-- Display and wording only; no counting change.
+- One-trip reports (page, PDF, image and share text) now show cancellations and crowding only, not lateness,
+  so a report can't point to the regular driver of a trip. Route and network reports keep their late figures.
+- The bus position log kept for the time-lapse video now records each bus under a code that changes every day
+  instead of its fleet number. Older days in the log are converted the same way.
+- Post and report wording now says the figures are "worked out from Keolis's own live data, published by TfNSW"
+  rather than "Keolis's own figures", since Bus Watch does the sums.
+- **Counting change (from 11 Dec 2026, today recalculated):** a cancelled trip next to a timetable break of more
+  than 3 hours is now listed as "end of run" instead of a wait. It had shown a 682 min wait on route 263 on 11 Dec,
+  because that stop only has three trips a day. No earlier day had a case like this.
+- Everything else in this release is display and wording only.
 
 
 ## v2026.12.11-2: Stats is now the Home page

@@ -2048,7 +2048,7 @@ def post_timelapse(now):
         "",
         f"💬 Did one of those red rings catch you out on {wd}? Tell us below 👇",
         "",
-        "ℹ️ Keolis's own figures from TfNSW open data. Keolis Region 8, school & charter excluded.",
+        "ℹ️ Worked out from Keolis's own live data, published by TfNSW as open data. Keolis Region 8, school & charter excluded.",
         f"👉 Live times and every route: {SITE}",
         FOLLOW])
     text = with_hashtags(text, "timelapse", 0, ref)

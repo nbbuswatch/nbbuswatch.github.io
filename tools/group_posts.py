@@ -244,7 +244,7 @@ def text_for(g, A, day, ref, i, wx=None):
     if g["routes"] is not None:
         lines += ["", "Routes counted: " + ", ".join(A["routes"])]
     lines += ["", question(g, A, i), "",
-              "Keolis's own figures from TfNSW open data. School & charter excluded.", FOLLOW, "", f"🧾 Ref {ref}"]
+              "Worked out from Keolis's own live data, published by TfNSW as open data. School & charter excluded.", FOLLOW, "", f"🧾 Ref {ref}"]
     return "\n".join(lines)
 
 
