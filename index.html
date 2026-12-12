@@ -974,8 +974,8 @@ function routePreview() {
 let CXROWS = null, cxP = null;
 function loadCx() {
   return cxP || (cxP = fetch("data/cancellations.csv?v=" + Math.floor(Date.now() / 600000)).then(r => r.ok ? r.text() : "").then(t => {
-    const [h, ...ls] = t.trim().split("\n"), k = h.split(",");
-    CXROWS = ls.map(l => { const v = l.split(","); const o = {}; k.forEach((n, i) => o[n] = v[i] || ""); return o; });
+    const [h, ...ls] = t.trim().split(/\r?\n/), k = h.split(",").map(x => x.trim());   // file has Windows line ends
+    CXROWS = ls.map(l => { const v = l.trim().split(","); const o = {}; k.forEach((n, i) => o[n] = v[i] || ""); return o; });
     if (state.rw === "trip") render();
   }).catch(() => { CXROWS = []; }));
 }
