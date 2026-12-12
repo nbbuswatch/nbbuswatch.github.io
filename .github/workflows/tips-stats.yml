@@ -1,0 +1,35 @@
+name: tips-stats
+# Read-only counts from the Tip game database (no nicknames): tips placed and players who tipped on a Sydney day.
+# Run by hand from the Actions tab; the day defaults to today in Sydney.
+on:
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "Sydney date (YYYY-MM-DD), blank for today"
+        required: false
+permissions:
+  contents: read
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      DAY: ${{ inputs.day }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Count
+        working-directory: worker
+        run: |
+          npm i -g wrangler@4 >/dev/null 2>&1
+          [ -n "$DAY" ] || DAY=$(TZ=Australia/Sydney date +%F)
+          case "$DAY" in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;; *) echo "bad day"; exit 1;; esac
+          FROM=$(TZ=UTC date -d "TZ=\"Australia/Sydney\" $DAY 00:00" +%Y-%m-%dT%H:%M:%S)
+          TO=$(TZ=UTC date -d "TZ=\"Australia/Sydney\" $DAY 00:00 +1 day" +%Y-%m-%dT%H:%M:%S)
+          echo "Sydney day $DAY = UTC $FROM to $TO"
+          Q="SELECT COUNT(*) AS tips, COUNT(DISTINCT player) AS players, SUM(kind='multi') AS multis, SUM(stake) AS staked FROM tips WHERE placed >= '$FROM' AND placed < '$TO'"
+          npx wrangler d1 execute nbbuswatch-tips-oc --remote --json --command "$Q" | tee out.json
+          npx wrangler d1 execute nbbuswatch-tips-oc --remote --json --command "SELECT COUNT(*) AS players_total FROM players; SELECT kind, COUNT(*) AS n FROM tips WHERE placed >= '$FROM' AND placed < '$TO' GROUP BY kind" | tee out2.json
