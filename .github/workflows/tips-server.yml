@@ -61,12 +61,13 @@ jobs:
         if: steps.chk.outputs.go == '1'
         working-directory: worker
         run: |
-          find_db() { wrangler d1 list --json | jq -r '.[] | select(.name == "nbbuswatch-tips") | (.uuid // .id)' | head -1; }
+          # Kept in Oceania (Sydney players). An earlier empty one in North America, "nbbuswatch-tips", isn't used.
+          find_db() { wrangler d1 list --json | jq -r '.[] | select(.name == "nbbuswatch-tips-oc") | (.uuid // .id)' | head -1; }
           id=$(find_db)
-          if [ -z "$id" ]; then wrangler d1 create nbbuswatch-tips; id=$(find_db); fi
+          if [ -z "$id" ]; then wrangler d1 create nbbuswatch-tips-oc --location oc; id=$(find_db); fi
           [ -n "$id" ] || { echo "::error::Couldn't find or make the D1 database. Check the API token has D1 Edit."; exit 1; }
           sed -i "s/00000000-0000-0000-0000-000000000000/$id/" wrangler.toml
-          wrangler d1 migrations apply nbbuswatch-tips --remote
+          wrangler d1 migrations apply nbbuswatch-tips-oc --remote
       - name: Deploy
         if: steps.chk.outputs.go == '1'
         working-directory: worker
@@ -74,11 +75,15 @@ jobs:
       - name: Tell the site where the server is
         if: steps.chk.outputs.go == '1'
         run: |
+          git checkout -- worker/wrangler.toml   # drop the filled-in database id so the pull below works
           url="https://nbbuswatch-tips.${{ steps.sub.outputs.sub }}.workers.dev"
-          for try in 1 2 3 4 5 6 7 8 9 10; do
-            curl -fsS "$url/health" && break
+          ok=""
+          for try in $(seq 1 30); do   # a brand-new workers.dev address can take a few minutes to come up
+            if curl -fsS "$url/health"; then ok=1; echo; break; fi
             echo " (waiting for the new address to come up)"; sleep 20
           done
+          [ -n "$ok" ] || echo "::warning::$url didn't answer yet; saving the address anyway."
+          echo "URL=$url" >> "$GITHUB_ENV"; echo "UP=$ok" >> "$GITHUB_ENV"
           printf '{"url": "%s"}\n' "$url" > assets/tip_api.json
           git config user.name "Northern Beaches Bus Watch"
           git config user.email "nbbuswatch@users.noreply.github.com"
@@ -90,3 +95,26 @@ jobs:
             sleep $((try * 15))
           done
           exit 1
+      - name: Check the live server works
+        # Makes a throwaway player, places one tip, reads it back and the leaderboard, then deletes the player.
+        if: steps.chk.outputs.go == '1' && env.UP == '1'
+        run: |
+          set -e
+          u="$URL"
+          j=$(curl -fsS "$u/health"); echo "health: $j"
+          nick="zzcheck$((RANDOM % 9000 + 1000))"
+          r=$(curl -sS -X POST "$u/join" -H 'Content-Type: application/json' -d "{\"nick\":\"$nick\"}")
+          tok=$(echo "$r" | jq -r '.token // empty'); [ -n "$tok" ] || { echo "join failed: $r"; exit 1; }
+          echo "join: $(echo "$r" | jq -c '{nick,bal}')"
+          odds=$(curl -fsS "https://nbbuswatch.github.io/data/tip_odds.json")
+          for i in 1 2 3 4; do   # first open whole-day slot (tips close 15 h ahead)
+            d=$(TZ=Australia/Sydney date -d "+$i day" +%F)
+            r=$(curl -sS -X POST "$u/tip" -H "Authorization: Bearer $tok" -H 'Content-Type: application/json' -d "{\"day\":\"$d\",\"w\":\"day\",\"kind\":\"net\",\"side\":\"over\",\"stake\":10}")
+            echo "tip $d: $(echo "$r" | jq -c '{error, bal, open: (.open // [] | length)}')"
+            [ "$(echo "$r" | jq -r '.open // [] | length')" = "1" ] && break
+          done
+          echo "me: $(curl -fsS "$u/me" -H "Authorization: Bearer $tok" | jq -c '{nick,bal,open:(.open|length)}')"
+          echo "board: $(curl -fsS "$u/board?p=week" -H "Authorization: Bearer $tok" | jq -c '{from,to,players,open,me}')"
+          echo "bad nick: $(curl -sS -X POST "$u/join" -H 'Content-Type: application/json' -d '{"nick":"admin"}' | jq -c .)"
+          echo "cors: $(curl -sSI "$u/health" -H 'Origin: https://nbbuswatch.github.io' | grep -i '^access-control-allow-origin' | tr -d '\r')"
+          echo "delete: $(curl -fsS -X DELETE "$u/me" -H "Authorization: Bearer $tok" | jq -c .)"

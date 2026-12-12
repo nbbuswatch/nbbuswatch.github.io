@@ -11,7 +11,7 @@ ORIGINS = "https://nbbuswatch.github.io"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "nbbuswatch-tips"
+database_name = "nbbuswatch-tips-oc"
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
 
