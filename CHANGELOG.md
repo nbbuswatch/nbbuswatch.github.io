@@ -8,6 +8,10 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.12-11: Bus Farts, a silly game
+- New page at nbbuswatch.github.io/bus-farts: a made-up bus seen from above. Drag the farter up and down the aisle, let one go and watch how many people smell it. You can also walk the aisle letting it leak, switch between air-con and open windows, and pull into a stop to let fresh noses on.
+- Just for fun: made-up bus, made-up people and made-up air. It uses no bus data and nothing on the rest of the site has changed.
+
 ## v2026.12.12-10: Bus tipping gets a fresh look (beta)
 - Your Wheel Nuts now show on a bus destination-sign scoreboard, with a short count when they go up or down.
 - Making a tip is now 3 clear steps: when, what to tip on, and how many Wheel Nuts. Each kind of tip has a picture and a one-line explanation.

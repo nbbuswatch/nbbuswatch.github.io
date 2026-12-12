@@ -1988,5 +1988,25 @@
   },
   "data_updated": "2026-12-05T11:06:33+11:00",
   "note": "Hand-made group post for Allambie Heights News & Community Group (routes with Allambie Rd stops: 280, 166, 174X)"
+ },
+ {
+  "id": "BW-121226-1758-H",
+  "ref": "BW-121226-1758-H",
+  "kind": "manual",
+  "posted_at": null,
+  "facebook_text": "🚌💨 Where does a fart go on a Northern Beaches bus?\n\nSame bus, same 34 people, air-con on.\nUp the front: 28 smelled it.\nDown the back: 4.\nWalk the aisle and let it leak: 31.\n\nAir-con pulls it to the back, so up the front everyone cops it.\n\nHave a go yourself 👉 nbbuswatch.github.io/bus-farts\n\nFront or back, where do you sit? 👇\n\n👍 Follow Northern Beaches Bus Watch 🚌\n\n🧾 Ref BW-121226-1758-H",
+  "first_comment": "",
+  "facebook_has_image": true,
+  "instagram_caption": "🚌💨 Where does a fart go on a Northern Beaches bus?\n\nSame bus, same 34 people, air-con on.\nUp the front: 28 smelled it.\nDown the back: 4.\nWalk the aisle and let it leak: 31.\n\nHave a go yourself: nbbuswatch.github.io/bus-farts\n\nFront or back, where do you sit? 👇\n\n#northernbeaches #sydneybuses #manly #deewhy #busfarts\n\n🧾 Ref BW-121226-1758-H",
+  "instagram": null,
+  "image": "BW-121226-1758-H.png",
+  "video": "bus-farts.mp4 (not kept in the repo; remake with tools/manual/bus_farts_video.py)",
+  "figures": {
+   "front": 28,
+   "back": 4,
+   "dust": 31,
+   "onboard": 34
+  },
+  "note": "Bus Farts fun Reel (made-up bus and air, no real data). Front vs back with air-con on, then crop duster. Made 12 Dec, waiting for him to post."
  }
 ]

@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1530">
+<title>Bus Farts: Northern Beaches edition</title>
+<meta name="description" content="Drag the farter up and down a Northern Beaches bus, let one go and count how many people smell it. Made-up bus, made-up people, made-up air.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Northern Beaches Bus Watch">
+<meta property="og:title" content="Bus Farts: Northern Beaches edition">
+<meta property="og:description" content="Drag the farter up and down the bus, let one go and count the noses. Front or back?">
+<meta property="og:url" content="https://nbbuswatch.github.io/bus-farts/">
+<meta property="og:image" content="https://nbbuswatch.github.io/bus-farts/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/icon-192.png">
+<style>
+@font-face{font-family:Inter;src:url(/fonts/inter-var-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Anton;src:url(/fonts/Anton-Regular.ttf) format("truetype");font-display:swap}
+:root{--navy:#0b1530;--panel:#152452;--line:#26386e;--text:#fff;--muted:#96a5c3;--green:#9be15d;--yellow:#ffcd3c;--blue:#1f5fd1}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--navy);color:var(--text);font:15px/1.4 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{display:flex;flex-direction:column;min-height:100svh;height:100svh;overflow:hidden}
+header{flex:none;display:flex;align-items:center;gap:10px;padding:8px 12px 6px;max-width:760px;width:100%;margin:0 auto}
+header h1{font:400 34px/1 Anton,Impact,sans-serif;margin:0;letter-spacing:.5px;color:#fff;text-shadow:0 0 0 #3c6e14,2px 2px 0 #3c6e14}
+header .sub{font-size:12px;color:var(--muted);line-height:1.25}
+header a.home{margin-left:auto;flex:none;font-size:12px;font-weight:700;color:#fff;background:var(--blue);padding:6px 10px;border-radius:999px;text-decoration:none;white-space:nowrap}
+main{flex:1;min-height:0;display:flex;gap:12px;padding:0 10px 10px;max-width:760px;width:100%;margin:0 auto}
+#stage{flex:none;position:relative;height:100%;border-radius:14px;overflow:hidden;background:#1f2430;touch-action:none;cursor:grab;outline:none}
+#stage:focus-visible{box-shadow:0 0 0 3px var(--yellow)}
+#stage canvas{display:block;width:100%;height:100%}
+#panel{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding-bottom:4px}
+.count{background:var(--panel);border-radius:14px;padding:10px 12px;text-align:center}
+.count .n{font:400 62px/1 Anton,Impact,sans-serif;color:var(--green);text-shadow:2px 2px 0 #14280a}
+.count .l{font:400 22px/1 Anton,Impact,sans-serif;letter-spacing:.3px}
+.count .of{font-size:12px;color:var(--muted);margin-top:4px}
+.hint{font-size:13px;color:var(--muted);text-align:center}
+.grp{display:flex;flex-direction:column;gap:4px}
+.grp b{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.seg{display:flex;background:var(--panel);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;color:#cdd6ea;font:600 12.5px/1.15 Inter,sans-serif;padding:8px 2px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.btn{border:0;border-radius:12px;padding:12px 10px;font:700 15px/1.1 Inter,sans-serif;cursor:pointer;color:var(--navy);background:#e6ecf7}
+.btn.go{background:var(--green);font:400 24px/1 Anton,Impact,sans-serif;letter-spacing:.5px;padding:14px 10px;color:#12230a}
+.btn.alt{background:var(--panel);color:#fff;border:1px solid var(--line)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:6px}.row .btn{flex:1;font-size:13px;padding:10px 6px}
+#result{min-height:2.6em;background:#0f1c40;border-left:4px solid var(--yellow);border-radius:8px;padding:8px 10px;font-size:13.5px;line-height:1.35}
+#result:empty{display:none}
+#result .big{font-weight:800}
+.best{font-size:12px;color:var(--muted);text-align:center}
+.fine{font-size:11px;color:#7d8bab;line-height:1.35}
+.fine a{color:#c9d4ee}
+@media (min-width:700px){header h1{font-size:44px}.count .n{font-size:76px}}
+@media (max-height:520px){body{height:auto;overflow:auto}main{height:520px}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>BUS FARTS</h1>
+    <div class="sub">Northern Beaches edition. Where does it go?</div>
+  </div>
+  <a class="home" href="/">Bus Watch</a>
+</header>
+<main>
+  <div id="stage" tabindex="0" aria-label="A bus seen from above. Drag the farter up and down the aisle. Arrow keys move the farter, space lets one go."><canvas id="cv"></canvas></div>
+  <section id="panel">
+    <div class="count" aria-live="polite"><div class="n" id="n">0</div><div class="l">SMELLED IT</div><div class="of" id="of">of 0 on board</div></div>
+    <div class="hint" id="hint">Drag the farter up and down the aisle, then let one go.</div>
+    <button class="btn go" id="go">LET ONE GO</button>
+    <button class="btn alt" id="dust">Crop dust the aisle</button>
+    <div class="grp"><b>How big</b>
+      <div class="seg" id="size"><button data-v="squeaker" aria-pressed="false">Squeaker</button><button data-v="standard" aria-pressed="true">Standard</button><button data-v="pie" aria-pressed="false">Servo pie</button></div>
+    </div>
+    <div class="grp"><b>Air</b>
+      <div class="seg" id="air"><button data-v="aircon" aria-pressed="true">Air-con on</button><button data-v="open" aria-pressed="false">Windows open</button></div>
+    </div>
+    <div class="row"><button class="btn alt" id="stop">Next stop</button><button class="btn alt" id="fresh">Fresh air</button></div>
+    <div id="result" role="status"></div>
+    <button class="btn alt" id="share">Share your score</button>
+    <div class="best" id="best"></div>
+    <p class="fine">Made-up bus, made-up people, made-up air. Just a bit of fun, not a measurement. Not linked to any bus company or Transport for NSW. From <a href="/">Northern Beaches Bus Watch</a>.</p>
+  </section>
+</main>
+<script src="sim.js"></script>
+<script>
+(function () {
+  "use strict";
+  var B = window.BusFarts, W = B.W, L = B.L, AISLE = B.AISLE;
+  var MX = 0.7, MY = 0.25, WW = W + 2 * MX, WH = L + 2 * MY;       // world shown, metres
+  var sim = new B.Sim({ farterY: 6.6 });
+  var stage = document.getElementById("stage"), cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+  var $ = function (id) { return document.getElementById(id); };
+  var S = 40, dpr = 1, size = "standard", busSpeed = 1, roadOff = 0;
+  var walking = false, walkDir = -1, stopState = null, doorOpen = 0;
+  var event = null, bestKey = "bwFarts.best", best = +(localStorage.getItem(bestKey) || 0), last = 0;
+  var bg = document.createElement("canvas");
+  var CELL = 0.05, GX = Math.round(W / CELL), GY = Math.round(L / CELL);
+  var grid = new Float32Array(GX * GY), tmp = new Float32Array(GX * GY);
+  var cloudCv = document.createElement("canvas"); cloudCv.width = GX; cloudCv.height = GY;
+  var cloudCx = cloudCv.getContext("2d"), cloudImg = cloudCx.createImageData(GX, GY);
+  var KR = 9, KS = 3.2, kern = [], ks = 0;
+  for (var i = -KR; i <= KR; i++) { var kv = Math.exp(-i * i / (2 * KS * KS)); kern.push(kv); ks += kv; }
+  kern = kern.map(function (v) { return v / ks; });
+  var SHIRTS = ["#f28c28", "#46a0d2", "#e6e6eb", "#3c3c46", "#c84678", "#6eb478", "#966ec8", "#f0c846", "#5a78aa", "#be5a3c"];
+  var SKINS = ["#f7d6ba", "#e9ba96", "#c6906c", "#966446", "#6e4832"], HAIRS = ["#281e19", "#5a3c23", "#c8a05a", "#191919", "#969696", "#78321e"];
+  var POPS = ["PEW!", "OI!", "WHO?", "STREWTH", "FAIR GO!", "EWW", "MATE!", "OH NO"];
+
+  function mix(a, b, k) {
+    var p = function (h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; };
+    var x = p(a), y = p(b);
+    return "rgb(" + x.map(function (v, i) { return Math.round(v * (1 - k) + y[i] * k); }).join(",") + ")";
+  }
+
+  // ---------- layout ----------
+  function layout() {
+    var main = stage.parentNode, h = main.clientHeight - 10, w = h * WW / WH;
+    var maxW = Math.min(main.clientWidth * 0.52, 330);
+    if (w > maxW) { w = maxW; h = w * WH / WW; }
+    stage.style.width = w + "px"; stage.style.height = h + "px";
+    dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    S = cv.width / WW;
+    drawBus();
+  }
+
+  function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); }
+
+  function drawBus() {                 // the parts that never move, drawn once
+    bg.width = cv.width; bg.height = cv.height;
+    var c = bg.getContext("2d");
+    c.setTransform(S, 0, 0, S, MX * S, MY * S);
+    // mirrors
+    c.fillStyle = "#191c24"; c.fillRect(-0.22, 0.35, 0.2, 0.12); c.fillRect(W + 0.02, 0.35, 0.2, 0.12);
+    rr(c, 0, 0, W, L, 0.33); c.fillStyle = "#eef2f7"; c.fill(); c.lineWidth = 0.02; c.strokeStyle = "#aab4c3"; c.stroke();
+    rr(c, 0.1, 0.1, W - 0.2, L - 0.2, 0.25); c.fillStyle = "#2d3550"; c.fill();
+    c.fillStyle = "#384263"; c.fillRect(1.05, 1.8, 0.4, 9.95);
+    c.fillStyle = "#141a28"; c.fillRect(0.12, 0.12, W - 0.24, 0.24); c.fillRect(0.12, L - 0.3, W - 0.24, 0.18);
+    rr(c, 1.55, 5.55, 0.81, 1.9, 0.06); c.strokeStyle = "#5a8cdc"; c.lineWidth = 0.02; c.stroke();
+    sim.spots.forEach(function (s) {
+      if (s.kind !== "seat") return;
+      rr(c, s.x - 0.2, s.y - 0.2, 0.4, 0.4, 0.05); c.fillStyle = "#3557a8"; c.fill();
+      rr(c, s.x - 0.2, s.y + 0.1, 0.4, 0.12, 0.04); c.fillStyle = "#243c78"; c.fill();
+    });
+    rr(c, 1.78, 0.75, 0.44, 0.45, 0.06); c.fillStyle = "#3c404c"; c.fill();
+    c.beginPath(); c.ellipse(2.0, 0.44, 0.2, 0.08, 0, 0, Math.PI * 2); c.strokeStyle = "#0f0f14"; c.lineWidth = 0.05; c.stroke();
+    c.strokeStyle = "#c8d2e1"; c.lineWidth = 0.03; c.beginPath(); c.moveTo(W - 1.0, 1.6); c.lineTo(W - 0.12, 1.6); c.stroke();
+    c.fillStyle = "#ffcd3c";
+    [[1.05, 2.0], [1.45, 4.25], [1.05, 5.7], [1.45, 7.4], [1.05, 9.35], [1.45, 11.0]].forEach(function (p) {
+      c.beginPath(); c.arc(p[0], p[1], 0.04, 0, Math.PI * 2); c.fill();
+    });
+  }
+
+  // ---------- drawing ----------
+  function road(c) {
+    c.fillStyle = "#1f2430"; c.fillRect(-MX, -MY, WW, WH);
+    c.fillStyle = "#464c58"; c.fillRect(-MX, -MY, 0.18, WH);
+    c.fillStyle = "#c8ccd2"; c.fillRect(-MX + 0.18, -MY, 0.04, WH);
+    c.fillStyle = "#e1e1e1";
+    for (var y = -MY - 1.2 + roadOff; y < L + MY; y += 1.2) c.fillRect(W + 0.42, Math.max(y, -MY), 0.07, 0.6);
+  }
+
+  function doors(c) {
+    [[0.45, 1.65], [5.85, 7.15]].forEach(function (d) {
+      var mid = (d[0] + d[1]) / 2, half = (d[1] - d[0]) / 2, gap = half * doorOpen;
+      c.fillStyle = "#1f2430"; if (doorOpen > 0) c.fillRect(-0.02, mid - gap, 0.14, gap * 2);
+      c.fillStyle = "#cdd4de"; c.fillRect(-0.02, d[0], 0.12, half - gap); c.fillRect(-0.02, mid + gap, 0.12, half - gap);
+      c.fillStyle = "#ffcd3c"; c.fillRect(-0.02, d[0], 0.12, 0.04); c.fillRect(-0.02, d[1] - 0.04, 0.12, 0.04);
+    });
+  }
+
+  function cloud(c) {
+    grid.fill(0);
+    var ps = sim.parts, any = false;
+    for (var i = 0; i < ps.length; i++) {
+      var gx = Math.min(GX - 1, Math.max(0, (ps[i].x / CELL) | 0)), gy = Math.min(GY - 1, Math.max(0, (ps[i].y / CELL) | 0));
+      grid[gy * GX + gx] += ps[i].m; any = true;
+    }
+    if (!any) return;
+    var x, y, k, s;
+    for (y = 0; y < GY; y++) for (x = 0; x < GX; x++) {
+      s = 0; for (k = -KR; k <= KR; k++) { var xx = x + k; if (xx >= 0 && xx < GX) s += grid[y * GX + xx] * kern[k + KR]; }
+      tmp[y * GX + x] = s;
+    }
+    var d = cloudImg.data, e = 2;
+    for (x = 0; x < GX; x++) for (y = 0; y < GY; y++) {
+      s = 0; for (k = -KR; k <= KR; k++) { var yy = y + k; if (yy >= 0 && yy < GY) s += tmp[yy * GX + x] * kern[k + KR]; }
+      if (x < e || y < e || x >= GX - e || y >= GY - e) s = 0;
+      var soft = 1 - Math.exp(-s / 0.07), deep = 1 - Math.exp(-s / 0.45), o = (y * GX + x) * 4;
+      d[o] = 150 - 55 * deep; d[o + 1] = 215 - 75 * deep; d[o + 2] = 70 - 40 * deep; d[o + 3] = Math.min(255, soft * 190 + deep * 60);
+    }
+    cloudCx.putImageData(cloudImg, 0, 0);
+    c.imageSmoothingEnabled = true; c.drawImage(cloudCv, 0, 0, W, L);
+  }
+
+  function streaks(c) {
+    c.lineWidth = 0.015; c.lineCap = "round";
+    sim.flow.forEach(function (q) {
+      var sp = Math.hypot(q.u || 0, q.v || 0); if (sp < 0.01) return;
+      var ln = Math.min(0.4, 0.1 + sp * 1.6), a = 0.17 * Math.sin(Math.PI * Math.min(1, q.age / 4));
+      c.strokeStyle = "rgba(230,240,255," + a.toFixed(3) + ")";
+      c.beginPath(); c.moveTo(q.x - q.u / sp * ln, q.y - q.v / sp * ln); c.lineTo(q.x, q.y); c.stroke();
+    });
+  }
+
+  function person(c, x, y, look, smelled, shirt, sc, alpha) {
+    sc = sc || 1; c.globalAlpha = alpha == null ? 1 : alpha;
+    var sh = shirt || SHIRTS[look % SHIRTS.length];
+    if (smelled) sh = mix(sh, "#82cd3c", 0.62);
+    var w = 0.23 * sc, h = 0.13 * sc, hr = 0.105 * sc;
+    if (smelled) { c.beginPath(); c.ellipse(x, y, w + 0.04, h + 0.04, 0, 0, Math.PI * 2); c.strokeStyle = "#aaf05a"; c.lineWidth = 0.03; c.stroke(); }
+    c.beginPath(); c.ellipse(x, y, w, h, 0, 0, Math.PI * 2); c.fillStyle = sh; c.fill(); c.strokeStyle = "#141822"; c.lineWidth = 0.012; c.stroke();
+    c.beginPath(); c.arc(x, y - 0.03, hr, 0, Math.PI * 2); c.fillStyle = SKINS[Math.floor(look / 7) % SKINS.length]; c.fill();
+    c.beginPath(); c.arc(x, y + 0.015, hr, 0, Math.PI * 2); c.fillStyle = HAIRS[Math.floor(look / 37) % HAIRS.length]; c.fill();
+    c.globalAlpha = 1;
+  }
+
+  function pops(c) {
+    c.font = "0.26px Anton, Impact, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round";
+    sim.people.concat([sim.driver]).forEach(function (p) {
+      if (!(p.pop > 0.05)) return;
+      var a = Math.min(1, p.pop * 3), yy = p.y - 0.32 - (1 - p.pop) * 0.18, w = POPS[(p.look || 5) % POPS.length];
+      c.globalAlpha = a; c.lineWidth = 0.06; c.strokeStyle = "#14200a"; c.strokeText(w, p.x, yy); c.fillStyle = "#c8ff78"; c.fillText(w, p.x, yy);
+    });
+    c.globalAlpha = 1;
+  }
+
+  function farter(c, t) {
+    var y = sim.farterY, pulse = 0.5 + 0.5 * Math.sin(t * 5);
+    c.beginPath(); c.arc(AISLE, y, 0.33 + pulse * 0.04, 0, Math.PI * 2); c.strokeStyle = "rgba(255,205,60," + (0.55 + pulse * 0.4) + ")"; c.lineWidth = 0.05; c.stroke();
+    person(c, AISLE, y, 11, false, "#e5483d", 1.08);
+    if (!walking) {
+      c.fillStyle = "#ffcd3c";
+      [[-1, y - 0.48], [1, y + 0.48]].forEach(function (a) {
+        c.beginPath(); c.moveTo(AISLE - 0.1, a[1] - a[0] * 0.07); c.lineTo(AISLE + 0.1, a[1] - a[0] * 0.07); c.lineTo(AISLE, a[1] + a[0] * 0.09); c.closePath(); c.fill();
+      });
+    }
+  }
+
+  function draw(t) {
+    ctx.setTransform(S, 0, 0, S, MX * S, MY * S);
+    road(ctx);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bg, 0, 0);
+    ctx.setTransform(S, 0, 0, S, MX * S, MY * S);
+    doors(ctx);
+    cloud(ctx);
+    streaks(ctx);
+    sim.people.forEach(function (p) { person(ctx, p.x, p.y, p.look, p.smelled, null, 1, p.a); });
+    person(ctx, 2.0, 0.95, 3, sim.driver.smelled, "#284682");
+    farter(ctx, t);
+    pops(ctx);
+  }
+
+  // ---------- loop ----------
+  function tick(now) {
+    var dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+    // the stop: slow down, open doors, swap people, close, go
+    if (stopState) {
+      stopState.t += dt;
+      var st = stopState.t;
+      busSpeed = st < 1 ? 1 - st : st < 4.2 ? 0 : Math.min(1, st - 4.2);
+      sim.stopped = st >= 1 && st < 4.2;
+      doorOpen = st < 1 ? 0 : st < 1.4 ? (st - 1) / 0.4 : st < 3.8 ? 1 : st < 4.2 ? 1 - (st - 3.8) / 0.4 : 0;
+      if (st >= 1.6 && !stopState.swapped) { stopState.swapped = true; var sw = sim.swap(); say(sw.off + " off, " + sw.on + " on. Fresh noses."); }
+      if (st >= 5.2) { stopState = null; busSpeed = 1; $("stop").disabled = false; }
+    }
+    roadOff = (roadOff + dt * 3.2 * busSpeed) % 1.2;
+    var speed = walking ? 3 : 6, simDt = dt * speed, n = Math.max(1, Math.ceil(simDt / (1 / 30)));
+    for (var i = 0; i < n; i++) {
+      if (walking) {
+        if (sim.pending > 0) {
+          sim.farterY += walkDir * 1.25 * simDt / n;
+          if (sim.farterY < 2.2) walkDir = 1; if (sim.farterY > 11.4) walkDir = -1;
+        } else { walking = false; $("dust").disabled = false; }
+      }
+      sim.step(simDt / n);
+    }
+    sim.ease(dt);
+    if (event) {
+      event.age += dt;
+      if (sim.noses !== event.seen) { event.seen = sim.noses; event.quiet = 0; } else event.quiet += dt;
+      if (sim.pending === 0 && !walking && (sim.cloud() < 2.5 || (event.age > 6 && event.quiet > 5))) finish();
+    }
+    show();
+    draw(now / 1000);
+    requestAnimationFrame(tick);
+  }
+
+  function show() {
+    $("n").textContent = sim.noses;
+    $("of").textContent = "of " + sim.onBoard() + " on board" + (sim.driver.smelled ? ", plus the driver" : "");
+  }
+
+  // ---------- results ----------
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function where(y) { return y < 4.6 ? "front" : y < 8.6 ? "middle" : "back"; }
+
+  function start(kind) {
+    if (!event) event = { age: 0, quiet: 0, seen: sim.noses, start: sim.noses, driver: sim.driver.smelled, kind: kind, where: where(sim.farterY), mode: sim.mode, size: size };
+    else { event.kind = event.kind === kind ? kind : "combo"; event.quiet = 0; }
+    $("result").textContent = ""; $("hint").textContent = kind === "dust" ? "Crop dusting..." : "Here it comes...";
+  }
+
+  function finish() {
+    var e = event; event = null;
+    var n = sim.noses - e.start, N = sim.onBoard(), r = N ? n / N : 0, msg;
+    if (n === 0) msg = pick(["Silent and harmless. Nobody noticed.", "Not a single nose. Clean getaway.", "Gone without a trace. Nobody's the wiser."]);
+    else if (r < 0.2) msg = pick(["Only " + n + " copped it. Just the neighbours.", n + " noses. Keep your head down and look out the window."]);
+    else if (r < 0.5) msg = pick([n + " noses ruined. Someone's getting a look.", n + " copped it. The window seats are glaring."]);
+    else if (r < 0.85) msg = pick([n + " people. You've cleared half the bus.", n + " noses. The driver's thinking about pulling over."]);
+    else msg = pick([n + " of " + N + ". That's the whole bus, you animal.", "Every nose on board, near enough. Strewth."]);
+    var tip;
+    if (e.kind === "dust") tip = "Walking the aisle spreads it to almost everyone.";
+    else if (e.kind === "combo") tip = "Two at once. Brave.";
+    else if (e.mode === "open") tip = e.where === "back" ? "Windows open and down the back, it's out the window fast." : "Windows open blows it down the bus quicker, then out.";
+    else tip = e.where === "front" ? "Up the front, the air-con carries it down the whole bus." : e.where === "back" ? "Down the back, it mostly stays with your neighbours." : "From the middle, the air-con takes it towards the back.";
+    if (!e.driver && sim.driver.smelled) tip += " Even the driver copped it.";
+    $("result").innerHTML = '<span class="big"></span> <span class="tip"></span>';
+    $("result").querySelector(".big").textContent = msg; $("result").querySelector(".tip").textContent = tip;
+    $("hint").textContent = "Move the farter and go again, or hit Fresh air.";
+    if (n > best) { best = n; try { localStorage.setItem(bestKey, best); } catch (x) {} }
+    lastScore = n; showBest();
+  }
+  var lastScore = null;
+  function showBest() { $("best").textContent = best ? "Your best: " + best + " in one go" : ""; }
+  function say(s) { $("hint").textContent = s; }
+
+  // ---------- controls ----------
+  function go() { sim.fart(size); start("fart"); }
+  $("go").onclick = go;
+  $("dust").onclick = function () {
+    if (walking) return;
+    walking = true; walkDir = sim.farterY > 7 ? -1 : 1; sim.dust(15, size); start("dust"); $("dust").disabled = true;
+  };
+  $("stop").onclick = function () { if (stopState) return; stopState = { t: 0 }; $("stop").disabled = true; say("Pulling in. Doors open, air out."); };
+  $("fresh").onclick = function () { sim.freshAir(); event = null; walking = false; $("dust").disabled = false; $("result").textContent = ""; say("Fresh air. Drag the farter and let one go."); };
+  function seg(id, fn) {
+    var el = $(id);
+    el.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      el.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      fn(b.dataset.v);
+    });
+  }
+  seg("size", function (v) { size = v; });
+  seg("air", function (v) { sim.mode = v; });
+
+  // drag the farter: anywhere on the bus moves him to that spot in the aisle
+  var dragging = false;
+  function toY(ev) {
+    var r = cv.getBoundingClientRect(), y = (ev.clientY - r.top) / r.height * WH - MY;
+    return Math.max(1.95, Math.min(11.55, y));
+  }
+  stage.addEventListener("pointerdown", function (ev) {
+    if (walking) return;
+    dragging = true; stage.setPointerCapture(ev.pointerId); sim.farterY = toY(ev); stage.style.cursor = "grabbing";
+  });
+  stage.addEventListener("pointermove", function (ev) { if (dragging && !walking) sim.farterY = toY(ev); });
+  ["pointerup", "pointercancel"].forEach(function (n) { stage.addEventListener(n, function () { dragging = false; stage.style.cursor = "grab"; }); });
+  stage.addEventListener("keydown", function (ev) {
+    if (ev.key === "ArrowUp" || ev.key === "ArrowDown") { if (!walking) sim.farterY = Math.max(1.95, Math.min(11.55, sim.farterY + (ev.key === "ArrowUp" ? -0.4 : 0.4))); ev.preventDefault(); }
+    if (ev.key === " " || ev.key === "Enter") { go(); ev.preventDefault(); }
+  });
+
+  $("share").onclick = function () {
+    var n = lastScore != null ? lastScore : sim.noses;
+    var text = n ? "I got " + n + " people with one fart on a Northern Beaches bus. Can you beat it?" : "Bus Farts: drag the farter up and down the bus and count the noses.";
+    var url = "https://nbbuswatch.github.io/bus-farts/";
+    if (navigator.share) navigator.share({ title: "Bus Farts", text: text, url: url }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text + " " + url).then(function () { say("Copied. Paste it anywhere."); });
+  };
+
+  window.addEventListener("resize", layout);
+  showBest();
+  (document.fonts && document.fonts.load ? Promise.all([document.fonts.load("20px Anton"), document.fonts.load("20px Inter")]).catch(function () {}) : Promise.resolve())
+    .then(function () { layout(); requestAnimationFrame(function (t) { last = t; tick(t); }); });
+  window.__bf = sim;
+})();
+</script>
+<script data-goatcounter="https://nbbuswatch.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
