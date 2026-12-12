@@ -14,6 +14,7 @@ after that date may not be directly comparable. Those are also noted on the site
 - Every answer shows a bar for how likely it is (Likely, Coin flip, Outside chance, Long shot) and what your stake would win.
 - "How it works" is now short questions and answers, including what the odds mean.
 - Your tips show as tickets, stamped Won, Lost or Back. Placing a tip shows a "Tip in" ticket. The top 3 on the leaderboard get medals.
+- The scoreboard also shows when your next result is due, like "Next result 5pm Sun".
 - Nothing about how tips, odds or results are worked out has changed.
 
 ## v2026.12.12-9: More ways to tip (beta)

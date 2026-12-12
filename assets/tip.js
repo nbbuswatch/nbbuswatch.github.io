@@ -194,6 +194,12 @@
     top: ["Worst route", "The route that loses the most all day"],
   };
   const pay = (stake, o) => nf(Math.round(stake * o));
+  // When the next open tip gets its result, for the scoreboard. Results are counted once the slot is over.
+  function nextTxt(open) {
+    if (!open || !open.length) return "";
+    const ts = open.map(t => settleAt(t.day, t.w)).sort((a, b) => a - b), now = nowAbs(), n = ts.filter(x => x === ts[0]).length;
+    return ts[0] <= now ? "Results being counted now" : `Next result ${fmtAbs(ts[0])}${n > 1 ? ` (${n} tips)` : ""}`;
+  }
   function optBtn(o, on, stake) {
     const c = chance(o.odds);
     return `<button type="button" class="tip-opt" data-pick="${esc(o.key)}" data-odds="${o.odds}" aria-pressed="${on}">
@@ -203,11 +209,12 @@
       <span class="tip-opt-o"><b>×${o.odds.toFixed(2)}</b><span class="tip-pay">${nf(stake)} wins ${pay(stake, o.odds)}</span></span>
     </button>`;
   }
-  function sign(top, big, foot, rank) {
+  function sign(top, big, foot, rank, next) {
     return `<div class="tip-sign" role="group" aria-label="Scoreboard">
       <div class="tip-sign-row"><span class="led led-s">${esc(top)}</span>${rank ? `<span class="led led-s">${esc(rank)}</span>` : ""}</div>
       <div class="tip-sign-big"><span class="tip-dots">${NUT}<span class="led led-l" id="tipBal">${big}</span></span><span class="led led-s">Wheel Nuts</span></div>
       <div class="tip-sign-foot"><span class="led led-s${foot.length > 34 ? " tip-scroll" : ""}">${esc(foot)}</span></div>
+      ${next ? `<div class="tip-sign-next"><span class="led led-s">${esc(next)}</span></div>` : ""}
     </div>`;
   }
   const FINE = `<p class="sub" style="margin:12px 2px 0">Just for fun. Wheel Nuts are free points. They have no cash value and can't be bought, sold or swapped, and there are no prizes. Nicknames are picked by players. Not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p>`;
@@ -309,7 +316,7 @@
     ui.slip = ui.slip.filter(l => closeAt(l.day, l.w) > now);
     const wk = RANK.week;
     el.innerHTML = `
-    ${sign(st.nick, nf(st.bal), flash || (st.won + st.lost ? `${st.won} of ${st.won + st.lost} tips won${open.length ? `, ${open.length} open` : ""}` : open.length ? `${open.length} tip${open.length > 1 ? "s" : ""} waiting on results` : "Make your first tip below"), wk ? `#${wk.rank} this week` : "")}
+    ${sign(st.nick, nf(st.bal), flash || (st.won + st.lost ? `${st.won} of ${st.won + st.lost} tips won${open.length ? `, ${open.length} open` : ""}` : open.length ? `${open.length} tip${open.length > 1 ? "s" : ""} waiting on results` : "Make your first tip below"), wk ? `#${wk.rank} this week` : "", nextTxt(open))}
     <div class="card tip-score">
       <p class="sub" style="margin:0">+${TOPUP} free Wheel Nuts every day you visit.</p>
       ${ERR ? `<p class="sub" style="color:#d62d20">${esc(ERR)}</p>` : ""}
