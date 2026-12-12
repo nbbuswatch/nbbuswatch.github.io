@@ -235,6 +235,12 @@ body:not([data-tab=next]) #installBar{display:none!important}
 .tip-board li .sub{grid-column:2/4;font-size:12px;margin:0}.tip-board li.me{background:var(--surface-1);border-radius:8px;padding-left:6px;padding-right:6px}
 .tip-rk{font-weight:800;color:var(--text-secondary)}.tip-nk{font-weight:700;overflow-wrap:anywhere}.tip-pf{font-weight:800}.tip-pf.up{color:#2e9e3e}.tip-pf.down{color:#d62d20}
 @media(max-width:380px){.tip-opts{grid-template-columns:1fr}}
+.tip-beta{position:relative}.tip-beta>*:not(.beta-wm){position:relative;z-index:1}
+.beta-wm{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;display:flex;flex-direction:column;justify-content:space-around;align-items:center}
+.beta-wm span{transform:rotate(-28deg);font-size:clamp(40px,11vw,96px);font-weight:900;letter-spacing:.04em;color:var(--text-primary);opacity:.07;white-space:nowrap;user-select:none}
+.beta-pill{font-size:11px;vertical-align:middle;background:#f08a00;color:#fff;border:0;margin-left:6px;letter-spacing:.03em;text-transform:uppercase}
+.beta-tag{position:absolute;top:2px;right:2px;font-size:8px;font-weight:800;line-height:1;padding:2px 3px;border-radius:4px;background:#f08a00;color:#fff;letter-spacing:.03em}
+nav [data-tab=tip]{position:relative}
 </style>
 </head>
 <body>
@@ -246,9 +252,7 @@ body:not([data-tab=next]) #installBar{display:none!important}
     <button role="tab" data-tab="next"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#bus"/></svg></span><span class="tl">Next bus</span></button>
     <button role="tab" data-tab="near"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#map-pin"/></svg></span><span class="tl">Near me</span></button>
     <button role="tab" data-tab="school"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#backpack"/></svg></span><span class="tl">School</span></button>
-    <!-- Tip tab: hidden from the menu while it's tested (owner's call, 12 Dec 2026); still opens at #tip. Put it back by uncommenting.
-    <button role="tab" data-tab="tip"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#trophy"/></svg></span><span class="tl">Tip</span></button>
-    -->
+    <button role="tab" data-tab="tip"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#trophy"/></svg></span><span class="tl">Tip</span><span class="beta-tag">BETA</span></button>
     <button role="tab" data-tab="report"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#message-square-warning"/></svg></span><span class="tl">Report</span></button>
   </nav>
   <div class="status-row card">
@@ -350,9 +354,11 @@ body:not([data-tab=next]) #installBar{display:none!important}
   </div>
   </section>
 
-  <section data-tab="tip" hidden>
+  <section data-tab="tip" hidden class="tip-beta">
+  <div class="beta-wm" aria-hidden="true"><span>BETA TESTING</span><span>BETA TESTING</span><span>BETA TESTING</span></div>
   <div class="card">
-    <h2>Tip the buses</h2>
+    <h2>Tip the buses <span class="pill beta-pill">Beta testing</span></h2>
+    <p class="sub" style="margin:-2px 0 6px">This game is being tested. Things may change or reset while we iron out the bugs.</p>
     <p class="lede">A free points game. Tip how many Keolis trips get cancelled, across the network or on your route, and win Wheel Nuts. No real money, ever.</p>
   </div>
   <div id="tipApp"></div>
@@ -605,7 +611,7 @@ body:not([data-tab=next]) #installBar{display:none!important}
   <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch</p>
   <p class="sub" id="visits" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> <b id="visitCount"></b> visits to this site</p>
 </div>
-<script src="assets/tip.js?v=20261212c"></script>
+<script src="assets/tip.js?v=20261212d"></script>
 <script>
 let S, L, R, G, O, TT, TS, CD = null, E = [], BOT = null, F = null, DEP = null, VEH = null;
 let rangeInit = false;

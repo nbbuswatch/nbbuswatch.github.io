@@ -8,6 +8,10 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.12-7: Tip game back on the menu, in beta
+- The Tip tab is back in the menu, clearly marked "Beta testing" (badge on the tab, watermark on the page and on shared score images).
+- Wheel Nuts are kept on your own device again. Nicknames and leaderboards are on hold for now.
+- No figures elsewhere on the site are worked out differently.
 ## v2026.12.12-5: Tip the buses (free points game, in testing)
 - Being tested, so it isn't in the menu yet.
 - New "Tip" tab, on phones and desktop: tip how many Keolis trips will be cancelled in a time slot (whole day, 6–9am, 9am–4pm, 4–7pm, after 7pm), across the whole network or on one route.
