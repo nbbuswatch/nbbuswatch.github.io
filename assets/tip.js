@@ -22,7 +22,7 @@
     {id: "eve", label: "After 7pm", from: 1140, to: 2880, open: 1140, settle: 1710},
   ];
   const WIN = Object.fromEntries(WINDOWS.map(w => [w.id, w]));
-  let ODDS = null, oddsP = null, API, ACCT = null, ME = null, ERR = "", busy = false, timer = null, flash = "";
+  let placed = "", lastBal = null, ODDS = null, oddsP = null, API, ACCT = null, ME = null, ERR = "", busy = false, timer = null, flash = "";
   let ui = {day: null, w: null, kind: "net", route: null, pair: null, topOther: null, pick: null, join: "nick", board: "week", slip: [], slipMsg: ""};
   const BOARD = {}, RANK = {};   // leaderboards by period ("day", "week", "month", "all"), and this player's rank in each
 
@@ -177,23 +177,54 @@
   const routeSort = (a, b) => (parseInt(a) || 9999) - (parseInt(b) || 9999) || a.localeCompare(b);
   const PER = {day: ["Today", "Yesterday's"], week: ["This week", "Last week's"], month: ["This month", "Last month's"], all: ["All time", ""]};
   const signed = n => `${n > 0 ? "+" : ""}${nf(n)}`;
+  // Odds carry a 10% house edge (tools/tip_odds.py MARGIN 0.9), so the chance behind them is about 0.9 / odds.
+  const chance = o => Math.max(.01, Math.min(.97, .9 / o));
+  const chanceWord = o => { const c = chance(o); return c >= .65 ? "Likely" : c >= .4 ? "Coin flip" : c >= .2 ? "Outside chance" : "Long shot"; };
+  const NUT = `<svg class="tip-nut" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6l9 5.2v10.4l-9 5.2-9-5.2V6.8z" fill="currentColor"/><circle cx="12" cy="12" r="4.2" fill="var(--nut-hole,#1b1d21)"/></svg>`;
+  const ICON = {
+    net: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 9l9 7 9-8M16 16v9M7 9l-1 13 10 3 10-5-1-12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><g fill="currentColor"><circle cx="7" cy="9" r="3"/><circle cx="25" cy="8" r="3"/><circle cx="16" cy="16" r="3"/><circle cx="6" cy="22" r="2.4"/><circle cx="16" cy="25" r="2.4"/><circle cx="26" cy="20" r="2.4"/></g></svg>`,
+    route: `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="7" width="24" height="15" rx="3" fill="currentColor"/><text x="16" y="18.5" text-anchor="middle" font-size="10" font-weight="900" fill="var(--surface-1)" font-family="system-ui,sans-serif">199</text><path d="M16 22v7" stroke="currentColor" stroke-width="2.4"/></svg>`,
+    h2h: `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="9" width="11" height="14" rx="2.5" fill="currentColor"/><rect x="19" y="9" width="11" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><text x="16" y="19.5" text-anchor="middle" font-size="7.5" font-weight="900" fill="currentColor" font-family="system-ui,sans-serif">v</text></svg>`,
+    top: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26h24" stroke="currentColor" stroke-width="2"/><rect x="5" y="17" width="5" height="9" rx="1" fill="currentColor" opacity=".45"/><rect x="13.5" y="6" width="5" height="20" rx="1" fill="currentColor"/><rect x="22" y="13" width="5" height="13" rx="1" fill="currentColor" opacity=".45"/><path d="M16 1.5l1.4 2.8 3 .4-2.2 2.1.5 3-2.7-1.4-2.7 1.4.5-3-2.2-2.1 3-.4z" fill="currentColor"/></svg>`,
+  };
+  const KIND = {
+    net: ["Whole network", "Total cancelled on every route"],
+    route: ["One route", "Will your route lose trips? How many?"],
+    h2h: ["Head to head", "Which of two routes loses more?"],
+    top: ["Worst route", "The route that loses the most all day"],
+  };
+  const pay = (stake, o) => nf(Math.round(stake * o));
+  function optBtn(o, on, stake) {
+    const c = chance(o.odds);
+    return `<button type="button" class="tip-opt" data-pick="${esc(o.key)}" data-odds="${o.odds}" aria-pressed="${on}">
+      <span class="tip-opt-a">${esc(o.txt)}</span>
+      <span class="tip-meter" aria-hidden="true"><i style="width:${Math.round(c * 100)}%"></i></span>
+      <span class="tip-opt-c">${chanceWord(o.odds)}</span>
+      <span class="tip-opt-o"><b>×${o.odds.toFixed(2)}</b><span class="tip-pay">${nf(stake)} wins ${pay(stake, o.odds)}</span></span>
+    </button>`;
+  }
+  function sign(top, big, foot, rank) {
+    return `<div class="tip-sign" role="group" aria-label="Scoreboard">
+      <div class="tip-sign-row"><span class="led led-s">${esc(top)}</span>${rank ? `<span class="led led-s">${esc(rank)}</span>` : ""}</div>
+      <div class="tip-sign-big"><span class="tip-dots">${NUT}<span class="led led-l" id="tipBal">${big}</span></span><span class="led led-s">Wheel Nuts</span></div>
+      <div class="tip-sign-foot"><span class="led led-s${foot.length > 34 ? " tip-scroll" : ""}">${esc(foot)}</span></div>
+    </div>`;
+  }
   const FINE = `<p class="sub" style="margin:12px 2px 0">Just for fun. Wheel Nuts are free points. They have no cash value and can't be bought, sold or swapped, and there are no prizes. Nicknames are picked by players. Not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p>`;
-  const HOW = `<div id="tipHowBox" hidden class="note">
-        Pick a day and a time slot, then tip on the whole network, one route (any cancelled, or over/under a number), two routes head to head
-        (which loses more trips; if they're level your stake comes back), or the worst route of the whole day (if routes are level on top, the payout is split).
-        If you're right, you get your stake back times the odds.
-        A multi puts 2 or 3 picks in one tip: the odds multiply and every pick has to come in. Each pick needs a different route.
-        Odds are worked out again every morning from past days of the same kind (weekday, Saturday, or Sunday and public holidays), with recent days counting more, so they shift as more days come in. Where there are only a few past days of that kind, they lean on all days together,
-        so a route that often has cancellations pays less on "1 or more cancelled" and more on "none".
-        Tips close 15 hours before the slot's first bus, because cancellations often show up in the live feed hours ahead.
-        Results are counted the same way as the rest of this site (school trips left out, trips put back on not counted), once the slot is over and the figures have caught up.
-        If there's no data for a day, your stake comes back.
-        The daily, weekly and monthly comps rank players on Wheel Nuts won (winnings minus stakes) on tips for days in that period. Weeks run Monday to Sunday.
+  const HOW = `<div id="tipHowBox" hidden class="tip-how">
+        <div><b>What am I tipping on?</b> How many Keolis trips get cancelled on the Northern Beaches, in a time slot or over the whole day. Never one bus or one driver.</div>
+        <div><b>What do the odds mean?</b> Odds of ×2.50 mean 10 Wheel Nuts come back as 25 if you're right. Low odds are likely to come in, high odds are long shots that pay big. The bar under each answer shows the chance.</div>
+        <div><b>Where do the odds come from?</b> Real cancellations from the last 6 weeks on the same kind of day (weekday, Saturday, or Sunday and holidays), recent days counting most. They're worked out again every morning, so they move as new days come in.</div>
+        <div><b>Head to head and worst route</b> If two routes finish level in a head to head, your Wheel Nuts come back. If routes tie for worst, the payout is split between them.</div>
+        <div><b>Multis</b> Put 2 or 3 picks on different routes into one tip. The odds multiply, but every pick has to come in.</div>
+        <div><b>When do tips close?</b> 15 hours before the slot's first bus, because cancellations often show up in the live feed hours ahead.</div>
+        <div><b>When do I get paid?</b> Once the slot is over and the figures have caught up. Counted the same way as the rest of this site (school trips left out, trips put back on not counted). No data for a day means your stake comes back.</div>
+        <div><b>Leaderboards</b> Ranked on Wheel Nuts won (winnings minus stakes) on tips for days in that period. Weeks run Monday to Sunday.</div>
       </div>`;
 
   function joinCard() {
     const code = ui.join === "code";
-    return `<div class="card">
+    return `${sign("Bus tipping", nf(START), "Pick a nickname to start", "")}<div class="card">
       <h2>${code ? "Use your code" : "Pick a nickname to play"}</h2>
       ${code ? `<p class="sub">Playing on another phone or computer? Paste the code from "Move to another device" there.</p>
       <div class="form" style="margin-top:0"><label>Your code<input id="tipCode" autocomplete="off" spellcheck="false" maxlength="64"></label></div>
@@ -212,7 +243,7 @@
     let body = `<p class="empty">Loading…</p>`;
     if (b) {
       const n = b.now, rows = n.rows || [];
-      body = rows.length ? `<ol class="tip-board">${rows.map(r => `<li${ME && r.nick === ME.nick ? ' class="me"' : ""}><span class="tip-rk">${r.rank}</span><span class="tip-nk">${esc(r.nick)}</span><span class="tip-pf ${r.profit >= 0 ? "up" : "down"}">${signed(r.profit)}</span><span class="sub">${r.won} of ${r.n} won</span></li>`).join("")}</ol>`
+      body = rows.length ? `<ol class="tip-board">${rows.map(r => `<li${ME && r.nick === ME.nick ? ' class="me"' : ""}><span class="tip-rk${r.rank <= 3 ? " m" + r.rank : ""}">${r.rank}</span><span class="tip-nk">${esc(r.nick)}</span><span class="tip-pf ${r.profit >= 0 ? "up" : "down"}">${signed(r.profit)}</span><span class="sub">${r.won} of ${r.n} won</span></li>`).join("")}</ol>`
         : `<p class="empty">No results in yet${n.open ? `. ${nf(n.open)} tip${n.open === 1 ? " is" : "s are"} waiting on results` : ""}.</p>`;
       if (n.me && !rows.some(r => r.nick === n.me.nick)) body += `<p class="sub" style="margin-top:8px">You're #${n.me.rank} of ${nf(n.players)} on ${signed(n.me.profit)}.</p>`;
       else if (n.me) body += `<p class="sub" style="margin-top:8px">You're #${n.me.rank} of ${nf(n.players)}.</p>`;
@@ -278,11 +309,9 @@
     ui.slip = ui.slip.filter(l => closeAt(l.day, l.w) > now);
     const wk = RANK.week;
     el.innerHTML = `
+    ${sign(st.nick, nf(st.bal), flash || (st.won + st.lost ? `${st.won} of ${st.won + st.lost} tips won${open.length ? `, ${open.length} open` : ""}` : open.length ? `${open.length} tip${open.length > 1 ? "s" : ""} waiting on results` : "Make your first tip below"), wk ? `#${wk.rank} this week` : "")}
     <div class="card tip-score">
-      <p class="sub" style="margin:0 0 2px;font-weight:700">${esc(st.nick)}</p>
-      <div class="tip-bal"><span class="tip-num">${nf(st.bal)}</span><span class="tip-unit">Wheel Nuts</span></div>
-      <p class="sub" style="margin:4px 0 0">${st.won + st.lost ? `${st.won} of ${st.won + st.lost} tips won` : "No tips settled yet"}${open.length ? ` · ${open.length} open` : ""}${wk ? ` · #${wk.rank} this week` : ""} · +${TOPUP} free every day you visit</p>
-      ${flash ? `<p class="tip-flash">${esc(flash)}</p>` : ""}
+      <p class="sub" style="margin:0">+${TOPUP} free Wheel Nuts every day you visit.</p>
       ${ERR ? `<p class="sub" style="color:#d62d20">${esc(ERR)}</p>` : ""}
       <div class="steps" style="margin-top:10px"><button class="btn" type="button" id="tipShare">Share my score</button><button class="btn" type="button" id="tipHow">How it works</button></div>
       ${HOW}
@@ -292,23 +321,29 @@
         <div class="steps" style="margin-top:8px"><button class="btn primary" type="button" id="tipDl">Download image</button><button class="btn" type="button" id="tipCopy">Copy text</button></div>
       </div>
     </div>
-    <div class="card">
+    <div class="card tip-make">
       <h2>Make a tip</h2>
       ${D ? `
+      <h3 class="tip-step"><span>1</span>When</h3>
       <div class="seg" id="tipDays">${days.map(x => btn("day", x.d, dayName(x.d), x.d === ui.day)).join("")}</div>
       <div class="seg" id="tipWins">${D.ws.map(w => btn("w", w.id, w.label, w.id === ui.w)).join("")}</div>
-      <p class="sub" style="margin:-4px 0 8px">Tips for this slot close at ${fmtAbs(closeAt(ui.day, ui.w))}.</p>
-      <div class="seg" id="tipKind">${kinds.map(([k, lab]) => btn("kind", k, lab, ui.kind === k)).join("")}</div>
+      <p class="sub" style="margin:-4px 0 4px">Tips for this slot close at ${fmtAbs(closeAt(ui.day, ui.w))}.</p>
+      <h3 class="tip-step"><span>2</span>What to tip on</h3>
+      <div class="tip-kinds" id="tipKind">${["net", "route", "h2h", "top"].map(k => {
+        const on = kinds.some(x => x[0] === k);
+        return `<button type="button" class="tip-kind" data-kind="${k}" aria-pressed="${ui.kind === k}"${on ? "" : " disabled"}>${ICON[k]}<b>${KIND[k][0]}</b><span>${on ? KIND[k][1] : "Whole day slot only"}</span></button>`;
+      }).join("")}</div>
       ${M.field || ""}
       <p class="tip-q">${M.q}</p>
-      ${opts.length ? `<div class="tip-opts">${opts.map(o => `<button type="button" class="tip-opt" data-pick="${esc(o.key)}" aria-pressed="${o.key === ui.pick}"><span>${esc(o.txt)}</span><b>${o.odds.toFixed(2)}</b></button>`).join("")}</div>` : `<p class="empty">Nothing to tip on here. Try another slot.</p>`}
-      ${M.note ? `<p class="sub" style="margin:2px 0 8px">${esc(M.note)}</p>` : ""}
+      ${opts.length ? `<div class="tip-opts">${opts.map(o => optBtn(o, o.key === ui.pick, stakeV)).join("")}</div>` : `<p class="empty">Nothing to tip on here. Try another slot.</p>`}
+      ${M.note ? `<p class="sub" style="margin:6px 0 8px">${esc(M.note)}</p>` : ""}
+      <h3 class="tip-step"><span>3</span>How many Wheel Nuts</h3>
       <div class="tip-stake">
-        <label class="sub" for="tipStake">Stake</label>
-        <input id="tipStake" type="number" inputmode="numeric" min="${MIN_STAKE}" max="${st.bal}" step="10" value="${stakeV}">
+        <input id="tipStake" type="number" inputmode="numeric" min="${MIN_STAKE}" max="${st.bal}" step="10" value="${stakeV}" aria-label="Wheel Nuts to tip">
         <div class="seg" style="margin:0">${[10, 50, 100].map(v => `<button type="button" data-stake="${v}">${v}</button>`).join("")}<button type="button" data-stake="all">All in</button></div>
       </div>
-      <p class="sub" id="tipWin">${pick ? `Win ${nf(Math.round(stakeV * pick.odds))} Wheel Nuts if you're right.` : "Pick an answer."}</p>
+      ${placed ? `<p class="tip-placed" role="status"><span class="tip-stamp">Tip in</span>${esc(placed)}</p>` : ""}
+      <p class="tip-win" id="tipWin">${pick ? `Win ${nf(Math.round(stakeV * pick.odds))} Wheel Nuts if you're right.` : placed ? "Pick another answer to tip again." : "Pick an answer above."}</p>
       <div class="steps">
         <button class="btn primary" type="button" id="tipGo" ${pick && st.bal >= MIN_STAKE && open.length < MAX_OPEN && !busy ? "" : "disabled"}>Place tip</button>
         <button class="btn" type="button" id="tipAdd" ${pick && ui.slip.length < MULTI_MAX ? "" : "disabled"}>Add to multi${ui.slip.length ? ` (${ui.slip.length})` : ""}</button>
@@ -321,8 +356,8 @@
     ${boardCard()}
     <div class="card">
       <h2>Your tips</h2>
-      ${open.length ? `<ul class="tip-list">${open.map(t => `<li><span>${esc(label(t, true))}</span><span class="sub">${nf(t.stake)} at ${t.odds.toFixed(2)} · result after ${fmtAbs(settleAt(t.day, t.w))}</span>${legsTxt(t)}</li>`).join("")}</ul>` : `<p class="empty">No open tips.</p>`}
-      ${done.length ? `<h3 style="margin:12px 0 4px;font-size:14px">Finished</h3><ul class="tip-list">${done.map(t => `<li class="tip-${t.st}"><span>${esc(label(t, true))}</span><span class="sub">${doneTxt(t)}</span>${legsTxt(t)}</li>`).join("")}</ul>` : ""}
+      ${open.length ? `<ul class="tip-list">${open.map(t => `<li class="tip-tkt"><span>${esc(label(t, true))}</span><span class="sub">${nf(t.stake)} at ×${t.odds.toFixed(2)} to win ${pay(t.stake, t.odds)} · result after ${fmtAbs(settleAt(t.day, t.w))}</span>${legsTxt(t)}</li>`).join("")}</ul>` : `<p class="empty">No open tips.</p>`}
+      ${done.length ? `<h3 style="margin:12px 0 4px;font-size:14px">Finished</h3><ul class="tip-list">${done.map(t => `<li class="tip-tkt tip-${t.st}"><span class="tip-stamp">${t.st === "won" ? "Won" : t.st === "lost" ? "Lost" : "Back"}</span><span>${esc(label(t, true))}</span><span class="sub">${doneTxt(t)}</span>${legsTxt(t)}</li>`).join("")}</ul>` : ""}
     </div>
     <div class="card">
       <h2>Your nickname</h2>
@@ -332,6 +367,14 @@
     </div>
     ${FINE}`;
     flash = "";
+    const b = $("tipBal");
+    if (b && lastBal != null && lastBal !== st.bal && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const from = lastBal, to = st.bal, t0 = performance.now();
+      b.classList.add("tip-pop");
+      const step = t => { const k = Math.min(1, (t - t0) / 700), e = 1 - Math.pow(1 - k, 3); if (!b.isConnected) return; b.textContent = nf(Math.round(from + (to - from) * e)); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }
+    lastBal = st.bal;
   }
 
   // ---- actions
@@ -381,7 +424,7 @@
     if (!o || busy) { render(); return; }
     const stake = Math.floor(+$("tipStake").value || 0);
     if (stake < MIN_STAKE || stake > ME.bal) { $("tipWin").textContent = `Stake between ${MIN_STAKE} and ${nf(ME.bal)}.`; return; }
-    if (await send({...legBody(o), stake}, "tipWin", "tipGo")) { ui.pick = null; render(); }
+    if (await send({...legBody(o), stake}, "tipWin", "tipGo")) { ui.pick = null; placed = `${legTxt(o)}. ${nf(stake)} Wheel Nuts to win ${pay(stake, o.odds)}. Good luck.`; render(); }
   }
   // Odds can move when the daily odds update lands: re-price the multi's picks, and drop any no longer on offer.
   function refreshSlip() {
@@ -412,7 +455,7 @@
     if (busy || ui.slip.length < 2) return;
     const stake = Math.floor(+$("tipMStake").value || 0);
     if (stake < MIN_STAKE || stake > ME.bal) { $("tipMWin").textContent = `Stake between ${MIN_STAKE} and ${nf(ME.bal)}.`; return; }
-    if (await send({kind: "multi", legs: ui.slip.map(legBody), odds: multiOdds(ui.slip), stake}, "tipMWin", "tipMGo")) { ui.slip = []; ui.slipMsg = ""; render(); }
+    if (await send({kind: "multi", legs: ui.slip.map(legBody), odds: multiOdds(ui.slip), stake}, "tipMWin", "tipMGo")) { placed = `${ui.slip.length}-pick multi. ${nf(stake)} Wheel Nuts to win ${pay(stake, multiOdds(ui.slip))}. Good luck.`; ui.slip = []; ui.slipMsg = ""; render(); }
   }
     async function del() {
     if (!confirm(`Delete ${ME.nick} and all its tips and Wheel Nuts? This can't be undone.`)) return;
@@ -489,6 +532,7 @@
       const u = e.target.closest("[data-unslip]");
       if (u) { e.preventDefault(); ui.slip.splice(+u.dataset.unslip, 1); ui.slipMsg = ""; render(); return; }
       const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.day || b.dataset.w || b.dataset.kind || b.dataset.pick) placed = "";
       if (b.dataset.day) { ui.day = b.dataset.day; ui.w = null; ui.pick = null; render(); }
       else if (b.dataset.w) { ui.w = b.dataset.w; ui.pick = null; render(); }
       else if (b.dataset.kind) { ui.kind = b.dataset.kind; ui.pick = null; render(); }
@@ -513,8 +557,9 @@
       const v = Math.floor(+e.target.value || 0), bad = v < MIN_STAKE || v > ME.bal ? `Stake between ${MIN_STAKE} and ${nf(ME.bal)}.` : "";
       if (e.target.id === "tipMStake") { $("tipMWin").textContent = bad || `Win ${nf(Math.round(v * multiOdds(ui.slip)))} Wheel Nuts if every pick comes in.`; return; }
       if (e.target.id !== "tipStake") return;
-      const o = el.querySelector('.tip-opt[aria-pressed="true"] b');
-      $("tipWin").textContent = bad || (o ? `Win ${nf(Math.round(v * +o.textContent))} Wheel Nuts if you're right.` : "Pick an answer.");
+      const o = el.querySelector('.tip-opt[aria-pressed="true"]');
+      if (!bad) el.querySelectorAll(".tip-opt").forEach(b => { const x = b.querySelector(".tip-pay"); if (x) x.textContent = `${nf(v)} wins ${pay(v, +b.dataset.odds)}`; });
+      $("tipWin").textContent = bad || (o ? `Win ${pay(v, +o.dataset.odds)} Wheel Nuts if you're right.` : "Pick an answer above.");
     });
     el.addEventListener("change", e => {
       if (e.target.id === "tipRoute") { ui.route = e.target.value; ui.pick = null; render(); }

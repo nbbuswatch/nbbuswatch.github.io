@@ -8,6 +8,14 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.12-10: Bus tipping gets a fresh look (beta)
+- Your Wheel Nuts now show on a bus destination-sign scoreboard, with a short count when they go up or down.
+- Making a tip is now 3 clear steps: when, what to tip on, and how many Wheel Nuts. Each kind of tip has a picture and a one-line explanation.
+- Every answer shows a bar for how likely it is (Likely, Coin flip, Outside chance, Long shot) and what your stake would win.
+- "How it works" is now short questions and answers, including what the odds mean.
+- Your tips show as tickets, stamped Won, Lost or Back. Placing a tip shows a "Tip in" ticket. The top 3 on the leaderboard get medals.
+- Nothing about how tips, odds or results are worked out has changed.
+
 ## v2026.12.12-9: More ways to tip (beta)
 - New tips: a route over/under a number of cancelled trips, two routes head to head (which loses more; level gives your stake back), and the worst route of the whole day (routes level on top split the payout).
 - The Tip tab is now called "Tipping", and the page "Bus tipping".

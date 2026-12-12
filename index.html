@@ -241,6 +241,56 @@ body:not([data-tab=next]) #installBar{display:none!important}
 .beta-pill{font-size:11px;vertical-align:middle;background:#f08a00;color:#fff;border:0;margin-left:6px;letter-spacing:.03em;text-transform:uppercase}
 .beta-tag{position:absolute;top:2px;right:2px;font-size:8px;font-weight:800;line-height:1;padding:2px 3px;border-radius:4px;background:#f08a00;color:#fff;letter-spacing:.03em}
 nav [data-tab=tip]{position:relative}
+/* Tipping tab look (12 Dec 2026): bus destination-sign scoreboard, step headings, tip-type tiles, chance bars, ticket stubs */
+.tip-sign{--led:#ffb22e;position:relative;overflow:hidden;margin-top:14px;padding:14px 16px 12px;border-radius:14px;background:#1b1d21;border:3px solid #33363c;box-shadow:inset 0 2px 10px #000a;color:var(--led);font-family:Inter,system-ui,sans-serif}
+.tip-dots{position:relative;display:flex;align-items:center;gap:10px}.tip-dots::after{content:"";position:absolute;inset:-4px -2px;pointer-events:none;background:radial-gradient(circle,transparent 1.1px,#1b1d21 1.6px) 0 0/3.6px 3.6px;opacity:.85}
+.tip-sign .led{text-shadow:0 0 6px #ffb22e99,0 0 14px #ff8a0055;white-space:nowrap}
+.tip-sign-row{display:flex;justify-content:space-between;gap:10px}
+.led-s{font-size:17px;font-weight:700;letter-spacing:.03em}
+.tip-sign-big{display:flex;align-items:center;gap:10px;margin:4px 0 2px}
+.led-l{font-size:clamp(46px,14vw,64px);font-weight:900;letter-spacing:-.01em;line-height:1;font-variant-numeric:tabular-nums}
+.tip-sign .tip-nut{width:40px;height:40px;flex:none;color:var(--led);filter:drop-shadow(0 0 6px #ffb22e88)}
+.tip-sign-foot{overflow:hidden;border-top:1px solid #ffb22e33;padding-top:6px;margin-top:4px}
+.tip-scroll{display:inline-block;padding-left:100%;animation:tipMarq 12s linear infinite}
+@keyframes tipMarq{to{transform:translateX(-100%)}}
+.tip-pop{animation:tipPop .7s ease-out}
+@keyframes tipPop{40%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.tip-scroll{animation:none;padding-left:0;white-space:normal}.tip-pop{animation:none}}
+.tip-score{margin-top:10px}
+.tip-step{display:flex;align-items:center;gap:8px;font-size:15px;margin:16px 0 8px}
+.tip-step span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:800}
+.tip-kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.tip-kind{font:inherit;display:grid;grid-template-columns:28px 1fr;column-gap:8px;row-gap:4px;align-items:center;align-content:start;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);cursor:pointer}
+.tip-kind svg{width:28px;height:28px;color:var(--accent)}
+.tip-kind b{font-size:15px;line-height:1.2}.tip-kind span{grid-column:1/3;font-size:12.5px;color:var(--text-secondary);line-height:1.3}
+.tip-kind[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset;background:color-mix(in srgb,var(--accent) 9%,var(--surface-1))}
+.tip-kind[disabled]{opacity:.45;cursor:not-allowed}
+.tip-opt{display:grid;grid-template-columns:1fr auto;grid-template-areas:"a o" "m o" "c o";column-gap:10px;row-gap:4px;align-items:center}
+.tip-opt-a{grid-area:a;font-size:15px;font-weight:600}
+.tip-meter{grid-area:m;display:block;height:6px;border-radius:3px;background:var(--grid)}
+.tip-meter i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.tip-opt-c{grid-area:c;font-size:12px;color:var(--text-secondary)}
+.tip-opt-o{grid-area:o;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.tip-opt-o b{font-size:22px;font-variant-numeric:tabular-nums}.tip-pay{font-size:12px;color:var(--text-secondary);white-space:nowrap}
+.tip-opt[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 9%,var(--surface-1))}
+.tip-opt:focus-visible,.tip-kind:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tip-placed{position:relative;margin:10px 0 4px;padding:10px 70px 10px 14px;border-radius:10px;background:color-mix(in srgb,#2e9e3e 12%,var(--surface-1));border-left:4px dashed #2e9e3e;font-size:14px;font-weight:600}
+.tip-placed .tip-stamp{color:#2e9e3e;animation:tipStamp .35s ease-out}
+@keyframes tipStamp{from{transform:rotate(-8deg) scale(1.8);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tip-placed .tip-stamp{animation:none}}
+.tip-win{font-size:15px;font-weight:700;margin:8px 0 4px}
+.tip-stake input{width:110px;font-size:18px;font-weight:700}
+.tip-how[hidden]{display:none}.tip-how{display:grid;gap:10px;margin-top:12px;font-size:14px;line-height:1.45}.tip-how b{display:block;margin-bottom:2px}
+.tip-list li.tip-tkt{position:relative;border-top:0;margin-top:8px;padding:10px 12px 10px 16px;border-radius:10px;background:var(--bg);border-left:4px dashed var(--accent)}
+.tip-list li.tip-won{border-left-color:#2e9e3e}.tip-list li.tip-lost{border-left-color:#d62d20}.tip-list li.tip-void{border-left-color:var(--muted)}
+.tip-list li.tip-tkt span:first-child::before{content:none}
+.tip-list li.tip-tkt>span:not(.tip-stamp):first-of-type{padding-right:70px}
+.tip-stamp{position:absolute;top:8px;right:10px;transform:rotate(-8deg);font-size:12px;font-weight:900;letter-spacing:.04em;padding:2px 7px;border:2px solid currentColor;border-radius:6px;color:var(--text-secondary)}
+.tip-won .tip-stamp{color:#2e9e3e}.tip-lost .tip-stamp{color:#d62d20}
+.tip-rk.m1,.tip-rk.m2,.tip-rk.m3{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;color:#2a2000;font-size:13px}
+.tip-rk.m1{background:#f5c542}.tip-rk.m2{background:#c9ced6}.tip-rk.m3{background:#d99a5b}
+@media(max-width:520px){.tip-opts{grid-template-columns:1fr}}
+@media(max-width:340px){.tip-kinds{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -359,7 +409,7 @@ nav [data-tab=tip]{position:relative}
   <div class="card">
     <h2>Bus tipping <span class="pill beta-pill">Beta testing</span></h2>
     <p class="sub" style="margin:-2px 0 6px">This game is being tested. Things may change or reset while we iron out the bugs.</p>
-    <p class="lede">A free points game. Tip how many Keolis trips get cancelled, across the network or on your route, and win Wheel Nuts. No real money, ever.</p>
+    <p class="lede">Guess how many Northern Beaches buses get cancelled and win Wheel Nuts, free points with no real money. Long shots pay more.</p>
   </div>
   <div id="tipApp"></div>
   </section>
@@ -611,7 +661,7 @@ nav [data-tab=tip]{position:relative}
   <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch</p>
   <p class="sub" id="visits" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> <b id="visitCount"></b> visits to this site</p>
 </div>
-<script src="assets/tip.js?v=20261212h"></script>
+<script src="assets/tip.js?v=20261212i"></script>
 <script>
 let S, L, R, G, O, TT, TS, CD = null, E = [], BOT = null, F = null, DEP = null, VEH = null;
 let rangeInit = false;
