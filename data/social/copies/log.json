@@ -1,5 +1,88 @@
 [
  {
+  "id": "BW-121226-D",
+  "ref": "BW-121226-D",
+  "kind": "summary",
+  "posted_at": "2026-12-12T17:35+11:00",
+  "facebook_text": "🚨 44 Beaches bus trips cancelled today\n\n🚍 Sat 12 Dec, as at 5:34 pm: 44 cancelled so far (about 1 in 41 trips).\n\n⏳ Longest wait: 123 min for a 172X to City Wynyard, when it's normally every 63 min.\n🚩 Worst route: 160X, with 12 trips cancelled.\n\n💬 Did a cancelled 160X leave you stranded today? What time? 👇\n\n👉 https://nbbuswatch.github.io\n👍 Follow for tomorrow's numbers 🚌\n🧾 Ref BW-121226-D",
+  "facebook_has_image": true,
+  "instagram_caption": "🚨 44 Beaches bus trips cancelled today\n\n🚍 Northern Beaches buses – Saturday 12 December, as at 5:34 pm 🌊\n\n🚌 Today: 44 cancelled (about 1 in 41 trips), 95.7% on time\n🚩 Most cancelled route, last 7 days: 144 (54 cancelled)\n\n💬 Did a cancelled 160X leave you stranded today? What time? 👇\n\n👉 Link in bio\n👍 Follow for tomorrow's numbers 🚌\n🧾 Ref BW-121226-D",
+  "instagram": "ok (reel, music: own track track05.m4a)",
+  "image": "BW-121226-D.png",
+  "figures": {
+   "when": "Saturday 12 December 2026",
+   "at": "5:34 pm",
+   "ticket_no": "016",
+   "wk_label": "Last 7 days (6 Dec – 12 Dec)",
+   "cxl": 44,
+   "sched": 1798,
+   "cxl_pct": "1 in 41",
+   "cxl_f": 0.024471635150166853,
+   "on_pct": 95.70149253731343,
+   "obs": 1675,
+   "am": [
+    "1 in 50",
+    7
+   ],
+   "pm": [
+    "1 in 32",
+    8
+   ],
+   "worst": [
+    "160X",
+    12
+   ],
+   "wk_cxl": 437,
+   "wk_pct": "1 in 49",
+   "wk_f": 0.020340718674362317,
+   "wk_on": "92.7%",
+   "wk_on_f": 0.9271861514805814,
+   "score": 2.066666666666667,
+   "rating": "Poor",
+   "rcol": "#f08a00",
+   "vs": [
+    "VS OTHER SATURDAYS",
+    "Worse ▲ (usually 1 in 100)",
+    "#d62d20"
+   ],
+   "ghosts": 0,
+   "record": false,
+   "ref": "BW-121226-D",
+   "hook": "44 Beaches bus trips cancelled today",
+   "weather": {
+    "kind": "fine",
+    "label": "Fine · 25°",
+    "emoji": "☀️",
+    "temp": 24.8,
+    "mm": 0.1
+   },
+   "gap": "123 min · 172X to City Wynyard",
+   "facebook_format": "reel"
+  },
+  "data_updated": "2026-12-12T17:34:18+11:00",
+  "daily_row": {
+   "date": "2026-12-12",
+   "scheduled": "1798",
+   "cancelled": "44",
+   "observed": "1675",
+   "late": "72",
+   "am_scheduled": "348",
+   "am_cancelled": "7",
+   "pm_scheduled": "253",
+   "pm_cancelled": "8",
+   "longest_gap_min": "123",
+   "longest_gap_route": "172X to City Wynyard",
+   "am_observed": "329",
+   "am_late": "4",
+   "pm_observed": "235",
+   "pm_late": "5",
+   "late_minutes": "1006",
+   "ontime": "1603",
+   "anywhere_observed": "1675",
+   "anywhere_late": "536"
+  }
+ },
+ {
   "id": "BW-121226-T",
   "ref": "BW-121226-T",
   "kind": "timelapse",
