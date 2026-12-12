@@ -24,12 +24,14 @@ for pref in ['transportnsw.info/documents/timetables/', 'www.transportnsw.info/d
         if m and m.group(2).upper() in R8 and f not in seen: seen[f] = (ts, o)
 p('PDF versions', len(seen))
 ok = 0
+T_END = time.time() + 290 * 60  # stop in time to hand over what we have
 for f, (ts, o) in sorted(seen.items()):
+    if time.time() > T_END: p('deadline reached, stopping'); break
     for k in range(3):
         try:
             r = requests.get(f'https://web.archive.org/web/{ts}id_/{o}', timeout=120)
             if r.ok and r.content[:4] == b'%PDF': open(f'{out}/pdf/{f}', 'wb').write(r.content); ok += 1; break
             p('BAD', f, r.status_code); time.sleep(5)
         except Exception as e: p('ERR', f, e); time.sleep(10)
-    time.sleep(1.5)
+    time.sleep(1.0)
 p('downloaded', ok)
