@@ -243,7 +243,9 @@ body:not([data-tab=next]) #installBar{display:none!important}
     <button role="tab" data-tab="next"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#bus"/></svg></span><span class="tl">Next bus</span></button>
     <button role="tab" data-tab="near"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#map-pin"/></svg></span><span class="tl">Near me</span></button>
     <button role="tab" data-tab="school"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#backpack"/></svg></span><span class="tl">School</span></button>
+    <!-- Tip tab: hidden from the menu while it's tested (owner's call, 12 Dec 2026); still opens at #tip. Put it back by uncommenting.
     <button role="tab" data-tab="tip"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#trophy"/></svg></span><span class="tl">Tip</span></button>
+    -->
     <button role="tab" data-tab="report"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#message-square-warning"/></svg></span><span class="tl">Report</span></button>
   </nav>
   <div class="status-row card">
@@ -348,7 +350,7 @@ body:not([data-tab=next]) #installBar{display:none!important}
   <section data-tab="tip" hidden>
   <div class="card">
     <h2>Tip the buses</h2>
-    <p class="lede">A free points game. Tip how many Keolis trips get cancelled, across the network or on your route, and see how you go. No real money, ever.</p>
+    <p class="lede">A free points game. Tip how many Keolis trips get cancelled, across the network or on your route, and win Wheel Nuts. No real money, ever.</p>
   </div>
   <div id="tipApp"></div>
   </section>
@@ -600,7 +602,7 @@ body:not([data-tab=next]) #installBar{display:none!important}
   <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch</p>
   <p class="sub" id="visits" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> <b id="visitCount"></b> visits to this site</p>
 </div>
-<script src="assets/tip.js?v=20261212"></script>
+<script src="assets/tip.js?v=20261212b"></script>
 <script>
 let S, L, R, G, O, TT, TS, CD = null, E = [], BOT = null, F = null, DEP = null, VEH = null;
 let rangeInit = false;

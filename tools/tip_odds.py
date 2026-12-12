@@ -1,7 +1,7 @@
 """Odds for the site's Tip game (12 Dec 2026).
 
 A free, just-for-fun points game: visitors tip on how many Keolis (Region 8) trips will be cancelled in a
-time slot, for the whole network or one route. Points ("Bus Bucks") stay on the visitor's own phone; nothing
+time slot, for the whole network or one route. Points ("Wheel Nuts") stay on the visitor's own phone; nothing
 is sent anywhere, there's no real money and no prizes.
 
 This works out the markets and odds from past days and writes data/tip_odds.json. The page settles tips
@@ -130,7 +130,7 @@ def main():
 
     res = {
         "generated": now.isoformat(timespec="seconds"),
-        "note": "Odds for the Tip game on the site. Worked out from past days of the same kind (weekday, Saturday, Sunday or public holiday). Bus Bucks are free points with no cash value.",
+        "note": "Odds for the Tip game on the site. Worked out from past days of the same kind (weekday, Saturday, Sunday or public holiday). Wheel Nuts are free points with no cash value.",
         "margin": MARGIN,
         "windows": [{"id": w, "label": lab, "from": a, "to": b} for w, lab, a, b in WINDOWS],
         "holidays": sorted(HOLIDAYS),

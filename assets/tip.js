@@ -1,5 +1,5 @@
 // Tip game (12 Dec 2026). A free, just-for-fun points game: tip how many Keolis (Region 8) trips will be
-// cancelled in a time slot, for the whole network or one route. Points ("Bus Bucks") are kept on this phone
+// cancelled in a time slot, for the whole network or one route. Points ("Wheel Nuts") are kept on this phone
 // or computer only (localStorage). Nothing is sent anywhere, there's no real money, nothing can be bought
 // and there are no prizes.
 // Tips are only ever on the whole network or a route in a time slot, never one bus or one trip.
@@ -63,8 +63,8 @@
   function state() {
     let st = load();
     const today = sydNow().date;
-    if (!st) { st = {bal: START, top: today, tips: [], best: null}; save(st); flash = `Welcome! You've got ${nf(START)} free Bus Bucks to start.`; }
-    else if (st.top !== today) { st.bal += TOPUP; st.top = today; save(st); flash = `Daily top-up: +${TOPUP} Bus Bucks.`; }
+    if (!st) { st = {bal: START, top: today, tips: [], best: null}; save(st); flash = `Welcome! You've got ${nf(START)} free Wheel Nuts to start.`; }
+    else if (st.top !== today) { st.bal += TOPUP; st.top = today; save(st); flash = `Daily top-up: +${TOPUP} Wheel Nuts.`; }
     return st;
   }
 
@@ -154,7 +154,7 @@
     const btn = (k, v, lab, on) => `<button type="button" data-${k}="${esc(v)}" aria-pressed="${on}">${lab}</button>`;
     el.innerHTML = `
     <div class="card tip-score">
-      <div class="tip-bal"><span class="tip-num">${nf(st.bal)}</span><span class="tip-unit">Bus Bucks</span></div>
+      <div class="tip-bal"><span class="tip-num">${nf(st.bal)}</span><span class="tip-unit">Wheel Nuts</span></div>
       <p class="sub" style="margin:4px 0 0">${won + lost ? `${won} of ${won + lost} tips won` : "No tips settled yet"}${open.length ? ` · ${open.length} open` : ""} · +${TOPUP} free every day you visit</p>
       ${flash ? `<p class="tip-flash">${esc(flash)}</p>` : ""}
       <div class="steps" style="margin-top:10px"><button class="btn" type="button" id="tipShare">Share my score</button><button class="btn" type="button" id="tipHow">How it works</button></div>
@@ -186,9 +186,9 @@
         <input id="tipStake" type="number" inputmode="numeric" min="${MIN_STAKE}" max="${st.bal}" step="10" value="${stakeV}">
         <div class="seg" style="margin:0">${[10, 50, 100].map(v => `<button type="button" data-stake="${v}">${v}</button>`).join("")}<button type="button" data-stake="all">All in</button></div>
       </div>
-      <p class="sub" id="tipWin">${pick ? `Win ${nf(Math.round(stakeV * pick[2]))} Bus Bucks if you're right.` : "Pick one of the two answers."}</p>
+      <p class="sub" id="tipWin">${pick ? `Win ${nf(Math.round(stakeV * pick[2]))} Wheel Nuts if you're right.` : "Pick one of the two answers."}</p>
       <button class="btn primary" type="button" id="tipGo" ${pick && st.bal >= MIN_STAKE && open.length < MAX_OPEN ? "" : "disabled"}>Place tip</button>
-      ${st.bal < MIN_STAKE ? `<p class="sub">You're out of Bus Bucks for now. Come back tomorrow for your free top-up.</p>` : ""}
+      ${st.bal < MIN_STAKE ? `<p class="sub">You're out of Wheel Nuts for now. Come back tomorrow for your free top-up.</p>` : ""}
       ${open.length >= MAX_OPEN ? `<p class="sub">You've got ${MAX_OPEN} tips open, the most at once. Wait for some to finish.</p>` : ""}
       ` : `<p class="empty">No tips are open right now. Check back soon.</p>`}
     </div>
@@ -197,7 +197,7 @@
       ${open.length ? `<ul class="tip-list">${open.map(t => `<li><span>${esc(label(t, true))}</span><span class="sub">${nf(t.stake)} at ${t.odds.toFixed(2)} · result after ${fmtAbs(settleAt(t.day, t.w))}</span></li>`).join("")}</ul>` : `<p class="empty">No open tips.</p>`}
       ${done.length ? `<h3 style="margin:12px 0 4px;font-size:14px">Finished</h3><ul class="tip-list">${done.map(t => `<li class="tip-${t.st}"><span>${esc(label(t, true))}</span><span class="sub">${t.st === "won" ? `Won ${nf(t.pay)}` : t.st === "lost" ? `Lost ${nf(t.stake)}` : `No data, ${nf(t.stake)} back`}${t.n != null ? ` · ${t.n} cancelled` : ""}</span></li>`).join("")}</ul>` : ""}
     </div>
-    <p class="sub" style="margin:12px 2px 0">Just for fun. Bus Bucks are free points kept on this device only. They have no cash value and can't be bought, sold or swapped, and there are no prizes. Not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p>`;
+    <p class="sub" style="margin:12px 2px 0">Just for fun. Wheel Nuts are free points kept on this device only. They have no cash value and can't be bought, sold or swapped, and there are no prizes. Not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p>`;
     flash = "";
   }
 
@@ -243,7 +243,7 @@
       + " · " + new Date().toLocaleTimeString("en-AU", {hour: "numeric", minute: "2-digit", timeZone: "Australia/Sydney"}).replace(" ", "").toLowerCase();
     let yd = y0 + 310;
     txt("DAY & TIME", 115, yd, "700", 26, MUTED); txt(dayTime, 965, yd, "800", 34, NAVY, "right", 600); line(yd + 38, .08); yd += 72;
-    txt("BUS BUCKS", 540, yd + 10, "700", 30, MUTED, "center");
+    txt("WHEEL NUTS", 540, yd + 10, "700", 30, MUTED, "center");
     const up = st.bal >= START, col = up ? "#2e9e3e" : "#f08a00", face = faces[up ? 0 : 2], fs = 150, num = nf(st.bal);
     let bp = 170; x.font = F("900", bp); let wn = x.measureText(num).width;
     while (wn > 860 - fs - 20 && bp > 100) { bp -= 10; x.font = F("900", bp); wn = x.measureText(num).width; }
@@ -263,7 +263,7 @@
     txt("Northern Beaches bus network (Keolis Region 8) · School & charter excluded · Data: TfNSW", 540, 1300, "600", 22, "#2a4a7a", "center", 1000);
     x.textAlign = "left"; x.textBaseline = "alphabetic";
     const link = location.href.split("#")[0].split("?")[0] + "#tip";
-    $("tipText").value = `I'm on ${nf(st.bal)} Bus Bucks in the Northern Beaches Bus Watch tipping game${won + lost ? ` (${won} of ${won + lost} tips won)` : ""}. Tip how many local buses get cancelled. Free points, no real money. Have a go: ${link} (Ref ${ref})`;
+    $("tipText").value = `I'm on ${nf(st.bal)} Wheel Nuts in the Northern Beaches Bus Watch tipping game${won + lost ? ` (${won} of ${won + lost} tips won)` : ""}. Tip how many local buses get cancelled. Free points, no real money. Have a go: ${link} (Ref ${ref})`;
     $("tipShareOut").hidden = false;
     $("tipDl").onclick = () => { const a = document.createElement("a"); a.download = `nb-buses-${ref}.png`; a.href = c.toDataURL("image/png"); a.click(); };
     $("tipCopy").onclick = async () => { try { await navigator.clipboard.writeText($("tipText").value); $("tipCopy").textContent = "Copied"; setTimeout(() => $("tipCopy").textContent = "Copy text", 1500); } catch (e) { $("tipText").select(); } };
@@ -288,7 +288,7 @@
     el.addEventListener("input", e => {
       if (e.target.id !== "tipStake") return;
       const st = load() || {bal: 0}, v = Math.floor(+e.target.value || 0), o = el.querySelector('.tip-opt[aria-pressed="true"] b');
-      $("tipWin").textContent = v < MIN_STAKE || v > st.bal ? `Stake between ${MIN_STAKE} and ${nf(st.bal)}.` : o ? `Win ${nf(Math.round(v * +o.textContent))} Bus Bucks if you're right.` : "Pick one of the two answers.";
+      $("tipWin").textContent = v < MIN_STAKE || v > st.bal ? `Stake between ${MIN_STAKE} and ${nf(st.bal)}.` : o ? `Win ${nf(Math.round(v * +o.textContent))} Wheel Nuts if you're right.` : "Pick one of the two answers.";
     });
     el.addEventListener("change", e => { if (e.target.id === "tipRoute") { ui.route = e.target.value; ui.pick = null; render(); } });
   }
