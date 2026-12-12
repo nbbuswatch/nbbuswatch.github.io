@@ -328,7 +328,7 @@
       <h2>Your nickname</h2>
       <p class="sub">Your nickname is kept on this device with a secret code. If you clear your browser or change phones, you'll need the code to keep your Wheel Nuts.</p>
       <div class="steps"><button class="btn" type="button" id="tipShowCode">Move to another device</button><button class="btn" type="button" id="tipDelete">Delete my nickname</button></div>
-      <div id="tipCodeBox" hidden class="note">Your code: <b style="word-break:break-all;user-select:all">${esc(ACCT.token)}</b><br>Keep it private. Anyone with it can play as ${esc(st.nick)}. On the other device, open the Tip tab and pick "Use your code".</div>
+      <div id="tipCodeBox" hidden class="note">Your code: <b style="word-break:break-all;user-select:all">${esc(ACCT.token)}</b><br>Keep it private. Anyone with it can play as ${esc(st.nick)}. On the other device, open the Tipping tab and pick "Use your code".</div>
     </div>
     ${FINE}`;
     flash = "";
