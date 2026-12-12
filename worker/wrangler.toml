@@ -1,0 +1,22 @@
+# Tip game server for Northern Beaches Bus Watch (free points game, no real money).
+# Deployed by .github/workflows/tips-server.yml, which fills in database_id and sets up the database.
+name = "nbbuswatch-tips"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+SITE = "https://nbbuswatch.github.io"
+ORIGINS = "https://nbbuswatch.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nbbuswatch-tips"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["*/10 * * * *"]
+
+[observability]
+enabled = true

@@ -16,6 +16,12 @@ after that date may not be directly comparable. Those are also noted on the site
 - Tips are only on routes, time slots or the whole network, never one bus or one trip.
 - Share your score as an image with a receipt number (BW-…-SITE-TIP).
 - No figures elsewhere on the site are worked out differently.
+## v2026.12.12-6: Tip game nicknames and leaderboards (in testing)
+- Still being tested, so the Tip tab isn't in the menu yet.
+- Players pick a nickname (no email or real name) to play. Wheel Nuts and tips are now kept on the game server, so they carry across devices with a personal code and can't be fiddled.
+- Leaderboards for today, this week (Monday to Sunday), this month and all time, ranked on Wheel Nuts won. Each shows the last period's winner.
+- Results are counted on the server the same way as before. Players can delete their nickname and tips at any time.
+- No figures elsewhere on the site are worked out differently.
 ## v2026.12.12-4: Shorter posts, random hooks
 - Every Facebook and Instagram caption, and every group post, is now 400 characters at most. Extra lines and hashtags drop first; the hook, question, link, follow line and receipt always stay.
 - The opening hook is now picked at random each day (never the same kind as yesterday). Milestones, like the worst or best day since tracking began, still always lead.
