@@ -115,6 +115,7 @@ jobs:
           done
           echo "me: $(curl -fsS "$u/me" -H "Authorization: Bearer $tok" | jq -c '{nick,bal,open:(.open|length)}')"
           echo "board: $(curl -fsS "$u/board?p=week" -H "Authorization: Bearer $tok" | jq -c '{from,to,players,open,me}')"
+          echo "players: $(curl -fsS "$u/players" | jq -c '{players, shown: (.nicks | length)}')"
           echo "bad nick: $(curl -sS -X POST "$u/join" -H 'Content-Type: application/json' -d '{"nick":"admin"}' | jq -c .)"
           echo "cors: $(curl -sSI "$u/health" -H 'Origin: https://nbbuswatch.github.io' | grep -i '^access-control-allow-origin' | tr -d '\r')"
           echo "delete: $(curl -fsS -X DELETE "$u/me" -H "Authorization: Bearer $tok" | jq -c .)"

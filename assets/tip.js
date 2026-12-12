@@ -24,6 +24,7 @@
   const WIN = Object.fromEntries(WINDOWS.map(w => [w.id, w]));
   let placed = "", lastBal = null, ODDS = null, oddsP = null, API, ACCT = null, ME = null, ERR = "", busy = false, timer = null, flash = "";
   let ui = {day: null, w: null, kind: "net", route: null, pair: null, topOther: null, pick: null, join: "nick", board: "week", slip: [], slipMsg: ""};
+  let PLAYERS = null, allPlayers = false;
   const BOARD = {}, RANK = {};   // leaderboards by period ("day", "week", "month", "all"), and this player's rank in each
 
   // ---- time (Sydney), as "absolute minutes" so sums across midnight are easy
@@ -91,6 +92,7 @@
     ME = j; ERR = ""; if (j.flash) flash = j.flash;
     if (ACCT.nick !== j.nick) { ACCT.nick = j.nick; saveAcct(ACCT); }
   }
+  async function loadPlayers() { const j = await call("/players"); if (j && !j.error && Array.isArray(j.nicks)) PLAYERS = j; }
   async function loadBoard(p) {
     const [now, prev] = await Promise.all([call(`/board?p=${p}`), p === "all" ? null : call(`/board?p=${p}&ago=1`)]);
     if (now && !now.error) { BOARD[p] = {now, prev: prev && !prev.error ? prev : null}; RANK[p] = now.me; }
@@ -262,6 +264,16 @@
     return `<div class="card"><h2>Leaderboard</h2><div class="seg" id="tipBoards">${tabs}</div>${body}</div>`;
   }
 
+  function playersCard() {
+    if (!PLAYERS) return "";
+    const n = PLAYERS.nicks, cap = 30, shown = allPlayers ? n : n.slice(0, cap);
+    return `<div class="card">
+      <h2>Who's playing</h2>
+      <p class="sub" style="margin:0 0 8px">${nf(PLAYERS.players)} player${PLAYERS.players === 1 ? "" : "s"} so far. Latest tippers first.</p>
+      <ul class="tip-players">${shown.map(x => `<li${ME && x === ME.nick ? ' class="me"' : ""}>${esc(x)}</li>`).join("")}</ul>
+      ${n.length > cap ? `<button class="btn" type="button" id="tipAllPlayers" style="margin-top:8px">${allPlayers ? "Show fewer" : `Show all ${nf(n.length)}`}</button>` : ""}
+    </div>`;
+  }
   function legsTxt(t) {
     if (t.kind !== "multi" || !t.legs) return "";
     const mark = {won: "In", lost: "Out", void: "No result"};
@@ -361,6 +373,7 @@
     </div>
     ${slipCard(st, open)}
     ${boardCard()}
+    ${playersCard()}
     <div class="card">
       <h2>Your tips</h2>
       ${open.length ? `<ul class="tip-list">${open.map(t => `<li class="tip-tkt"><span>${esc(label(t, true))}</span><span class="sub">${nf(t.stake)} at ×${t.odds.toFixed(2)} to win ${pay(t.stake, t.odds)} · result after ${fmtAbs(settleAt(t.day, t.w))}</span>${legsTxt(t)}</li>`).join("")}</ul>` : `<p class="empty">No open tips.</p>`}
@@ -393,7 +406,7 @@
     busy = false;
     if (j.error) { ERR = j.error; render(); const i = $("tipNick"); if (i) { i.value = nick; i.focus(); } return; }
     ACCT = {token: j.token, nick: j.nick}; saveAcct(ACCT); ME = j; ERR = ""; flash = j.flash || "";
-    render(); Promise.all([loadBoard(ui.board), loadBoard("week")]).then(render);
+    render(); Promise.all([loadBoard(ui.board), loadBoard("week"), loadPlayers()]).then(render);
     try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({path: "tip-joined", title: "Tip game nickname", event: true}); } catch (e) {}
   }
   async function useCode() {
@@ -404,7 +417,7 @@
     busy = false;
     if (j.error) { ACCT = null; ERR = j.signedOut ? "That code didn't match a nickname." : j.error; render(); return; }
     ACCT.nick = j.nick; saveAcct(ACCT); ME = j; ERR = ""; flash = `Welcome back, ${j.nick}.`;
-    render(); Promise.all([loadBoard(ui.board), loadBoard("week")]).then(render);
+    render(); Promise.all([loadBoard(ui.board), loadBoard("week"), loadPlayers()]).then(render);
   }
   async function send(body, winEl, goEl) {
     busy = true; if ($(goEl)) $(goEl).disabled = true;
@@ -555,6 +568,7 @@
       else if (b.id === "tipMClear") { ui.slip = []; ui.slipMsg = ""; render(); }
       else if (b.id === "tipShare") share();
       else if (b.id === "tipDelete") del();
+      else if (b.id === "tipAllPlayers") { allPlayers = !allPlayers; render(); }
       else if (b.id === "tipHow") { const h = $("tipHowBox"); h.hidden = !h.hidden; }
       else if (b.id === "tipShowCode") { const h = $("tipCodeBox"); h.hidden = !h.hidden; }
     });
@@ -594,12 +608,12 @@
     ACCT = ACCT || loadAcct();
     render();
     await Promise.all([getOdds(), getApi()]);
-    if (API && ACCT) await Promise.all([refresh(), loadBoard(ui.board), loadBoard("week")]);
+    if (API && ACCT) await Promise.all([refresh(), loadBoard(ui.board), loadBoard("week"), loadPlayers()]);
     render();
     clearInterval(timer);
     timer = setInterval(async () => {
       if (document.hidden || document.body.dataset.tab !== "tip") { clearInterval(timer); return; }
-      if (API && ACCT && !busy) await Promise.all([refresh(), loadBoard(ui.board), ui.board === "week" ? null : loadBoard("week")]);
+      if (API && ACCT && !busy) await Promise.all([refresh(), loadBoard(ui.board), ui.board === "week" ? null : loadBoard("week"), loadPlayers()]);
       redraw();   // also closes tips as time passes
     }, 60000);
   };

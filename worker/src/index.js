@@ -311,6 +311,15 @@ async function board(env, url, p) {
   return J({p: per, ago, from, to, players: ranked.length, open: pending, rows: ranked.slice(0, BOARD_SIZE).map(strip), me: strip(mine)}, 200, {"Cache-Control": "private, max-age=30"});
 }
 
+// Everyone playing: nicknames only (no balances, codes or dates), newest tipper first. Test nicknames left out.
+async function players(env) {
+  const q = `SELECT pl.nick FROM players pl LEFT JOIN tips t ON t.player = pl.id WHERE pl.nick_key NOT LIKE 'zzcheck%'
+    GROUP BY pl.id ORDER BY COALESCE(MAX(t.placed), pl.created) DESC LIMIT 500`;
+  const rows = (await env.DB.prepare(q).all()).results;
+  const total = await env.DB.prepare("SELECT COUNT(*) AS c FROM players WHERE nick_key NOT LIKE 'zzcheck%'").first("c");
+  return J({players: total, nicks: rows.map(r => r.nick)}, 200, {"Cache-Control": "public, max-age=60"});
+}
+
 // ---- requests
 async function handle(req, env) {
   const url = new URL(req.url), path = url.pathname.replace(/\/+$/, "") || "/";
@@ -338,6 +347,7 @@ async function handle(req, env) {
   }
   const p = await playerFrom(req, env);
   if (path === "/board" && req.method === "GET") return board(env, url, p);
+  if (path === "/players" && req.method === "GET") return players(env);
   if (!p) return J({error: "Nickname not found on this device.", signedOut: true}, 401);
   if (path === "/me" && req.method === "GET") { const f = await topUp(env, p); return J(await me(env, p, f)); }
   if (path === "/me" && req.method === "DELETE") {
