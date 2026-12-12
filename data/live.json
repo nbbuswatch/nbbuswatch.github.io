@@ -1,22 +1,22 @@
 {
- "updated": "2026-12-13T06:18:55+11:00",
+ "updated": "2026-12-13T06:23:32+11:00",
  "status": "ok",
  "date": "2026-12-13",
- "count_due": 2,
- "count_ahead": 24,
- "scheduled": 87,
- "count": 2,
- "cancel_pct": 2.3,
- "observed": 82,
+ "count_due": 3,
+ "count_ahead": 26,
+ "scheduled": 92,
+ "count": 3,
+ "cancel_pct": 3.3,
+ "observed": 86,
  "late": 0,
  "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 82,
+ "ontime": 86,
  "ontime_pct": 100.0,
- "anywhere_late_pct": 2.4,
+ "anywhere_late_pct": 2.3,
  "am": {
-  "scheduled": 23,
-  "cancelled": 1
+  "scheduled": 28,
+  "cancelled": 2
  },
  "pm": {
   "scheduled": 0,
@@ -35,8 +35,8 @@
  ],
  "late_groups": [],
  "last_hour": {
-  "scheduled": 57,
-  "cancelled": 2,
+  "scheduled": 58,
+  "cancelled": 3,
   "observed": 53,
   "ontime": 53,
   "late": 0
@@ -113,6 +113,13 @@
    "from": "Chatswood Station, Stand A"
   },
   {
+   "start_time": "07:50",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2374134",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
    "start_time": "07:53",
    "route": "178",
    "headsign": "Warringah Mall",
@@ -134,11 +141,25 @@
    "from": "Maybrook Village, Maybrook Ave"
   },
   {
+   "start_time": "08:40",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2714095",
+   "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
    "start_time": "09:15",
    "route": "280",
    "headsign": "Warringah Mall",
    "trip_id": "2589790",
    "from": "Chatswood Station, Stand C"
+  },
+  {
+   "start_time": "09:29",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2375754",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
   },
   {
    "start_time": "10:12",
@@ -316,6 +337,11 @@
    2,
    null
   ],
+  "2088015": [
+   0,
+   0,
+   null
+  ],
   "2088059": [
    0,
    0,
@@ -323,7 +349,7 @@
   ],
   "2088079": [
    0,
-   1,
+   3,
    1
   ],
   "2088116": [
@@ -363,13 +389,13 @@
   ],
   "2088205": [
    0,
-   0,
+   2,
    1
   ],
   "2088241": [
    0,
-   0,
-   null
+   1,
+   1
   ],
   "2088263": [
    0,
@@ -429,12 +455,12 @@
   "2088442": [
    0,
    0,
-   1
+   null
   ],
   "2088513": [
    0,
    1,
-   1
+   null
   ],
   "2088530": [
    0,
@@ -454,7 +480,7 @@
   "2088590": [
    0,
    2,
-   1
+   null
   ],
   "2088593": [
    0,
@@ -546,6 +572,11 @@
    0,
    null
   ],
+  "2374312": [
+   0,
+   0,
+   null
+  ],
   "2374338": [
    0,
    2,
@@ -554,6 +585,11 @@
   "2374461": [
    0,
    19,
+   null
+  ],
+  "2374482": [
+   0,
+   0,
    null
   ],
   "2374488": [
@@ -633,7 +669,7 @@
   ],
   "2376098": [
    0,
-   1,
+   3,
    1
   ],
   "2376104": [
@@ -671,15 +707,20 @@
    0,
    1
   ],
-  "2377013": [
+  "2376914": [
    0,
    0,
    null
   ],
+  "2377013": [
+   0,
+   0,
+   1
+  ],
   "2377140": [
    0,
-   0,
-   null
+   2,
+   1
   ],
   "2377179": [
    0,
@@ -724,7 +765,7 @@
   "2377718": [
    0,
    0,
-   1
+   null
   ],
   "2377720": [
    0,
@@ -762,6 +803,11 @@
    null
   ],
   "2388813": [
+   0,
+   0,
+   null
+  ],
+  "2388827": [
    0,
    0,
    null
@@ -823,7 +869,7 @@
   ],
   "2415558": [
    0,
-   1,
+   2,
    1
   ],
   "2415570": [
@@ -839,7 +885,7 @@
   "2415578": [
    0,
    0,
-   null
+   1
   ],
   "2415580": [
    0,
@@ -928,7 +974,7 @@
   ],
   "2474382": [
    0,
-   0,
+   1,
    1
   ],
   "2474420": [
@@ -977,7 +1023,7 @@
    null
   ],
   "2626764": [
-   1,
+   0,
    1,
    null
   ],
@@ -1053,8 +1099,8 @@
   ],
   "2714264": [
    0,
-   0,
-   null
+   1,
+   1
   ],
   "2714274": [
    0,
@@ -1089,6 +1135,11 @@
   "c:2718778": [
    0,
    2,
+   null
+  ],
+  "c:2718788": [
+   0,
+   0,
    null
   ],
   "c:2718793": [
@@ -1126,6 +1177,11 @@
    0,
    null
   ],
+  "c:2719077": [
+   0,
+   0,
+   null
+  ],
   "c:2719151": [
    0,
    0,
@@ -1142,6 +1198,11 @@
    null
   ],
   "c:2719244": [
+   0,
+   0,
+   null
+  ],
+  "c:2719265": [
    0,
    0,
    null
@@ -1194,7 +1255,7 @@
   "2377699"
  ],
  "ghost_count": 3,
- "ghost_due": 83,
+ "ghost_due": 85,
  "ghost_routes": [
   [
    "172X",
