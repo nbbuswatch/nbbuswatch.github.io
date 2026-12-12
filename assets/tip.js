@@ -183,7 +183,7 @@
         (which loses more trips; if they're level your stake comes back), or the worst route of the whole day (if routes are level on top, the payout is split).
         If you're right, you get your stake back times the odds.
         A multi puts 2 or 3 picks in one tip: the odds multiply and every pick has to come in. Each pick needs a different route.
-        Odds are worked out from past days of the same kind (weekday, Saturday, or Sunday and public holidays), with recent days counting more,
+        Odds are worked out again every morning from past days of the same kind (weekday, Saturday, or Sunday and public holidays), with recent days counting more, so they shift as more days come in. Where there are only a few past days of that kind, they lean on all days together,
         so a route that often has cancellations pays less on "1 or more cancelled" and more on "none".
         Tips close 15 hours before the slot's first bus, because cancellations often show up in the live feed hours ahead.
         Results are counted the same way as the rest of this site (school trips left out, trips put back on not counted), once the slot is over and the figures have caught up.

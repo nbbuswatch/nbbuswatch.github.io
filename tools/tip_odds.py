@@ -74,6 +74,9 @@ def odds(p, cap=15.0):
 
 H2H_ROUTES = 8     # head-to-head pairs are made from the routes that lose the most trips in that slot
 TOP_CAP = 50.0     # "worst route of the day" can pay more than the other markets
+# Odds are redone every morning, so they move as days come in. A kind of day with only a few days behind it
+# (weekends early on) leans on all days together: worth PRIOR_DAYS days, which fades as its own days build up.
+PRIOR_DAYS = 3
 
 
 def main():
@@ -110,6 +113,17 @@ def main():
         for w, rt in seen:
             runs[(typ, w)][rt] += 1
 
+    # All days together, recent days counting more: the fallback for a kind of day with little history.
+    pw = {d: 0.5 ** ((len(days) - 1 - i) / (HALF_LIFE * 2)) for i, d in enumerate(days)}
+    ptw = sum(pw.values()) or 1
+
+    def pool(test):
+        """Chance from all days together, as a fallback."""
+        return (sum(pw[d] for d in days if test(d)) + 1) / (ptw + 2)
+
+    def blend(hit, tw, prior):
+        return (hit + PRIOR_DAYS * prior) / (tw + PRIOR_DAYS)
+
     types = {}
     for typ in ("wk", "sat", "sun"):
         tdays = [d for d in days if day_type(d) == typ]
@@ -129,7 +143,7 @@ def main():
                 if k * 2 < n:          # only routes that run in this slot on most days of this kind
                     continue
                 hit = sum(wt[d] for d in tdays if cx[(d, w)][rt] >= 1)
-                p = (hit + 1) / (tw + 2)
+                p = blend(hit, tw, pool(lambda d: cx[(d, w)][rt] >= 1))
                 out["routes"].setdefault(rt, {})[w] = {"yes": odds(p), "no": odds(1 - p)}
                 # Route over/under: only where the route usually loses a trip or more in this slot (the yes/no
                 # market above already covers "any cancelled").
@@ -137,7 +151,7 @@ def main():
                 med = wmedian(cnt)
                 if med >= 1:
                     line = int(med) + 0.5
-                    p = (sum(x for c, x in cnt if c > line) + 1) / (tw + 2)
+                    p = blend(sum(x for c, x in cnt if c > line), tw, pool(lambda d: cx[(d, w)][rt] > line))
                     if 0.08 <= p <= 0.92:
                         out["ou"].setdefault(rt, {})[w] = {"line": line, "over": odds(p), "under": odds(1 - p)}
             # Head to head: which of two routes loses more trips in the slot. Level = stake back.
@@ -151,7 +165,9 @@ def main():
                     wb = sum(wt[d] for d in tdays if cx[(d, w)][b] > cx[(d, w)][a])
                     if wa + wb < tw * 0.3:      # mostly level: not worth a market
                         continue
-                    pa = (wa + 1) / (wa + wb + 2)
+                    qa = sum(pw[d] for d in days if cx[(d, w)][a] > cx[(d, w)][b])
+                    qb = sum(pw[d] for d in days if cx[(d, w)][b] > cx[(d, w)][a])
+                    pa = blend(wa, wa + wb, (qa + 1) / (qa + qb + 2))
                     x, y = (a, b) if mean[a] >= mean[b] else (b, a)
                     px = pa if x == a else 1 - pa
                     pairs.append([x, y, odds(px), odds(1 - px)])
@@ -160,22 +176,26 @@ def main():
         # Worst route of the day: which route loses the most trips over the whole day. Routes level on top share it
         # (dead heat: the payout is split between them), and a day with nothing cancelled gives stakes back.
         regular = [rt for rt, k in runs[(typ, "day")].items() if k * 2 >= n]
-        share = defaultdict(float)
-        for d in tdays:
-            c = cx[(d, "day")]
-            hi = max((c[rt] for rt in regular), default=0)
-            if hi <= 0:
-                continue
-            lead = [rt for rt in regular if c[rt] == hi]
-            for rt in lead:
-                share[rt] += wt[d] / len(lead)
+        def shares(ds, wts):
+            sh = defaultdict(float)
+            for d in ds:
+                c = cx[(d, "day")]
+                hi = max((c[rt] for rt in regular), default=0)
+                if hi <= 0:
+                    continue
+                lead = [rt for rt in regular if c[rt] == hi]
+                for rt in lead:
+                    sh[rt] += wts[d] / len(lead)
+            return sh
         if regular:
-            out["top"] = {rt: odds((share[rt] + 1 / len(regular)) / (tw + 1), TOP_CAP) for rt in regular}
+            share, pshare = shares(tdays, wt), shares(days, pw)
+            prior = {rt: (pshare[rt] + 1 / len(regular)) / (ptw + 1) for rt in regular}
+            out["top"] = {rt: odds(blend(share[rt], tw, prior[rt]), TOP_CAP) for rt in regular}
         types[typ] = out
 
     res = {
         "generated": now.isoformat(timespec="seconds"),
-        "note": "Odds for the Tip game on the site. Worked out from past days of the same kind (weekday, Saturday, Sunday or public holiday). Wheel Nuts are free points with no cash value.",
+        "note": "Odds for the Tip game on the site. Worked out every morning from past days of the same kind (weekday, Saturday, Sunday or public holiday), recent days counting more; a kind with few days leans on all days together. Wheel Nuts are free points with no cash value.",
         "margin": MARGIN,
         "windows": [{"id": w, "label": lab, "from": a, "to": b} for w, lab, a, b in WINDOWS],
         "holidays": sorted(HOLIDAYS),
