@@ -34,7 +34,7 @@ main{flex:1;min-height:0;display:flex;gap:12px;padding:0 10px 10px;max-width:760
 .count .n{font:400 62px/1 Anton,Impact,sans-serif;color:var(--green);text-shadow:2px 2px 0 #14280a}
 .count .l{font:400 22px/1 Anton,Impact,sans-serif;letter-spacing:.3px}
 .count .of{font-size:12px;color:var(--muted);margin-top:4px}
-.hint{font-size:13px;color:var(--muted);text-align:center}
+.hint{font-size:13px;color:var(--muted);text-align:center;min-height:2.8em}
 .grp{display:flex;flex-direction:column;gap:4px}
 .grp b{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:700}
 .seg{display:flex;background:var(--panel);border-radius:10px;padding:3px;gap:3px}
@@ -218,10 +218,10 @@ main{flex:1;min-height:0;display:flex;gap:12px;padding:0 10px 10px;max-width:760
   }
 
   function pops(c) {
-    c.font = "0.26px Anton, Impact, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round";
+    c.font = "0.2px Anton, Impact, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round";
     sim.people.concat([sim.driver]).forEach(function (p) {
       if (!(p.pop > 0.05)) return;
-      var a = Math.min(1, p.pop * 3), yy = p.y - 0.32 - (1 - p.pop) * 0.18, w = POPS[(p.look || 5) % POPS.length];
+      var a = Math.min(1, p.pop * 3), yy = p.y - 0.28 - ((p.look || 5) % 2) * 0.16 - (1 - p.pop) * 0.18, w = POPS[(p.look || 5) % POPS.length];
       c.globalAlpha = a; c.lineWidth = 0.06; c.strokeStyle = "#14200a"; c.strokeText(w, p.x, yy); c.fillStyle = "#c8ff78"; c.fillText(w, p.x, yy);
     });
     c.globalAlpha = 1;
