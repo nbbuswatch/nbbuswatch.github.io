@@ -1,11 +1,12 @@
 """Odds for the site's Tip game (12 Dec 2026).
 
 A free, just-for-fun points game: visitors tip on how many Keolis (Region 8) trips will be cancelled in a
-time slot, for the whole network or one route. Points ("Wheel Nuts") stay on the visitor's own phone; nothing
-is sent anywhere, there's no real money and no prizes.
+time slot: the whole network over/under, a route "any cancelled" yes/no, a route over/under, which of two routes
+loses more (head to head), and which route loses the most over the day (worst route). Multis are built from these
+on the server. Points ("Wheel Nuts") are free, there's no real money and no prizes.
 
-This works out the markets and odds from past days and writes data/tip_odds.json. The page settles tips
-itself from data/cancellations.csv, using the same slots and the site's own counting (school trips excluded,
+This works out the markets and odds from past days and writes data/tip_odds.json. The game server (worker/)
+settles tips from data/cancellations.csv, using the same slots and the site's own counting (school trips excluded,
 reinstated trips not counted). Tips are only ever on routes, time slots or the whole network, never one bus
 or one trip, so nothing can point to a driver.
 
@@ -67,8 +68,12 @@ def wmedian(pairs):
     return pairs[-1][0] if pairs else 0
 
 
-def odds(p):
-    return round(min(15.0, max(1.05, MARGIN / p)), 2)
+def odds(p, cap=15.0):
+    return round(min(cap, max(1.05, MARGIN / p)), 2)
+
+
+H2H_ROUTES = 8     # head-to-head pairs are made from the routes that lose the most trips in that slot
+TOP_CAP = 50.0     # "worst route of the day" can pay more than the other markets
 
 
 def main():
@@ -111,7 +116,7 @@ def main():
         n = len(tdays)
         if not n:
             continue
-        out = {"days": n, "from": tdays[0], "to": tdays[-1], "net": {}, "routes": {}}
+        out = {"days": n, "from": tdays[0], "to": tdays[-1], "net": {}, "routes": {}, "ou": {}, "h2h": {}, "top": {}}
         wt = {d: 0.5 ** ((n - 1 - i) / HALF_LIFE) for i, d in enumerate(tdays)}
         tw = sum(wt.values())
         for w, *_ in WINDOWS:
@@ -126,6 +131,46 @@ def main():
                 hit = sum(wt[d] for d in tdays if cx[(d, w)][rt] >= 1)
                 p = (hit + 1) / (tw + 2)
                 out["routes"].setdefault(rt, {})[w] = {"yes": odds(p), "no": odds(1 - p)}
+                # Route over/under: only where the route usually loses a trip or more in this slot (the yes/no
+                # market above already covers "any cancelled").
+                cnt = [(cx[(d, w)][rt], wt[d]) for d in tdays]
+                med = wmedian(cnt)
+                if med >= 1:
+                    line = int(med) + 0.5
+                    p = (sum(x for c, x in cnt if c > line) + 1) / (tw + 2)
+                    if 0.08 <= p <= 0.92:
+                        out["ou"].setdefault(rt, {})[w] = {"line": line, "over": odds(p), "under": odds(1 - p)}
+            # Head to head: which of two routes loses more trips in the slot. Level = stake back.
+            regular = [rt for rt, k in runs[(typ, w)].items() if k * 2 >= n]
+            mean = {rt: sum(cx[(d, w)][rt] * wt[d] for d in tdays) / tw for rt in regular}
+            top = sorted((rt for rt in regular if mean[rt] >= 0.3), key=lambda r: -mean[r])[:H2H_ROUTES]
+            pairs = []
+            for i, a in enumerate(top):
+                for b in top[i + 1:]:
+                    wa = sum(wt[d] for d in tdays if cx[(d, w)][a] > cx[(d, w)][b])
+                    wb = sum(wt[d] for d in tdays if cx[(d, w)][b] > cx[(d, w)][a])
+                    if wa + wb < tw * 0.3:      # mostly level: not worth a market
+                        continue
+                    pa = (wa + 1) / (wa + wb + 2)
+                    x, y = (a, b) if mean[a] >= mean[b] else (b, a)
+                    px = pa if x == a else 1 - pa
+                    pairs.append([x, y, odds(px), odds(1 - px)])
+            if pairs:
+                out["h2h"][w] = pairs
+        # Worst route of the day: which route loses the most trips over the whole day. Routes level on top share it
+        # (dead heat: the payout is split between them), and a day with nothing cancelled gives stakes back.
+        regular = [rt for rt, k in runs[(typ, "day")].items() if k * 2 >= n]
+        share = defaultdict(float)
+        for d in tdays:
+            c = cx[(d, "day")]
+            hi = max((c[rt] for rt in regular), default=0)
+            if hi <= 0:
+                continue
+            lead = [rt for rt in regular if c[rt] == hi]
+            for rt in lead:
+                share[rt] += wt[d] / len(lead)
+        if regular:
+            out["top"] = {rt: odds((share[rt] + 1 / len(regular)) / (tw + 1), TOP_CAP) for rt in regular}
         types[typ] = out
 
     res = {

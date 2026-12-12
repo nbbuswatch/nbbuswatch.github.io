@@ -1,7 +1,7 @@
 // Northern Beaches Bus Watch: Tip game server (Cloudflare Worker + D1), 12 Dec 2026.
 // Free points ("Wheel Nuts") only: no real money, nothing to buy, no cash value, no prizes.
-// Players pick a nickname; no email or real name is asked for. Tips are only ever on the whole network or one
-// route in a time slot, never one bus or one trip.
+// Players pick a nickname; no email or real name is asked for. Tips are only ever on the whole network or routes
+// in a time slot (or the whole day), never one bus or one trip.
 // Odds come from the site's data/tip_odds.json; results are counted from data/cancellations.csv the same way as
 // the site (school trips left out, trips put back on not counted), once data/summary.json has caught up.
 // Keep WINDOWS, START, TOPUP etc. in step with assets/tip.js and tools/tip_odds.py.
@@ -93,7 +93,9 @@ async function topUp(env, p) {   // +100 free on the first visit of each Sydney 
   p.bal += TOPUP; p.top = today;
   return `Daily top-up: +${TOPUP} Wheel Nuts.`;
 }
-const pub = t => ({id: t.id, day: t.day, w: t.w, kind: t.kind, route: t.route || undefined, line: t.line ?? undefined, side: t.side, odds: t.odds, stake: t.stake, st: t.st, n: t.n ?? undefined, pay: t.pay ?? undefined, at: t.placed});
+const parseLegs = t => { try { return t.legs ? JSON.parse(t.legs) : null; } catch (e) { return null; } };
+const pub = t => ({id: t.id, day: t.day, w: t.w, kind: t.kind, route: t.route || undefined, route2: t.route2 || undefined, line: t.line ?? undefined, side: t.side,
+  odds: t.odds, stake: t.stake, st: t.st, n: t.n ?? undefined, pay: t.pay ?? undefined, at: t.placed, legs: parseLegs(t) || undefined});
 async function me(env, p, flash) {
   const [open, done, tally] = await env.DB.batch([
     env.DB.prepare("SELECT * FROM tips WHERE player = ? AND st = 'open' ORDER BY id").bind(p.id),
@@ -106,32 +108,92 @@ async function me(env, p, flash) {
 }
 
 // ---- tips
+// Kinds: net (whole network over/under), route (any cancelled yes/no), ou (route over/under), h2h (which of two routes
+// loses more; level = stake back), top (worst route of the whole day; routes level on top split the payout), and
+// multi (2 to 3 of the others in one tip: odds multiply, every pick has to come in, a pick with no result counts as 1).
+const KINDS = ["net", "route", "ou", "h2h", "top"], MULTI_MAX = 3, MULTI_CAP = 250;
 function lineTxt(line, side) { return side === "over" ? `${Math.ceil(line)} or more cancelled` : `${Math.floor(line)} or fewer cancelled`; }
+function when(t) {
+  const dt = new Date(eday(t.day) * 864e5);
+  return `${WINDOWS[t.w].label} ${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][dt.getUTCDay()]} ${dt.getUTCDate()} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][dt.getUTCMonth()]}`;
+}
+function legTxt(t) {
+  if (t.kind === "net") return `Whole network: ${lineTxt(t.line, t.side)}`;
+  if (t.kind === "route") return `Route ${t.route}: ${t.side === "yes" ? "1 or more trips cancelled" : "no trips cancelled"}`;
+  if (t.kind === "ou") return `Route ${t.route}: ${lineTxt(t.line, t.side)}`;
+  if (t.kind === "h2h") return `Route ${t.side === "a" ? t.route : t.route2} loses more trips than ${t.side === "a" ? t.route2 : t.route}`;
+  if (t.kind === "top") return `Route ${t.route} is the worst route of the day`;
+  return "Tip";
+}
 function label(t) {
-  const dt = new Date(eday(t.day) * 864e5), when = `${WINDOWS[t.w].label} ${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][dt.getUTCDay()]} ${dt.getUTCDate()} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][dt.getUTCMonth()]}`;
-  return t.kind === "net" ? `Whole network: ${lineTxt(t.line, t.side)} (${when})` : `Route ${t.route}: ${t.side === "yes" ? "1 or more trips cancelled" : "no trips cancelled"} (${when})`;
+  if (t.kind === "multi") { const l = parseLegs(t) || t.legs || []; return `${l.length}-pick multi (${when(t)})`; }
+  return `${legTxt(t)} (${when(t)})`;
+}
+// Check one pick against today's odds. Returns the pick as stored, or {error}.
+function priceLeg(b, odds, now, sd) {
+  const {day, w, kind, side} = b || {}, route = typeof b?.route === "string" ? b.route : null, route2 = typeof b?.route2 === "string" ? b.route2 : null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day || "") || !WINDOWS[w] || !KINDS.includes(kind)) return {error: "Bad request."};
+  if (eday(day) > eday(sd) + 3) return {error: "Tips for that day aren't open yet."};
+  if (eday(day) < eday(sd) || closeAt(day, w) <= now) return {error: "Tips for that slot have closed."};
+  const ty = odds.types && odds.types[dayType(day, odds)];
+  if (!ty) return {error: "No odds for that day yet."};
+  const shut = {error: "That tip isn't open in that slot."};
+  let t;
+  if (kind === "net") {
+    const n = ty.net && ty.net[w];
+    if (!n || !["over", "under"].includes(side)) return shut;
+    t = {route: null, route2: null, line: n.line, odds: n[side]};
+  } else if (kind === "route") {
+    const r = ty.routes && route && ty.routes[route] && ty.routes[route][w];
+    if (!r || !["yes", "no"].includes(side)) return shut;
+    t = {route, route2: null, line: null, odds: r[side]};
+  } else if (kind === "ou") {
+    const r = ty.ou && route && ty.ou[route] && ty.ou[route][w];
+    if (!r || !["over", "under"].includes(side)) return shut;
+    t = {route, route2: null, line: r.line, odds: r[side]};
+  } else if (kind === "h2h") {
+    const pr = (ty.h2h && ty.h2h[w] || []).find(x => x[0] === route && x[1] === route2);
+    if (!pr || !["a", "b"].includes(side)) return shut;
+    t = {route, route2, line: null, odds: side === "a" ? pr[2] : pr[3]};
+  } else {
+    const o = w === "day" && ty.top && route && ty.top[route];
+    if (!o || side !== "yes") return shut;
+    t = {route, route2: null, line: null, odds: o};
+  }
+  if (b.odds != null && Math.abs(+b.odds - t.odds) > 0.004 || b.line != null && t.line != null && +b.line !== t.line)
+    return {error: "The odds just changed. Check them and try again.", changed: true};
+  return {day, w, kind, side, ...t};
+}
+// Picks in one multi can't lean on each other: each route once per day (head to head counts both), and one
+// whole-network or worst-route pick per day.
+function multiProblem(legs) {
+  const seen = new Set();
+  for (const l of legs) {
+    const keys = l.kind === "net" ? [`${l.day}|net`] : l.kind === "top" ? [`${l.day}|top`, `${l.day}|r|${l.route}`]
+      : l.kind === "h2h" ? [`${l.day}|r|${l.route}`, `${l.day}|r|${l.route2}`] : [`${l.day}|r|${l.route}`];
+    for (const k of keys) { if (seen.has(k)) return "Each pick in a multi needs a different route (and one whole-network or worst-route pick per day)."; seen.add(k); }
+  }
+  return null;
 }
 async function placeTip(req, env, p) {
   let b; try { b = await req.json(); } catch (e) { return J({error: "Bad request."}, 400); }
-  const {day, w, kind, route, side} = b || {}, stake = Math.floor(+b?.stake || 0);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day || "") || !WINDOWS[w] || !["net", "route"].includes(kind)) return J({error: "Bad request."}, 400);
-  const now = nowAbs(), sd = serviceDay();
-  if (eday(day) > eday(sd) + 3) return J({error: "Tips for that day aren't open yet."}, 409);
-  if (eday(day) < eday(sd) || closeAt(day, w) <= now) return J({error: "Tips for that slot have closed."}, 409);
-  const odds = await getOdds(env), ty = odds.types && odds.types[dayType(day, odds)];
-  if (!ty) return J({error: "No odds for that day yet."}, 409);
+  const stake = Math.floor(+b?.stake || 0), now = nowAbs(), sd = serviceDay(), odds = await getOdds(env);
   let tip;
-  if (kind === "net") {
-    const n = ty.net && ty.net[w];
-    if (!n || !["over", "under"].includes(side)) return J({error: "Bad request."}, 400);
-    tip = {kind, route: null, line: n.line, side, odds: n[side]};
+  if (b && b.kind === "multi") {
+    if (!Array.isArray(b.legs) || b.legs.length < 2 || b.legs.length > MULTI_MAX) return J({error: `A multi needs 2 to ${MULTI_MAX} picks.`}, 400);
+    const legs = [];
+    for (const x of b.legs) { const l = priceLeg(x, odds, now, sd); if (l.error) return J(l, l.changed || l.error !== "Bad request." ? 409 : 400); legs.push(l); }
+    const bad = multiProblem(legs);
+    if (bad) return J({error: bad}, 409);
+    const last = legs.reduce((m, l) => settleAt(l.day, l.w) > settleAt(m.day, m.w) ? l : m);
+    const o = Math.min(MULTI_CAP, Math.round(legs.reduce((m, l) => m * l.odds, 1) * 100) / 100);
+    if (b.odds != null && Math.abs(+b.odds - o) > 0.01) return J({error: "The odds just changed. Check them and try again.", changed: true}, 409);
+    tip = {day: last.day, w: last.w, kind: "multi", route: null, route2: null, line: null, side: "all", odds: o, legs: JSON.stringify(legs)};
   } else {
-    const r = ty.routes && typeof route === "string" && ty.routes[route] && ty.routes[route][w];
-    if (!r || !["yes", "no"].includes(side)) return J({error: "That route isn't open for tips in that slot."}, 409);
-    tip = {kind, route, line: null, side, odds: r[side]};
+    const l = priceLeg(b, odds, now, sd);
+    if (l.error) return J(l, l.changed || l.error !== "Bad request." ? 409 : 400);
+    tip = {...l, legs: null};
   }
-  if (b.odds != null && Math.abs(+b.odds - tip.odds) > 0.004 || b.line != null && tip.line != null && +b.line !== tip.line)
-    return J({error: "The odds just changed. Check them and try again.", changed: true}, 409);
   const flash = await topUp(env, p);
   if (stake < MIN_STAKE || stake > p.bal) return J({error: `Stake between ${MIN_STAKE} and ${p.bal}.`}, 409);
   const open = await env.DB.prepare("SELECT COUNT(*) AS c FROM tips WHERE player = ? AND st = 'open'").bind(p.id).first("c");
@@ -139,21 +201,46 @@ async function placeTip(req, env, p) {
   // Take the stake only if the balance still covers it (two taps at once can't overspend).
   const [upd] = await env.DB.batch([
     env.DB.prepare("UPDATE players SET bal = bal - ? WHERE id = ? AND bal >= ?").bind(stake, p.id, stake),
-    env.DB.prepare("INSERT INTO tips (player, placed, day, w, kind, route, line, side, odds, stake) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE changes() = 1")
-      .bind(p.id, new Date().toISOString(), day, w, tip.kind, tip.route, tip.line, tip.side, tip.odds, stake),
+    env.DB.prepare("INSERT INTO tips (player, placed, day, w, kind, route, route2, line, side, odds, stake, legs) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE changes() = 1")
+      .bind(p.id, new Date().toISOString(), tip.day, tip.w, tip.kind, tip.route, tip.route2, tip.line, tip.side, tip.odds, stake, tip.legs),
   ]);
   if (!upd.meta.changes) return J({error: "Not enough Wheel Nuts for that stake."}, 409);
   p.bal -= stake;
-  return J(await me(env, p, `Tip placed: ${label({...tip, day, w})}.${flash ? " " + flash : ""}`));
+  return J(await me(env, p, `Tip placed: ${label(tip)}.${flash ? " " + flash : ""}`));
 }
 
 // ---- settling (every 10 minutes, and runs nothing unless a slot has finished)
+// One pick's result: {st: won|lost|void|wait, n, mult} where mult is what the stake is multiplied by if it counts.
+function legResult(l, ctx) {
+  const {sum, rows, upd, now} = ctx, day = (sum.daily || []).find(x => x.date === l.day), due = settleAt(l.day, l.w);
+  if (now < due) return {st: "wait"};
+  if (upd < due) return now > due + 3 * 1440 ? {st: "void"} : {st: "wait"};
+  if (!day || !day.scheduled) return {st: "void"};
+  const W = WINDOWS[l.w], inSlot = rows.filter(r => r.d === l.day && r.m >= W.from && r.m < W.to);
+  const of = rt => inSlot.filter(r => r.r === rt).length;
+  if (l.kind === "net") { const n = inSlot.length; return {st: (l.side === "over" ? n > l.line : n < l.line) ? "won" : "lost", n, mult: l.odds}; }
+  if (l.kind === "route") { const n = of(l.route); return {st: (l.side === "yes" ? n >= 1 : n === 0) ? "won" : "lost", n, mult: l.odds}; }
+  if (l.kind === "ou") { const n = of(l.route); return {st: (l.side === "over" ? n > l.line : n < l.line) ? "won" : "lost", n, mult: l.odds}; }
+  if (l.kind === "h2h") {
+    const a = of(l.route), b = of(l.route2), mine = l.side === "a" ? a : b, theirs = l.side === "a" ? b : a;
+    return a === b ? {st: "void", n: mine} : {st: mine > theirs ? "won" : "lost", n: mine, mult: l.odds};
+  }
+  if (l.kind === "top") {
+    const c = {};
+    for (const r of inSlot) c[r.r] = (c[r.r] || 0) + 1;
+    const hi = Math.max(0, ...Object.values(c)), lead = Object.keys(c).filter(k => c[k] === hi), n = c[l.route] || 0;
+    if (!hi) return {st: "void", n};
+    return lead.includes(l.route) ? {st: "won", n, mult: l.odds / lead.length, tied: lead.length} : {st: "lost", n};
+  }
+  return {st: "void"};
+}
 async function settle(env) {
   const now = nowAbs(), cands = (await env.DB.prepare("SELECT * FROM tips WHERE st = 'open' AND day <= ?").bind(serviceDay()).all()).results;
   const due = cands.filter(t => now >= settleAt(t.day, t.w));
   if (!due.length) return 0;
   const [sum, csv] = await Promise.all([site(env, "data/summary.json", 4 * 60000), site(env, "data/cancellations.csv", 4 * 60000)]);
-  const upd = isoAbs(sum.updated), days = new Set(due.map(t => t.day));
+  const days = new Set();
+  for (const t of due) { days.add(t.day); for (const l of parseLegs(t) || []) days.add(l.day); }
   const [h, ...ls] = csv.trim().split(/\r?\n/), k = h.split(",").map(x => x.trim());
   const ix = n => k.indexOf(n), iD = ix("service_date"), iR = ix("route"), iT = ix("start_time"), iS = ix("school"), iX = ix("reinstated");
   const rows = [];
@@ -164,26 +251,31 @@ async function settle(env) {
     if ((v[iS] || "").trim() || (v[iX] || "").trim()) continue;
     rows.push({d: v[iD], r: v[iR], m: mins(v[iT])});
   }
-  const groups = [], stamp = new Date().toISOString();
+  const ctx = {sum, rows, upd: isoAbs(sum.updated), now}, groups = [], stamp = new Date().toISOString();
   for (const t of due) {
-    const day = (sum.daily || []).find(x => x.date === t.day), caught = upd >= settleAt(t.day, t.w), W = WINDOWS[t.w];
-    if (caught && day && day.scheduled > 0) {
-      const n = rows.filter(r => r.d === t.day && r.m >= W.from && r.m < W.to && (t.kind !== "route" || r.r === t.route)).length;
-      const win = t.kind === "net" ? (t.side === "over" ? n > t.line : n < t.line) : (t.side === "yes" ? n >= 1 : n === 0);
-      const pay = win ? Math.round(t.stake * t.odds) : 0, g = [];
-      g.push(env.DB.prepare("UPDATE tips SET st = ?, n = ?, pay = ?, settled = ? WHERE id = ? AND st = 'open'").bind(win ? "won" : "lost", n, pay, stamp, t.id));
-      if (win) {
-        // changes() = 1 only if the tip above was still open, so a tip can never pay out twice.
-        g.push(env.DB.prepare("UPDATE players SET bal = bal + ? WHERE id = ? AND changes() = 1").bind(pay, t.player));
-        g.push(env.DB.prepare("UPDATE players SET best_gain = ?, best_what = ? WHERE id = ? AND (best_gain IS NULL OR best_gain < ?)").bind(pay - t.stake, label(t), t.player, pay - t.stake));
-      }
-      groups.push(g);
-    } else if ((caught && (!day || !day.scheduled)) || now > settleAt(t.day, t.w) + 3 * 1440) {
-      groups.push([   // no data for that day: stake handed back
-        env.DB.prepare("UPDATE tips SET st = 'void', pay = stake, settled = ? WHERE id = ? AND st = 'open'").bind(stamp, t.id),
-        env.DB.prepare("UPDATE players SET bal = bal + ? WHERE id = ? AND changes() = 1").bind(t.stake, t.player),
-      ]);
+    let st, n = null, pay = 0, legs = null;
+    if (t.kind === "multi") {
+      legs = (parseLegs(t) || []).map(l => ({...l, ...legResult(l, ctx)}));
+      if (legs.some(l => l.st === "lost")) st = "lost";
+      else if (legs.some(l => l.st === "wait")) continue;
+      else if (legs.every(l => l.st === "void")) { st = "void"; pay = t.stake; }
+      else { st = "won"; pay = Math.round(t.stake * legs.reduce((m, l) => m * (l.st === "won" ? l.mult : 1), 1)); }
+      n = legs.filter(l => l.st === "won").length;
+      legs = legs.map(({mult, ...l}) => l);
+    } else {
+      const r = legResult(t, ctx);
+      if (r.st === "wait") continue;
+      st = r.st; n = r.n ?? null;
+      pay = st === "won" ? Math.round(t.stake * r.mult) : st === "void" ? t.stake : 0;
     }
+    const g = [env.DB.prepare("UPDATE tips SET st = ?, n = ?, pay = ?, settled = ?, legs = COALESCE(?, legs) WHERE id = ? AND st = 'open'")
+      .bind(st, n, pay, stamp, legs ? JSON.stringify(legs) : null, t.id)];
+    if (pay > 0) {
+      // changes() = 1 only if the tip above was still open, so a tip can never pay out twice.
+      g.push(env.DB.prepare("UPDATE players SET bal = bal + ? WHERE id = ? AND changes() = 1").bind(pay, t.player));
+      if (st === "won") g.push(env.DB.prepare("UPDATE players SET best_gain = ?, best_what = ? WHERE id = ? AND (best_gain IS NULL OR best_gain < ?)").bind(pay - t.stake, label(t), t.player, pay - t.stake));
+    }
+    groups.push(g);
   }
   for (const g of groups) await env.DB.batch(g);   // each tip in its own transaction
   return groups.length;

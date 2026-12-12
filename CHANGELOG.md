@@ -8,6 +8,11 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.12-9: More ways to tip (beta)
+- New tips: a route over/under a number of cancelled trips, two routes head to head (which loses more; level gives your stake back), and the worst route of the whole day (routes level on top split the payout).
+- Multis: put 2 or 3 picks in one tip. The odds multiply and every pick has to come in. Each pick needs a different route.
+- Odds for the new tips are worked out from past days the same way as before (data/tip_odds.json). Free points only, no real money.
+- No figures elsewhere on the site are worked out differently.
 ## v2026.12.12-8: Tip game nicknames and leaderboards (beta)
 - The Tip tab now uses a nickname, with daily, weekly, monthly and all-time Wheel Nuts leaderboards. Still marked "Beta testing".
 - Tips are settled every 10 minutes from the same cancellation counts the site shows. Free points only, no real money.
