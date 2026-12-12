@@ -40,7 +40,10 @@
    "BW-121226-0903-H5"
   ],
   "report": "2026-12-11",
-  "timelapse": "2026-12-12"
+  "timelapse": "2026-12-12",
+  "report_tries": {
+   "2026-12-12": 1
+  }
  },
  "instagram": {
   "story": "2026-12-12T07:01+11:00 ok (video story, music: own track track06.m4a)",
