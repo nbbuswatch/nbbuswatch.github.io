@@ -1,0 +1,33 @@
+name: tip-odds
+# Works out the odds for the site's Tip game (data/tip_odds.json) from past days, once the service day has closed.
+# Times are UTC: about 4:45am Sydney (AEDT). Run by hand from the Actions tab to redo them now.
+on:
+  schedule:
+    - cron: "45 17 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tip-odds
+  cancel-in-progress: false
+jobs:
+  odds:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/tip_odds.py
+      - name: Save odds
+        run: |
+          git config user.name "Northern Beaches Bus Watch"
+          git config user.email "nbbuswatch@users.noreply.github.com"
+          git add data/tip_odds.json
+          git diff --cached --quiet && exit 0
+          git commit -q -m "update tip odds"
+          for try in 1 2 3 4; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            sleep $((try * 15))
+          done
+          exit 1

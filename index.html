@@ -218,6 +218,20 @@ section[data-tab=stats] h2.rowh{display:none}
 body:not([data-tab=stats]) .status-row,body:not([data-tab=stats]) .allroutes{display:none!important}
 body:not([data-tab=next]) #installBar{display:none!important}
 .hmalert[hidden],.hmnet[hidden],.hmsave[hidden]{display:none!important}
+/* Tip game (12 Dec 2026) */
+.tip-bal{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.tip-num{font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.1}.tip-unit{font-size:15px;font-weight:700;color:var(--text-secondary)}
+.tip-flash{margin:8px 0 0;font-size:14px;font-weight:600;color:#2e9e3e}
+.tip-q{font-size:15px;font-weight:700;margin:12px 0 8px}
+.tip-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tip-opt{font:inherit;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);cursor:pointer;text-align:left}
+.tip-opt span{font-size:14px}.tip-opt b{font-size:20px}
+.tip-opt[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.tip-stake{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 6px}
+.tip-stake input{width:96px;font:inherit;font-size:16px;color:var(--text-primary);background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:6px 8px}
+#tipGo{margin-top:6px;padding:8px 18px;font-size:15px}#tipGo[disabled]{opacity:.45;cursor:not-allowed}
+.tip-list{list-style:none;margin:6px 0 0;padding:0}.tip-list li{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-top:1px solid var(--border);font-size:14px}
+.tip-list li.tip-won span:first-child::before{content:"✓ ";color:#2e9e3e;font-weight:800}.tip-list li.tip-lost span:first-child::before{content:"✗ ";color:#d62d20;font-weight:800}
+@media(max-width:380px){.tip-opts{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -229,6 +243,7 @@ body:not([data-tab=next]) #installBar{display:none!important}
     <button role="tab" data-tab="next"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#bus"/></svg></span><span class="tl">Next bus</span></button>
     <button role="tab" data-tab="near"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#map-pin"/></svg></span><span class="tl">Near me</span></button>
     <button role="tab" data-tab="school"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#backpack"/></svg></span><span class="tl">School</span></button>
+    <button role="tab" data-tab="tip"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#trophy"/></svg></span><span class="tl">Tip</span></button>
     <button role="tab" data-tab="report"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#message-square-warning"/></svg></span><span class="tl">Report</span></button>
   </nav>
   <div class="status-row card">
@@ -328,6 +343,14 @@ body:not([data-tab=next]) #installBar{display:none!important}
     <p class="sub" style="margin-top:10px">School services run on school days only and times are from the published timetable. To save the map, take a screenshot. Need a free or discounted school Opal card? See <a href="https://transportnsw.info/school-travel-apply" target="_blank" rel="noopener">school travel passes</a>. For regular (non-school) buses, use the <a href="https://transportnsw.info/trip" target="_blank" rel="noopener">Transport for NSW trip planner</a>.</p>
     <p class="sub">Your address isn't stored. Looking it up sends it to OpenStreetMap's free address search; tap the map instead if you'd rather not.</p>
   </div>
+  </section>
+
+  <section data-tab="tip" hidden>
+  <div class="card">
+    <h2>Tip the buses</h2>
+    <p class="lede">A free points game. Tip how many Keolis trips get cancelled, across the network or on your route, and see how you go. No real money, ever.</p>
+  </div>
+  <div id="tipApp"></div>
   </section>
 
   <section data-tab="stats" hidden>
@@ -577,6 +600,7 @@ body:not([data-tab=next]) #installBar{display:none!important}
   <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch</p>
   <p class="sub" id="visits" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> <b id="visitCount"></b> visits to this site</p>
 </div>
+<script src="assets/tip.js?v=20261212"></script>
 <script>
 let S, L, R, G, O, TT, TS, CD = null, E = [], BOT = null, F = null, DEP = null, VEH = null;
 let rangeInit = false;
@@ -1100,7 +1124,7 @@ function showTab(name) {
   if (bm) { name = "near"; setTimeout(() => { $("busQ").value = bm[1]; if (L) busLookup(bm[1], false); else BUS.q = bm[1]; }, 0); }
   // Home (the stats page) is the "stats" section, so old #stats links still work; #home and a plain address open it too.
   // The old Home tab (today's / next buses) is now "next"; #route=… links open it.
-  const names = ["next", "mybus", "near", "school", "stats", "report", "about"];
+  const names = ["next", "mybus", "near", "school", "tip", "stats", "report", "about"];
   if (name === "home") name = "stats";
   if (!names.includes(name)) name = "stats";
   document.body.classList.toggle("is-next", name === "next");
@@ -1110,6 +1134,7 @@ function showTab(name) {
   if (S) render();
   if (name === "school") schoolInit();
   if (name === "near") nearInit();
+  if (name === "tip" && window.tipInit) tipInit();
   countTab(name);
 }
 // Count tab opens in GoatCounter as "tab-<name>" events (no cookies). The default tab on a plain page load isn't counted.
@@ -1124,7 +1149,7 @@ function countTab(name) {
 function tabsInit() {
   document.querySelector(".tabs").onclick = e => { const bt = e.target.closest("button"), t = bt && bt.dataset.tab; if (t) { history.replaceState(null, "", "#" + (t === "stats" ? "home" : t)); showTab(t); window.scrollTo(0, 0); } };
   addEventListener("hashchange", () => showTab(location.hash.slice(1)));
-  document.querySelectorAll('a[href="#home"],a[href="#next"],a[href="#stats"],a[href="#report"],a[href="#about"],a[href="#mybus"],a[href="#near"],a[href="#school"]').forEach(a => a.onclick = e => { e.preventDefault(); history.replaceState(null, "", a.getAttribute("href")); showTab(a.getAttribute("href").slice(1)); window.scrollTo(0, 0); });
+  document.querySelectorAll('a[href="#home"],a[href="#next"],a[href="#stats"],a[href="#report"],a[href="#about"],a[href="#mybus"],a[href="#near"],a[href="#school"],a[href="#tip"]').forEach(a => a.onclick = e => { e.preventDefault(); history.replaceState(null, "", a.getAttribute("href")); showTab(a.getAttribute("href").slice(1)); window.scrollTo(0, 0); });
   showTab(returnHome() ? "stats" : location.hash.slice(1));
   // Coming back to the site after 30+ min away (phone app switcher, PWA resume): back to Home if they have saved buses
   let hiddenAt = 0;

@@ -8,6 +8,13 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.12-5: Tip the buses (free points game)
+- New "Tip" tab, on phones and desktop: tip how many Keolis trips will be cancelled in a time slot (whole day, 6–9am, 9am–4pm, 4–7pm, after 7pm), across the whole network or on one route.
+- Free points only ("Bus Bucks"): 1,000 to start and 100 more each day you visit, kept on your own device. No real money, nothing to buy and no prizes.
+- Odds come from past days of the same kind (weekday, Saturday, Sunday or public holiday), worked out once a day. Tips close 15 hours before the slot's first bus, and results are counted the same way as the rest of the site.
+- Tips are only on routes, time slots or the whole network, never one bus or one trip.
+- Share your score as an image with a receipt number (BW-…-SITE-TIP).
+- No figures elsewhere on the site are worked out differently.
 ## v2026.12.12-4: Shorter posts, random hooks
 - Every Facebook and Instagram caption, and every group post, is now 400 characters at most. Extra lines and hashtags drop first; the hook, question, link, follow line and receipt always stay.
 - The opening hook is now picked at random each day (never the same kind as yesterday). Milestones, like the worst or best day since tracking began, still always lead.
