@@ -195,7 +195,7 @@ def main():
 
     res = {
         "generated": now.isoformat(timespec="seconds"),
-        "note": "Odds for the Tip game on the site. Worked out every morning from past days of the same kind (weekday, Saturday, Sunday or public holiday), recent days counting more; a kind with few days leans on all days together. Wheel Nuts are free points with no cash value.",
+        "note": "For the Prediction League on the site (free points game, no real money). Worked out every morning from past days of the same kind (weekday, Saturday, Sunday or public holiday), recent days counting more; a kind with few days leans on all days together. Wheel Nuts are free points with no cash value.",
         "margin": MARGIN,
         "windows": [{"id": w, "label": lab, "from": a, "to": b} for w, lab, a, b in WINDOWS],
         "holidays": sorted(HOLIDAYS),

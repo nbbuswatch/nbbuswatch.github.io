@@ -106,7 +106,7 @@ a.rl{color:inherit;text-decoration:underline;text-decoration-style:dotted;text-u
 .allroutes{margin:0 2px 12px;font-size:14px}
 .tabs{position:sticky;top:0;z-index:5;display:flex;gap:4px;margin:10px -16px 12px;padding:6px 10px;background:var(--surface-1);border-top:1px solid var(--border);border-bottom:3px solid #d93636;box-shadow:0 2px 8px rgba(0,0,0,.08);overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{font:inherit;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px 6px;border:0;border-radius:12px;background:transparent;color:var(--text-primary);cursor:pointer;white-space:nowrap}
+.tabs button{font:inherit;flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px 6px;border:0;border-radius:12px;background:transparent;color:var(--text-primary);cursor:pointer;white-space:nowrap}
 .tabs .ti{line-height:1;display:flex}.tabs .ti .ic{width:22px;height:22px;vertical-align:0}
 .tabs .tl{font-size:13px;font-weight:700;letter-spacing:-.01em}
 .tabs button:hover{background:var(--grid)}
@@ -218,7 +218,7 @@ section[data-tab=stats] h2.rowh{display:none}
 body:not([data-tab=stats]) .status-row,body:not([data-tab=stats]) .allroutes{display:none!important}
 body:not([data-tab=next]) #installBar{display:none!important}
 .hmalert[hidden],.hmnet[hidden],.hmsave[hidden]{display:none!important}
-/* Tip game (12 Dec 2026) */
+/* Prediction League game (12 Dec 2026, was "Tipping") */
 .tip-bal{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.tip-num{font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.1}.tip-unit{font-size:15px;font-weight:700;color:var(--text-secondary)}
 .tip-flash{margin:8px 0 0;font-size:14px;font-weight:600;color:#2e9e3e}
 .tip-q{font-size:15px;font-weight:700;margin:12px 0 8px}
@@ -241,7 +241,7 @@ body:not([data-tab=next]) #installBar{display:none!important}
 .beta-pill{font-size:11px;vertical-align:middle;background:#f08a00;color:#fff;border:0;margin-left:6px;letter-spacing:.03em;text-transform:uppercase}
 .beta-tag{position:absolute;top:2px;right:2px;font-size:8px;font-weight:800;line-height:1;padding:2px 3px;border-radius:4px;background:#f08a00;color:#fff;letter-spacing:.03em}
 nav [data-tab=tip]{position:relative}
-/* Tipping tab look (12 Dec 2026): bus destination-sign scoreboard, step headings, tip-type tiles, chance bars, ticket stubs */
+/* Prediction League tab look (12 Dec 2026): bus destination-sign scoreboard, step headings, tip-type tiles, chance bars, ticket stubs */
 .tip-sign{--led:#ffb22e;position:relative;overflow:hidden;margin-top:14px;padding:14px 16px 12px;border-radius:14px;background:#1b1d21;border:3px solid #33363c;box-shadow:inset 0 2px 10px #000a;color:var(--led);font-family:Inter,system-ui,sans-serif}
 .tip-dots{position:relative;display:flex;align-items:center;gap:10px}.tip-dots::after{content:"";position:absolute;inset:-4px -2px;pointer-events:none;background:radial-gradient(circle,transparent 1.1px,#1b1d21 1.6px) 0 0/3.6px 3.6px;opacity:.85}
 .tip-sign .led{text-shadow:0 0 6px #ffb22e99,0 0 14px #ff8a0055;white-space:nowrap}
@@ -304,7 +304,7 @@ nav [data-tab=tip]{position:relative}
     <button role="tab" data-tab="next"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#bus"/></svg></span><span class="tl">Next bus</span></button>
     <button role="tab" data-tab="near"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#map-pin"/></svg></span><span class="tl">Near me</span></button>
     <button role="tab" data-tab="school"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#backpack"/></svg></span><span class="tl">School</span></button>
-    <button role="tab" data-tab="tip"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#trophy"/></svg></span><span class="tl">Tipping</span><span class="beta-tag">BETA</span></button>
+    <button role="tab" data-tab="tip"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#trophy"/></svg></span><span class="tl">Predictions</span><span class="beta-tag">BETA</span></button>
     <button role="tab" data-tab="report"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#message-square-warning"/></svg></span><span class="tl">Report</span></button>
   </nav>
   <div class="status-row card">
@@ -409,9 +409,9 @@ nav [data-tab=tip]{position:relative}
   <section data-tab="tip" hidden class="tip-beta">
   <div class="beta-wm" aria-hidden="true"><span>BETA TESTING</span><span>BETA TESTING</span><span>BETA TESTING</span></div>
   <div class="card">
-    <h2>Bus tipping <span class="pill beta-pill">Beta testing</span></h2>
+    <h2>Bus Watch Prediction League <span class="pill beta-pill">Beta testing</span></h2>
     <p class="sub" style="margin:-2px 0 6px">This game is being tested. Things may change or reset while we iron out the bugs.</p>
-    <p class="lede">Guess how many Northern Beaches buses get cancelled and win Wheel Nuts, free points with no real money. Long shots pay more.</p>
+    <p class="lede">Predict how many Northern Beaches buses get cancelled and win Wheel Nuts, free points with no real money. Long shots pay more.</p>
   </div>
   <div id="tipApp"></div>
   </section>
@@ -663,7 +663,7 @@ nav [data-tab=tip]{position:relative}
   <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch</p>
   <p class="sub" id="visits" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> <b id="visitCount"></b> visits to this site</p>
 </div>
-<script src="assets/tip.js?v=20261212k"></script>
+<script src="assets/tip.js?v=20261214a"></script>
 <script>
 let S, L, R, G, O, TT, TS, CD = null, E = [], BOT = null, F = null, DEP = null, VEH = null;
 let rangeInit = false;
@@ -1189,6 +1189,7 @@ function showTab(name) {
   // The old Home tab (today's / next buses) is now "next"; #route=… links open it.
   const names = ["next", "mybus", "near", "school", "tip", "stats", "report", "about"];
   if (name === "home") name = "stats";
+  if (name === "predictions") name = "tip";   // the Prediction League tab (was "Tipping"); old #tip links still work
   if (!names.includes(name)) name = "stats";
   document.body.classList.toggle("is-next", name === "next");
   document.body.dataset.tab = name;
@@ -1210,9 +1211,9 @@ function countTab(name) {
   if (window.goatcounter && window.goatcounter.count) go(); else setTimeout(go, 3000);
 }
 function tabsInit() {
-  document.querySelector(".tabs").onclick = e => { const bt = e.target.closest("button"), t = bt && bt.dataset.tab; if (t) { history.replaceState(null, "", "#" + (t === "stats" ? "home" : t)); showTab(t); window.scrollTo(0, 0); } };
+  document.querySelector(".tabs").onclick = e => { const bt = e.target.closest("button"), t = bt && bt.dataset.tab; if (t) { history.replaceState(null, "", "#" + (t === "stats" ? "home" : t === "tip" ? "predictions" : t)); showTab(t); window.scrollTo(0, 0); } };
   addEventListener("hashchange", () => showTab(location.hash.slice(1)));
-  document.querySelectorAll('a[href="#home"],a[href="#next"],a[href="#stats"],a[href="#report"],a[href="#about"],a[href="#mybus"],a[href="#near"],a[href="#school"],a[href="#tip"]').forEach(a => a.onclick = e => { e.preventDefault(); history.replaceState(null, "", a.getAttribute("href")); showTab(a.getAttribute("href").slice(1)); window.scrollTo(0, 0); });
+  document.querySelectorAll('a[href="#home"],a[href="#next"],a[href="#stats"],a[href="#report"],a[href="#about"],a[href="#mybus"],a[href="#near"],a[href="#school"],a[href="#tip"],a[href="#predictions"]').forEach(a => a.onclick = e => { e.preventDefault(); history.replaceState(null, "", a.getAttribute("href")); showTab(a.getAttribute("href").slice(1)); window.scrollTo(0, 0); });
   showTab(returnHome() ? "stats" : location.hash.slice(1));
   // Coming back to the site after 30+ min away (phone app switcher, PWA resume): back to Home if they have saved buses
   let hiddenAt = 0;

@@ -1,4 +1,4 @@
-// Northern Beaches Bus Watch: Tip game server (Cloudflare Worker + D1), 12 Dec 2026.
+// Northern Beaches Bus Watch: Prediction League server (was the Tip game) (Cloudflare Worker + D1), 12 Dec 2026.
 // Free points ("Wheel Nuts") only: no real money, nothing to buy, no cash value, no prizes.
 // Players pick a nickname; no email or real name is asked for. Tips are only ever on the whole network or routes
 // in a time slot (or the whole day), never one bus or one trip.
@@ -123,7 +123,7 @@ function legTxt(t) {
   if (t.kind === "ou") return `Route ${t.route}: ${lineTxt(t.line, t.side)}`;
   if (t.kind === "h2h") return `Route ${t.side === "a" ? t.route : t.route2} loses more trips than ${t.side === "a" ? t.route2 : t.route}`;
   if (t.kind === "top") return `Route ${t.route} is the worst route of the day`;
-  return "Tip";
+  return "Prediction";
 }
 function label(t) {
   if (t.kind === "multi") { const l = parseLegs(t) || t.legs || []; return `${l.length}-pick multi (${when(t)})`; }
@@ -133,11 +133,11 @@ function label(t) {
 function priceLeg(b, odds, now, sd) {
   const {day, w, kind, side} = b || {}, route = typeof b?.route === "string" ? b.route : null, route2 = typeof b?.route2 === "string" ? b.route2 : null;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day || "") || !WINDOWS[w] || !KINDS.includes(kind)) return {error: "Bad request."};
-  if (eday(day) > eday(sd) + 3) return {error: "Tips for that day aren't open yet."};
-  if (eday(day) < eday(sd) || closeAt(day, w) <= now) return {error: "Tips for that slot have closed."};
+  if (eday(day) > eday(sd) + 3) return {error: "Predictions for that day aren't open yet."};
+  if (eday(day) < eday(sd) || closeAt(day, w) <= now) return {error: "Predictions for that slot have closed."};
   const ty = odds.types && odds.types[dayType(day, odds)];
   if (!ty) return {error: "No odds for that day yet."};
-  const shut = {error: "That tip isn't open in that slot."};
+  const shut = {error: "That prediction isn't open in that slot."};
   let t;
   if (kind === "net") {
     const n = ty.net && ty.net[w];
@@ -197,7 +197,7 @@ async function placeTip(req, env, p) {
   const flash = await topUp(env, p);
   if (stake < MIN_STAKE || stake > p.bal) return J({error: `Stake between ${MIN_STAKE} and ${p.bal}.`}, 409);
   const open = await env.DB.prepare("SELECT COUNT(*) AS c FROM tips WHERE player = ? AND st = 'open'").bind(p.id).first("c");
-  if (open >= MAX_OPEN) return J({error: `You've got ${MAX_OPEN} tips open, the most at once.`}, 409);
+  if (open >= MAX_OPEN) return J({error: `You've got ${MAX_OPEN} predictions open, the most at once.`}, 409);
   // Take the stake only if the balance still covers it (two taps at once can't overspend).
   const [upd] = await env.DB.batch([
     env.DB.prepare("UPDATE players SET bal = bal - ? WHERE id = ? AND bal >= ?").bind(stake, p.id, stake),
@@ -206,7 +206,7 @@ async function placeTip(req, env, p) {
   ]);
   if (!upd.meta.changes) return J({error: "Not enough Wheel Nuts for that stake."}, 409);
   p.bal -= stake;
-  return J(await me(env, p, `Tip placed: ${label(tip)}.${flash ? " " + flash : ""}`));
+  return J(await me(env, p, `Prediction placed: ${label(tip)}.${flash ? " " + flash : ""}`));
 }
 
 // ---- settling (every 10 minutes, and runs nothing unless a slot has finished)
@@ -323,7 +323,7 @@ async function players(env) {
 // ---- requests
 async function handle(req, env) {
   const url = new URL(req.url), path = url.pathname.replace(/\/+$/, "") || "/";
-  if (path === "/" || path === "/health") return J({ok: true, game: "Bus Watch tipping (free points, no real money)"});
+  if (path === "/" || path === "/health") return J({ok: true, game: "Bus Watch Prediction League (free points, no real money)"});
   if (path === "/join" && req.method === "POST") {
     let b; try { b = await req.json(); } catch (e) { return J({error: "Bad request."}, 400); }
     const nick = (b && b.nick || "").trim(), bad = nickProblem(nick);

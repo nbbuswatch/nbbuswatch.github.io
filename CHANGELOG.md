@@ -8,6 +8,11 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.14: Tipping is now the Prediction League
+- The free points game is now called the Bus Watch Prediction League. The tab reads "Predictions", and tips are now called predictions throughout, including the share image and share text.
+- Old links ending in #tip still open the game; new links end in #predictions.
+- Nothing about how the game works, scores or results has changed. Still free points only, with no real money.
+
 ## v2026.12.13: Faster start to the daily videos
 - The Facebook and Instagram videos (7am story, 5:30pm daily, Monday weekly) now count up the cancelled trips in about a second, with the service rating and the key facts on screen by about 2 seconds. Same card, colours and length; the finished card just holds longer.
 - The videos now use a new set of eight easy, soft original tunes picked at random. The punchier funk and pop tracks are out of the mix (kept, not deleted).
