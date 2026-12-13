@@ -570,6 +570,6 @@ date,code,name,scheduled,cancelled,observed,late,ontime
 2026-12-14,GSBC014,CDC NSW R14,1403,0,0,0,0
 2026-12-14,SBSC006,Transit Systems,5397,0,34,6,28
 2026-12-14,agency:2454,Operator 2454,0,2,2,0,2
-2026-12-14,agency:700003,Operator 700003,0,0,4,0,4
+2026-12-14,agency:700003,Operator 700003,0,0,5,0,5
 2026-12-14,agency:700077,Operator 700077,0,0,0,0,0
 2026-12-14,agency:7066,Operator 7066,0,0,23,0,23
