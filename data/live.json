@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-14T02:27:55+11:00",
+ "updated": "2026-12-14T02:32:31+11:00",
  "status": "ok",
  "date": "2026-12-14",
  "count_due": 0,
- "count_ahead": 6,
+ "count_ahead": 13,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -33,6 +33,34 @@
  },
  "trips": [
   {
+   "start_time": "06:00",
+   "route": "199",
+   "headsign": "Manly",
+   "trip_id": "2378257",
+   "from": "Barrenjoey Rd opp Village Park"
+  },
+  {
+   "start_time": "06:50",
+   "route": "199",
+   "headsign": "Palm Beach",
+   "trip_id": "2378733",
+   "from": "Manly Wharf, West Esplanade, Stand B"
+  },
+  {
+   "start_time": "07:18",
+   "route": "B1",
+   "headsign": "City Wynyard",
+   "trip_id": "2378942",
+   "from": "Mona Vale B-Line, Barrenjoey Rd"
+  },
+  {
+   "start_time": "07:20",
+   "route": "181X",
+   "headsign": "City Wynyard",
+   "trip_id": "2379027",
+   "from": "Narrabeen B-Line, Pittwater Rd"
+  },
+  {
    "start_time": "07:34",
    "route": "172X",
    "headsign": "City Wynyard",
@@ -40,11 +68,32 @@
    "from": "Wakehurst Pkwy opp Seaforth Oval"
   },
   {
+   "start_time": "07:49",
+   "route": "199",
+   "headsign": "Manly",
+   "trip_id": "2378197",
+   "from": "Ocean Pl at Ocean Rd"
+  },
+  {
    "start_time": "07:51",
    "route": "100",
    "headsign": "Taronga Zoo via City QVB",
    "trip_id": "2374407",
    "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "08:05",
+   "route": "181X",
+   "headsign": "City Wynyard",
+   "trip_id": "2378912",
+   "from": "Narrabeen B-Line, Pittwater Rd"
+  },
+  {
+   "start_time": "08:20",
+   "route": "199",
+   "headsign": "Manly",
+   "trip_id": "2378620",
+   "from": "Ocean Pl at Ocean Rd"
   },
   {
    "start_time": "08:36",
