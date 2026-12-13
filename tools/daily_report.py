@@ -276,10 +276,96 @@ def inbox(now):
     return out
 
 
+# 13 Dec 2026: Facebook follower growth in the daily email. Numbers stay private: the daily history lives in
+# cache/ (the Actions cache, never committed to this public repo) and only goes out in the email.
+FB = "https://graph.facebook.com/v26.0"
+FB_HIST = os.path.join(ROOT, "cache", "fb_followers.json")
+FB_FIX = ("Facebook key can't read stats yet. Make a new Page token with read_insights and "
+          "pages_read_user_content (keep the posting permissions), then replace the FB_PAGE_TOKEN secret.")
+
+
+def fb_get(path, **params):
+    import requests
+    tok = (os.environ.get("FB_PAGE_TOKEN") or "").strip()
+    try:
+        r = requests.get(f"{FB}/{path}", params=params, headers={"Authorization": f"Bearer {tok}"}, timeout=30)
+        return r.json()
+    except Exception as exc:
+        return {"error": {"message": type(exc).__name__}}
+
+
+def fb_growth(now):
+    """Returns (summary line, detail lines, problem or None). Never raises; never prints figures."""
+    if not (os.environ.get("FB_PAGE_TOKEN") or "").strip():
+        return None, [], None
+    page = (os.environ.get("FB_PAGE_ID") or "").strip() or "1455302057670675"
+    today = now.date()
+    j = fb_get(page, fields="followers_count,fan_count")
+    if "error" in j or j.get("followers_count") is None:
+        return "👥 Facebook followers: couldn't read", [], FB_FIX if "permission" in str(j).lower() else None
+    fol = n(j.get("followers_count"))
+    hist = load(FB_HIST, {}) or {}
+    hist[today.isoformat()] = fol
+    hist = {k: v for k, v in hist.items() if k >= (today - dt.timedelta(days=60)).isoformat()}
+    try:
+        os.makedirs(os.path.dirname(FB_HIST), exist_ok=True)
+        with open(FB_HIST, "w", encoding="utf-8") as fh:
+            json.dump(hist, fh)
+    except OSError:
+        pass
+
+    def back(days):
+        return hist.get((today - dt.timedelta(days=days)).isoformat())
+    bits = [f"{fol:,}"]
+    for days, label in ((1, "today"), (7, "this week")):
+        if back(days) is not None:
+            bits.append(f"{fol - back(days):+d} {label}")
+    if back(7) is not None and back(14) is not None:
+        bits.append(f"{back(7) - back(14):+d} the week before")
+    detail, problem = [], None
+    # Daily new follows and reach for the last 7 days (needs read_insights)
+    until = int(dt.datetime.combine(today + dt.timedelta(days=1), dt.time(), SYD).timestamp())
+    since = until - 7 * 86400
+    ins = {}
+    for m in ("page_daily_follows_unique", "page_impressions_unique"):
+        r = fb_get(f"{page}/insights", metric=m, period="day", since=since, until=until)
+        if "error" in r:
+            problem = FB_FIX
+            continue
+        vals = ((r.get("data") or [{}])[0]).get("values") or []
+        ins[m] = sum(n(v.get("value")) for v in vals)
+    if "page_daily_follows_unique" in ins and back(7) is None:
+        bits.append(f"+{ins['page_daily_follows_unique']} new follows in 7 days")
+    if "page_impressions_unique" in ins:
+        detail.append(f"People reached in the last 7 days: {ins['page_impressions_unique']:,}")
+    # Best posts of the last 7 days (needs pages_read_user_content)
+    r = fb_get(f"{page}/published_posts", since=since, limit=50,
+               fields="created_time,message,reactions.summary(total_count).limit(0),"
+                      "comments.summary(total_count).limit(0),shares")
+    if "error" in r:
+        problem = FB_FIX
+    else:
+        posts = []
+        for p in r.get("data") or []:
+            eng = (n(((p.get("reactions") or {}).get("summary") or {}).get("total_count"))
+                   + n(((p.get("comments") or {}).get("summary") or {}).get("total_count"))
+                   + n((p.get("shares") or {}).get("count")))
+            reach = fb_get(f"{p['id']}/insights", metric="post_impressions_unique")
+            rv = n(((((reach.get("data") or [{}])[0]).get("values") or [{}])[0]).get("value")) if "error" not in reach else None
+            msg = " ".join((p.get("message") or "(no text)").split())[:70]
+            posts.append((rv if rv is not None else -1, eng, p.get("created_time", "")[:10], msg))
+        posts.sort(reverse=True)
+        if posts:
+            detail.append("Best posts this week (reach, then likes + comments + shares):")
+            for rv, eng, day, msg in posts[:5]:
+                detail.append(f"• {day[8:10]}/{day[5:7]} – " + (f"reach {rv:,}, " if rv >= 0 else "") + f"{eng} interactions – {msg}")
+    return "👥 Facebook followers: " + ", ".join(bits), detail, problem
+
+
 def todays_posts(now):
     log = load(os.path.join(COPIES, "log.json"), [])
     today = now.date().isoformat()
-    return [e for e in log if e.get("posted_at", "").startswith(today) and e.get("kind") in ("story", "summary", "weekly")]
+    return [e for e in log if (e.get("posted_at") or "").startswith(today) and e.get("kind") in ("story", "summary", "weekly")]
 
 
 def build(now):
@@ -297,24 +383,31 @@ def build(now):
         pv_line, bad4 = privacy(now)
     except Exception as exc:
         pv_line, bad4 = f"🔒 Privacy check failed ({type(exc).__name__})", []
-    issues = bad1 + bad2 + bad3 + bad4
+    try:
+        fb_line, fb_detail, fb_problem = fb_growth(now)
+    except Exception as exc:
+        fb_line, fb_detail, fb_problem = f"👥 Facebook followers: check failed ({type(exc).__name__})", [], None
+    issues = bad1 + bad2 + bad3 + bad4 + ([f"⚠️ {fb_problem}"] if fb_problem else [])
     rec = record(now)
-    top = ([rec] if rec else []) + [ph, sh, numbers(now), "🔍 Checks: all good" if not bad3 else f"🔍 Checks: {len(bad3)} issue(s)", pv_line]
+    top = ([rec] if rec else []) + [ph, sh, numbers(now), "🔍 Checks: all good" if not bad3 else f"🔍 Checks: {len(bad3)} issue(s)", pv_line] + ([fb_line] if fb_line else [])
     if inbox_off:
         top.append("📬 Inbox: not checked here (check nbbuswatch@gmail.com yourself)")
     elif mail is not None:
         top.append(f"📬 Inbox: {len(mail)} new" + (f" ({sum(m.startswith('🚩') for m in mail)} look like phishing, don't click)" if any(m.startswith('🚩') for m in mail) else ""))
     subject = (f"Bus Watch daily – {now:%a %-d %b}: " + ("🔥 RECORD BAD DAY · " if rec else "")
                + ("All OK" if not issues else f"{len(issues)} thing{'s' if len(issues) > 1 else ''} need you"))
-    return subject, issues, top, mail or [], todays_posts(now)
+    return subject, issues, top, mail or [], todays_posts(now), fb_detail
 
 
 def render(now):
-    subject, issues, top, mail, posts = build(now)
-    plain = [subject, ""] + issues + ([""] if issues else []) + top + [""] + (["Inbox:"] + mail + [""] if mail else [])
+    subject, issues, top, mail, posts, fb_detail = build(now)
+    plain = [subject, ""] + issues + ([""] if issues else []) + top + [""] + (["Facebook:"] + fb_detail + [""] if fb_detail else []) \
+        + (["Inbox:"] + mail + [""] if mail else [])
     h = [f"<div style='font-family:sans-serif;font-size:15px'>"]
     h += [f"<p><b>{html.escape(x)}</b></p>" for x in issues]
     h += [f"<p>{html.escape(x)}</p>" for x in top]
+    if fb_detail:
+        h.append("<h3>Facebook this week</h3>" + "".join(f"<p>{html.escape(x)}</p>" for x in fb_detail))
     if mail:
         h.append("<h3>Inbox (last 24 h)</h3>" + "".join(f"<p>{html.escape(m)}</p>" for m in mail))
     imgs = []
