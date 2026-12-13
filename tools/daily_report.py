@@ -334,7 +334,7 @@ def fb_growth(now):
             continue
         vals = ((r.get("data") or [{}])[0]).get("values") or []
         ins[m] = sum(n(v.get("value")) for v in vals)
-    if "page_daily_follows_unique" in ins and back(7) is None:
+    if ins.get("page_daily_follows_unique") and back(7) is None:   # Meta often returns empty days: skip a bare 0
         bits.append(f"+{ins['page_daily_follows_unique']} new follows in 7 days")
     if "page_impressions_unique" in ins:
         detail.append(f"People reached in the last 7 days: {ins['page_impressions_unique']:,}")
@@ -395,7 +395,7 @@ def build(now):
     elif mail is not None:
         top.append(f"📬 Inbox: {len(mail)} new" + (f" ({sum(m.startswith('🚩') for m in mail)} look like phishing, don't click)" if any(m.startswith('🚩') for m in mail) else ""))
     subject = (f"Bus Watch daily – {now:%a %-d %b}: " + ("🔥 RECORD BAD DAY · " if rec else "")
-               + ("All OK" if not issues else f"{len(issues)} thing{'s' if len(issues) > 1 else ''} need you"))
+               + ("All OK" if not issues else f"{len(issues)} thing{'s need' if len(issues) > 1 else ' needs'} you"))
     return subject, issues, top, mail or [], todays_posts(now), fb_detail
 
 
