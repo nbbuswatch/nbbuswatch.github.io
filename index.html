@@ -1128,7 +1128,7 @@ function reportsView() {
     const sp = networkPdfSpec(state.rr);
     if (!sp) { $("routeOut").innerHTML = `<p class="empty">No full days tracked in that week.</p>`; return; }
     $("routeOut").innerHTML = `<p class="sub" style="margin:0">${esc(sp.period || "")}</p><div class="tiles" style="margin-top:8px">${sp.boxes.map(([l, v, sub]) => `<div class="tile"><div class="l">${esc(l)}</div><div class="n">${esc(v)}</div><div class="s">${esc(sub)}</div></div>`).join("")}</div>
-      <p class="sub" style="margin:8px 0 0">The PDF adds the charts, day-by-day table, peak hours and worst routes.</p>`;
+      <p class="sub" style="margin:8px 0 0">The PDF adds the charts, day-by-day table, ${state.rr === "wk" ? "" : "peak hours "}and worst routes.</p>`;
     return;
   }
   const q = tripReport(state.route, state.trip);
@@ -2001,7 +2001,7 @@ function shareRef() {
   // Matches the 'ref_stamp' column in data/history/snapshots/YYYY-MM.csv, so the figures can be checked later.
   const u = L.updated || "";
   if (state.share === "trip") { const q = tripReport(state.route, state.trip); return refFor(`J${String(state.route).replace(/[^A-Za-z0-9]/g, "")}-${q.tm.replace(":", "")}`); }
-  const kind = state.share === "today" ? "T" : state.share === "all" ? "A" : state.share === "route" ? `R${String(state.route).replace(/[^A-Za-z0-9]/g, "")}-${state.rr === "all" ? "A" : state.rr}` : state.share;
+  const kind = state.share === "today" ? "T" : state.share === "all" ? "A" : state.share === "wk" ? "W" : state.share === "route" ? `R${String(state.route).replace(/[^A-Za-z0-9]/g, "")}-${state.rr === "all" ? "A" : state.rr === "wk" ? "W" : state.rr}` : state.share;
   return `BW-${u.slice(8, 10)}${u.slice(5, 7)}${u.slice(2, 4)}-${u.slice(11, 13)}${u.slice(14, 16)}-SITE-${kind}`;
 }
 // Same standard ticket look as the daily/weekly Reels and the 7am story (6 Dec 2026): blue bar, title inside
@@ -2347,7 +2347,7 @@ function dayFindings(rows) {
   return fd;
 }
 function routePdfSpec() {
-  const q = routeReport(state.route, state.rr), t = q.t, ref = refFor(`R${String(state.route).replace(/[^A-Za-z0-9]/g, "")}-${state.rr === "all" ? "A" : state.rr}`);
+  const q = routeReport(state.route, state.rr), t = q.t, ref = refFor(`R${String(state.route).replace(/[^A-Za-z0-9]/g, "")}-${state.rr === "all" ? "A" : state.rr === "wk" ? "W" : state.rr}`);
   const f = (d, y) => dfmt(d, Object.assign({day: "numeric", month: "short"}, y ? {year: "numeric"} : {}));
   const worst = q.worst, labs = q.dd.map(d => { const x = new Date(d[0] + "T12:00:00"); return x.getDate() + "/" + (x.getMonth() + 1); });
   const hrs = Array(24).fill(0);
