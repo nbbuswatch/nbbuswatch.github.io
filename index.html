@@ -1128,7 +1128,7 @@ function reportsView() {
     const sp = networkPdfSpec(state.rr);
     if (!sp) { $("routeOut").innerHTML = `<p class="empty">No full days tracked in that week.</p>`; return; }
     $("routeOut").innerHTML = `<p class="sub" style="margin:0">${esc(sp.period || "")}</p><div class="tiles" style="margin-top:8px">${sp.boxes.map(([l, v, sub]) => `<div class="tile"><div class="l">${esc(l)}</div><div class="n">${esc(v)}</div><div class="s">${esc(sub)}</div></div>`).join("")}</div>
-      <p class="sub" style="margin:8px 0 0">The PDF adds the charts, day-by-day table, ${state.rr === "wk" ? "" : "peak hours "}and worst routes.</p>`;
+      <p class="sub" style="margin:8px 0 0">The PDF adds the charts, day-by-day table${state.rr === "wk" ? " " : ", peak hours "}and worst routes.</p>`;
     return;
   }
   const q = tripReport(state.route, state.trip);
