@@ -211,7 +211,10 @@ def main():
     ap.add_argument("--store", required=True)
     ap.add_argument("--email", action="store_true")
     ap.add_argument("--label")
+    ap.add_argument("--daily", action="store_true", help="compare with the last saved daily snapshot; email only if it changed")
     a = ap.parse_args()
+    if a.daily:
+        return daily(a)
     today = dt.datetime.now(SYD).date()
     label = a.label or today.strftime("%Y-%m")
     os.makedirs(a.store, exist_ok=True)
@@ -234,6 +237,35 @@ def main():
     if a.email:
         n = 0 if c is None else len(c["cuts"])
         email(f"Bus Watch monthly timetable check {label}: " + ("baseline saved" if c is None else f"{n} cuts found"), text)
+
+
+def daily(a):
+    today = dt.datetime.now(SYD).date()
+    os.makedirs(a.store, exist_ok=True)
+    latest = os.path.join(a.store, "daily-latest.csv.gz")
+    snap, days = snapshot(today)
+    if not snap:
+        sys.exit("no trips found")
+    if not os.path.exists(latest):
+        save(latest, snap)
+        print("Daily baseline saved")
+        return
+    c = compare(load(latest), snap)
+    changed = c["cuts"] or c["longer"] or c["fewer"] or (c["added"] + c["gone"]) >= 3
+    if not changed:
+        print("No timetable change since the last check")
+        return
+    prev = open(os.path.join(a.store, "daily-latest-date.txt")).read().strip() if os.path.exists(os.path.join(a.store, "daily-latest-date.txt")) else "the last saved check"
+    text = report(today.isoformat(), prev, None, c, None, days)
+    text = text.replace("monthly timetable check", "timetable change alert")
+    text += f"\n\nPatterns that appeared: {c['added']}; dropped: {c['gone']}. Holiday or school-holiday timetables can show up as changes."
+    os.makedirs(os.path.join(a.store, "changes"), exist_ok=True)
+    open(os.path.join(a.store, "changes", f"{today.isoformat()}.txt"), "w").write(text)
+    save(latest, snap)
+    open(os.path.join(a.store, "daily-latest-date.txt"), "w").write(today.isoformat())
+    print(text)
+    if a.email:
+        email(f"Bus Watch timetable change {today.isoformat()}: {len(c['cuts'])} cuts, {len(c['longer'])} more time", text)
 
 
 if __name__ == "__main__":

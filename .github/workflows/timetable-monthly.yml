@@ -1,13 +1,19 @@
 name: timetable-monthly
-# Internal monthly check: on the last day of each month (Sydney time) it reads the Keolis Region 8
+# Internal timetable checks. Daily at 7:30am Sydney: emails the Bus Watch inbox only if the timetable changed.
+# Monthly: on the last day of each month (Sydney time) it reads the Keolis Region 8
 # timetable, compares scheduled run times with last month's snapshot and emails a short report to
 # the Bus Watch inbox. Snapshots are kept in the private data repo (or, without it, encrypted on the
 # study-snapshots branch). Nothing is published on the site or social media.
 on:
   schedule:
-    - cron: "0 12 28-31 * *"   # 11pm Sydney in summer, 10pm in winter
+    - cron: "0 12 28-31 * *"   # month end: 11pm Sydney in summer, 10pm in winter
+    - cron: "30 20 * * *"      # daily change check: 7:30am Sydney in summer
   workflow_dispatch:
     inputs:
+      daily:
+        description: "Run the daily change check instead of the monthly one"
+        type: boolean
+        default: false
       force:
         description: "Run now even if it isn't the last day of the month"
         type: boolean
@@ -28,6 +34,7 @@ jobs:
       - name: Last day of the month?
         id: when
         run: |
+          if [ "${{ github.event.schedule }}" = "30 20 * * *" ] || [ "${{ inputs.daily }}" = "true" ]; then echo "go=1" >> "$GITHUB_OUTPUT"; echo "daily=1" >> "$GITHUB_OUTPUT"; exit 0; fi
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force }}" = "true" ]; then echo "go=1" >> "$GITHUB_OUTPUT"; exit 0; fi
           if [ "$(TZ=Australia/Sydney date -d tomorrow +%d)" = "01" ]; then echo "go=1" >> "$GITHUB_OUTPUT"; else echo "Not the last day of the month in Sydney"; fi
       - uses: actions/checkout@v4
@@ -66,7 +73,8 @@ jobs:
         run: |
           EM=""
           if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.email }}" = "true" ]; then EM="--email"; fi
-          python tools/manual/timetable_monthly.py --store store $EM
+          D=""; [ "${{ steps.when.outputs.daily }}" = "1" ] && D="--daily"
+          python tools/manual/timetable_monthly.py --store store $EM $D
       - name: Keep the snapshot
         if: steps.when.outputs.go == '1'
         env:
