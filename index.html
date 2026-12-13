@@ -791,6 +791,34 @@ function dialScore(cxl, otr) {
   dialScore.by = b > a ? "otr" : "cxl";   // which measure set the rating
   return Math.max(0, Math.min(4.97, Math.max(a, b)));
 }
+// Regions table: is "Today" far enough along to rank fairly? Yes once a quarter of today's Keolis trips are due.
+function regTodayReady() {
+  const h = (G && G.today || []).find(r => r.home);
+  return !!(L && h && h.scheduled && L.scheduled >= 0.25 * h.scheduled);
+}
+// Yesterday's final regions table, built from the daily CSV the same way the collector builds regions.json.
+let GY = null, GYwant = null;
+function regYesterday() {
+  if (!L || !L.date) return null;
+  if (GY && GY.before === L.date) return GY;
+  if (GYwant !== L.date) {
+    GYwant = L.date;
+    fetch("data/history/regions_daily.csv?t=" + Math.floor(Date.now() / 600000)).then(r => r.ok ? r.text() : Promise.reject())
+      .then(txt => {
+        const rows = txt.trim().split(/\r?\n/).slice(1).map(l => {
+          const c = l.split(","), n = c.slice(-5).map(Number);
+          return {date: c[0], code: c[1], name: c.slice(2, -5).join(","), scheduled: n[0], cancelled: n[1], observed: n[2], late: n[3], ontime: n[4]};
+        });
+        const date = rows.map(r => r.date).filter(d => d < GYwant).sort().pop();
+        const HOMEREG = ((G && G.today || []).find(r => r.home) || {}).code || "GSBC008";
+        const p = (a, b) => b ? Math.round(1000 * a / b) / 10 : null;
+        GY = {before: GYwant, date, rows: rows.filter(r => r.date === date && r.scheduled).map(r => ({...r,
+          cancel_pct: p(r.cancelled, r.scheduled), late_pct: p(r.late, r.observed), ontime_pct: p(r.ontime, r.observed), home: r.code === HOMEREG}))};
+        render();
+      }).catch(() => { GYwant = null; });
+  }
+  return null;
+}
 function yesterdayRow() {   // yesterday's final day row, for the overnight view (12 Dec 2026)
   if (!S || !S.daily || !L || !L.date) return null;
   const y = S.daily.filter(d => d.date < L.date && d.scheduled).pop();
@@ -912,11 +940,15 @@ function render() {
   $("leagueLede").textContent = (byLate ? "Routes with 30+ tracked trips, worst first by share leaving 6+ min late." : "Routes with 50+ trips, worst first. Late = left the first stop 6+ min late.") + (PART_DAYS[S.first_date] && S.days_tracked <= 30 ? ` Leaves out ${dfmt(S.first_date, {day: "numeric", month: "short"})} (part-tracked).` : "");
   $("league").innerHTML = LG.length ? LG.slice(0, 10).map(r => `<tr><td><b>${rl(r.route)}</b></td><td class="sub">${byLate ? `${nf(r.late)} of ${nf(r.observed)} late` : `${nf(r.cancelled)} of ${nf(r.scheduled)} cancelled`}</td><td class="r">${byLate ? oneIn(r.cancelled, r.scheduled) : `<b>${oneIn(r.cancelled, r.scheduled)}</b>`}</td><td class="r">${byLate ? `<b>${pc(r.late_pct)}</b>` : pc(r.late_pct)}</td></tr>`).join("") : `<tr><td class="empty">Not enough data yet</td></tr>`;
 
-  seg($("regSeg"), [["today", "Today"], ["d7", "7 days"], ["d30", "30 days"]], state.reg, v => { state.reg = v; render(); });
-  const regs = (G[state.reg] || []).slice().sort((a, b) => (b.scheduled ? b.cancelled / b.scheduled : 0) - (a.scheduled ? a.cancelled / a.scheduled : 0)), rmx = Math.max(1, ...regs.map(r => r.cancel_pct || 0));
-  $("regLede").textContent = "Every Sydney bus region, measured the same way, worst first. Late start = left the first stop 6+ min late." + (state.reg === "d30" && PART_DAYS[S.first_date] && S.days_tracked <= 30 ? ` Leaves out ${dfmt(S.first_date, {day: "numeric", month: "short"})} (part-tracked).` : "");
+  // Overnight and early morning, "Today" has hardly any trips run, so ranking on it misleads (14 Dec 2026).
+  // Until a quarter of today's Keolis trips are due, the first tab shows yesterday's final figures instead.
+  const RY = state.reg === "today" && !regTodayReady() ? regYesterday() : null;
+  seg($("regSeg"), [["today", regTodayReady() ? "Today" : "Yesterday"], ["d7", "7 days"], ["d30", "30 days"]], state.reg, v => { state.reg = v; render(); });
+  const regs = (RY ? RY.rows : state.reg === "today" && !regTodayReady() ? [] : G[state.reg] || []).slice().sort((a, b) => (b.scheduled ? b.cancelled / b.scheduled : 0) - (a.scheduled ? a.cancelled / a.scheduled : 0)), rmx = Math.max(1, ...regs.map(r => r.cancel_pct || 0));
+  $("regLede").textContent = "Every Sydney bus region, measured the same way, worst first. Late start = left the first stop 6+ min late." + (state.reg === "d30" && PART_DAYS[S.first_date] && S.days_tracked <= 30 ? ` Leaves out ${dfmt(S.first_date, {day: "numeric", month: "short"})} (part-tracked).` : "")
+    + (state.reg === "today" && !regTodayReady() ? (RY ? ` Showing yesterday (${dfmt(RY.date)}), final. Today's figures show once a quarter of today's trips have run, usually around 8 to 9am.` : " Loading yesterday's figures…") : "");
   $("regions").innerHTML = regs.map((r, i) => `<tr class="${r.home ? "home" : ""}"><td>${i + 1}. ${esc(r.name)}${r.home ? " ◀" : ""}${REG_AREA[r.code] ? `<br><span class="sub">${REG_AREA[r.code]}</span>` : ""}</td><td>${nf(r.cancelled)} <span class="sub wt">of ${nf(r.scheduled)}</span></td><td class="r"><span class="bar ${r.home ? "" : "muted"}" style="width:${Math.max(4, (r.cancel_pct || 0) / rmx * 60)}px;margin-right:6px"></span><span class="wt">${oneIn(r.cancelled, r.scheduled)}</span></td><td class="r">${pc(r.late_pct)}</td></tr>`).join("");
-  $("regEmpty").hidden = regs.filter(r => !r.home).length > 0;
+  $("regEmpty").hidden = regs.filter(r => !r.home).length > 0 || (state.reg === "today" && !RY);
   ["gaps", "lateTrips", "league"].forEach(cutRows);
 
   officialSection();
