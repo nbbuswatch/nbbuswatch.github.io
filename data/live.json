@@ -1,19 +1,19 @@
 {
- "updated": "2026-12-14T04:04:55+11:00",
+ "updated": "2026-12-14T04:09:32+11:00",
  "status": "ok",
  "date": "2026-12-14",
  "count_due": 0,
- "count_ahead": 42,
- "scheduled": 0,
+ "count_ahead": 65,
+ "scheduled": 1,
  "count": 0,
- "cancel_pct": null,
- "observed": 0,
+ "cancel_pct": 0.0,
+ "observed": 1,
  "late": 0,
- "late_pct": null,
+ "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 0,
- "ontime_pct": null,
- "anywhere_late_pct": null,
+ "ontime": 1,
+ "ontime_pct": 100.0,
+ "anywhere_late_pct": 0.0,
  "am": {
   "scheduled": 0,
   "cancelled": 0
@@ -25,10 +25,10 @@
  "gaps": [],
  "late_groups": [],
  "last_hour": {
-  "scheduled": 0,
+  "scheduled": 1,
   "cancelled": 0,
-  "observed": 0,
-  "ontime": 0,
+  "observed": 1,
+  "ontime": 1,
   "late": 0
  },
  "trips": [
@@ -52,6 +52,13 @@
    "headsign": "Manly",
    "trip_id": "1950375",
    "from": "Warringah Mall, Pittwater Rd, Stand A"
+  },
+  {
+   "start_time": "06:23",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2089179",
+   "from": "Dee Why Shops, Pittwater Rd"
   },
   {
    "start_time": "06:36",
@@ -96,11 +103,32 @@
    "from": "Manly Wharf, Belgrave St, Stand G"
   },
   {
+   "start_time": "07:00",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2088841",
+   "from": "Chatswood Station, Stand A"
+  },
+  {
    "start_time": "07:04",
    "route": "162",
    "headsign": "Manly",
    "trip_id": "1973479",
    "from": "Sydney Rd after Kempbridge Ave"
+  },
+  {
+   "start_time": "07:04",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2088868",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "07:10",
+   "route": "165X",
+   "headsign": "City Wynyard",
+   "trip_id": "2378952",
+   "from": "Carrington Pde after Gardere Ave"
   },
   {
    "start_time": "07:15",
@@ -124,6 +152,13 @@
    "from": "Narrabeen B-Line, Pittwater Rd"
   },
   {
+   "start_time": "07:20",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2550346",
+   "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
    "start_time": "07:21",
    "route": "166",
    "headsign": "Manly",
@@ -143,6 +178,13 @@
    "headsign": "City Wynyard",
    "trip_id": "2374934",
    "from": "Wakehurst Pkwy opp Seaforth Oval"
+  },
+  {
+   "start_time": "07:35",
+   "route": "180X",
+   "headsign": "City Wynyard",
+   "trip_id": "2378980",
+   "from": "Hall Ave before Heather St"
   },
   {
    "start_time": "07:40",
@@ -166,6 +208,13 @@
    "from": "Ocean Pl at Ocean Rd"
   },
   {
+   "start_time": "07:50",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2089540",
+   "from": "Chatswood Station, Stand A"
+  },
+  {
    "start_time": "07:51",
    "route": "100",
    "headsign": "Taronga Zoo via City QVB",
@@ -178,6 +227,13 @@
    "headsign": "City Wynyard",
    "trip_id": "2383468",
    "from": "Manly Wharf, Belgrave St, Stand E"
+  },
+  {
+   "start_time": "07:53",
+   "route": "180X",
+   "headsign": "City Wynyard",
+   "trip_id": "2379188",
+   "from": "Hall Ave before Heather St"
   },
   {
    "start_time": "07:55",
@@ -208,6 +264,13 @@
    "from": "Sydney Rd after Kempbridge Ave"
   },
   {
+   "start_time": "08:07",
+   "route": "150X",
+   "headsign": "Milsons Point",
+   "trip_id": "2421383",
+   "from": "Manly Wharf, Belgrave St, Stand E"
+  },
+  {
    "start_time": "08:10",
    "route": "249",
    "headsign": "City Wynyard",
@@ -236,11 +299,25 @@
    "from": "Manly Wharf, West Esplanade, Stand A"
   },
   {
+   "start_time": "08:35",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2379166",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
    "start_time": "08:36",
    "route": "100",
    "headsign": "Taronga Zoo via City QVB",
    "trip_id": "2374153",
    "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "08:41",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2089360",
+   "from": "Dee Why Shops, Pittwater Rd"
   },
   {
    "start_time": "08:43",
@@ -257,6 +334,34 @@
    "from": "Rangers Rd before Military Rd"
   },
   {
+   "start_time": "08:44",
+   "route": "154X",
+   "headsign": "Milsons Point",
+   "trip_id": "2421217",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "09:03",
+   "route": "114",
+   "headsign": "Balmoral Beach",
+   "trip_id": "2392598",
+   "from": "Royal North Shore Hospital, Reserve Rd"
+  },
+  {
+   "start_time": "09:21",
+   "route": "155",
+   "headsign": "Bayview Gardens",
+   "trip_id": "2375712",
+   "from": "Forestway Shopping Centre, Forest Way"
+  },
+  {
+   "start_time": "09:30",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2089625",
+   "from": "Chatswood Station, Stand A"
+  },
+  {
    "start_time": "09:40",
    "route": "166",
    "headsign": "Frenchs Forest",
@@ -264,11 +369,67 @@
    "from": "Manly Wharf, West Esplanade, Stand A"
   },
   {
+   "start_time": "09:50",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2714690",
+   "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
+   "start_time": "09:53",
+   "route": "280",
+   "headsign": "Chatswood",
+   "trip_id": "2590073",
+   "from": "Warringah Mall, Green St"
+  },
+  {
+   "start_time": "10:22",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2089621",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "10:45",
+   "route": "280",
+   "headsign": "Warringah Mall",
+   "trip_id": "2589940",
+   "from": "Chatswood Station, Stand C"
+  },
+  {
    "start_time": "10:47",
    "route": "166",
    "headsign": "Manly",
    "trip_id": "2626906",
    "from": "Forestway Shopping Centre, Forest Way"
+  },
+  {
+   "start_time": "10:52",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2089574",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "11:00",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2089365",
+   "from": "Chatswood Station, Stand A"
+  },
+  {
+   "start_time": "11:30",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2089631",
+   "from": "Chatswood Station, Stand A"
+  },
+  {
+   "start_time": "13:26",
+   "route": "114",
+   "headsign": "RNS Hospital",
+   "trip_id": "2714704",
+   "from": "The Esplanade at Awaba St"
   },
   {
    "start_time": "15:03",
@@ -338,6 +499,11 @@
    0,
    null
   ],
+  "2087838": [
+   0,
+   0,
+   null
+  ],
   "2087946": [
    0,
    0,
@@ -373,6 +539,11 @@
    0,
    null
   ],
+  "2374461": [
+   0,
+   0,
+   null
+  ],
   "2374637": [
    0,
    0,
@@ -380,7 +551,7 @@
   ],
   "2375925": [
    0,
-   0,
+   2,
    1
   ],
   "2376084": [
@@ -389,6 +560,11 @@
    null
   ],
   "2376104": [
+   0,
+   0,
+   null
+  ],
+  "2376820": [
    0,
    0,
    null
@@ -403,6 +579,11 @@
    0,
    null
   ],
+  "2378393": [
+   0,
+   0,
+   null
+  ],
   "2389320": [
    0,
    0,
@@ -411,7 +592,7 @@
   "2420803": [
    0,
    0,
-   null
+   1
   ],
   "2420888": [
    0,
@@ -446,9 +627,5 @@
  },
  "school_cancelled": [],
  "ghosts": [],
- "ghost_count": 0,
- "ghost_due": 0,
- "ghost_routes": [],
- "ghost_since": "00:04",
- "cdc_ghost_count": 0
+ "ghost_status": "paused: vehicle feed not available"
 }
