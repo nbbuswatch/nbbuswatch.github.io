@@ -2138,5 +2138,24 @@
    "onboard": 34
   },
   "note": "Bus Farts fun Reel (made-up bus and air, no real data). Front vs back with air-con on, then crop duster. Made 12 Dec, waiting for him to post."
+ },
+ {
+  "id": "BW-141226-0840-H",
+  "ref": "BW-141226-0840-H",
+  "kind": "manual",
+  "posted_at": null,
+  "facebook_text": "🔮 Think you know your buses?\n\nThe Bus Watch Prediction League is live (in beta). Predict how many local buses get cancelled and climb the leaderboards.\n\nPick a nickname, no email needed. Start with 1,000 free Wheel Nuts, plus 100 a day. No real money.\n\nPlay: nbbuswatch.github.io/#predictions\n\nWhich route are you calling today? 👇\n\n👍 Follow Northern Beaches Bus Watch 🚌\n\n🧾 Ref BW-141226-0840-H",
+  "first_comment": "",
+  "facebook_has_image": true,
+  "instagram": null,
+  "instagram_caption": "🔮 Think you know your buses?\n\nThe Bus Watch Prediction League is live (in beta). Predict how many local buses get cancelled and climb the leaderboards.\n\nPick a nickname, no email needed. Start with 1,000 free Wheel Nuts, plus 100 a day. No real money.\n\nPlay: nbbuswatch.github.io/#predictions\n\nWhich route are you calling today? 👇\n\n👍 Follow Northern Beaches Bus Watch 🚌\n\n🧾 Ref BW-141226-0840-H",
+  "image": "BW-141226-0840-H.png",
+  "video": "prediction-league-intro.mp4 (20 s, not kept in the repo; remake with tools/manual/prediction_intro_video.py)",
+  "figures": {
+   "start_wheel_nuts": 1000,
+   "daily_topup": 100
+  },
+  "note": "Prediction League intro Reel (no bus data): what it is, how to play, free to play, where to find it. Not posted; waits on the owner's yes.",
+  "made_at": "2026-12-14T08:40:00+11:00"
  }
 ]
