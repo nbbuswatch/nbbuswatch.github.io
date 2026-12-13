@@ -958,18 +958,21 @@ def _standard_reel(S, out_mp4, seconds, fps, still, t):
     gframes = ghost_frames(96) if any(lab.startswith("SUSPECTED GHOST") for lab, _, _ in rows) else []
     top_rows, bottom_rows = 925 + shift, yb - (45 if S.get("note") else 10)
     step = min(130, (bottom_rows - top_rows) // max(1, len(rows)))
-    # Facts below roll in quickly (all in by 3s) while the big number ticks up slowly over the first half of
-    # the Reel with the face changing mood; then it holds still to read (daily 10s: facts 0-3s, number 0-5s)
-    count_f = int(seconds * fps * 0.5)
+    # 13 Dec 2026 (owner's call, from the 1 Dec Reel that drew ~3x the usual views): the big number counts up
+    # fast, done in ~1 s with the % line under it, then the facts flap in quickly: SERVICE rating settled by
+    # ~1.4 s, longest wait, worst route and peak hours by ~2 s, all settled by ~2.4 s. Same card, fonts and colours.
+    count_f = int(fps * 1.0)
     # Facts arrive like an old split-flap arrivals board: each value's characters flick through random
-    # letters/digits and settle left to right; rows start one after another, all settled by ~3.3 s
-    flip_f = int(fps * 1.6)
-    row_start = int(fps * 0.3)
-    row_f = max(1, int((fps * 3 - flip_f) / max(1, len(rows) - 1)))   # stagger between rows
+    # letters/digits and settle left to right; rows start one after another
+    flip_f = int(fps * 0.6)
+    row_start = int(fps * 0.8)
+    row_f = max(1, int((fps * 2.4 - row_start - flip_f) / max(1, len(rows) - 1)))   # stagger between rows
     total_anim = max(count_f, row_start + row_f * (len(rows) - 1) + flip_f) + 2
     # 11 Dec 2026 (owner's call): every FB/IG video (7am story, daily + weekly Reels) runs 3x the animation,
     # so the finished card holds twice as long again for people to read the results
-    seconds = round(HOLD_MULT * total_anim / fps, 2)
+    # lengths stay as they were before the faster opening (story ~12 s, daily ~15 s, weekly ~18 s): the time
+    # saved goes on holding the finished card
+    seconds = round(HOLD_MULT * max(total_anim, int(seconds * fps * 0.5) + 2) / fps, 2)
     if gframes:   # keep drawing frames so the ghost keeps bobbing through the hold
         total_anim = max(total_anim, int(seconds * fps) - fps)
     hook_img, hook_f, hook_fade = None, int(fps * 2.6), int(fps * 0.4)

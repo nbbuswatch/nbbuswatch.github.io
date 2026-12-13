@@ -894,7 +894,8 @@ def worst_late_route(routes, dates, min_obs=20):
 def question_line(today, p, routes, dates, worst=None, gap=None, weekly=False):
     """A question for the comments, aimed at what actually went wrong in the period (11 Dec 2026, owner's call):
     mostly cancellations -> the most-cancelled route; mostly late running -> the route most often late;
-    a long wait -> that route; good service -> a general question. Wording rotates by day."""
+    a long wait -> that route; good service -> a general question. Wording rotates by day (13 Dec 2026: more
+    wordings per kind, so the same line comes round less often)."""
     i = today.toordinal()
     when = "last week" if weekly else "today"
     lvl, why = rating(p) if p["sched"] else (0, "cxl")
@@ -903,16 +904,21 @@ def question_line(today, p, routes, dates, worst=None, gap=None, weekly=False):
         r = late[0]
         opts = [f"💬 Was your {r} running late {when}? How late? Tell us below 👇",
                 f"💬 {r} riders, how late was your bus {when}? Drop it in the comments 👇",
-                f"💬 Did a late {r} make you late {when}? Tell us below 👇"]
+                f"💬 Did a late {r} make you late {when}? Tell us below 👇",
+                f"💬 Did the {r} keep you waiting {when}? What time was it due? 👇",
+                f"💬 Was the {r} late for you {when}? Which stop? 👇"]
     elif lvl >= 1 and worst and "&" not in str(worst[0]):
         r = worst[0]
         opts = [f"💬 Did a cancelled {r} leave you stranded {when}? What time? 👇",
                 f"💬 Was your {r} cancelled {when}? Tell us when 👇",
-                f"💬 {r} riders, did you get caught by a cancellation {when}? Comment below 👇"]
+                f"💬 {r} riders, did you get caught by a cancellation {when}? Comment below 👇",
+                f"💬 Did the {r} get you {when}? What time? 👇",
+                f"💬 Who missed out on a {r} {when}? Tell us where you were waiting 👇"]
     elif lvl >= 1 and gap:
         r = gap["route"]
         opts = [f"💬 Were you stuck waiting on that {r}? How long? Tell us below 👇",
-                f"💬 Did that long {r} gap hit you {when}? Drop it in the comments 👇"]
+                f"💬 Did that long {r} gap hit you {when}? Drop it in the comments 👇",
+                f"💬 Did the {r} leave you waiting {when}? What time? 👇"]
     else:
         opts = [f"💬 How was your bus {when}? Tell us below 👇",
                 f"💬 Which route did you catch {when}, and was it on time? 👇",

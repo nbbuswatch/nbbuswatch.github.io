@@ -8,6 +8,11 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.13: Faster start to the daily videos
+- The Facebook and Instagram videos (7am story, 5:30pm daily, Monday weekly) now count up the cancelled trips in about a second, with the service rating and the key facts on screen by about 2 seconds. Same card, colours and length; the finished card just holds longer.
+- The question at the end of each daily and weekly caption has more wordings, so the same line comes round less often. Display only, no figures change.
+
+
 ## v2026.12.12-11: Bus Farts, a silly game
 - New page at nbbuswatch.github.io/bus-farts: a made-up bus seen from above. Drag the farter up and down the aisle, let one go and watch how many people smell it. You can also walk the aisle letting it leak, switch between air-con and open windows, and pull into a stop to let fresh noses on.
 - Just for fun: made-up bus, made-up people and made-up air. It uses no bus data and nothing on the rest of the site has changed.
