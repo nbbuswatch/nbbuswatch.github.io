@@ -565,11 +565,11 @@ date,code,name,scheduled,cancelled,observed,late,ontime
 2026-12-14,GSBC004,CDC NSW R4,3604,0,31,0,31
 2026-12-14,GSBC007,Busways North West,3000,0,22,1,21
 2026-12-14,GSBC008,Keolis Downer Northern Beaches,3453,0,0,0,0
-2026-12-14,GSBC009,Transdev John Holland Buses,4713,0,86,2,84
+2026-12-14,GSBC009,Transdev John Holland Buses,4713,0,91,2,89
 2026-12-14,GSBC010,U-Go Mobility,2627,0,11,0,11
 2026-12-14,GSBC014,CDC NSW R14,1403,0,0,0,0
-2026-12-14,SBSC006,Transit Systems,5397,0,28,5,23
-2026-12-14,agency:2454,Operator 2454,0,0,1,0,1
-2026-12-14,agency:700003,Operator 700003,0,0,3,0,3
+2026-12-14,SBSC006,Transit Systems,5397,0,30,6,24
+2026-12-14,agency:2454,Operator 2454,0,0,2,0,2
+2026-12-14,agency:700003,Operator 700003,0,0,4,0,4
 2026-12-14,agency:700077,Operator 700077,0,0,0,0,0
-2026-12-14,agency:7066,Operator 7066,0,0,16,0,16
+2026-12-14,agency:7066,Operator 7066,0,0,17,0,17
