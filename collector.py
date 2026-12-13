@@ -48,7 +48,7 @@ NB_POLY = [(151.244, -33.808), (151.262, -33.822), (151.30, -33.83), (151.36, -3
            (151.20, -33.61), (151.19, -33.66), (151.205, -33.70), (151.195, -33.735), (151.195, -33.75), (151.205, -33.765),
            (151.215, -33.785), (151.235, -33.80)]
 REGION_CODES = [f"GSBC{n:03d}" for n in range(1, 16)] + ["SBSC006"]
-HOME_MAX_AGE_DAYS = 3
+HOME_MAX_AGE_DAYS = 1
 OTHER_MAX_AGE_DAYS = 7
 MAX_REGION_DOWNLOADS_PER_RUN = 3
 LATE_SECONDS = 359                        # "late" = more than 5 min 59 s behind (TfNSW bus contract KPI definition)
