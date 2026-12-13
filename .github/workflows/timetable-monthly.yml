@@ -1,0 +1,87 @@
+name: timetable-monthly
+# Internal monthly check: on the last day of each month (Sydney time) it reads the Keolis Region 8
+# timetable, compares scheduled run times with last month's snapshot and emails a short report to
+# the Bus Watch inbox. Snapshots are kept in the private data repo (or, without it, encrypted on the
+# study-snapshots branch). Nothing is published on the site or social media.
+on:
+  schedule:
+    - cron: "0 12 28-31 * *"   # 11pm Sydney in summer, 10pm in winter
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Run now even if it isn't the last day of the month"
+        type: boolean
+        default: true
+      email:
+        description: "Email the report to the Bus Watch inbox"
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency:
+  group: timetable-monthly
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Last day of the month?
+        id: when
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force }}" = "true" ]; then echo "go=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$(TZ=Australia/Sydney date -d tomorrow +%d)" = "01" ]; then echo "go=1" >> "$GITHUB_OUTPUT"; else echo "Not the last day of the month in Sydney"; fi
+      - uses: actions/checkout@v4
+        if: steps.when.outputs.go == '1'
+      - uses: actions/setup-python@v5
+        if: steps.when.outputs.go == '1'
+        with:
+          python-version: "3.12"
+      - name: Get earlier snapshots
+        if: steps.when.outputs.go == '1'
+        id: store
+        env:
+          DATA_REPO_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+          TFNSW_API_KEY: ${{ secrets.TFNSW_API_KEY }}
+        run: |
+          pip install -q requests
+          mkdir -p store
+          if [ -n "$DATA_REPO_TOKEN" ] && git clone -q --depth 1 "https://x-access-token:${DATA_REPO_TOKEN}@github.com/nbbuswatch/nbbuswatch-data.git" .private; then
+            mkdir -p .private/studies/timetable-monthly
+            cp -r .private/studies/timetable-monthly/. store/ 2>/dev/null || true
+            echo "where=private" >> "$GITHUB_OUTPUT"
+          else
+            if git fetch -q --depth 1 origin refs/heads/study-snapshots:refs/remotes/origin/study-snapshots 2>/dev/null; then
+              git show origin/study-snapshots:timetable-monthly.tgz.enc > s.enc
+              openssl enc -d -aes-256-cbc -pbkdf2 -in s.enc -pass env:TFNSW_API_KEY | tar xz -C store
+            fi
+            echo "where=branch" >> "$GITHUB_OUTPUT"
+          fi
+          ls -R store | head -20
+      - name: Check the timetable
+        if: steps.when.outputs.go == '1'
+        env:
+          TFNSW_API_KEY: ${{ secrets.TFNSW_API_KEY }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: |
+          EM=""
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.email }}" = "true" ]; then EM="--email"; fi
+          python tools/manual/timetable_monthly.py --store store $EM
+      - name: Keep the snapshot
+        if: steps.when.outputs.go == '1'
+        env:
+          TFNSW_API_KEY: ${{ secrets.TFNSW_API_KEY }}
+        run: |
+          git config --global user.name "Northern Beaches Bus Watch"
+          git config --global user.email "nbbuswatch@users.noreply.github.com"
+          if [ "${{ steps.store.outputs.where }}" = "private" ]; then
+            cp -r store/. .private/studies/timetable-monthly/
+            cd .private && git add studies/timetable-monthly && git commit -q -m "Monthly timetable snapshot" && git push -q && exit 0
+            echo "::warning::couldn't push to the private repo; keeping the snapshot on the study-snapshots branch"; cd ..
+          fi
+          tar cz -C store . | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:TFNSW_API_KEY -out /tmp/s.enc
+          rm -rf /tmp/snap && mkdir /tmp/snap && cd /tmp/snap && git init -q && git checkout -q -b study-snapshots
+          cp /tmp/s.enc timetable-monthly.tgz.enc
+          printf 'Encrypted internal study snapshots. Not published.\n' > README.txt
+          git add . && git commit -q -m "Monthly timetable snapshot"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" study-snapshots
