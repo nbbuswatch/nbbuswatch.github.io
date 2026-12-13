@@ -10,6 +10,7 @@ after that date may not be directly comparable. Those are also noted on the site
 
 ## v2026.12.13: Faster start to the daily videos
 - The Facebook and Instagram videos (7am story, 5:30pm daily, Monday weekly) now count up the cancelled trips in about a second, with the service rating and the key facts on screen by about 2 seconds. Same card, colours and length; the finished card just holds longer.
+- The videos now use a new set of eight easy, soft original tunes picked at random. The punchier funk and pop tracks are out of the mix (kept, not deleted).
 - The question at the end of each daily and weekly caption has more wordings, so the same line comes round less often. Display only, no figures change.
 
 

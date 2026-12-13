@@ -803,7 +803,9 @@ LAST_TRACK = ""   # which backing track the last Reel used (shown in the post lo
 def _music_input():
     """ffmpeg input for the Reel's audio. 11 Dec 2026: music back on (owner's request), a random original track
     from assets/music/ each time (made by tools/make_music_pack.py), falling back to the old single track.
-    Put a file called assets/music/OFF to go back to silent Reels."""
+    Put a file called assets/music/OFF to go back to silent Reels. 13 Dec 2026 (owner: "easy softish tunes"):
+    assets/music/ now holds only the soft pack soft01-08 (tools/make_soft_pack.py); the funk and pop tracks
+    are kept in assets/music_off/, out of the pick. Move files back into assets/music/ to use them again."""
     global LAST_TRACK
     if os.path.exists(os.path.join(MUSIC_DIR, "OFF")):
         LAST_TRACK = "silent"
