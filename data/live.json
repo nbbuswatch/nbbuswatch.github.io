@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-14T02:23:18+11:00",
+ "updated": "2026-12-14T02:27:55+11:00",
  "status": "ok",
  "date": "2026-12-14",
  "count_due": 0,
- "count_ahead": 0,
+ "count_ahead": 6,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -31,7 +31,50 @@
   "ontime": 0,
   "late": 0
  },
- "trips": [],
+ "trips": [
+  {
+   "start_time": "07:34",
+   "route": "172X",
+   "headsign": "City Wynyard",
+   "trip_id": "2374934",
+   "from": "Wakehurst Pkwy opp Seaforth Oval"
+  },
+  {
+   "start_time": "07:51",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2374407",
+   "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "08:36",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2374153",
+   "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "15:16",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2580133",
+   "from": "Neutral Bay Junction, Military Rd, Stand A"
+  },
+  {
+   "start_time": "15:26",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2580242",
+   "from": "Neutral Bay Junction, Military Rd, Stand A"
+  },
+  {
+   "start_time": "15:29",
+   "route": "114",
+   "headsign": "RNS Hospital",
+   "trip_id": "2714663",
+   "from": "The Esplanade at Awaba St"
+  }
+ ],
  "active": {},
  "school_cancelled": [],
  "ghosts": [],
