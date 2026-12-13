@@ -10,6 +10,7 @@ after that date may not be directly comparable. Those are also noted on the site
 
 ## v2026.12.14: Tipping is now the Prediction League
 - Reports: "Last 7 days" is now "Last full week", which covers the last whole Monday to Sunday week and leaves out today. It is now the period the report builder opens on, for the whole network and for a route. The preview, PDF, image and link all use the same week. A calendar week has no saved peak-hour split, so the week's PDF leaves out the peak vs off-peak chart. No figures are worked out differently; old links to the 7-day report open the last full week.
+- Reports: "Last 30 days" in the report builder now counts whole days only, up to yesterday, for the whole network and for a route. The PDF, image and link match the preview. The PDF's peak vs off-peak chart still includes today so far, as the saved peak split runs to now, and it says so. Home's own share card is unchanged.
 - The "How the Northern Beaches compares" table no longer ranks regions on a nearly empty day. Overnight and early in the morning its first tab shows yesterday's final figures, labelled "Yesterday", so it matches the Home card. It switches to today once a quarter of today's trips have run, usually around 8 to 9am. Display only, no figures changed.
 - The free points game is now called the Bus Watch Prediction League. The tab reads "Predictions", and tips are now called predictions throughout, including the share image and share text.
 - Old links ending in #tip still open the game; new links end in #predictions.

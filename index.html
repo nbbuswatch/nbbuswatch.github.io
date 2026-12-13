@@ -1043,7 +1043,7 @@ const wkLabel = n => n < 7 ? `last full week, Mon to Sun, ${n} day${n === 1 ? ""
 function routeReport(route, per) {
   const r = R[route]; if (!r) return null;
   const today = L && L.date, full = (r.daily || []).filter(d => !PART_DAYS[d[0]]);
-  const wk = per === "wk" ? lastWeek() : null, n = per === "all" ? full.length : wk ? 7 : +per, dd = wk ? full.filter(d => d[0] >= wk[0] && d[0] <= wk[1]) : full.slice(-n);
+  const wk = per === "wk" ? lastWeek() : null, n = per === "all" ? full.length : wk ? 7 : +per, dd = wk ? full.filter(d => d[0] >= wk[0] && d[0] <= wk[1]) : per === "30" ? full.filter(d => d[0] !== today).slice(-30) : full.slice(-n);
   const t = dd.reduce((a, d) => { a.s += d[1]; a.c += d[2]; a.o += d[3]; a.l += d[4]; return a; }, {s: 0, c: 0, o: 0, l: 0});
   const worst = dd.filter(d => d[0] !== today).reduce((w, d) => (!w || d[2] > w[2]) ? d : w, null);
   const trips = [];
@@ -1052,7 +1052,7 @@ function routeReport(route, per) {
   trips.sort((a, b) => b.cxl / b.days - a.cxl / a.days || b.cxl - a.cxl);
   return {route, per, dd, t, worst, trips: trips.slice(0, 5), first: dd.length ? dd[0][0] : null, last: dd.length ? dd[dd.length - 1][0] : null,
     hasToday: dd.length && dd[dd.length - 1][0] === today,
-    label: wk ? wkLabel(dd.length) : per === "all" || dd.length < n ? `since tracking began, ${dd.length} days` : `last ${per} days`};
+    label: wk ? wkLabel(dd.length) : per === "30" ? (dd.length < 30 ? `all ${dd.length} full days tracked so far` : "last 30 full days") : per === "all" || dd.length < n ? `since tracking began, ${dd.length} days` : `last ${per} days`};
 }
 const t12 = tm => { const [h, m] = tm.split(":").map(Number); return `${(h % 12) || 12}:${String(m).padStart(2, "0")}${h < 12 || h >= 24 ? "am" : "pm"}`; };
 function routePreview() {
@@ -1976,11 +1976,12 @@ function shareData() {
       cancelled: t.c, scheduled: t.s, rate: t.s ? 100 * t.c / t.s : 0, late: t.o ? 100 * t.l / t.o : null,
       extra: top ? `Most cancelled trip: ${t12(top.tm)} to ${top.to} (${top.cxl} of ${top.days} days)` : ""};
   }
-  if (state.share === "wk") {
-    const sp = networkPdfSpec("wk"), [a, b] = lastWeek(), dd = (S.daily || []).filter(d => !PART_DAYS[d.date] && d.date >= a && d.date <= b);
+  if (state.share === "wk" || state.share === "30d") {
+    const wk = state.share === "wk", sp = networkPdfSpec(wk ? "wk" : "30"), [a, b] = wk ? lastWeek() : ["", "9999"];
+    const dd = (S.daily || []).filter(d => !PART_DAYS[d.date] && d.date >= a && d.date <= b && d.date !== L.date).slice(wk ? 0 : -30);
     const t = dd.reduce((s, d) => { s.s += d.scheduled; s.c += d.cancelled; s.o += d.observed || 0; s.l += d.late || 0; return s; }, {s: 0, c: 0, o: 0, l: 0}), worst = S.league[0];
     const per = (sp && sp.period || "").split(" (")[0];
-    return {title: "Last full week", sub: "Northern Beaches buses, last full week (Mon to Sun)", period: per, when: per,
+    return {title: wk ? "Last full week" : (dd.length < 30 ? `Last ${dd.length} full days` : "Last 30 full days"), sub: wk ? "Northern Beaches buses, last full week (Mon to Sun)" : `Northern Beaches buses, ${dd.length < 30 ? `all ${dd.length} full days tracked so far` : "last 30 full days"}`, period: per, when: per,
       cancelled: t.c, scheduled: t.s, rate: t.s ? 100 * t.c / t.s : 0, late: t.o ? 100 * t.l / t.o : null,
       extra: worst ? `Worst route (${l30()}): ${worst.route} (${oneIn(worst.cancelled, worst.scheduled)} trips cancelled)` : ""};
   }
@@ -2001,7 +2002,7 @@ function shareRef() {
   // Matches the 'ref_stamp' column in data/history/snapshots/YYYY-MM.csv, so the figures can be checked later.
   const u = L.updated || "";
   if (state.share === "trip") { const q = tripReport(state.route, state.trip); return refFor(`J${String(state.route).replace(/[^A-Za-z0-9]/g, "")}-${q.tm.replace(":", "")}`); }
-  const kind = state.share === "today" ? "T" : state.share === "all" ? "A" : state.share === "wk" ? "W" : state.share === "route" ? `R${String(state.route).replace(/[^A-Za-z0-9]/g, "")}-${state.rr === "all" ? "A" : state.rr === "wk" ? "W" : state.rr}` : state.share;
+  const kind = state.share === "today" ? "T" : state.share === "all" ? "A" : state.share === "wk" ? "W" : state.share === "30d" ? "30" : state.share === "route" ? `R${String(state.route).replace(/[^A-Za-z0-9]/g, "")}-${state.rr === "all" ? "A" : state.rr === "wk" ? "W" : state.rr}` : state.share;
   return `BW-${u.slice(8, 10)}${u.slice(5, 7)}${u.slice(2, 4)}-${u.slice(11, 13)}${u.slice(14, 16)}-SITE-${kind}`;
 }
 // Same standard ticket look as the daily/weekly Reels and the 7am story (6 Dec 2026): blue bar, title inside
@@ -2114,7 +2115,7 @@ async function drawShare(canvasId = "shareCanvas") {
   $("shareOut").hidden = false;
 }
 $("makeShare").onclick = () => drawShare();
-const reportKind = () => state.rw === "route" ? "route" : state.rw === "trip" ? "trip" : state.rr;
+const reportKind = () => state.rw === "route" ? "route" : state.rw === "trip" ? "trip" : state.rr === "30" ? "30d" : state.rr;
 function reportLink() {
   const base = location.href.split("#")[0].split("?")[0];
   return state.rw === "net" ? `${base}#report=net&p=${state.rr}` : state.rw === "trip" ? `${base}#report=${encodeURIComponent(state.route)}&t=${encodeURIComponent(state.trip)}` : `${base}#report=${encodeURIComponent(state.route)}&p=${state.rr}`;
@@ -2411,21 +2412,21 @@ function networkPdfSpec(per) {
         {h: "Every cancelled trip today", head: ["Time", "Route", "Towards"], widths: [22, 20, 140], rows: trips.map(x => [tFix(x.start_time), x.route, x.headsign])}]};
   }
   const wkR = per === "wk" ? lastWeek() : null;
-  const full = (S.daily || []).filter(d => !PART_DAYS[d.date]), dd = per === "all" ? full : wkR ? full.filter(d => d.date >= wkR[0] && d.date <= wkR[1]) : full.slice(-(+per));
+  const full = (S.daily || []).filter(d => !PART_DAYS[d.date]), dd = per === "all" ? full : wkR ? full.filter(d => d.date >= wkR[0] && d.date <= wkR[1]) : per === "30" ? full.filter(d => d.date !== L.date).slice(-30) : full.slice(-(+per));
   if (!dd.length) return null;
   const t = dd.reduce((a, d) => { a.s += d.scheduled; a.c += d.cancelled; a.o += d.observed || 0; a.l += d.late || 0; return a; }, {s: 0, c: 0, o: 0, l: 0});
   const worst = dd.filter(d => d.date !== L.date).reduce((w, d) => (!w || d.cancelled > w.cancelled) ? d : w, null);
-  const label = per === "all" ? `since tracking began, ${dd.length} days` : wkR ? wkLabel(dd.length) : dd.length < +per ? `all ${dd.length} days tracked so far` : `last ${per} days`;
+  const label = per === "all" ? `since tracking began, ${dd.length} days` : wkR ? wkLabel(dd.length) : per === "30" ? (dd.length < 30 ? `all ${dd.length} full days tracked so far` : "last 30 full days") : dd.length < +per ? `all ${dd.length} days tracked so far` : `last ${per} days`;
   const labs = dd.map(d => { const x = new Date(d.date + "T12:00:00"); return x.getDate() + "/" + (x.getMonth() + 1); });
   const T = (!wkR && S.totals[per === "all" ? "all" : per]) || {};
   const offS = T.scheduled - T.am_scheduled - T.pm_scheduled, offC = T.cancelled - T.am_cancelled - T.pm_cancelled;
   const pk = T.am_scheduled ? [["Morning peak (6–9am)", T.am_cancelled, T.am_scheduled], ["Evening peak (4–7pm)", T.pm_cancelled, T.pm_scheduled], ["Off peak", offC, offS]] : [];
   const names7 = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], wk = (S.by_weekday_avg || []).map(v => v || 0), hb = S.by_hour || [];
   const ot = t.o ? 100 * (t.o - t.l) / t.o : null, cp = t.s ? 100 * t.c / t.s : null, rows = dd.map(d => [d.date, d.scheduled, d.cancelled, d.observed, d.late]), pi = dd.findIndex(d => d.date === L.date);
-  const partNote = per !== "7" && !wkR && PART_DAYS[S.first_date] ? ` Includes ${dfmt(S.first_date, {day: "numeric", month: "short"})}, which was only partly tracked (as on the Home page).` : "";
+  const partNote = (per !== "7" && !wkR && PART_DAYS[S.first_date] ? ` Includes ${dfmt(S.first_date, {day: "numeric", month: "short"})}, which was only partly tracked (as on the Home page).` : "") + (per === "30" ? " Also includes today so far, unlike the rest of this report." : "");
   const lead = (S.league || [])[0];
   const findings = [...dayFindings(rows),
-    pk.length ? `Morning peak (6–9am): ${pcOf(T.am_cancelled, T.am_scheduled)} of trips cancelled, against ${pcOf(offC, offS)} off peak.` : "",
+    pk.length ? `Morning peak (6–9am): ${pcOf(T.am_cancelled, T.am_scheduled)} of trips cancelled, against ${pcOf(offC, offS)} off peak${per === "30" ? " (peak figures include today so far)" : ""}.` : "",
     hb.length && Math.max(...hb) > 0 ? `More cancelled trips start between ${hourSpan(hb.indexOf(Math.max(...hb)))} than any other hour (since tracking began).` : "",
     wk.some(v => v) ? `${WEEKDAY_FULL[wk.indexOf(Math.max(...wk))]} has the most cancellations on average, about ${nf(Math.round(Math.max(...wk)))} a day (since tracking began).` : "",
     lead ? `Route ${lead.route} has the highest share cancelled ${l30()}: ${nf(lead.cancelled)} of ${nf(lead.scheduled)} trips (about ${oneIn(lead.cancelled, lead.scheduled)}).` : ""];
