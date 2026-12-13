@@ -18,7 +18,7 @@
   },
   "story": "2026-12-14",
   "story_test": "2026-11-29T11:46+11:00 posted on request",
-  "weekly": "2026-12-07",
+  "weekly": "2026-12-14",
   "doubles": {
    "checked": "2026-12-14T08:44+11:00",
    "date": "2026-12-14",
@@ -26,16 +26,16 @@
    "issues": []
   },
   "summary_format": "2026-12-13T18:00+11:00 reel",
-  "weekly_format": "2026-12-07T09:04+11:00 reel",
+  "weekly_format": "2026-12-14T09:03+11:00 reel",
   "approval": {},
   "records_checked": "2026-12-14",
-  "groups": "2026-12-13",
+  "groups": "2026-12-14",
   "groups_refs": [
-   "BW-131226-0901-H",
-   "BW-131226-0901-H2",
-   "BW-131226-0901-H3",
-   "BW-131226-0901-H4",
-   "BW-131226-0901-H5"
+   "BW-141226-0903-H",
+   "BW-141226-0903-H2",
+   "BW-141226-0903-H3",
+   "BW-141226-0903-H4",
+   "BW-141226-0903-H5"
   ],
   "report": "2026-12-11",
   "timelapse": "2026-12-12",
@@ -46,7 +46,7 @@
  "instagram": {
   "story": "2026-12-14T07:01+11:00 ok (video story, music: own track soft08.m4a)",
   "summary": "2026-12-13T18:00+11:00 ok (reel, music: own track funk10.m4a)",
-  "weekly": "2026-12-07T09:04+11:00 ok (reel, silent)",
+  "weekly": "2026-12-14T09:03+11:00 ok (reel, music: own track soft08.m4a)",
   "timelapse": "2026-12-12T10:03+11:00 ok (reel, music: own track)"
  }
 }
