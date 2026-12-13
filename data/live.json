@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-14T04:09:32+11:00",
+ "updated": "2026-12-14T04:14:09+11:00",
  "status": "ok",
  "date": "2026-12-14",
  "count_due": 0,
- "count_ahead": 65,
- "scheduled": 1,
+ "count_ahead": 80,
+ "scheduled": 3,
  "count": 0,
  "cancel_pct": 0.0,
  "observed": 1,
@@ -25,7 +25,7 @@
  "gaps": [],
  "late_groups": [],
  "last_hour": {
-  "scheduled": 1,
+  "scheduled": 3,
   "cancelled": 0,
   "observed": 1,
   "ontime": 1,
@@ -185,6 +185,13 @@
    "headsign": "City Wynyard",
    "trip_id": "2378980",
    "from": "Hall Ave before Heather St"
+  },
+  {
+   "start_time": "07:38",
+   "route": "174X",
+   "headsign": "City Wynyard",
+   "trip_id": "2590718",
+   "from": "Warringah Rd after Pine Ave"
   },
   {
    "start_time": "07:40",
@@ -432,6 +439,20 @@
    "from": "The Esplanade at Awaba St"
   },
   {
+   "start_time": "14:24",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2378764",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
+   "start_time": "14:45",
+   "route": "280",
+   "headsign": "Warringah Mall",
+   "trip_id": "2590099",
+   "from": "Chatswood Station, Stand C"
+  },
+  {
    "start_time": "15:03",
    "route": "B1",
    "headsign": "City Wynyard",
@@ -444,6 +465,13 @@
    "headsign": "Taronga Zoo via City QVB",
    "trip_id": "2580133",
    "from": "Neutral Bay Junction, Military Rd, Stand A"
+  },
+  {
+   "start_time": "15:22",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2089289",
+   "from": "Dee Why Shops, Pittwater Rd"
   },
   {
    "start_time": "15:26",
@@ -460,11 +488,53 @@
    "from": "The Esplanade at Awaba St"
   },
   {
+   "start_time": "15:30",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2714638",
+   "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
+   "start_time": "15:35",
+   "route": "154X",
+   "headsign": "Dee Why",
+   "trip_id": "2424367",
+   "from": "Milsons Point Wharf, Alfred St Sth"
+  },
+  {
+   "start_time": "15:40",
+   "route": "280",
+   "headsign": "Chatswood",
+   "trip_id": "2590072",
+   "from": "Warringah Mall, Green St"
+  },
+  {
+   "start_time": "15:50",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2714702",
+   "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
+   "start_time": "16:10",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2089269",
+   "from": "Chatswood Station, Stand A"
+  },
+  {
    "start_time": "16:34",
    "route": "156",
    "headsign": "Mona Vale",
    "trip_id": "2675983",
    "from": "McCarrs Creek Rd opp 230"
+  },
+  {
+   "start_time": "16:38",
+   "route": "280",
+   "headsign": "Warringah Mall",
+   "trip_id": "2590016",
+   "from": "Chatswood Station, Stand C"
   },
   {
    "start_time": "16:39",
@@ -474,11 +544,46 @@
    "from": "Neutral Bay Junction, Military Rd, Stand A"
   },
   {
+   "start_time": "17:00",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2377996",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
+   "start_time": "17:01",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2088760",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "17:02",
+   "route": "174X",
+   "headsign": "Narraweena",
+   "trip_id": "2590710",
+   "from": "Wynyard Station, Carrington St, Stand D"
+  },
+  {
    "start_time": "17:10",
    "route": "181X",
    "headsign": "Narrabeen",
    "trip_id": "2580081",
    "from": "Wynyard Station, Carrington St, Stand C"
+  },
+  {
+   "start_time": "17:22",
+   "route": "154X",
+   "headsign": "Dee Why",
+   "trip_id": "2424423",
+   "from": "Milsons Point Wharf, Alfred St Sth"
+  },
+  {
+   "start_time": "17:50",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2089702",
+   "from": "Chatswood Station, Stand A"
   },
   {
    "start_time": "17:55",
@@ -529,7 +634,22 @@
    0,
    null
   ],
+  "2088359": [
+   0,
+   0,
+   null
+  ],
+  "2317888": [
+   0,
+   0,
+   null
+  ],
   "2373735": [
+   0,
+   0,
+   null
+  ],
+  "2374088": [
    0,
    0,
    null
@@ -545,6 +665,11 @@
    null
   ],
   "2374637": [
+   0,
+   0,
+   null
+  ],
+  "2374804": [
    0,
    0,
    null
@@ -575,6 +700,11 @@
    null
   ],
   "2377566": [
+   0,
+   0,
+   null
+  ],
+  "2378306": [
    0,
    0,
    null
@@ -615,6 +745,16 @@
    null
   ],
   "2714658": [
+   0,
+   0,
+   null
+  ],
+  "c:2719814": [
+   0,
+   0,
+   null
+  ],
+  "c:2719920": [
    0,
    0,
    null
