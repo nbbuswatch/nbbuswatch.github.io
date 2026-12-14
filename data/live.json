@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-15T03:26:43+11:00",
+ "updated": "2026-12-15T03:31:20+11:00",
  "status": "ok",
  "date": "2026-12-15",
  "count_due": 0,
- "count_ahead": 21,
+ "count_ahead": 44,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -33,11 +33,25 @@
  },
  "trips": [
   {
+   "start_time": "05:11",
+   "route": "172X",
+   "headsign": "City Wynyard",
+   "trip_id": "2374088",
+   "from": "Warringah Mall, Pittwater Rd, Stand B"
+  },
+  {
    "start_time": "05:27",
    "route": "100",
    "headsign": "Taronga Zoo via City QVB",
    "trip_id": "2374357",
    "from": "Taronga Zoo, Bradleys Head Rd"
+  },
+  {
+   "start_time": "05:41",
+   "route": "280",
+   "headsign": "Chatswood",
+   "trip_id": "2590066",
+   "from": "Warringah Mall, Green St"
   },
   {
    "start_time": "05:47",
@@ -47,11 +61,53 @@
    "from": "Taronga Zoo, Bradleys Head Rd"
   },
   {
+   "start_time": "05:55",
+   "route": "172X",
+   "headsign": "Warringah Mall",
+   "trip_id": "2377386",
+   "from": "Wynyard Station, Carrington St, Stand A"
+  },
+  {
+   "start_time": "05:55",
+   "route": "180X",
+   "headsign": "City Wynyard",
+   "trip_id": "2375220",
+   "from": "Hall Ave before Heather St"
+  },
+  {
    "start_time": "06:00",
    "route": "199",
    "headsign": "Manly",
    "trip_id": "2378257",
    "from": "Barrenjoey Rd opp Village Park"
+  },
+  {
+   "start_time": "06:00",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2550232",
+   "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
+   "start_time": "06:23",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2089179",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "06:25",
+   "route": "280",
+   "headsign": "Warringah Mall",
+   "trip_id": "2590089",
+   "from": "Chatswood Station, Stand C"
+  },
+  {
+   "start_time": "06:32",
+   "route": "178",
+   "headsign": "Cromer Hts",
+   "trip_id": "2089497",
+   "from": "Warringah Mall, Green St"
   },
   {
    "start_time": "06:34",
@@ -75,6 +131,27 @@
    "from": "Taronga Zoo, Bradleys Head Rd"
   },
   {
+   "start_time": "06:52",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2379083",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
+   "start_time": "07:00",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2088841",
+   "from": "Chatswood Station, Stand A"
+  },
+  {
+   "start_time": "07:00",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2550280",
+   "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
    "start_time": "07:05",
    "route": "181X",
    "headsign": "City Wynyard",
@@ -82,11 +159,39 @@
    "from": "Narrabeen B-Line, Pittwater Rd"
   },
   {
+   "start_time": "07:06",
+   "route": "178",
+   "headsign": "Dee Why",
+   "trip_id": "2626942",
+   "from": "Maybrook Village, Maybrook Ave"
+  },
+  {
+   "start_time": "07:07",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2379207",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
+   "start_time": "07:16",
+   "route": "280",
+   "headsign": "Chatswood",
+   "trip_id": "2589969",
+   "from": "Warringah Mall, Green St"
+  },
+  {
    "start_time": "07:19",
    "route": "100",
    "headsign": "Taronga Zoo via City QVB",
    "trip_id": "2376454",
    "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "07:26",
+   "route": "180X",
+   "headsign": "City Wynyard",
+   "trip_id": "2379214",
+   "from": "Hall Ave before Heather St"
   },
   {
    "start_time": "07:33",
@@ -101,6 +206,13 @@
    "headsign": "City Wynyard",
    "trip_id": "2378975",
    "from": "Narrabeen B-Line, Pittwater Rd"
+  },
+  {
+   "start_time": "07:38",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2089363",
+   "from": "Dee Why Shops, Pittwater Rd"
   },
   {
    "start_time": "07:46",
@@ -124,11 +236,32 @@
    "from": "Taronga Zoo, Bradleys Head Rd"
   },
   {
+   "start_time": "07:53",
+   "route": "180X",
+   "headsign": "City Wynyard",
+   "trip_id": "2379188",
+   "from": "Hall Ave before Heather St"
+  },
+  {
+   "start_time": "08:00",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2550344",
+   "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
    "start_time": "08:08",
    "route": "100",
    "headsign": "Taronga Zoo via City QVB",
    "trip_id": "2376370",
    "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "08:12",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2379041",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
   },
   {
    "start_time": "08:16",
@@ -145,6 +278,20 @@
    "from": "Ocean Pl at Ocean Rd"
   },
   {
+   "start_time": "08:25",
+   "route": "280",
+   "headsign": "Warringah Mall",
+   "trip_id": "2589953",
+   "from": "Chatswood Station, Stand C"
+  },
+  {
+   "start_time": "08:30",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2089192",
+   "from": "Chatswood Station, Stand A"
+  },
+  {
    "start_time": "08:32",
    "route": "100",
    "headsign": "Taronga Zoo via City QVB",
@@ -159,11 +306,25 @@
    "from": "Mona Vale B-Line, Barrenjoey Rd"
   },
   {
+   "start_time": "08:55",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2088859",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
    "start_time": "08:59",
    "route": "100",
    "headsign": "Taronga Zoo via City QVB",
    "trip_id": "2376850",
    "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "09:40",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2089209",
+   "from": "Chatswood Station, Stand A"
   },
   {
    "start_time": "14:40",
@@ -192,6 +353,11 @@
    null
   ],
   "2375925": [
+   0,
+   0,
+   null
+  ],
+  "2376084": [
    0,
    0,
    null
