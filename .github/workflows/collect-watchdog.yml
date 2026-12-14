@@ -1,0 +1,35 @@
+name: collect-watchdog
+# Restarts the collector if a collect run ends without starting the next one
+# (e.g. 15 Dec 2026: the runner lost contact at 4:21am Sydney, so "Start the next run"
+# never ran, and the hourly backup schedule didn't fire for hours).
+on:
+  workflow_run:
+    workflows: [collect]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+jobs:
+  restart:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Start collect if nothing is running
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          STARTED: ${{ github.event.workflow_run.run_started_at }}
+          ENDED: ${{ github.event.workflow_run.updated_at }}
+        run: |
+          sleep 60   # give the finished run's own restart time to show up
+          active=$(gh api "repos/$REPO/actions/workflows/collect.yml/runs?per_page=10" \
+            --jq '[.workflow_runs[] | select(.status=="queued" or .status=="in_progress" or .status=="waiting" or .status=="pending")] | length')
+          if [ "$active" -gt 0 ]; then echo "A collect run is already going ($active)."; exit 0; fi
+          # Don't loop on a run that keeps failing fast: only restart after a run that lasted 30+ minutes.
+          if [ -n "$STARTED" ] && [ -n "$ENDED" ]; then
+            lasted=$(( $(date -d "$ENDED" +%s) - $(date -d "$STARTED" +%s) ))
+            if [ "$lasted" -lt 1800 ]; then echo "Last run lasted ${lasted}s; not restarting."; exit 0; fi
+          fi
+          echo "No collect run going; starting one."
+          gh workflow run collect.yml --ref main -R "$REPO"
