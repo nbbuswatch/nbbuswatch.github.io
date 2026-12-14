@@ -730,7 +730,7 @@ async function load() {
       BOT: BOT === null ? get("data/telegram.json", {}, true) : null,
     };
     if (slow) lastSlow = Date.now();
-    try { [L, S] = await core; }
+    try { [L, S] = await core; blankPartial(L); }
     catch (e) { if (!S) $("live").textContent = "No data yet"; return; }
     // Earlier trips: fetch only when the collector has written a newer copy than ours (same run as live.json)
     ex.DONE = !DONE || DONE.updated !== L.updated ? j("data/departed.json").catch(() => DONE) : null;
@@ -826,7 +826,16 @@ function regYesterday() {
 function yesterdayRow() {   // yesterday's final day row, for the overnight view (12 Dec 2026)
   if (!S || !S.daily || !L || !L.date) return null;
   const y = S.daily.filter(d => d.date < L.date && d.scheduled).pop();
-  return y && !PART_DAYS[y.date] ? y : null;
+  if (!y || PART_DAYS[y.date]) return null;
+  return tracked(y, 0.9) ? y : {...y, observed: 0, ontime: 0, late: 0, part_tracked: true};
+}
+// Missing data is left blank, never shown as a partial figure (Trappy, 15 Dec 2026). A day counts as missing data
+// when under 90% of its running trips were tracked (normal is 95-100%), the last hour when under 80%.
+const tracked = (t, min) => t && t.observed >= min * Math.max(1, (t.scheduled || 0) - (t.cancelled ?? t.count ?? 0));
+function blankPartial(L) {
+  if (!L) return;
+  if (L.scheduled && !tracked(L, 0.9)) Object.assign(L, {part_tracked: true, ontime: 0, late: 0, observed: 0, ontime_pct: null, late_pct: null, anywhere_late_pct: null});
+  const h = L.last_hour; if (h && h.scheduled && !tracked(h, 0.8)) Object.assign(h, {observed: 0, ontime: 0, late: 0});
 }
 const overnight = () => !!(L && !L.scheduled && yesterdayRow());
 function renderDial() {
@@ -892,12 +901,12 @@ function render() {
   const YD = overnight() ? yesterdayRow() : null;
   $("tiles").innerHTML = (YD ? [
     ["Cancelled yesterday", nf(YD.cancelled), `out of ${nf(YD.scheduled)} trips (${pcOf(YD.cancelled, YD.scheduled)}), final`],
-    ["On time yesterday", YD.observed ? pc(100 * YD.ontime / YD.observed) : "–", YD.observed ? `${pc(100 * YD.late / YD.observed)} left 6+ min late` : "Not tracked"],
+    ["On time yesterday", YD.observed ? pc(100 * YD.ontime / YD.observed) : "–", YD.observed ? `${pc(100 * YD.late / YD.observed)} left 6+ min late` : YD.part_tracked ? "Left blank: not all buses were tracked" : "Not tracked"],
     ["Cancelled last 7 days", S.totals["7"] ? nf(S.totals["7"].cancelled) : "–", S.totals["7"] ? `out of ${nf(S.totals["7"].scheduled)} trips (${pcOf(S.totals["7"].cancelled, S.totals["7"].scheduled)})` : ""],
     ["Longest wait yesterday", YD.longest_gap_min ? YD.longest_gap_min + " min" : "–", YD.longest_gap_min ? "caused by a cancellation" : "No gaps from cancellations"],
   ] : [
     ["Cancelled today so far", nf(L.count), (L.scheduled ? `out of ${nf(L.scheduled)} trips due (${pcOf(L.count, L.scheduled)})` : "No trips due yet") + ((L.count_ahead || peakC) ? "<br>" + [L.count_ahead ? `+${nf(L.count_ahead)} already cancelled for later` : "", peakC ? `${nf(peakC)} in peak hours` : ""].filter(Boolean).join(" · ") : "")],
-    ["On time today", pc(L.ontime_pct), L.observed ? `${pc(L.late_pct)} left 6+ min late${officialOtr() ? ` · TfNSW's official 12-month figure: ${officialOtr()}%` : ""}` : "No departures tracked yet"],
+    ["On time today", pc(L.ontime_pct), L.observed ? `${pc(L.late_pct)} left 6+ min late${officialOtr() ? ` · TfNSW's official 12-month figure: ${officialOtr()}%` : ""}` : L.part_tracked ? "Left blank: some of today's buses weren't tracked" : "No departures tracked yet"],
     ["Cancelled last 7 days", S.totals["7"] ? nf(S.totals["7"].cancelled) : "–", S.totals["7"] ? `out of ${nf(S.totals["7"].scheduled)} trips (${pcOf(S.totals["7"].cancelled, S.totals["7"].scheduled)}), incl. today so far` : ""],
     ["Longest wait today", g0 ? g0.gap_min + " min" : "–", g0 ? `Route ${rl(g0.route)}, ${fmtT(g0.from)}–${fmtT(g0.to)}${g0.normal_min ? ` · usually ${Math.round(g0.normal_min)} min` : ""}` : "No gaps yet today"],
   ]).map(([l, n, s]) => `<div class="tile"><div class="l">${l}</div><div class="n">${n}</div><div class="s">${s}</div></div>`).join("");
@@ -1010,7 +1019,7 @@ function dailyChart() {
   const vals = ds.map(d => M[0](byD[d]));
   $("chartLegend").innerHTML = `<span><span class="dot" style="background:var(--series-1)"></span>${M[2]}</span>` + (E.length ? `<span><span class="dot" style="background:var(--event)"></span>Marked day</span>` : "");
   bars($("chart"), $("tip"), ds.map(d => { const x = new Date(d + "T12:00:00"); return x.getDate() + "/" + (x.getMonth() + 1); }), vals,
-    i => { const d = byD[ds[i]]; return `<b>${dfmt(ds[i])}</b><br>` + (d ? `${nf(d.cancelled)} cancelled of ${nf(d.scheduled)} (${pc(pct(d.cancelled, d.scheduled))})<br>Left 6+ min late: ${pc(pct(d.late, d.observed))}${d.longest_gap_min ? `<br>Longest wait: ${d.longest_gap_min} min` : ""}` : "Not tracked") + (PART_DAYS[ds[i]] ? `<br><i>${PART_DAYS[ds[i]]}</i>` : "") + (ev[ds[i]] ? `<br><i>${esc(ev[ds[i]])}</i>` : ""); },
+    i => { const d = byD[ds[i]]; return `<b>${dfmt(ds[i])}</b><br>` + (d ? `${nf(d.cancelled)} cancelled of ${nf(d.scheduled)} (${pc(pct(d.cancelled, d.scheduled))})<br>Left 6+ min late: ${tracked(d, 0.9) ? pc(pct(d.late, d.observed)) : "– (not all buses tracked)"}${d.longest_gap_min ? `<br>Longest wait: ${d.longest_gap_min} min` : ""}` : "Not tracked") + (PART_DAYS[ds[i]] ? `<br><i>${PART_DAYS[ds[i]]}</i>` : "") + (ev[ds[i]] ? `<br><i>${esc(ev[ds[i]])}</i>` : ""); },
     Math.ceil(state.range / 6), {unit: M[1] === "%" ? "%" : "", marks: ds.map(d => !!ev[d])});
 }
 

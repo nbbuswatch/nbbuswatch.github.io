@@ -703,7 +703,10 @@ def morning_figures():
         times = ", ".join(fmt_time(x) for x in ts[:4]) + (f" +{len(ts) - 4} more" if len(ts) > 4 else "")
         ahead_lines.append((f"ROUTE {r}", times))
     lh = dic(L.get("last_hour"))
-    p = {"sched": n(lh.get("scheduled")), "cxl": n(lh.get("cancelled")), "obs": n(lh.get("observed")),
+    # Missing data is left blank, never shown as a partial figure (Trappy, 15 Dec 2026): same tests as the site.
+    lh_ok = n(lh.get("observed")) >= 0.8 * max(1, n(lh.get("scheduled")) - n(lh.get("cancelled")))
+    day_ok = n(L.get("observed")) >= 0.9 * max(1, n(L.get("scheduled")) - n(L.get("count")))
+    p = {"sched": n(lh.get("scheduled")), "cxl": n(lh.get("cancelled")), "obs": n(lh.get("observed")) if lh_ok else 0,
          "on": n(lh.get("ontime")), "peak": {}}
     score = rating(p)[0] if p["sched"] else 0
     name, col = RATINGS[min(int(score), 4)]
@@ -722,7 +725,7 @@ def morning_figures():
     first = min((t for t in lst(L.get("trips"))), key=lambda t: t.get("start_time", "99"), default=None)
     return {"mode": "morning", "at": upd.strftime("%-I:%M%p").lower(), "day": now.strftime("%A %-d %b %Y"),
             "ticket_no": ticket_no(now.date()), "due": due, "cxl_due": cxl_due,
-            "on_pct": n(L.get("ontime")) * 100 / n(L.get("observed")) if n(L.get("observed")) >= 30 else None,
+            "on_pct": n(L.get("ontime")) * 100 / n(L.get("observed")) if day_ok and n(L.get("observed")) >= 30 else None,
             "obs": n(L.get("observed")), "gap": gap, "ghosts": n(L.get("ghost_count")) if DAILY_GHOSTS else 0,
             "ghost_since": fmt_time(L["ghost_since"]) if L.get("ghost_since") else "",
             "ahead": len(ahead), "am_ahead": am_ahead, "am_ahead_open": hm < "09:00", "ahead_lines": ahead_lines,

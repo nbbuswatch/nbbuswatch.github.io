@@ -121,7 +121,7 @@ def numbers(now):
     wk = [(now.date() - dt.timedelta(days=i)).isoformat() for i in range(7)]
     ws = sum(n(daily[d]["scheduled"]) for d in wk if d in daily)
     wc = sum(n(daily[d]["cancelled"]) for d in wk if d in daily)
-    line = (f"📊 Today: {c:,} of {s:,} cancelled ({one_in(c, s)})" + (f", {100 * on / o:.0f}% on time" if o else "")
+    line = (f"📊 Today: {c:,} of {s:,} cancelled ({one_in(c, s)})" + (f", {100 * on / o:.0f}% on time" if o and o >= 0.9 * max(1, s - c) else ", on time left blank (not all buses tracked)" if o else "")
             + f" · 7 days: {wc:,} cancelled ({one_in(wc, ws)})")
     return line
 
