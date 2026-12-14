@@ -956,7 +956,7 @@ def _area_routes():
     try:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import group_posts
-        return [(g["area"], set(g["routes"])) for g in group_posts.GROUPS if g.get("routes")]
+        return [(g["area"], set(g["routes"])) for g in group_posts.GROUPS if g.get("routes") and g.get("hooks", True)]
     except Exception:
         return []
 

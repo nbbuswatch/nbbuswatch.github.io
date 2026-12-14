@@ -8,6 +8,10 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.15: Weekly group roundup on Mondays, North Sydney group added
+- The 9am group posts emailed to the Bus Watch inbox now cover six groups: North Sydney joins Manly, Mosman, Dee Why, Northern Beaches and Narrabeen, Mona Vale & Pittwater. North Sydney counts routes 100, 114, 144, 150X, 154X, 201, 225, 229, 230, 243, 246, 249 and 263, the Keolis routes with the most stops in North Sydney, Crows Nest, Neutral Bay, Cremorne, Cammeray, Kirribilli and Milsons Point.
+- On Mondays the group posts are a roundup of the week just gone (Monday to Sunday) instead of the day before: cancelled trips, the most cancelled route, on time, the worst day and the week before for comparison. Other days are unchanged. The site's own figures are unchanged.
+
 ## v2026.12.14: Tipping is now the Prediction League
 - Reports: "Last 7 days" is now "Last full week", which covers the last whole Monday to Sunday week and leaves out today. It is now the period the report builder opens on, for the whole network and for a route. The preview, PDF, image and link all use the same week. A calendar week has no saved peak-hour split, so the week's PDF leaves out the peak vs off-peak chart. No figures are worked out differently; old links to the 7-day report open the last full week.
 - Reports: "Last 30 days" in the report builder now counts whole days only, up to yesterday, for the whole network and for a route. The PDF, image and link match the preview. The PDF's peak vs off-peak chart still includes today so far, as the saved peak split runs to now, and it says so. Home's own share card is unchanged.

@@ -1,5 +1,31 @@
 [
  {
+  "id": "BW-151226-0907-H6",
+  "ref": "BW-151226-0907-H6",
+  "kind": "manual",
+  "status": "made for groups, paste by hand",
+  "group": "North Sydney",
+  "posted_at": "2026-12-15T09:40+11:00",
+  "facebook_text": "🏙 North Sydney's buses yesterday (Mon 14 Dec), by the numbers\n\n🟠 Service: Poor\n\n54 of 1,008 trips on North Sydney routes were cancelled, about 1 in 19.\n🚩 Most cancelled: the 144, 19 of 217 trips (about 1 in 11).\n🕒 On time: 95%.\n🐢 Most often late: the 150X, 86% on time.\n\n💬 Was your 144 cancelled yesterday? Tell us when 👇\n\n👍 Follow for tomorrow's numbers 🚌\n\n🧾 Ref BW-151226-0907-H6",
+  "facebook_has_image": true,
+  "image": "BW-151226-0907-H6.png",
+  "figures": {
+   "day": "2026-12-14",
+   "day_s": 1008,
+   "day_c": 54,
+   "day_o": 915,
+   "day_l": 48,
+   "day_on": 867,
+   "week_s": 6418,
+   "week_c": 224,
+   "week_o": 5995,
+   "week_l": 483,
+   "week_on": 5512,
+   "worst_cancelled": "144",
+   "worst_late": "150X"
+  }
+ },
+ {
   "id": "BW-151226-0907-H5",
   "ref": "BW-151226-0907-H5",
   "kind": "manual",
