@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-15T03:22:06+11:00",
+ "updated": "2026-12-15T03:26:43+11:00",
  "status": "ok",
  "date": "2026-12-15",
  "count_due": 0,
- "count_ahead": 8,
+ "count_ahead": 21,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -33,11 +33,32 @@
  },
  "trips": [
   {
+   "start_time": "05:27",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2374357",
+   "from": "Taronga Zoo, Bradleys Head Rd"
+  },
+  {
+   "start_time": "05:47",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2377014",
+   "from": "Taronga Zoo, Bradleys Head Rd"
+  },
+  {
    "start_time": "06:00",
    "route": "199",
    "headsign": "Manly",
    "trip_id": "2378257",
    "from": "Barrenjoey Rd opp Village Park"
+  },
+  {
+   "start_time": "06:34",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2417376",
+   "from": "Taronga Zoo, Bradleys Head Rd"
   },
   {
    "start_time": "06:50",
@@ -47,11 +68,32 @@
    "from": "Manly Wharf, West Esplanade, Stand B"
   },
   {
+   "start_time": "06:51",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2417331",
+   "from": "Taronga Zoo, Bradleys Head Rd"
+  },
+  {
    "start_time": "07:05",
    "route": "181X",
    "headsign": "City Wynyard",
    "trip_id": "2379009",
    "from": "Narrabeen B-Line, Pittwater Rd"
+  },
+  {
+   "start_time": "07:19",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2376454",
+   "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "07:33",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2375639",
+   "from": "Spofforth St after Cabramatta Rd"
   },
   {
    "start_time": "07:35",
@@ -61,11 +103,39 @@
    "from": "Narrabeen B-Line, Pittwater Rd"
   },
   {
+   "start_time": "07:46",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2374843",
+   "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
    "start_time": "07:49",
    "route": "199",
    "headsign": "Manly",
    "trip_id": "2378197",
    "from": "Ocean Pl at Ocean Rd"
+  },
+  {
+   "start_time": "07:49",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2580076",
+   "from": "Taronga Zoo, Bradleys Head Rd"
+  },
+  {
+   "start_time": "08:08",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2376370",
+   "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "08:16",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2374171",
+   "from": "Spofforth St after Cabramatta Rd"
   },
   {
    "start_time": "08:20",
@@ -75,6 +145,13 @@
    "from": "Ocean Pl at Ocean Rd"
   },
   {
+   "start_time": "08:32",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2376110",
+   "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
    "start_time": "08:37",
    "route": "B1",
    "headsign": "City Wynyard",
@@ -82,11 +159,25 @@
    "from": "Mona Vale B-Line, Barrenjoey Rd"
   },
   {
+   "start_time": "08:59",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2376850",
+   "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
    "start_time": "14:40",
    "route": "B1",
    "headsign": "City Wynyard",
    "trip_id": "2377884",
    "from": "Mona Vale B-Line, Barrenjoey Rd"
+  },
+  {
+   "start_time": "15:16",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2580133",
+   "from": "Neutral Bay Junction, Military Rd, Stand A"
   }
  ],
  "active": {
@@ -101,6 +192,11 @@
    null
   ],
   "2375925": [
+   0,
+   0,
+   null
+  ],
+  "2420803": [
    0,
    0,
    null
