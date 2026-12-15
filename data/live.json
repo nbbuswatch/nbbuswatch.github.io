@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-16T03:55:02+11:00",
+ "updated": "2026-12-16T03:59:39+11:00",
  "status": "ok",
  "date": "2026-12-16",
  "count_due": 0,
- "count_ahead": 55,
+ "count_ahead": 56,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -199,6 +199,13 @@
    "headsign": "Chatswood",
    "trip_id": "2589969",
    "from": "Warringah Mall, Green St"
+  },
+  {
+   "start_time": "07:18",
+   "route": "B1",
+   "headsign": "City Wynyard",
+   "trip_id": "2378942",
+   "from": "Mona Vale B-Line, Barrenjoey Rd"
   },
   {
    "start_time": "07:20",
@@ -459,6 +466,11 @@
    0,
    null
   ],
+  "2374637": [
+   0,
+   0,
+   null
+  ],
   "2375925": [
    0,
    0,
@@ -474,7 +486,22 @@
    0,
    null
   ],
+  "2377010": [
+   0,
+   0,
+   null
+  ],
   "2420803": [
+   0,
+   0,
+   null
+  ],
+  "2420888": [
+   0,
+   0,
+   null
+  ],
+  "2424315": [
    0,
    0,
    null
@@ -485,6 +512,11 @@
    null
   ],
   "2714658": [
+   0,
+   0,
+   null
+  ],
+  "c:2720734": [
    0,
    0,
    null
