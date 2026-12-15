@@ -1,7 +1,7 @@
 name: rt-record
 # Private run-time study. Records the TfNSW realtime feeds in back-to-back parts of about 5.5 hours (a new run is
 # queued every 30 minutes and waits for the one before). Each part is turned into compact tables by the study code
-# (kept encrypted in tools/study) and stored only in the private data repo. Nothing is published and nothing from
+# (kept encrypted in tools/study) and stored only encrypted, on the study-store branch. Nothing is published and nothing from
 # the recording is printed here.
 on:
   schedule:
@@ -53,29 +53,23 @@ jobs:
       - name: Store privately
         if: always() && steps.plan.outputs.mode != 'wait'
         env:
-          DATA_REPO_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+          STUDY_SECRET: ${{ secrets.TFNSW_API_KEY }}
           GH_TOKEN: ${{ github.token }}
           IMPORT: ${{ inputs.import_branch }}
         run: |
-          set -e
-          url="https://x-access-token:${DATA_REPO_TOKEN}@github.com/nbbuswatch/nbbuswatch-data.git"
-          git clone -q --depth 1 --filter=blob:none --sparse "$url" "$RUNNER_TEMP/p"; git -C "$RUNNER_TEMP/p" sparse-checkout set study
-          K="$RUNNER_TEMP/p/study/key.pem"; W="$RUNNER_TEMP/w"; mkdir -p "$W"
-          dec() { openssl pkeyutl -decrypt -inkey "$K" -pkeyopt rsa_padding_mode:oaep -in "$1.key" -out "$W/k.bin"; openssl enc -d -aes-256-cbc -pbkdf2 -in "$1.enc" -out "$2" -pass file:"$W/k.bin"; rm -f "$W/k.bin"; }
+          source tools/study/store.sh
+          W="$RUNNER_TEMP/w"; mkdir -p "$W/out"
           if [ "${{ steps.plan.outputs.mode }}" = "import" ]; then
             case "$IMPORT" in tmp-import-*) ;; *) echo "not an import branch"; exit 1;; esac
             git fetch -q --depth 1 origin "$IMPORT"; git --work-tree="$W" checkout FETCH_HEAD -- data.enc data.key
-            dec "$W/data" "$W/data.tgz"; mkdir -p "$RUNNER_TEMP/p/study/live"; tar xzf "$W/data.tgz" -C "$RUNNER_TEMP/p/study/live"
-            MSG="study import"
+            store_open; hdec "$W/data" "$W/data.tgz"
+            mkdir -p "$S/live"; senc "$W/data.tgz" "$S/live/${IMPORT#tmp-import-}.tgz.enc"; MSG="study import"
           else
             [ -d "$RUNNER_TEMP/raw" ] || { echo "nothing recorded"; exit 0; }
-            dec tools/study/code "$W/code.tgz"; mkdir -p "$W/code"; tar xzf "$W/code.tgz" -C "$W/code"
-            mkdir -p "$RUNNER_TEMP/p/study/live/$DAY"
-            python "$W/code/process_part.py" "$RUNNER_TEMP/raw" "$RUNNER_TEMP/p/study/live/$DAY" "$TAG" > "$W/proc.log" 2>&1 && echo "part processed" || { echo "processing failed"; tail -n 3 "$W/proc.log" | grep -oE "^[A-Za-z]+Error" || true; exit 1; }
-            rm -rf "$RUNNER_TEMP/raw"; MSG="study part"
+            store_open; hdec tools/study/code "$W/code.tgz"; mkdir -p "$W/code"; tar xzf "$W/code.tgz" -C "$W/code"
+            python "$W/code/process_part.py" "$RUNNER_TEMP/raw" "$W/out/$DAY" "$TAG" > "$W/proc.log" 2>&1 && echo "part processed" || { echo "processing failed"; grep -oE "^[A-Za-z]+Error" "$W/proc.log" | tail -1 || true; exit 1; }
+            rm -rf "$RUNNER_TEMP/raw"; tar czf "$W/part.tgz" -C "$W/out" .
+            mkdir -p "$S/live"; senc "$W/part.tgz" "$S/live/$TAG.tgz.enc"; MSG="study part"
           fi
-          cd "$RUNNER_TEMP/p"; git add study/live
-          git -c user.name="Northern Beaches Bus Watch" -c user.email="nbbuswatch@users.noreply.github.com" commit -q -m "$MSG" || { echo "nothing new"; exit 0; }
-          for t in 1 2 3 4 5; do git push -q origin HEAD && break; sleep $((t * 10)); git pull -q --rebase origin HEAD; done
-          echo "stored"
-          if [ -n "$IMPORT" ]; then gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/$IMPORT" || true; fi
+          store_push "$MSG"; echo "stored"
+          if [ -n "$IMPORT" ]; then gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/$IMPORT" > /dev/null || true; fi

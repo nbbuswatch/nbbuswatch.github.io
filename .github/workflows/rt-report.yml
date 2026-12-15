@@ -1,6 +1,6 @@
 name: rt-report
 # Private run-time study report: every Monday early afternoon for the week just ended (Monday to Sunday) and on
-# the 1st of each month for the month just ended, rebuild the grouped report from the private store and email it to the Bus Watch inbox. Only grouped results go
+# the 1st of each month for the month just ended, rebuild the grouped report from the encrypted study-store branch and email it to the Bus Watch inbox. Only grouped results go
 # out (groups of 5+ trips, no bus or single trip). Nothing from the report is printed here.
 on:
   schedule:
@@ -57,7 +57,8 @@ jobs:
       - name: Build and email
         if: steps.plan.outputs.kind != 'none'
         env:
-          DATA_REPO_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+          STUDY_SECRET: ${{ secrets.TFNSW_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
           TFNSW_API_KEY: ${{ secrets.TFNSW_API_KEY }}
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
@@ -66,16 +67,14 @@ jobs:
           END: ${{ steps.plan.outputs.end }}
           SAVE: ${{ steps.plan.outputs.save }}
         run: |
-          set -e
-          url="https://x-access-token:${DATA_REPO_TOKEN}@github.com/nbbuswatch/nbbuswatch-data.git"
-          P="$RUNNER_TEMP/p"; W="$RUNNER_TEMP/w"; mkdir -p "$W/hist" "$W/code"
-          git clone -q --depth 1 --filter=blob:none --sparse "$url" "$P"; git -C "$P" sparse-checkout set study trips
-          cp data/history/trips/*.csv.gz "$W/hist/" 2>/dev/null || true; cp "$P"/trips/*.csv.gz "$W/hist/" 2>/dev/null || true
-          openssl pkeyutl -decrypt -inkey "$P/study/key.pem" -pkeyopt rsa_padding_mode:oaep -in tools/study/code.key -out "$W/k.bin"
-          openssl enc -d -aes-256-cbc -pbkdf2 -in tools/study/code.enc -out "$W/code.tgz" -pass file:"$W/k.bin"; rm "$W/k.bin"
-          tar xzf "$W/code.tgz" -C "$W/code"
+          source tools/study/store.sh
+          W="$RUNNER_TEMP/w"; P="$W/data"; mkdir -p "$W/hist" "$W/code" "$P/live" "$P/reports"
+          cp data/history/trips/*.csv.gz "$W/hist/"
+          store_open; hdec tools/study/code "$W/code.tgz"; tar xzf "$W/code.tgz" -C "$W/code"
+          for f in "$S"/live/*.tgz.enc; do sdec "$f" "$W/x.tgz"; tar xzf "$W/x.tgz" -C "$P/live"; done; rm -f "$W/x.tgz"
+          for f in $(find "$S/reports" -name '*.json.enc' 2>/dev/null); do r=${f#$S/reports/}; mkdir -p "$P/reports/$(dirname "$r")"; sdec "$f" "$P/reports/${r%.enc}"; done
           O="$RUNNER_TEMP/out"
-          python "$W/code/build.py" "$KIND" "$START" "$END" "$P/study" "$W/hist" "$O" > "$W/build.log" 2>&1 && echo "built" || { echo "build failed"; grep -oE "^[A-Za-z]+Error" "$W/build.log" | tail -1 || true; exit 1; }
+          python "$W/code/build.py" "$KIND" "$START" "$END" "$P" "$W/hist" "$O" > "$W/build.log" 2>&1 && echo "built" || { echo "build failed"; grep -oE "^[A-Za-z]+Error" "$W/build.log" | tail -1 || true; exit 1; }
           python - "$O" "$KIND" "$START" "$END" > "$W/body.txt" <<'PY'
           import json, sys, datetime as dt
           o, k, s, e = sys.argv[1:5]; c = json.load(open(o + '/_work/cfg.json'))
@@ -87,9 +86,6 @@ jobs:
           if [ "$KIND" = "week" ]; then SUBJ="Bus Watch run-time report, week to $(date -d "$END" '+%-d %b')"; else SUBJ="Bus Watch run-time report, $(date -d "$START" '+%B %Y')"; fi
           python tools/study/send_report.py "$SUBJ" "$W/body.txt" "$O/route-summary-report.pdf" "$O/route-reports.zip" "$O/route-ranking.csv" "$O/trips-without-enough-time.xlsx"
           if [ "$SAVE" = "yes" ]; then
-            mkdir -p "$P/study/reports/$KIND"; cp "$O/metrics.json" "$P/study/reports/$KIND/$START.json"
-            cd "$P"; git add study/reports
-            git -c user.name="Northern Beaches Bus Watch" -c user.email="nbbuswatch@users.noreply.github.com" commit -q -m "study report figures" && \
-            for t in 1 2 3 4 5; do git push -q origin HEAD && break; sleep $((t * 10)); git pull -q --rebase origin HEAD; done
+            mkdir -p "$S/reports/$KIND"; senc "$O/metrics.json" "$S/reports/$KIND/$START.json.enc"; store_push "study report figures"
           fi
           echo "done"
