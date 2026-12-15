@@ -15,7 +15,7 @@ concurrency:
   group: rt-record
   cancel-in-progress: false
 env:
-  START_AT: "2026-12-16T01:05:00Z"
+  START_AT: "2026-12-15T22:00:00Z"
 jobs:
   part:
     runs-on: ubuntu-latest
