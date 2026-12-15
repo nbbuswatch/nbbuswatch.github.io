@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-16T03:17:59+11:00",
+ "updated": "2026-12-16T03:22:36+11:00",
  "status": "ok",
  "date": "2026-12-16",
  "count_due": 0,
- "count_ahead": 17,
+ "count_ahead": 45,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -40,11 +40,81 @@
    "from": "Ocean Pl at Ocean Rd"
   },
   {
+   "start_time": "05:20",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2714698",
+   "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
+   "start_time": "05:28",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2088944",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "05:55",
+   "route": "180X",
+   "headsign": "City Wynyard",
+   "trip_id": "2375220",
+   "from": "Hall Ave before Heather St"
+  },
+  {
    "start_time": "06:00",
    "route": "199",
    "headsign": "Manly",
    "trip_id": "2378257",
    "from": "Barrenjoey Rd opp Village Park"
+  },
+  {
+   "start_time": "06:00",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2089580",
+   "from": "Chatswood Station, Stand A"
+  },
+  {
+   "start_time": "06:05",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2088991",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "06:18",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2378455",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
+   "start_time": "06:23",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2089179",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "06:30",
+   "route": "179",
+   "headsign": "Warringah Mall",
+   "trip_id": "2626932",
+   "from": "RSL ANZAC Village, Lakeshore Dr"
+  },
+  {
+   "start_time": "06:37",
+   "route": "165X",
+   "headsign": "City Wynyard",
+   "trip_id": "2378973",
+   "from": "Carrington Pde after Gardere Ave"
+  },
+  {
+   "start_time": "06:40",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2089598",
+   "from": "Chatswood Station, Stand A"
   },
   {
    "start_time": "06:50",
@@ -61,6 +131,34 @@
    "from": "Mona Vale B-Line, Barrenjoey Rd"
   },
   {
+   "start_time": "06:54",
+   "route": "154X",
+   "headsign": "Milsons Point",
+   "trip_id": "2421337",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "07:00",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2088841",
+   "from": "Chatswood Station, Stand A"
+  },
+  {
+   "start_time": "07:07",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2379207",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
+   "start_time": "07:10",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2550285",
+   "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
    "start_time": "07:16",
    "route": "280",
    "headsign": "Chatswood",
@@ -75,11 +173,25 @@
    "from": "Narrabeen B-Line, Pittwater Rd"
   },
   {
+   "start_time": "07:29",
+   "route": "166",
+   "headsign": "Manly",
+   "trip_id": "2626859",
+   "from": "Forestway Shopping Centre, Forest Way"
+  },
+  {
    "start_time": "07:34",
    "route": "165X",
    "headsign": "City Wynyard",
    "trip_id": "2379094",
    "from": "Carrington Pde after Gardere Ave"
+  },
+  {
+   "start_time": "07:35",
+   "route": "150X",
+   "headsign": "Milsons Point",
+   "trip_id": "2421167",
+   "from": "Manly Wharf, Belgrave St, Stand E"
   },
   {
    "start_time": "07:40",
@@ -103,6 +215,20 @@
    "from": "Ocean Pl at Ocean Rd"
   },
   {
+   "start_time": "07:52",
+   "route": "168X",
+   "headsign": "City Wynyard",
+   "trip_id": "2374468",
+   "from": "Balgowlah Rd after Condamine St"
+  },
+  {
+   "start_time": "07:53",
+   "route": "180X",
+   "headsign": "City Wynyard",
+   "trip_id": "2379188",
+   "from": "Hall Ave before Heather St"
+  },
+  {
    "start_time": "07:55",
    "route": "181X",
    "headsign": "City Wynyard",
@@ -117,11 +243,32 @@
    "from": "Manly Wharf, Belgrave St, Stand E"
   },
   {
+   "start_time": "08:19",
+   "route": "173X",
+   "headsign": "City Wynyard",
+   "trip_id": "2376826",
+   "from": "Warringah Mall, Pittwater Rd, Stand B"
+  },
+  {
    "start_time": "08:20",
    "route": "199",
    "headsign": "Manly",
    "trip_id": "2378620",
    "from": "Ocean Pl at Ocean Rd"
+  },
+  {
+   "start_time": "08:22",
+   "route": "170X",
+   "headsign": "City Wynyard",
+   "trip_id": "2383487",
+   "from": "Manly Wharf, Belgrave St, Stand E"
+  },
+  {
+   "start_time": "08:23",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2379066",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
   },
   {
    "start_time": "08:25",
@@ -131,11 +278,60 @@
    "from": "Chatswood Station, Stand C"
   },
   {
+   "start_time": "08:30",
+   "route": "166",
+   "headsign": "Frenchs Forest",
+   "trip_id": "1890293",
+   "from": "Manly Wharf, West Esplanade, Stand A"
+  },
+  {
    "start_time": "08:37",
    "route": "B1",
    "headsign": "City Wynyard",
    "trip_id": "2379209",
    "from": "Mona Vale B-Line, Barrenjoey Rd"
+  },
+  {
+   "start_time": "08:43",
+   "route": "230",
+   "headsign": "Mosman Bay Wharf",
+   "trip_id": "2424417",
+   "from": "Milsons Point Wharf, Alfred St Sth"
+  },
+  {
+   "start_time": "08:55",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2088859",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "09:25",
+   "route": "230",
+   "headsign": "Milsons Point",
+   "trip_id": "2421415",
+   "from": "Mosman Bay Wharf, Avenue Rd"
+  },
+  {
+   "start_time": "09:27",
+   "route": "166",
+   "headsign": "Manly",
+   "trip_id": "2626909",
+   "from": "Forestway Shopping Centre, Forest Way"
+  },
+  {
+   "start_time": "09:40",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2089209",
+   "from": "Chatswood Station, Stand A"
+  },
+  {
+   "start_time": "09:40",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2714700",
+   "from": "Manly Wharf, Belgrave St, Stand G"
   },
   {
    "start_time": "14:54",
@@ -164,6 +360,11 @@
    null
   ],
   "2375925": [
+   0,
+   0,
+   null
+  ],
+  "2714032": [
    0,
    0,
    null
