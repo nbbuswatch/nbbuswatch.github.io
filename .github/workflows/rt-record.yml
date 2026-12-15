@@ -66,6 +66,7 @@ jobs:
             mkdir -p "$S/live"; senc "$W/data.tgz" "$S/live/${IMPORT#tmp-import-}.tgz.enc"; MSG="study import"
           else
             [ -d "$RUNNER_TEMP/raw" ] || { echo "nothing recorded"; exit 0; }
+            for f in "$RUNNER_TEMP"/raw/*.csv.gz; do gzip -t "$f" 2>/dev/null || { (zcat "$f" 2>/dev/null || true) | head -n -1 | gzip > "$f.fix"; mv "$f.fix" "$f"; }; done
             store_open; hdec tools/study/code "$W/code.tgz"; mkdir -p "$W/code"; tar xzf "$W/code.tgz" -C "$W/code"
             python "$W/code/process_part.py" "$RUNNER_TEMP/raw" "$W/out/$DAY" "$TAG" > "$W/proc.log" 2>&1 && echo "part processed" || { echo "processing failed"; grep -oE "^[A-Za-z]+Error" "$W/proc.log" | tail -1 || true; exit 1; }
             rm -rf "$RUNNER_TEMP/raw"; tar czf "$W/part.tgz" -C "$W/out" .
