@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-16T03:13:22+11:00",
+ "updated": "2026-12-16T03:17:59+11:00",
  "status": "ok",
  "date": "2026-12-16",
  "count_due": 0,
- "count_ahead": 10,
+ "count_ahead": 17,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -33,6 +33,13 @@
  },
  "trips": [
   {
+   "start_time": "04:35",
+   "route": "199",
+   "headsign": "Manly",
+   "trip_id": "2377566",
+   "from": "Ocean Pl at Ocean Rd"
+  },
+  {
    "start_time": "06:00",
    "route": "199",
    "headsign": "Manly",
@@ -54,6 +61,13 @@
    "from": "Mona Vale B-Line, Barrenjoey Rd"
   },
   {
+   "start_time": "07:16",
+   "route": "280",
+   "headsign": "Chatswood",
+   "trip_id": "2589969",
+   "from": "Warringah Mall, Green St"
+  },
+  {
    "start_time": "07:20",
    "route": "181X",
    "headsign": "City Wynyard",
@@ -61,11 +75,25 @@
    "from": "Narrabeen B-Line, Pittwater Rd"
   },
   {
+   "start_time": "07:34",
+   "route": "165X",
+   "headsign": "City Wynyard",
+   "trip_id": "2379094",
+   "from": "Carrington Pde after Gardere Ave"
+  },
+  {
    "start_time": "07:40",
    "route": "B1",
    "headsign": "City Wynyard",
    "trip_id": "2379051",
    "from": "Mona Vale B-Line, Barrenjoey Rd"
+  },
+  {
+   "start_time": "07:40",
+   "route": "154X",
+   "headsign": "Milsons Point",
+   "trip_id": "2421482",
+   "from": "Dee Why Shops, Pittwater Rd"
   },
   {
    "start_time": "07:49",
@@ -82,11 +110,25 @@
    "from": "Dee Why B-Line, Pittwater Rd"
   },
   {
+   "start_time": "07:55",
+   "route": "150X",
+   "headsign": "Milsons Point",
+   "trip_id": "2421374",
+   "from": "Manly Wharf, Belgrave St, Stand E"
+  },
+  {
    "start_time": "08:20",
    "route": "199",
    "headsign": "Manly",
    "trip_id": "2378620",
    "from": "Ocean Pl at Ocean Rd"
+  },
+  {
+   "start_time": "08:25",
+   "route": "280",
+   "headsign": "Warringah Mall",
+   "trip_id": "2589953",
+   "from": "Chatswood Station, Stand C"
   },
   {
    "start_time": "08:37",
@@ -101,6 +143,13 @@
    "headsign": "Taronga Zoo via City QVB",
    "trip_id": "2580182",
    "from": "Taronga Zoo, Bradleys Head Rd"
+  },
+  {
+   "start_time": "15:16",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2580133",
+   "from": "Neutral Bay Junction, Military Rd, Stand A"
   }
  ],
  "active": {
