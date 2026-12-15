@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-16T03:31:51+11:00",
+ "updated": "2026-12-16T03:36:33+11:00",
  "status": "ok",
  "date": "2026-12-16",
  "count_due": 0,
- "count_ahead": 51,
+ "count_ahead": 52,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -388,9 +388,21 @@
    "headsign": "Taronga Zoo via City QVB",
    "trip_id": "2580133",
    "from": "Neutral Bay Junction, Military Rd, Stand A"
+  },
+  {
+   "start_time": "15:35",
+   "route": "154X",
+   "headsign": "Dee Why",
+   "trip_id": "2424367",
+   "from": "Milsons Point Wharf, Alfred St Sth"
   }
  ],
  "active": {
+  "2087635": [
+   0,
+   0,
+   null
+  ],
   "2087725": [
    0,
    0,
@@ -407,6 +419,11 @@
    null
   ],
   "2376084": [
+   0,
+   0,
+   null
+  ],
+  "2376104": [
    0,
    0,
    null
