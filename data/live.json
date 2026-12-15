@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-16T04:22:49+11:00",
+ "updated": "2026-12-16T04:27:26+11:00",
  "status": "ok",
  "date": "2026-12-16",
  "count_due": 0,
- "count_ahead": 58,
- "scheduled": 4,
+ "count_ahead": 59,
+ "scheduled": 5,
  "count": 0,
  "cancel_pct": 0.0,
  "observed": 4,
@@ -25,7 +25,7 @@
  "gaps": [],
  "late_groups": [],
  "last_hour": {
-  "scheduled": 4,
+  "scheduled": 5,
   "cancelled": 0,
   "observed": 4,
   "ontime": 4,
@@ -227,6 +227,13 @@
    "headsign": "City Wynyard",
    "trip_id": "2379094",
    "from": "Carrington Pde after Gardere Ave"
+  },
+  {
+   "start_time": "07:34",
+   "route": "172X",
+   "headsign": "City Wynyard",
+   "trip_id": "2374934",
+   "from": "Wakehurst Pkwy opp Seaforth Oval"
   },
   {
    "start_time": "07:35",
@@ -450,6 +457,11 @@
    0,
    null
   ],
+  "1950374": [
+   0,
+   0,
+   null
+  ],
   "2087635": [
    0,
    0,
@@ -473,7 +485,7 @@
   "2087950": [
    0,
    0,
-   null
+   1
   ],
   "2088134": [
    0,
@@ -496,6 +508,11 @@
    null
   ],
   "2088359": [
+   0,
+   0,
+   null
+  ],
+  "2147001": [
    0,
    0,
    null
@@ -525,6 +542,11 @@
    0,
    null
   ],
+  "2374357": [
+   0,
+   0,
+   null
+  ],
   "2374461": [
    0,
    0,
@@ -541,6 +563,11 @@
    null
   ],
   "2375070": [
+   0,
+   0,
+   null
+  ],
+  "2375517": [
    0,
    0,
    null
@@ -585,12 +612,27 @@
    0,
    null
   ],
+  "2415586": [
+   0,
+   0,
+   null
+  ],
   "2420803": [
    0,
    0,
    null
   ],
   "2420888": [
+   0,
+   0,
+   null
+  ],
+  "2421001": [
+   0,
+   0,
+   null
+  ],
+  "2424305": [
    0,
    0,
    null
@@ -606,6 +648,11 @@
    null
   ],
   "2590152": [
+   0,
+   0,
+   null
+  ],
+  "2626830": [
    0,
    0,
    null
@@ -644,7 +691,7 @@
  "school_cancelled": [],
  "ghosts": [],
  "ghost_count": 0,
- "ghost_due": 0,
+ "ghost_due": 4,
  "ghost_routes": [],
  "ghost_since": "00:03",
  "cdc_ghost_count": 0
