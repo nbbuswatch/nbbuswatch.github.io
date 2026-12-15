@@ -36,9 +36,9 @@ jobs:
         id: plan
         run: |
           now=$(date -u +%s); start=$(date -u -d "${{ inputs.start_at }}" +%s); end=$(date -u -d "${{ inputs.end_at }}" +%s)
-          if [ "${{ inputs.seq }}" -gt 45 ] || [ "$now" -ge "$end" ]; then echo "mode=stop" >> $GITHUB_OUTPUT
+          if [ "${{ inputs.seq }}" -gt 60 ] || [ "$now" -ge "$end" ]; then echo "mode=stop" >> $GITHUB_OUTPUT
           elif [ "$now" -lt "$start" ]; then w=$(( (start-now)/60 )); [ $w -gt 330 ] && w=330; echo "mode=wait" >> $GITHUB_OUTPUT; echo "mins=$w" >> $GITHUB_OUTPUT
-          else m=$(( (end-now)/60 )); [ $m -gt 330 ] && m=330; [ $m -lt 1 ] && m=1; echo "mode=record" >> $GITHUB_OUTPUT; echo "mins=$m" >> $GITHUB_OUTPUT; fi
+          else m=$(( (end-now)/60 )); [ $m -gt 240 ] && m=240; [ $m -lt 1 ] && m=1; echo "mode=record" >> $GITHUB_OUTPUT; echo "mins=$m" >> $GITHUB_OUTPUT; fi
       - name: Wait for the start time
         if: steps.plan.outputs.mode == 'wait'
         run: sleep $(( ${{ steps.plan.outputs.mins }} * 60 ))
@@ -49,15 +49,18 @@ jobs:
       - if: steps.plan.outputs.mode == 'record'
         run: pip install requests gtfs-realtime-bindings
       - if: steps.plan.outputs.mode == 'record'
+        continue-on-error: true
+        timeout-minutes: 255
         run: python tools/manual/run_time_study.py "$RUNNER_TEMP/study" "${{ steps.plan.outputs.mins }}" 20 "w${{ inputs.seq }}"
         env:
           TFNSW_API_KEY: ${{ secrets.TFNSW_API_KEY }}
       - name: Encrypt and hand over
-        if: steps.plan.outputs.mode == 'record'
+        if: always() && steps.plan.outputs.mode == 'record'
         env:
           PUBKEY: ${{ inputs.pubkey }}
         run: |
           cd "$RUNNER_TEMP"
+          [ -d study ] || { echo "nothing recorded"; exit 0; }
           echo "$PUBKEY" | base64 -d > pub.pem
           tar czf study.tgz study
           openssl rand -out k.bin 32
@@ -72,7 +75,7 @@ jobs:
           C=$(GIT_AUTHOR_NAME="Northern Beaches Bus Watch" GIT_AUTHOR_EMAIL="nbbuswatch@users.noreply.github.com" GIT_COMMITTER_NAME="Northern Beaches Bus Watch" GIT_COMMITTER_EMAIL="nbbuswatch@users.noreply.github.com" git commit-tree "$TREE" -m "temporary encrypted study output")
           git push -q origin "$C:refs/heads/tmp-week-$(printf %02d ${{ inputs.seq }})"
       - name: Start the next run
-        if: steps.plan.outputs.mode != 'stop'
+        if: always() && steps.plan.outputs.mode != 'stop'
         env:
           GH_TOKEN: ${{ github.token }}
           PUBKEY: ${{ inputs.pubkey }}
