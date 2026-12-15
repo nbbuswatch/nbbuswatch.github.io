@@ -12,7 +12,7 @@ on:
         description: "Optional: an encrypted tmp-import-* branch to add to the private store instead of recording"
         default: ""
 concurrency:
-  group: rt-record
+  group: rt-${{ inputs.import_branch || 'record' }}
   cancel-in-progress: false
 env:
   START_AT: "2026-12-15T22:00:00Z"
