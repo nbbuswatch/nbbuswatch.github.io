@@ -69,3 +69,5 @@ service_date,trip_id,route,start_time,headsign,first_seen,school,reinstated
 2026-12-15,2719821,271,15:31,QVB York St,2026-12-15T14:12:08+11:00,,
 2026-12-15,2720527,281,20:58,Chatswood via Davidson,2026-12-15T20:02:19+11:00,,
 2026-12-16,2719513,279,07:40,Chatswood via Frenchs Forest,2026-12-16T07:48:13+11:00,,
+2026-12-16,2720624,284,07:30,"Chatswood Station, Stand C",2026-12-16T07:52:51+11:00,,
+2026-12-16,2721297,284,08:30,Terrey Hills,2026-12-16T07:52:51+11:00,,
