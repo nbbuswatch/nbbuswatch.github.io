@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-16T03:27:13+11:00",
+ "updated": "2026-12-16T03:31:51+11:00",
  "status": "ok",
  "date": "2026-12-16",
  "count_due": 0,
- "count_ahead": 49,
+ "count_ahead": 51,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -89,6 +89,13 @@
    "from": "Dee Why Shops, Pittwater Rd"
   },
   {
+   "start_time": "06:13",
+   "route": "280",
+   "headsign": "Chatswood",
+   "trip_id": "2590146",
+   "from": "Warringah Mall, Green St"
+  },
+  {
    "start_time": "06:18",
    "route": "144",
    "headsign": "Manly",
@@ -122,6 +129,13 @@
    "headsign": "Dee Why",
    "trip_id": "2089598",
    "from": "Chatswood Station, Stand A"
+  },
+  {
+   "start_time": "06:40",
+   "route": "174X",
+   "headsign": "City Wynyard",
+   "trip_id": "2590109",
+   "from": "Warringah Rd after Pine Ave"
   },
   {
    "start_time": "06:50",
@@ -388,6 +402,11 @@
    null
   ],
   "2375925": [
+   0,
+   0,
+   null
+  ],
+  "2376084": [
    0,
    0,
    null
