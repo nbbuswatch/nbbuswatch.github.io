@@ -2053,3 +2053,5 @@ service_date,trip_id,route,start_time,headsign,first_seen,school,reinstated
 2026-12-16,1970445,192,08:10,Avalon Beach via Stokes Point,2026-12-16T08:02:12+11:00,,
 2026-12-16,2377314,100,07:57,Taronga Zoo via City QVB,2026-12-16T08:02:12+11:00,,
 2026-12-16,2374383,100,08:46,Taronga Zoo via City QVB,2026-12-16T08:02:12+11:00,,
+2026-12-16,2088796,160X,09:20,Chatswood,2026-12-16T08:30:05+11:00,,
+2026-12-16,2089827,160X,10:00,Dee Why,2026-12-16T08:30:05+11:00,,
