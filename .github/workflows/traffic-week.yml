@@ -36,7 +36,8 @@ jobs:
         id: plan
         run: |
           now=$(date -u +%s); start=$(date -u -d "${{ inputs.start_at }}" +%s); end=$(date -u -d "${{ inputs.end_at }}" +%s)
-          if [ "${{ inputs.seq }}" -gt 60 ] || [ "$now" -ge "$end" ]; then echo "mode=stop" >> $GITHUB_OUTPUT
+          # Replaced by rt-record from 16 Dec 2026: any further run stops at once.
+          if true; then echo "mode=stop" >> $GITHUB_OUTPUT
           elif [ "$now" -lt "$start" ]; then w=$(( (start-now)/60 )); [ $w -gt 330 ] && w=330; echo "mode=wait" >> $GITHUB_OUTPUT; echo "mins=$w" >> $GITHUB_OUTPUT
           else m=$(( (end-now)/60 )); [ $m -gt 240 ] && m=240; [ $m -lt 1 ] && m=1; echo "mode=record" >> $GITHUB_OUTPUT; echo "mins=$m" >> $GITHUB_OUTPUT; fi
       - name: Wait for the start time

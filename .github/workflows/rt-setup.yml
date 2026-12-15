@@ -1,0 +1,25 @@
+name: rt-setup
+# Run by hand once. Makes the key pair for the private run-time study: the private half is kept in the private
+# data repo (nbbuswatch-data, study/key.pem), the public half is printed here so study files can be encrypted
+# before they are committed to this public repo. Does nothing if the key already exists.
+on:
+  workflow_dispatch:
+jobs:
+  key:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          DATA_REPO_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+        run: |
+          set -e
+          url="https://x-access-token:${DATA_REPO_TOKEN}@github.com/nbbuswatch/nbbuswatch-data.git"
+          git clone -q --depth 1 --filter=blob:none --sparse "$url" p && cd p && git sparse-checkout set study
+          mkdir -p study
+          if [ ! -f study/key.pem ]; then
+            openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out study/key.pem 2>/dev/null
+            git add study/key.pem
+            git -c user.name="Northern Beaches Bus Watch" -c user.email="nbbuswatch@users.noreply.github.com" commit -q -m "study key"
+            git push -q origin HEAD
+            echo "new key made"
+          else echo "key already there"; fi
+          echo "PUBLIC KEY (base64):"; openssl pkey -in study/key.pem -pubout | base64 -w0; echo

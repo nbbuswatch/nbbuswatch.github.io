@@ -1,0 +1,81 @@
+name: rt-record
+# Private run-time study. Records the TfNSW realtime feeds in back-to-back parts of about 5.5 hours (a new run is
+# queued every 30 minutes and waits for the one before). Each part is turned into compact tables by the study code
+# (kept encrypted in tools/study) and stored only in the private data repo. Nothing is published and nothing from
+# the recording is printed here.
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+    inputs:
+      import_branch:
+        description: "Optional: an encrypted tmp-import-* branch to add to the private store instead of recording"
+        default: ""
+concurrency:
+  group: rt-record
+  cancel-in-progress: false
+env:
+  START_AT: "2026-12-16T01:05:00Z"
+jobs:
+  part:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 358
+    steps:
+      - name: Plan
+        id: plan
+        run: |
+          if [ -n "${{ inputs.import_branch }}" ]; then echo "mode=import" >> $GITHUB_OUTPUT
+          elif [ $(date -u +%s) -lt $(date -u -d "$START_AT" +%s) ]; then echo "mode=wait" >> $GITHUB_OUTPUT
+          else echo "mode=record" >> $GITHUB_OUTPUT; fi
+      - uses: actions/checkout@v4
+        if: steps.plan.outputs.mode != 'wait'
+        with:
+          sparse-checkout: tools
+      - uses: actions/setup-python@v5
+        if: steps.plan.outputs.mode != 'wait'
+        with:
+          python-version: "3.12"
+      - if: steps.plan.outputs.mode != 'wait'
+        run: pip -q install requests gtfs-realtime-bindings pandas numpy
+      - name: Record
+        if: steps.plan.outputs.mode == 'record'
+        continue-on-error: true
+        timeout-minutes: 340
+        run: |
+          echo "TAG=$(date -u +%Y%m%dT%H%M)" >> $GITHUB_ENV
+          echo "DAY=$(TZ=Australia/Sydney date +%Y-%m-%d)" >> $GITHUB_ENV
+          python tools/manual/run_time_study.py "$RUNNER_TEMP/raw" 330 20 part > "$RUNNER_TEMP/rec.log" 2>&1 || true
+          echo "recording finished"
+        env:
+          TFNSW_API_KEY: ${{ secrets.TFNSW_API_KEY }}
+      - name: Store privately
+        if: always() && steps.plan.outputs.mode != 'wait'
+        env:
+          DATA_REPO_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          IMPORT: ${{ inputs.import_branch }}
+        run: |
+          set -e
+          url="https://x-access-token:${DATA_REPO_TOKEN}@github.com/nbbuswatch/nbbuswatch-data.git"
+          git clone -q --depth 1 --filter=blob:none --sparse "$url" "$RUNNER_TEMP/p"; git -C "$RUNNER_TEMP/p" sparse-checkout set study
+          K="$RUNNER_TEMP/p/study/key.pem"; W="$RUNNER_TEMP/w"; mkdir -p "$W"
+          dec() { openssl pkeyutl -decrypt -inkey "$K" -pkeyopt rsa_padding_mode:oaep -in "$1.key" -out "$W/k.bin"; openssl enc -d -aes-256-cbc -pbkdf2 -in "$1.enc" -out "$2" -pass file:"$W/k.bin"; rm -f "$W/k.bin"; }
+          if [ "${{ steps.plan.outputs.mode }}" = "import" ]; then
+            case "$IMPORT" in tmp-import-*) ;; *) echo "not an import branch"; exit 1;; esac
+            git fetch -q --depth 1 origin "$IMPORT"; git --work-tree="$W" checkout FETCH_HEAD -- data.enc data.key
+            dec "$W/data" "$W/data.tgz"; mkdir -p "$RUNNER_TEMP/p/study/live"; tar xzf "$W/data.tgz" -C "$RUNNER_TEMP/p/study/live"
+            MSG="study import"
+          else
+            [ -d "$RUNNER_TEMP/raw" ] || { echo "nothing recorded"; exit 0; }
+            dec tools/study/code "$W/code.tgz"; mkdir -p "$W/code"; tar xzf "$W/code.tgz" -C "$W/code"
+            mkdir -p "$RUNNER_TEMP/p/study/live/$DAY"
+            python "$W/code/process_part.py" "$RUNNER_TEMP/raw" "$RUNNER_TEMP/p/study/live/$DAY" "$TAG" > "$W/proc.log" 2>&1 && echo "part processed" || { echo "processing failed"; tail -n 3 "$W/proc.log" | grep -oE "^[A-Za-z]+Error" || true; exit 1; }
+            rm -rf "$RUNNER_TEMP/raw"; MSG="study part"
+          fi
+          cd "$RUNNER_TEMP/p"; git add study/live
+          git -c user.name="Northern Beaches Bus Watch" -c user.email="nbbuswatch@users.noreply.github.com" commit -q -m "$MSG" || { echo "nothing new"; exit 0; }
+          for t in 1 2 3 4 5; do git push -q origin HEAD && break; sleep $((t * 10)); git pull -q --rebase origin HEAD; done
+          echo "stored"
+          if [ -n "$IMPORT" ]; then gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/$IMPORT" || true; fi
