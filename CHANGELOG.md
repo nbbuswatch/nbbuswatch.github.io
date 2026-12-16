@@ -8,6 +8,17 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.16-2: Easier to use on phones
+- Home is shorter. Reports, late-running routes and the Sydney comparison now sit in a fold under the main figures, next to the other extra stats.
+- Times show as 12-hour (7:15am) everywhere, including Near me, Next bus and School.
+- Near me says "Finding stops…" while it loads, and each stop now shows where its buses go, so two stops with the same name are easy to tell apart.
+- Next bus lists buses by when they're now expected, so a late bus no longer sits above one that's due sooner.
+- The 14-day chart shades weekends grey, since fewer buses run then.
+- Report: the Transport for NSW form is shown up front as where the report goes, and the route is picked from a list.
+- The status dial says why it gave its rating, for example how many trips were cancelled against the Good mark.
+- Removed a doubled "every route" link and a second row of day buttons. No figures change.
+
+
 ## v2026.12.16: Prediction League taken off the site
 - The Predictions tab (the free points game) has been taken off the site for now. Old links ending in #predictions or #tip now open Home. The game's code and players' saved points are kept, so it can come back later. No figures change.
 

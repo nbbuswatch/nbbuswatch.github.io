@@ -124,6 +124,8 @@ section[hidden]{display:none}
 .nstop{margin-top:14px;padding-top:10px;border-top:2px solid var(--grid)}
 .nstop h3{font-size:16px;margin:0}
 .nstop .d{font-size:13px;color:var(--text-secondary);margin:2px 0 4px}
+.nstop .nto{color:var(--text-primary);font-weight:600}
+.hmdp{margin-left:8px;font-weight:400;letter-spacing:0}.hmdp .linkbtn{margin:0;padding:6px 2px;font-size:13px;font-weight:500}.hmdp .linkbtn[aria-pressed=true]{font-weight:700;text-decoration:none;color:var(--text-primary)}
 .rt{display:inline-block;min-width:44px;text-align:center;font-weight:800;font-size:13px;padding:2px 6px;border-radius:6px;background:var(--text-primary);color:var(--surface-1);margin-right:6px}
 .fleet{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid var(--text-secondary);color:var(--text-primary);text-decoration:none;margin-right:6px;cursor:pointer;background:var(--surface-1)}
 .fleet:hover{border-color:var(--series-1);color:var(--series-1)}
@@ -324,7 +326,6 @@ nav [data-tab=tip]{position:relative}
       </div>
     </div>
   </div>
-  <p class="allroutes"><a href="route/" style="font-weight:600">Cancellations for every route →</a></p>
   <section data-tab="next" hidden>
   <div class="hmnet" id="hmNet" hidden></div>
   <div class="card hm" id="hmBox">
@@ -440,27 +441,6 @@ nav [data-tab=tip]{position:relative}
     <p class="lede" id="homeChartSub">Keolis trips cancelled each day.</p>
     <div class="chart" id="homeChart"><div class="tip" id="tipH"></div></div>
   </div>
-  <div class="card opk" id="routeReport">
-    <h2>Reports</h2>
-    <p class="lede">The whole network, one route or one trip, as a PDF or an image to share.</p>
-    <div class="rstep">1 · What's the report on?</div>
-    <div class="seg" id="rpWhat"></div>
-    <div id="rpRouteRow" hidden><div class="rstep">2 · Which route?</div><select id="routeSel" aria-label="Choose a route"></select></div>
-    <div id="rpTripRow" hidden><div class="rstep">3 · Which trip?</div><select id="tripSel" aria-label="Choose a trip"></select>
-      <p class="sub" style="margin:4px 0 0">A trip is one timetabled service, e.g. the 7:42am 199 to Manly, on every day it runs.</p></div>
-    <div class="rstep" id="rpPerHead">2 · What period?</div>
-    <div class="seg" id="rrSeg"></div>
-    <p class="sub" id="rpPerNote" style="margin:4px 0 0" hidden></p>
-    <div class="rstep" id="rpGetHead">3 · Get the report</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="rrPdf">Download PDF</button><button class="btn" id="rrShare">Make an image</button><button class="btn" id="rrLink">Copy link</button></div>
-    <div class="share-out" id="rrOut" hidden>
-      <canvas id="rrCanvas" width="1080" height="1350"></canvas>
-      <div style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap"><button class="btn" id="rrDl">Download image</button><button class="btn" id="rrCopy">Copy text</button></div>
-      <textarea id="rrText" readonly></textarea>
-    </div>
-    <h2 style="margin-top:16px" id="rpPrevHead">Preview</h2>
-    <div id="routeOut"></div>
-  </div>
   <div class="card opk">
     <h2 id="leagueHead">Worst routes (last 30 days)</h2>
     <div class="seg" id="leagueSeg"></div>
@@ -484,7 +464,6 @@ nav [data-tab=tip]{position:relative}
     <table><thead><tr><th>Route</th><th>Towards</th><th class="r">Wait</th></tr></thead><tbody id="gaps"></tbody></table>
     <div id="gapsEmpty" class="empty" hidden>No gaps caused by cancellations yet today.</div>
   </div>
-  <div class="grid2">
     <div class="card opk" style="margin-top:14px">
       <h2>Today's cancelled Keolis (Region 8) trips</h2>
       <p class="lede">Most cancelled routes today: <span id="todayRoutes"></span></p>
@@ -492,13 +471,34 @@ nav [data-tab=tip]{position:relative}
       <div class="scroll"><table><thead><tr><th>Time</th><th>Route</th><th>To</th></tr></thead><tbody id="today"></tbody></table></div></details>
       <div id="todayEmpty" class="empty" hidden>No cancellations logged yet today.</div>
     </div>
-    <div class="card opk" style="margin-top:14px">
+  <details class="morestats" id="moreTools"><summary>Reports, late-running routes and how Sydney compares</summary>
+  <div class="card opk" id="routeReport">
+    <h2>Reports</h2>
+    <p class="lede">The whole network, one route or one trip, as a PDF or an image to share.</p>
+    <div class="rstep">1 · What's the report on?</div>
+    <div class="seg" id="rpWhat"></div>
+    <div id="rpRouteRow" hidden><div class="rstep">2 · Which route?</div><select id="routeSel" aria-label="Choose a route"></select></div>
+    <div id="rpTripRow" hidden><div class="rstep">3 · Which trip?</div><select id="tripSel" aria-label="Choose a trip"></select>
+      <p class="sub" style="margin:4px 0 0">A trip is one timetabled service, e.g. the 7:42am 199 to Manly, on every day it runs.</p></div>
+    <div class="rstep" id="rpPerHead">2 · What period?</div>
+    <div class="seg" id="rrSeg"></div>
+    <p class="sub" id="rpPerNote" style="margin:4px 0 0" hidden></p>
+    <div class="rstep" id="rpGetHead">3 · Get the report</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="rrPdf">Download PDF</button><button class="btn" id="rrShare">Make an image</button><button class="btn" id="rrLink">Copy link</button></div>
+    <div class="share-out" id="rrOut" hidden>
+      <canvas id="rrCanvas" width="1080" height="1350"></canvas>
+      <div style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap"><button class="btn" id="rrDl">Download image</button><button class="btn" id="rrCopy">Copy text</button></div>
+      <textarea id="rrText" readonly></textarea>
+    </div>
+    <h2 style="margin-top:16px" id="rpPrevHead">Preview</h2>
+    <div id="routeOut"></div>
+  </div>
+  <div class="card opk">
       <h2>Latest-running routes today, by time of day</h2>
       <p class="lede">Routes with 2+ trips running 6+ min behind in the same part of the day.</p>
       <table><thead><tr><th>Route</th><th>Time of day</th><th class="r">Late</th><th class="r">Avg late</th></tr></thead><tbody id="lateTrips"></tbody></table>
       <div id="lateEmpty" class="empty" hidden>No route has had 2 or more trips running 6+ minutes late in the same part of the day yet today.</div>
     </div>
-  </div>
   <div class="card">
     <h2>How the Northern Beaches compares</h2>
     <p class="lede" id="regLede">Every Sydney bus region, measured the same way, worst first.</p>
@@ -506,7 +506,8 @@ nav [data-tab=tip]{position:relative}
     <table class="rg"><thead><tr><th>Operator</th><th>Cancelled</th><th class="r">Rate</th><th class="r">Late start</th></tr></thead><tbody id="regions"></tbody></table>
     <div id="regEmpty" class="empty" hidden>Other regions' timetables are still loading (this takes about an hour after setup).</div>
   </div>
-  <details class="morestats opk" id="moreStats"><summary>More stats: day by day, peak hours, official figures, totals</summary>
+  </details>
+  <details class="morestats opk" id="moreStats"><summary>More stats: day by day, peak hours, official figures, totals, share image</summary>
   <div class="card opk">
     <h2>Day by day</h2>
     <div class="seg" id="metricSeg"></div>
@@ -580,7 +581,7 @@ nav [data-tab=tip]{position:relative}
           <option>Other</option>
         </select>
       </label>
-      <label>Route<input id="fRoute" list="routeList" placeholder="e.g. B1, 199, E65" autocomplete="off"><datalist id="routeList"></datalist></label>
+      <label>Route<select id="fRoute"><option value="">Pick your route</option></select></label>
       <label>Travelling towards<input id="fDir" placeholder="e.g. City Wynyard, Mona Vale"></label>
       <label>Stop or location<input id="fStop" placeholder="e.g. Dee Why B-Line stop, Pittwater Rd"></label>
       <label>Date<input id="fDate" type="date"></label>
@@ -590,7 +591,9 @@ nav [data-tab=tip]{position:relative}
       <label id="waitWrap">How long did you wait or how late were you? (optional)<input id="fWait" placeholder="e.g. waited 40 min, late for work"></label>
       <label class="full">Details<textarea id="fDetails" rows="4" placeholder="Describe what happened, in your own words."></textarea></label>
       <div class="full sendto">
-        <div class="sendto-h">Send the email to</div>
+        <div class="sendto-h">Where it goes</div>
+        <label class="tick"><input type="checkbox" checked disabled>Transport for NSW online form (the one counted in official figures)</label>
+        <div class="sendto-h" style="margin-top:8px">Email a copy to</div>
         <div id="sendList"></div>
         <span class="sub" id="sendNote"></span>
       </div>
@@ -755,7 +758,7 @@ async function load() {
 // Don't download in the background when the page isn't being looked at.
 document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lastLoad > 110000) load(); });
 
-document.addEventListener("toggle", e => { if (e.target.id === "moreStats" && e.target.open && S) render(); }, true);
+document.addEventListener("toggle", e => { if ((e.target.id === "moreStats" || e.target.id === "moreTools") && e.target.open && S) render(); }, true);
 // On a phone, long tables show their first 5 rows and a "Show all" button (11 Dec 2026).
 const CUT_OPEN = {};
 function cutRows(id) {
@@ -879,7 +882,11 @@ function renderDial() {
   $("dialTxt").innerHTML = lvl
     ? `<div class="st-lvl"><span class="lvd" style="background:${lvl[1]}"></span>${lvl[0]}</div>` + (Y ? "" : `<div class="st-act">${lvl[2]}</div>`)
     : `<div class="st-lvl" style="color:var(--text-secondary)">No rating yet</div>`;
-  $("dialWhy").textContent = why;
+  // Say which figure set the rating, against the Good mark (16 Dec 2026)
+  const because = lvl && lvl[0] !== "Good" ? (dialScore.by === "otr"
+    ? `${lvl[0]} because ${pc(otr)} ran on time. Good is ${OTR_STEPS[0]}% or better.`
+    : `${lvl[0]} because ${pc(cxl)} of trips were cancelled. Good is ${CXL_STEPS[0]}% or less.`) : "";
+  $("dialWhy").innerHTML = esc(why) + (because ? `<br><span class="sub">${esc(because)}</span>` : "");
   renderDial.net = lvl ? {name: lvl[0], col: lvl[1], reason} : null;
 }
 
@@ -944,7 +951,10 @@ function render() {
   const names = Object.keys(R).sort((a, b) => a.localeCompare(b, "en", {numeric: true}));
   if (RR_WANT && R[RR_WANT]) { state.route = RR_WANT; RR_WANT = null; }   // #report= deep link, once routes have loaded
   if (!state.route || !R[state.route]) state.route = (S.league[0] && S.league[0].route) || names[0];
-  if (!$("routeList").children.length) $("routeList").innerHTML = names.map(n => `<option value="${esc(n)}">`).join("");
+  if ($("fRoute").options.length < 2) {   // Report tab route picker, filled once routes have loaded
+    const all = [...new Set([...names, ...Object.keys(ROUTE_MP)])].sort((a, b) => a.localeCompare(b, "en", {numeric: true}));
+    $("fRoute").innerHTML = `<option value="">Pick your route</option>` + all.map(n => `<option>${esc(n)}</option>`).join("") + `<option value="">Not sure / not listed</option>`;
+  }
   $("routeSel").innerHTML = names.map(n => `<option ${n === state.route ? "selected" : ""}>${esc(n)}</option>`).join("");
   $("routeSel").onchange = e => { state.route = e.target.value; render(); };
   try { reportsView(); } catch (err) { console.error("Reports card", err); }   // one card failing must never stop the rest of the page
@@ -996,6 +1006,7 @@ function bars(el, tip, labels, vals, tipText, every, opts = {}) {
   for (let k = 0; k <= 4; k++) { const v = yMax * k / 4, yy = h - p.b - y(v); g += `<line x1="${p.l}" x2="${w - p.r}" y1="${yy}" y2="${yy}" stroke="var(--grid)"/><text x="${p.l - 6}" y="${yy + 4}" text-anchor="end" font-size="11" fill="var(--text-secondary)">${+v.toFixed(1)}${opts.unit || ""}</text>`; }
   vals.forEach((v, i) => {
     const gap = n > 60 ? 1 : 2, bwid = Math.max(1, Math.min(36, bw - gap)), x0 = p.l + i * bw + (bw - bwid) / 2, hh = y(v || 0), r = Math.min(4, bwid / 2), b = h - p.b;
+    if (opts.shade && opts.shade[i]) g += `<rect x="${p.l + i * bw}" y="${p.t}" width="${bw}" height="${h - p.t - p.b}" fill="var(--text-secondary)" opacity=".1"/>`;
     if (opts.marks && opts.marks[i]) g += `<rect x="${x0}" y="${p.t}" width="${bwid}" height="${h - p.t - p.b}" fill="var(--event)" opacity=".18"/>`;
     if (v > 0) g += `<path d="M${x0},${b}V${b - hh + r}Q${x0},${b - hh} ${x0 + r},${b - hh}H${x0 + bwid - r}Q${x0 + bwid},${b - hh} ${x0 + bwid},${b - hh + r}V${b}Z" fill="var(--series-1)"/>`;
     if (i % every === 0) g += `<text x="${x0 + bwid / 2}" y="${h - 6}" text-anchor="middle" font-size="11" fill="var(--text-secondary)">${labels[i]}</text>`;
@@ -1031,10 +1042,10 @@ function homeChart() {
   const vals = ds.map(d => byD[d] && byD[d].scheduled ? byD[d].cancelled : null);
   bars($("homeChart"), $("tipH"), ds.map(d => { const x = new Date(d + "T12:00:00"); return x.getDate() + "/" + (x.getMonth() + 1); }), vals,
     i => { const d = byD[ds[i]]; return `<b>${dfmt(ds[i])}</b><br>` + (d && d.scheduled ? `${nf(d.cancelled)} cancelled of ${nf(d.scheduled)} (${pc(pct(d.cancelled, d.scheduled))})${ds[i] === today ? "<br><i>Today so far</i>" : ""}` : "Not tracked") + (PART_DAYS[ds[i]] ? `<br><i>${PART_DAYS[ds[i]]}</i>` : ""); },
-    2, {minMax: 10});
+    2, {minMax: 10, shade: ds.map(d => [0, 6].includes(new Date(d + "T12:00:00").getDay()))});
   const known = ds.filter(d => byD[d] && byD[d].scheduled && !PART_DAYS[d] && d !== today);
   const tot = known.reduce((a, d) => a + byD[d].cancelled, 0);
-  $("homeChartSub").textContent = known.length ? `Keolis trips cancelled each day. Average ${nf(Math.round(tot / known.length))} a day over the last ${known.length} full days.` : "Keolis trips cancelled each day.";
+  $("homeChartSub").textContent = (known.length ? `Keolis trips cancelled each day. Average ${nf(Math.round(tot / known.length))} a day over the last ${known.length} full days.` : "Keolis trips cancelled each day.") + " Grey = weekend, when fewer buses run, so the bars are lower. Tap a bar for the full figure.";
 }
 
 function hourChart() {
@@ -1239,7 +1250,7 @@ function showTab(name) {
   const rp = /^report=([^&]+)(?:&p=(today|7|wk|30|all))?(?:&t=([^&]+))?$/.exec(name || "");
   if (rp) { name = "stats"; const who = decodeURIComponent(rp[1]);
     if (who === "net") state.rw = "net"; else { state.route = RR_WANT = who.toUpperCase(); state.rw = rp[3] ? "trip" : "route"; if (rp[3]) state.trip = decodeURIComponent(rp[3]); }
-    if (rp[2]) state.rr = rp[2]; setTimeout(() => { if (S) render(); $("routeReport").scrollIntoView({behavior: "smooth", block: "start"}); }, 400); }
+    if (rp[2]) state.rr = rp[2]; $("moreTools").open = true; setTimeout(() => { if (S) render(); $("routeReport").scrollIntoView({behavior: "smooth", block: "start"}); }, 400); }
   const rm = /^route=([^&]+)$/.exec(name || "");
   if (rm) { name = "next"; HMR = decodeURIComponent(rm[1]).toUpperCase(); }
   if (bm) { name = "near"; setTimeout(() => { $("busQ").value = bm[1]; if (L) busLookup(bm[1], false); else BUS.q = bm[1]; }, 0); }
@@ -1340,7 +1351,7 @@ function decodePolyline(str) {
   return pts;
 }
 function distM(a, b) { const R = 6371000, r = Math.PI / 180, dLat = (b[0] - a[0]) * r, dLon = (b[1] - a[1]) * r; const x = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLon / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
-const fmtM = m => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+const fmtM = m => { const h = Math.floor(m / 60) % 24; return `${(h % 12) || 12}:${String(m % 60).padStart(2, "0")}${h < 12 ? "am" : "pm"}`; };   // 12-hour, like the rest of the site (16 Dec 2026)
 async function schoolInit() {
   if (scStarted) { if (scMap) setTimeout(() => scMap.invalidateSize(), 50); return; }
   scStarted = true;
@@ -1465,7 +1476,7 @@ const hm = t => { const [h, m] = (t || "").split(":"); return h === undefined ||
 const fmtT = t => { const m = hm(t); if (m == null) return t; const h = Math.floor(m / 60) % 24; return `${(h % 12) || 12}:${String(m % 60).padStart(2, "0")}${h < 12 ? "am" : "pm"}`; };
 // ---- Home: "My buses" (regular trips saved on this phone) + quick "Is my bus running?" look-up ----
 let hmS = null, hmEdit = false;
-const hhmm = m => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+const hhmm = m => { const h = Math.floor(m / 60) % 24; return `${(h % 12) || 12}:${String(m % 60).padStart(2, "0")}${h < 12 ? "am" : "pm"}`; };   // 12-hour, like the rest of the site (16 Dec 2026)
 const MYB_KEY = "nbbus.mybuses";
 function myBuses() {
   try {
@@ -1603,8 +1614,8 @@ function homePick(list) {
       <option value="">Any – just show me the next bus</option>${times.map(t => `<option value="${t[1]}" ${t[1] === hmS.time ? "selected" : ""}>${fmtT(t[1])}${t[3] ? " from " + esc(t[3].split(",")[0].trim()) : ""}</option>`).join("")}</select></label>
     <p class="sub" style="margin:6px 0 0">Times are today's timetable. On other days we match the bus leaving within 10 minutes of it.</p>`;
   const dk = [...hmS.days].sort().join("");
-  const dayUI = !runs ? "" : `<div class="hmlab" style="margin:12px 0 6px">WHICH DAYS?</div>
-    <div class="hmdirs">${[["Weekdays", "01234"], ["Weekends", "56"], ["Every day", "0123456"]].map(([l, k]) => `<button type="button" data-dp="${k}" aria-pressed="${dk === k}">${l}</button>`).join("")}</div>
+  // One row of day buttons; the Weekdays / Weekends / Every day shortcuts are small links beside the label (16 Dec 2026)
+  const dayUI = !runs ? "" : `<div class="hmlab" style="margin:12px 0 6px">WHICH DAYS? <span class="hmdp">${[["Weekdays", "01234"], ["Weekends", "56"], ["Every day", "0123456"]].map(([l, k]) => `<button type="button" class="linkbtn" data-dp="${k}" aria-pressed="${dk === k}">${l}</button>`).join(" · ")}</span></div>
     <div class="hmdays">${DAYN.map((n, d) => `<button type="button" data-day="${d}" aria-pressed="${hmS.days.includes(d)}">${n}</button>`).join("")}</div>`;
   $("hmPick").innerHTML = `<div class="hmlab" style="margin-bottom:6px">ROUTE</div>
     <div class="hmchips">${chips.map(r => `<button type="button" data-r="${esc(r)}" aria-pressed="${r === hmS.route}">${esc(r)}</button>`).join("")}
@@ -1634,7 +1645,8 @@ function homePick(list) {
   const st = times.map(t => tripState(t, times, now, cset, gset, act));
   let rows;
   if (hmS.time) { const i = Math.max(0, times.findIndex(t => t[1] === hmS.time)); rows = st.slice(i, i + 1); }
-  else rows = st.filter(x => x.k === "ghost" ? now - x.m <= 30 : (x.exp == null ? x.m : x.exp) >= now - 1).slice(0, 3);
+  else rows = st.filter(x => x.k === "ghost" ? now - x.m <= 30 : (x.exp == null ? x.m : x.exp) >= now - 1)
+    .sort((x, y) => (x.exp == null ? x.m : x.exp) - (y.exp == null ? y.m : y.exp)).slice(0, 3);   // soonest expected first, so a very late bus doesn't sit above the one due now (16 Dec 2026)
   if (!rows.length) { $("hmBody").innerHTML = `<p class="empty">No more ${esc(hmS.route)} buses to ${esc(hmS.dir)} today. You can still add it for tomorrow.</p>`; return; }
   const minsTo = x => { if (x.k === "bad" || x.k === "ghost" || x.exp == null) return ""; const d = x.exp - now; return d < -1 ? "" : d <= 0 ? "Due" : d < 90 ? `${d} min` : ""; };
   $("hmBody").innerHTML = `<div class="hmlab" style="margin:14px 0 0">${hmS.time ? "TODAY" : "NEXT BUSES"}</div>` + rows.map(x => `<div class="hmrow"><div class="tm ${x.k === "bad" ? "x" : ""}">${fmtT(x.t[1])}</div><div class="mid"><span class="pb ${x.k}">${x.txt}</span>${x.note ? `<div class="hmn">${esc(x.note)}</div>` : ""}</div><div class="mins">${minsTo(x)}</div></div>`).join("");
@@ -1839,6 +1851,7 @@ function nearInit() {
 }
 async function nearSearch() {
   const q = $("nrQ").value.trim().toLowerCase(); if (q.length < 3) return;
+  if (!NR.data) $("nrMsg").textContent = "Finding stops…";
   const D = await nearData(); if (!D) { $("nrMsg").textContent = "Stop locations are still being built. Check back in an hour or so."; return; }
   const words = q.split(/[\s,]+/).filter(Boolean);
   const hit = D.stops.findIndex(([n]) => { const l = n.toLowerCase(); return words.every(w => l.includes(w)); });
@@ -1847,6 +1860,7 @@ async function nearSearch() {
 }
 async function nearRender() {
   if (!NR.pos) return;
+  if (!NR.data) $("nrMsg").textContent = "Finding stops…";
   const D = await nearData();
   if (!D) { $("nrMsg").textContent = "Stop locations are still being built. Check back in an hour or so."; return; }
   if (!TT || !TT.routes) { $("nrMsg").textContent = "Today's timetable is still loading."; return; }
@@ -1863,6 +1877,10 @@ async function nearRender() {
   $("nrMsg").textContent = NR.label === "you" ? `Showing the ${near.length} stops closest to you.` : `Showing stops near ${NR.label}.`;
   $("nrList").innerHTML = near.map(([i, d]) => {
     const [name] = D.stops[i], deps = [];
+    // Which way the buses from this stop go, so two stops with the same name can be told apart (16 Dec 2026)
+    const heads = {};
+    NR.idx[i].forEach(([p]) => (byPat[p] || []).forEach(([t]) => { if (t[2]) heads[t[2]] = (heads[t[2]] || 0) + 1; }));
+    const towards = Object.entries(heads).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([h]) => esc(h)).join(", ");
     NR.idx[i].forEach(([p, off]) => (byPat[p] || []).forEach(([t, route]) => {
       const start = hm(t[1]); if (start == null) return;
       const a = act[t[0]], delay = a && a[1] != null ? a[1] : a && a[0] != null ? a[0] : 0, at = start + off;
@@ -1886,7 +1904,8 @@ async function nearRender() {
       const when = mins <= 0 ? "Due" : mins < 60 ? `${mins} min` : fmtM(exp);
       return `<div class="trip"><div class="t">${x.cx ? `<s>${fmtM(x.at)}</s>` : x.gh ? fmtM(x.at) : when}</div><div><span class="rt">${esc(x.route)}</span>${fleetTag(x.t[0])}${badge}<div class="meta">To ${esc(x.t[2])} · scheduled ${fmtM(x.at)}</div></div></div>`;
     }).join("") : `<p class="empty">No buses from this stop in the next hour.</p>`;
-    return `<div class="nstop"><h3>${esc(name)}</h3><div class="d">${d < 1000 ? Math.round(d / 10) * 10 + " m" : (d / 1000).toFixed(1) + " km"} · about ${walk} min walk${NR.label === "you" ? "" : " from " + esc(NR.label)}</div>${rows}</div>`;
+    const dist = NR.label !== "you" && d < 15 ? "The stop you searched for" : `${d < 1000 ? Math.round(d / 10) * 10 + " m" : (d / 1000).toFixed(1) + " km"} · about ${walk} min walk${NR.label === "you" ? "" : " from " + esc(NR.label)}`;
+    return `<div class="nstop"><h3>${esc(name)}</h3>${towards ? `<div class="d nto">Buses towards ${towards}</div>` : ""}<div class="d">${dist}</div>${rows}</div>`;
   }).join("");
 }
 
@@ -1914,7 +1933,7 @@ function renderSendTo() {
   $("sendList").querySelectorAll("input:not([data-lock])").forEach(cb => cb.onchange = () => { cb.checked ? sendTicked.add(cb.value) : sendTicked.delete(cb.value); updateMail(); });
   $("sendNote").textContent = comp ? "Compliments go to Keolis, who pass them on to the driver and their depot."
     : codes ? `Local MPs picked from route ${r}. The first is where the route mostly runs.`
-    : (r ? "Couldn't match that route. Tick your local MP if you want them copied in." : "Enter the route and your local MP will be picked for you.");
+    : "Pick the route and your local MP will be ticked for you.";
   updateMail();
 }
 let mailSubj = "", mailBody = "";
@@ -1930,7 +1949,7 @@ function reportInit() {
   $("repMake").onclick = makeReport;
   $("repTf").onclick = () => { navigator.clipboard?.writeText($("repText").value).then(() => { $("repTf").textContent = "Copied ✓ now paste it into the form"; }).catch(() => {}); };
   $("fIssue").onchange = renderRepType;
-  $("fRoute").addEventListener("input", renderSendTo);
+  $("fRoute").addEventListener("change", renderSendTo);
   renderSendTo();
 }
 function renderRepType() {
