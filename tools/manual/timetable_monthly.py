@@ -190,20 +190,12 @@ def report(label, prev_label, base_label, c, cb, days):
 
 
 def email(subject, text):
-    import smtplib
-    from email.message import EmailMessage
-    user, pw = os.environ.get("GMAIL_USER"), os.environ.get("GMAIL_APP_PASSWORD")
-    if not (user and pw):
-        print("No GMAIL_USER / GMAIL_APP_PASSWORD: report not emailed")
-        return
-    m = EmailMessage()
-    m["Subject"], m["From"], m["To"] = subject, f"Bus Watch <{user}>", user
-    m.set_content(text)
-    m.add_alternative("<pre style='white-space:pre-wrap;font-family:Arial,sans-serif;font-size:14px'>" + html.escape(text) + "</pre>", subtype="html")
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60) as s:
-        s.login(user, pw)
-        s.send_message(m)
-    print("Emailed:", subject)
+    """17 Dec 2026: goes in the one 9am Bus Watch daily email (Timetable changes) instead of its own email.
+    Used to go to the sending account (his personal Gmail) by mistake."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+    import mail_outbox
+    html_body = "<pre style='white-space:pre-wrap;font-family:Arial,sans-serif;font-size:14px'>" + html.escape(text) + "</pre>"
+    mail_outbox.add("timetable", subject, text, html_body)
 
 
 def main():

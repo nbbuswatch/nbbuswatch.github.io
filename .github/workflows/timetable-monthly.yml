@@ -1,5 +1,6 @@
 name: timetable-monthly
-# Internal timetable checks. Daily at 7:30am Sydney: emails the Bus Watch inbox only if the timetable changed.
+# Internal timetable checks. Daily at 7:30am Sydney: reports only if the timetable changed.
+# Since 17 Dec 2026 results aren't emailed on their own: they're queued (tools/mail_outbox.py) for the 9am daily email.
 # Monthly: on the last day of each month (Sydney time) it reads the Keolis Region 8
 # timetable, compares scheduled run times with last month's snapshot and emails a short report to
 # the Bus Watch inbox. Snapshots are kept in the private data repo (or, without it, encrypted on the
@@ -70,6 +71,7 @@ jobs:
           TFNSW_API_KEY: ${{ secrets.TFNSW_API_KEY }}
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           EM=""
           if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.email }}" = "true" ]; then EM="--email"; fi

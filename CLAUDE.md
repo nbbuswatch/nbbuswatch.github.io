@@ -22,6 +22,24 @@ For every change you make that isn't routine data:
 4. **Skip all of this** for pure typo, wording or layout tweaks and small bug fixes that don't change any
    figure. Those go in the commit message only, though a batch of them can share one changelog line.
 
+## One daily email (17 Dec 2026)
+
+The owner asked for every Bus Watch update in ONE email a day, grouped by topic. Keep it that way: no job may
+email on its own.
+- **When:** 9am Sydney from the collect job (`tools/post_social.py auto` calls `tools/daily_email.py`), to
+  nbbuswatch@gmail.com, subject "Bus Watch daily – ..." (the inbox tidy routine files it under Reports).
+- **What:** Needs you, yesterday's report (`tools/daily_report.py` functions), group posts to paste (Mondays:
+  last week's roundup), then whatever other jobs queued, grouped: Timetable changes, Weekly numbers, Run-time
+  reports (with their files). Over 25 MB, the queued files follow in a "part 2" email.
+- **The outbox:** other jobs call `mail_outbox.add()` (or `python tools/mail_outbox.py add --topic ...`). Items
+  sit encrypted on the `mail-outbox` branch (key from TFNSW_API_KEY) until the 9am email sends and clears them.
+  Without a token or key in a job, `add()` emails straight away so nothing is lost.
+- **Test:** run the `daily-report` workflow. It sends a [Test] copy and leaves the outbox alone.
+- **To undo:** in `timetable_monthly.email`, `weekly_digest.main` and `rt-report.yml`, use `mail_outbox.send_now`
+  / `tools/study/send_report.py` again, and bring back the separate 9am group posts block and 6:13pm report
+  block in `post_social.auto` (see git history before this change).
+- `reports-archive` (run by hand) still emails at once, because the owner asks for it then.
+
 ## Prediction League is switched off (16 Dec 2026)
 
 The owner asked for the Predictions tab to come off the site but for the code to be kept. Nothing was deleted:

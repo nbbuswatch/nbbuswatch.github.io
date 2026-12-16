@@ -1,10 +1,13 @@
 name: weekly-digest
-# Emails last week's Page, website and bus numbers every Monday about 8:30am Sydney time.
-# Run by hand from the Actions tab to send one now.
+# Last week's Page, website and bus numbers, every Monday about 6:30am Sydney time. Since 17 Dec 2026 it isn't
+# emailed on its own: it's queued (tools/mail_outbox.py) and goes in the 9am Bus Watch daily email.
+# Run by hand from the Actions tab to queue one now.
 on:
   schedule:
-    - cron: "31 21 * * 0"
+    - cron: "31 19 * * 0"
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   digest:
     runs-on: ubuntu-latest
@@ -27,6 +30,8 @@ jobs:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           DIGEST_TO: ${{ secrets.DIGEST_TO }}
+          TFNSW_API_KEY: ${{ secrets.TFNSW_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/cache/save@v4
         if: always()
         with:

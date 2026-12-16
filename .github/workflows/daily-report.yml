@@ -1,13 +1,9 @@
 name: daily-report
-# The daily email report normally goes out by itself at 6:13pm from the collect job (tools/post_social.py auto).
-# Run this by hand to send one now, e.g. to test it. It always goes to the Bus Watch inbox.
+# The one Bus Watch daily email goes out by itself at 9am from the collect job (tools/post_social.py auto).
+# Run this by hand to send a copy now, e.g. to test it. It always goes to the Bus Watch inbox. A test copy shows
+# what's waiting in the outbox but doesn't clear it, so the real 9am email still carries it.
 on:
   workflow_dispatch:
-    inputs:
-      test:
-        description: "Mark the subject [Test]"
-        type: boolean
-        default: true
 jobs:
   report:
     runs-on: ubuntu-latest
@@ -17,7 +13,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests pillow
+      - run: pip install requests gtfs-realtime-bindings pillow cryptography cairocffi numpy
       - name: Email the report
         env:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
@@ -25,6 +21,7 @@ jobs:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           GH_TOKEN: ${{ github.token }}
+          TFNSW_API_KEY: ${{ secrets.TFNSW_API_KEY }}
           PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
           OWNER_LOGINS: ${{ secrets.OWNER_LOGINS }}
-        run: python tools/daily_report.py --email ${{ inputs.test && '--test' || '' }}
+        run: python tools/daily_email.py --test

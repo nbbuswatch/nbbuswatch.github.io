@@ -1,6 +1,7 @@
-"""Bus Watch's ONE daily email report (moved off Claude onto GitHub, 11 Dec 2026, to save Claude usage).
+"""Checks and figures for Bus Watch's daily email report (moved off Claude onto GitHub, 11 Dec 2026).
 
-Runs at 6:13pm from post_social.py auto (after the 5:30pm daily, 6pm on Sundays) and emails the Bus Watch inbox:
+17 Dec 2026: the report no longer goes out on its own at 6:13pm. tools/daily_email.py uses these functions in the
+one 9am email (yesterday's figures). Run by hand, this file still prints or sends the old evening-style report:
 post health, site/data health, today's numbers, automatic consistency checks, new inbox mail (sender + subject
 only, read-only) and today's posts ready to paste (text + images).
   python tools/daily_report.py          -> print the report, no email
@@ -113,23 +114,23 @@ def site_health(now):
     return ("🌐 Site: data fresh" if not bad else "🌐 Site: problem"), bad
 
 
-def numbers(now):
-    today = now.date().isoformat()
+def numbers(now, day=None, label="Today"):
+    today = (day or now.date()).isoformat()
     daily = {r["date"]: r for r in rows("history/r8_daily.csv")}
     t = daily.get(today, {})
     s, c, o, on = n(t.get("scheduled")), n(t.get("cancelled")), n(t.get("observed")), n(t.get("ontime"))
-    wk = [(now.date() - dt.timedelta(days=i)).isoformat() for i in range(7)]
+    wk = [((day or now.date()) - dt.timedelta(days=i)).isoformat() for i in range(7)]
     ws = sum(n(daily[d]["scheduled"]) for d in wk if d in daily)
     wc = sum(n(daily[d]["cancelled"]) for d in wk if d in daily)
-    line = (f"📊 Today: {c:,} of {s:,} cancelled ({one_in(c, s)})" + (f", {100 * on / o:.0f}% on time" if o and o >= 0.9 * max(1, s - c) else ", on time left blank (not all buses tracked)" if o else "")
+    line = (f"📊 {label}: {c:,} of {s:,} cancelled ({one_in(c, s)})" + (f", {100 * on / o:.0f}% on time" if o and o >= 0.9 * max(1, s - c) else ", on time left blank (not all buses tracked)" if o else "")
             + f" · 7 days: {wc:,} cancelled ({one_in(wc, ws)})")
     return line
 
 
-def record(now):
-    """Alert line if today's cancellations beat every earlier day since tracking began (27 Nov), the same test
+def record(now, day=None, word="today"):
+    """Alert line if the day's cancellations beat every earlier day since tracking began (27 Nov), the same test
     that turns on the record face in the Reel. '' otherwise."""
-    today = now.date().isoformat()
+    today = (day or now.date()).isoformat()
     daily = {r["date"]: r for r in rows("history/r8_daily.csv")}
     if today not in daily:
         return ""
@@ -139,7 +140,7 @@ def record(now):
         return ""
     pc, pd = max(prev)
     when = dt.date.fromisoformat(pd).strftime("%a %-d %b")
-    return f"🔥 NEW RECORD: {c:,} trips cancelled today, the most since tracking began (previous worst {pc:,} on {when})"
+    return f"🔥 NEW RECORD: {c:,} trips cancelled {word}, the most since tracking began (previous worst {pc:,} on {when})"
 
 
 def checks(now):
@@ -317,7 +318,7 @@ def fb_growth(now):
     def back(days):
         return hist.get((today - dt.timedelta(days=days)).isoformat())
     bits = [f"{fol:,}"]
-    for days, label in ((1, "today"), (7, "this week")):
+    for days, label in ((1, "in a day"), (7, "this week")):
         if back(days) is not None:
             bits.append(f"{fol - back(days):+d} {label}")
     if back(7) is not None and back(14) is not None:

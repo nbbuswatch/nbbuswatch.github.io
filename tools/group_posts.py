@@ -511,11 +511,29 @@ def log_them(posts, now):
         json.dump(log, fh, indent=1, ensure_ascii=False)
 
 
-def email(posts, now):
+def render(posts):
+    """(plain text, html, inline images [(cid, path)], attachments [(filename, path)]) for the posts.
+    Used by the one daily email (tools/daily_email.py) and by email() below."""
     import html
+    plain, parts, inline, attach = [], [], [], []
+    for i, x in enumerate(posts):
+        cid = f"grp{i}"
+        inline.append((cid, x["image"]))
+        attach.append((f"{x['group']} {x['ref']}.png", x["image"]))   # also as plain attachments, easy to save to the phone
+        plain += [f"== {x['group']} ==", x["text"], "", "First comment:", x["comment"], "", ""]
+        parts.append(f"<h3 style='font-family:sans-serif'>{html.escape(x['group'])}</h3>"
+                     f"<img src='cid:{cid}' width='360' style='border-radius:8px'><br>"
+                     f"<p style='font-family:sans-serif;color:#555'>Post text (hold to copy):</p>"
+                     f"<pre style='white-space:pre-wrap;font-size:15px;background:#f4f6f8;padding:10px'>{html.escape(x['text'])}</pre>"
+                     f"<p style='font-family:sans-serif;color:#555'>First comment:</p>"
+                     f"<pre style='white-space:pre-wrap;font-size:15px;background:#f4f6f8;padding:10px'>{html.escape(x['comment'])}</pre><hr>")
+    return "\n".join(plain), "".join(parts), inline, attach
+
+
+def email(posts, now):
+    """Send the posts on their own. Normally they go in the one daily email instead (17 Dec 2026)."""
     import smtplib
     from email.message import EmailMessage
-    from email.utils import make_msgid
     user, pw = os.environ.get("GMAIL_USER"), os.environ.get("GMAIL_APP_PASSWORD")
     if not (user and pw):
         print("No GMAIL_USER / GMAIL_APP_PASSWORD: not emailed")
@@ -524,26 +542,16 @@ def email(posts, now):
     m["Subject"] = "Weekly roundup group posts" if posts and posts[0].get("weekly") else "Daily group posts"
     m["From"] = f"Bus Watch <{user}>"
     m["To"] = os.environ.get("REPORT_TO") or "nbbuswatch@gmail.com"   # Bus Watch inbox, not the sending account
-    plain, parts, cids = [], [], []
-    for x in posts:
-        cid = make_msgid()
-        cids.append(cid)
-        plain += [f"== {x['group']} ==", x["text"], "", "First comment:", x["comment"], "", ""]
-        parts.append(f"<h2 style='font-family:sans-serif'>{html.escape(x['group'])}</h2>"
-                     f"<img src='cid:{cid[1:-1]}' width='360' style='border-radius:8px'><br>"
-                     f"<p style='font-family:sans-serif;color:#555'>Post text (hold to copy):</p>"
-                     f"<pre style='white-space:pre-wrap;font-size:15px;background:#f4f6f8;padding:10px'>{html.escape(x['text'])}</pre>"
-                     f"<p style='font-family:sans-serif;color:#555'>First comment:</p>"
-                     f"<pre style='white-space:pre-wrap;font-size:15px;background:#f4f6f8;padding:10px'>{html.escape(x['comment'])}</pre><hr>")
-    m.set_content("\n".join(plain))
-    m.add_alternative("<div>" + "".join(parts) + "</div>", subtype="html")
+    plain, body, inline, attach = render(posts)
+    m.set_content(plain)
+    m.add_alternative("<div>" + body + "</div>", subtype="html")
     htmlpart = m.get_payload()[1]
-    for x, cid in zip(posts, cids):
-        with open(x["image"], "rb") as fh:
-            htmlpart.add_related(fh.read(), maintype="image", subtype="png", cid=cid, filename=f"{x['ref']}.png")
-    for x in posts:   # also as plain attachments, easy to save to the phone
-        with open(x["image"], "rb") as fh:
-            m.add_attachment(fh.read(), maintype="image", subtype="png", filename=f"{x['group']} {x['ref']}.png")
+    for cid, path in inline:
+        with open(path, "rb") as fh:
+            htmlpart.add_related(fh.read(), maintype="image", subtype="png", cid=f"<{cid}>", filename=os.path.basename(path))
+    for name, path in attach:
+        with open(path, "rb") as fh:
+            m.add_attachment(fh.read(), maintype="image", subtype="png", filename=name)
     with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60) as s:
         s.login(user, pw)
         s.send_message(m)

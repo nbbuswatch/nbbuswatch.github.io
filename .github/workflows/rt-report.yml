@@ -94,7 +94,7 @@ jobs:
           print("Results are grouped only: no bus, driver or single trip is shown. Please keep this private.")
           PY
           if [ "$KIND" = "week" ]; then SUBJ="Bus Watch run-time report, week to $(date -d "$END" '+%-d %b')"; else SUBJ="Bus Watch run-time report, $(date -d "$START" '+%B %Y')"; fi
-          if [ "$EMAIL" != "no" ]; then python tools/study/send_report.py "$SUBJ" "$W/body.txt" "$O/route-summary-report.pdf" "$O/route-reports.zip" "$O/route-ranking.csv" "$O/trips-without-enough-time.xlsx"; else echo "email skipped"; fi
+          if [ "$EMAIL" != "no" ]; then python tools/mail_outbox.py add --topic run-time "$SUBJ" "$W/body.txt" "$O/route-summary-report.pdf" "$O/route-reports.zip" "$O/route-ranking.csv" "$O/trips-without-enough-time.xlsx"; else echo "email skipped"; fi
           if [ "$SAVE" = "yes" ]; then
             mkdir -p "$S/reports/$KIND"; senc "$O/metrics.json" "$S/reports/$KIND/$START.json.enc"; store_push "study report figures"
           fi

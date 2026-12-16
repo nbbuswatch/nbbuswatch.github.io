@@ -2081,7 +2081,6 @@ def post_timelapse(now):
         save_copy("timelapse", text, True, text, cover if os.path.exists(cover) else out, ref,
                   {"day": day, "scheduled": sched, "cancelled": cxl})
     return ok
-REPORT_AT = (18, 13)   # after the 5:30pm daily (6pm Sundays)
 
 
 def auto():
@@ -2120,32 +2119,24 @@ def auto():
             pass
         due = list(forced)
         changed = True
-    # 11 Dec 2026: 9am group posts (5 local Facebook groups) made and emailed for pasting by hand; nothing is posted
-    if GROUPS_AT <= (now.hour, now.minute) and now.hour < GROUPS_UNTIL and fb.get("groups") != today \
-            and fb.get("groups_tries", {}).get(today, 0) < MAX_TRIES:
-        try:
-            import group_posts
-            gp = group_posts.make_all(now)
-            if gp and group_posts.email(gp, now):
-                fb["groups"] = today
-                fb["groups_refs"] = [x["ref"] for x in gp]
-            elif os.environ.get("GMAIL_USER"):   # no email login in this job yet: just wait for the next job
-                fb["groups_tries"] = {today: fb.get("groups_tries", {}).get(today, 0) + 1}
-        except Exception as exc:
-            print("Group posts failed:", type(exc).__name__, str(exc)[:200])
-            fb["groups_tries"] = {today: fb.get("groups_tries", {}).get(today, 0) + 1}
-        changed = True
-    # 11 Dec 2026: the one daily email report runs here (free) instead of as a Claude scheduled task
-    if REPORT_AT <= (now.hour, now.minute) and now.hour < 23 and fb.get("report") != today \
+    # 17 Dec 2026: ONE daily email at 9am (tools/daily_email.py): yesterday's report, the group posts to paste
+    # (Mondays: last week's roundup) and anything other jobs queued (timetable changes, weekly numbers,
+    # run-time reports), grouped by topic. Replaces the 9am group posts email and the 6:13pm report email.
+    if GROUPS_AT <= (now.hour, now.minute) and now.hour < 23 and fb.get("report") != today \
             and fb.get("report_tries", {}).get(today, 0) < MAX_TRIES and os.environ.get("GMAIL_USER"):
         try:
-            import daily_report
-            if daily_report.email_report(now):
+            import daily_email
+            gp = daily_email.send(now, fb.get("email_last"))
+            if gp is not None:
                 fb["report"] = today
+                fb["email_last"] = now.isoformat(timespec="minutes")
+                if gp:
+                    fb["groups"] = today
+                    fb["groups_refs"] = [x["ref"] for x in gp]
             else:
                 fb["report_tries"] = {today: fb.get("report_tries", {}).get(today, 0) + 1}
         except Exception as exc:
-            print("Daily report failed:", type(exc).__name__, str(exc)[:200])
+            print("Daily email failed:", type(exc).__name__, str(exc)[:200])
             fb["report_tries"] = {today: fb.get("report_tries", {}).get(today, 0) + 1}
         changed = True
     if configured() and (now.weekday() == TIMELAPSE_DAY and TIMELAPSE_AT <= (now.hour, now.minute) and now.hour < TIMELAPSE_UNTIL

@@ -8,6 +8,10 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.17-3: Behind the scenes, one daily email
+- Internal only: the team's automatic Bus Watch emails (daily report, group posts, timetable checks, weekly numbers and run-time reports) are now sent together as one email each morning, grouped by topic. Nothing on the site or in any post changes.
+
+
 ## v2026.12.17: School holidays notice
 - The School tab now shows a notice during NSW public school holidays saying school buses aren't running and the day school goes back. It turns itself on and off using the Department of Education's published term dates. No figures change.
 

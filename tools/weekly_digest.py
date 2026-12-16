@@ -1,4 +1,4 @@
-"""Monday morning email: how the Page and site did last week.
+"""Monday weekly numbers: how the Page and site did last week. Since 17 Dec 2026 it goes in the 9am Bus Watch daily email.
 
 Secrets (GitHub repo > Settings > Secrets > Actions):
   GMAIL_USER, GMAIL_APP_PASSWORD   - Gmail account + app password used to send (required)
@@ -10,11 +10,10 @@ Private numbers stay out of the repo (it's public): only the follower/visit tota
 week-on-week change are kept, in the Actions cache (not committed).
 Run: python tools/weekly_digest.py [--dry]
 """
-import json, os, smtplib, sys
+import json, os, sys
 
 DIGEST_INBOX = "nbbuswatch@gmail.com"   # Bus Watch's own inbox
 from datetime import datetime, timedelta, timezone
-from email.mime.text import MIMEText
 
 import requests
 
@@ -189,19 +188,13 @@ def main(dry=False):
     if dry:
         print(body)
         return
-    user, pw = os.environ.get("GMAIL_USER"), os.environ.get("GMAIL_APP_PASSWORD")
-    if not (user and pw):
+    # 17 Dec 2026: goes in the one 9am Bus Watch daily email (Weekly numbers) instead of its own email
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import mail_outbox
+    if not mail_outbox.add("weekly", f"Bus Watch weekly numbers - {now:%-d %b}", body):
         print(body)
-        print("\nNo GMAIL_USER / GMAIL_APP_PASSWORD secrets, so nothing was emailed.")
-        return
-    msg = MIMEText(body)
-    msg["Subject"] = f"Bus Watch weekly numbers - {now:%-d %b}"
-    msg["From"] = f"Bus Watch <{user}>"
-    msg["To"] = DIGEST_INBOX
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as s:
-        s.login(user, pw)
-        s.send_message(msg)
-    print("digest emailed")
+        sys.exit(1)
+
 
 
 if __name__ == "__main__":
