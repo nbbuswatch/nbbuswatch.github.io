@@ -308,7 +308,9 @@ nav [data-tab=tip]{position:relative}
     <button role="tab" data-tab="next"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#bus"/></svg></span><span class="tl">Next bus</span></button>
     <button role="tab" data-tab="near"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#map-pin"/></svg></span><span class="tl">Near me</span></button>
     <button role="tab" data-tab="school"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#backpack"/></svg></span><span class="tl">School</span></button>
+    <!-- PREDICTIONS OFF (16 Dec 2026): Prediction League tab hidden, code kept. To bring it back see CLAUDE.md.
     <button role="tab" data-tab="tip"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#trophy"/></svg></span><span class="tl">Predictions</span><span class="beta-tag">BETA</span></button>
+    -->
     <button role="tab" data-tab="report"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#message-square-warning"/></svg></span><span class="tl">Report</span></button>
   </nav>
   <div class="status-row card">
@@ -410,6 +412,7 @@ nav [data-tab=tip]{position:relative}
   </div>
   </section>
 
+  <!-- PREDICTIONS OFF (16 Dec 2026): game section kept for later.
   <section data-tab="tip" hidden class="tip-beta">
   <div class="beta-wm" aria-hidden="true"><span>BETA TESTING</span><span>BETA TESTING</span><span>BETA TESTING</span></div>
   <div class="card">
@@ -419,6 +422,7 @@ nav [data-tab=tip]{position:relative}
   </div>
   <div id="tipApp"></div>
   </section>
+  -->
 
   <section data-tab="stats" hidden>
   <div class="seg opseg" id="opSeg" style="margin:0 0 6px"></div>
@@ -667,7 +671,7 @@ nav [data-tab=tip]{position:relative}
   <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch</p>
   <p class="sub" id="visits" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> <b id="visitCount"></b> visits to this site</p>
 </div>
-<script src="assets/tip.js?v=20261214a"></script>
+<!-- PREDICTIONS OFF (16 Dec 2026): <script src="assets/tip.js?v=20261214a"></script> -->
 <script>
 let S, L, R, G, O, TT, TS, CD = null, E = [], BOT = null, F = null, DEP = null, VEH = null;
 let rangeInit = false;
@@ -1228,6 +1232,8 @@ function officialSection() {
 
 // ---------- tabs
 let MBR = null, HMR = null, RR_WANT = null;
+// Prediction League on/off (16 Dec 2026: off, code kept). See CLAUDE.md to bring it back.
+const TIP_ON = false;
 function showTab(name) {
   const bm = /^bus=(\d+)$/.exec(name || "");
   const rp = /^report=([^&]+)(?:&p=(today|7|wk|30|all))?(?:&t=([^&]+))?$/.exec(name || "");
@@ -1242,6 +1248,7 @@ function showTab(name) {
   const names = ["next", "mybus", "near", "school", "tip", "stats", "report", "about"];
   if (name === "home") name = "stats";
   if (name === "predictions") name = "tip";   // the Prediction League tab (was "Tipping"); old #tip links still work
+  if (name === "tip" && !TIP_ON) name = "stats";   // Prediction League is off for now, so #predictions and #tip open Home
   if (!names.includes(name)) name = "stats";
   document.body.classList.toggle("is-next", name === "next");
   document.body.dataset.tab = name;

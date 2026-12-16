@@ -21,3 +21,14 @@ For every change you make that isn't routine data:
    tag pushes are blocked from Claude's cloud sessions, so don't fail or retry if that's refused.
 4. **Skip all of this** for pure typo, wording or layout tweaks and small bug fixes that don't change any
    figure. Those go in the commit message only, though a batch of them can share one changelog line.
+
+## Prediction League is switched off (16 Dec 2026)
+
+The owner asked for the Predictions tab to come off the site but for the code to be kept. Nothing was deleted:
+`assets/tip.js`, the CSS in `index.html`, `worker/` (still deployed on Cloudflare, D1 data kept), `tools/tip_odds.py`
+and the workflows are all still here. To bring it back:
+
+1. In `index.html`, remove the three `<!-- PREDICTIONS OFF ... -->` comment wrappers (tab button, game section, tip.js script tag).
+2. In `index.html`, set `const TIP_ON = true;` (just above `function showTab`).
+3. In `.github/workflows/tips.yml`, uncomment the `schedule:` and `cron:` lines, then run it once by hand so `data/tip_odds.json` is fresh.
+4. Add a CHANGELOG line.

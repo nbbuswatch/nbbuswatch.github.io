@@ -8,6 +8,10 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.16: Prediction League taken off the site
+- The Predictions tab (the free points game) has been taken off the site for now. Old links ending in #predictions or #tip now open Home. The game's code and players' saved points are kept, so it can come back later. No figures change.
+
+
 ## v2026.12.15: Weekly group roundup on Mondays, North Sydney group added
 - The 9am group posts emailed to the Bus Watch inbox now cover six groups: North Sydney joins Manly, Mosman, Dee Why, Northern Beaches and Narrabeen, Mona Vale & Pittwater. North Sydney counts routes 100, 114, 144, 150X, 154X, 201, 225, 229, 230, 243, 246, 249 and 263, the Keolis routes with the most stops in North Sydney, Crows Nest, Neutral Bay, Cremorne, Cammeray, Kirribilli and Milsons Point.
 - On Mondays the group posts are a roundup of the week just gone (Monday to Sunday) instead of the day before: cancelled trips, the most cancelled route, on time, the worst day and the week before for comparison. Other days are unchanged. The site's own figures are unchanged.

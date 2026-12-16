@@ -1,9 +1,10 @@
 name: tip-odds
 # Works out the odds for the site's Tip game (data/tip_odds.json) from past days, once the service day has closed.
 # Times are UTC: about 4:45am Sydney (AEDT). Run by hand from the Actions tab to redo them now.
+# Paused 16 Dec 2026 while the Prediction League is off the site. To restart, put the two schedule lines back.
 on:
-  schedule:
-    - cron: "45 17 * * *"
+  # schedule:
+  #   - cron: "45 17 * * *"
   workflow_dispatch:
 permissions:
   contents: write
