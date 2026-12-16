@@ -31,7 +31,19 @@ and the workflows are all still here. To bring it back:
 1. In `index.html`, remove the three `<!-- PREDICTIONS OFF ... -->` comment wrappers (tab button, game section, tip.js script tag).
 2. In `index.html`, set `const TIP_ON = true;` (just above `function showTab`).
 3. In `.github/workflows/tips.yml`, uncomment the `schedule:` and `cron:` lines, then run it once by hand so `data/tip_odds.json` is fresh.
-4. Add a CHANGELOG line.
+4. In `worker/wrangler.toml`, set `PAUSED = "0"` and put the cron back: `crons = ["*/10 * * * *"]`.
+   Pushing that change redeploys the game server through `tips-server.yml` (it needs the two Cloudflare secrets).
+5. Add a CHANGELOG line.
+
+### What was stopped (17 Dec 2026, owner asked to stop all data collection used only by the game)
+
+- `tips.yml`: the daily odds job (about 4:45am) no longer runs on a schedule. It still runs if started by hand.
+- Game server (`worker/`): `PAUSED = "1"` makes it turn away new players, predictions and the daily points top-up
+  (it answers 503 "paused"). Only `/health` and deleting your own account (`DELETE /me`) still work.
+  Its 10-minute settling cron is set to `crons = []`, and `scheduled()` also does nothing while paused.
+- `tips-server.yml` skips its live check (which joins a test player and places a test prediction) while paused.
+- Nothing else on the site feeds the game. `tips-stats.yml` only reads counts when run by hand. The D1 database
+  `nbbuswatch-tips-oc` and players' points are kept as they were.
 
 ## Monthly reports archive is built but hidden (16 Dec 2026)
 

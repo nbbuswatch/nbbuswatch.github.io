@@ -19,6 +19,10 @@ after that date may not be directly comparable. Those are also noted on the site
 - Removed a doubled "every route" link and a second row of day buttons. No figures change.
 
 
+## v2026.12.17: Prediction League data collection stopped
+- The Prediction League's own server is paused. It no longer takes new players, predictions or daily points, and its background checks have stopped. Anyone who played can still delete their account. Saved points are kept. The rest of the site is unchanged.
+
+
 ## v2026.12.16: Prediction League taken off the site
 - The Predictions tab (the free points game) has been taken off the site for now. Old links ending in #predictions or #tip now open Home. The game's code and players' saved points are kept, so it can come back later. No figures change.
 

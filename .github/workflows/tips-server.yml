@@ -100,6 +100,7 @@ jobs:
         if: steps.chk.outputs.go == '1' && env.UP == '1'
         run: |
           set -e
+          if grep -q '^PAUSED = "1"' worker/wrangler.toml; then echo "Game is paused, so the live check is skipped."; curl -sS "$URL/health"; exit 0; fi
           u="$URL"
           j=$(curl -fsS "$u/health"); echo "health: $j"
           nick="zzcheck$((RANDOM % 9000 + 1000))"

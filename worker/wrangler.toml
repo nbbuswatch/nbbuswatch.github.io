@@ -8,6 +8,8 @@ workers_dev = true
 [vars]
 SITE = "https://nbbuswatch.github.io"
 ORIGINS = "https://nbbuswatch.github.io"
+# Paused 16 Dec 2026 (Prediction League off the site). Set to "0" to switch the game back on.
+PAUSED = "1"
 
 [[d1_databases]]
 binding = "DB"
@@ -15,8 +17,9 @@ database_name = "nbbuswatch-tips-oc"
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
 
+# Settling cron stopped 16 Dec 2026 while the game is paused. To restart, put back: crons = ["*/10 * * * *"]
 [triggers]
-crons = ["*/10 * * * *"]
+crons = []
 
 [observability]
 enabled = true

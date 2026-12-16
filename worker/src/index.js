@@ -324,6 +324,9 @@ async function players(env) {
 async function handle(req, env) {
   const url = new URL(req.url), path = url.pathname.replace(/\/+$/, "") || "/";
   if (path === "/" || path === "/health") return J({ok: true, game: "Bus Watch Prediction League (free points, no real money)"});
+  // Paused (16 Dec 2026): while PAUSED is "1" in wrangler.toml the game takes no new players, predictions or daily points.
+  // Only deleting your own account still works. See the repo's CLAUDE.md to switch it back on.
+  if (env.PAUSED === "1" && !(path === "/me" && req.method === "DELETE")) return J({error: "The Prediction League is paused for now.", paused: true}, 503);
   if (path === "/join" && req.method === "POST") {
     let b; try { b = await req.json(); } catch (e) { return J({error: "Bad request."}, 400); }
     const nick = (b && b.nick || "").trim(), bad = nickProblem(nick);
@@ -368,5 +371,5 @@ export default {
     for (const [a, b] of Object.entries(h)) res.headers.set(a, b);
     return res;
   },
-  async scheduled(ev, env, ctx) { ctx.waitUntil(settle(env).then(n => n && console.log("settled", n))); },
+  async scheduled(ev, env, ctx) { if (env.PAUSED === "1") return; ctx.waitUntil(settle(env).then(n => n && console.log("settled", n))); },
 };
