@@ -32,3 +32,35 @@ and the workflows are all still here. To bring it back:
 2. In `index.html`, set `const TIP_ON = true;` (just above `function showTab`).
 3. In `.github/workflows/tips.yml`, uncomment the `schedule:` and `cron:` lines, then run it once by hand so `data/tip_odds.json` is fresh.
 4. Add a CHANGELOG line.
+
+## Monthly reports archive is built but hidden (16 Dec 2026)
+
+The owner wants an archive of the monthly run-time route reports (full versions only: the summary plus each
+route's detailed PDF), but not downloadable yet. This repo is public and GitHub Pages serves everything on `main`,
+so the PDFs are kept **encrypted** on the `reports-archive` branch (same study key as `study-store`, see
+`tools/study/store.sh`). Nothing is on `main` and nothing on the site links to it.
+
+- **What runs:** `rt-report.yml` on the 1st of each month (2:45am UTC) builds last month's reports, emails them, then
+  files the full reports in the archive (`tools/study/archive.sh`, folder `YYYY-MM/` on `reports-archive`).
+  Rerunning a month replaces that month. The first real month is December 2026, filed on 1 Jan 2027.
+- **Check it:** run the `reports-archive` workflow with action `status` (months and counts only), or `email` with a
+  month (`2026-12`) to get that month's full reports in the Bus Watch inbox.
+- **The switch:** `tools/study/archive_public.txt`. It says `off`. While it's off, `publish` is refused and the
+  monthly run publishes nothing.
+
+**To make it public (only when the owner says yes):**
+1. Change `tools/study/archive_public.txt` to `on` and push.
+2. Run the `reports-archive` workflow with action `publish`. It decrypts every month to `reports/archive/` on `main`
+   and builds `reports/archive/index.html` (`tools/study/archive_page.py`). Live at
+   https://nbbuswatch.github.io/reports/archive/ after Pages updates. From then on each monthly run publishes itself.
+3. Add a link from the site (for example in the About section or the footer of `index.html`), add a CHANGELOG
+   entry, and add the page to `sitemap.xml` if he wants it found by search.
+4. Before publishing, check the PDFs still follow his rules: grouped results only (no bus, driver or single run),
+   never mention school run cancellations, legal notes box present.
+
+**To hide it again:** set the switch back to `off`, then run `reports-archive` with action `unpublish`
+(removes `reports/archive/` from `main`; the encrypted copies stay). Old copies stay in git history until the
+monthly squash.
+
+Note: the key comes from the `TFNSW_API_KEY` secret. If that secret is changed, the archive (and `study-store`)
+can't be read any more, so re-encrypt first. Each month's emailed zip is a second copy.

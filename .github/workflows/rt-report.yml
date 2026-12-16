@@ -20,6 +20,12 @@ on:
       save:
         description: "Save this report's figures for the next comparison (yes/no)"
         default: "yes"
+      email:
+        description: "Email the report to the Bus Watch inbox (yes/no)"
+        default: "yes"
+      archive:
+        description: "Month reports only: file the full reports in the hidden archive (yes/no)"
+        default: "yes"
 jobs:
   report:
     runs-on: ubuntu-latest
@@ -31,7 +37,7 @@ jobs:
           today=$(TZ=Australia/Sydney date +%Y-%m-%d)
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "kind=${{ inputs.kind }}" >> $GITHUB_OUTPUT; echo "start=${{ inputs.start }}" >> $GITHUB_OUTPUT; echo "end=${{ inputs.end }}" >> $GITHUB_OUTPUT
-            echo "save=${{ inputs.save }}" >> $GITHUB_OUTPUT; exit 0
+            echo "save=${{ inputs.save }}" >> $GITHUB_OUTPUT; echo "email=${{ inputs.email }}" >> $GITHUB_OUTPUT; echo "archive=${{ inputs.archive }}" >> $GITHUB_OUTPUT; exit 0
           fi
           if [ "${{ github.event.schedule }}" = "30 2 * * 1" ]; then
             echo "kind=week" >> $GITHUB_OUTPUT; echo "start=$(date -d "$today -7 day" +%Y-%m-%d)" >> $GITHUB_OUTPUT; echo "end=$(date -d "$today -1 day" +%Y-%m-%d)" >> $GITHUB_OUTPUT
@@ -39,7 +45,7 @@ jobs:
             last=$(date -d "$today -1 day" +%Y-%m-%d)
             echo "kind=month" >> $GITHUB_OUTPUT; echo "start=${last:0:8}01" >> $GITHUB_OUTPUT; echo "end=$last" >> $GITHUB_OUTPUT
           fi
-          echo "save=yes" >> $GITHUB_OUTPUT
+          echo "save=yes" >> $GITHUB_OUTPUT; echo "email=yes" >> $GITHUB_OUTPUT; echo "archive=yes" >> $GITHUB_OUTPUT
       - uses: actions/checkout@v4
         if: steps.plan.outputs.kind != 'none'
         with:
@@ -66,6 +72,8 @@ jobs:
           START: ${{ steps.plan.outputs.start }}
           END: ${{ steps.plan.outputs.end }}
           SAVE: ${{ steps.plan.outputs.save }}
+          EMAIL: ${{ steps.plan.outputs.email }}
+          ARCHIVE: ${{ steps.plan.outputs.archive }}
         run: |
           source tools/study/store.sh
           W="$RUNNER_TEMP/w"; P="$W/data"; mkdir -p "$W/hist" "$W/code" "$P/live" "$P/reports"
@@ -84,8 +92,15 @@ jobs:
           print("Results are grouped only: no bus, driver or single trip is shown. Please keep this private.")
           PY
           if [ "$KIND" = "week" ]; then SUBJ="Bus Watch run-time report, week to $(date -d "$END" '+%-d %b')"; else SUBJ="Bus Watch run-time report, $(date -d "$START" '+%B %Y')"; fi
-          python tools/study/send_report.py "$SUBJ" "$W/body.txt" "$O/route-summary-report.pdf" "$O/route-reports.zip" "$O/route-ranking.csv" "$O/trips-without-enough-time.xlsx"
+          if [ "$EMAIL" != "no" ]; then python tools/study/send_report.py "$SUBJ" "$W/body.txt" "$O/route-summary-report.pdf" "$O/route-reports.zip" "$O/route-ranking.csv" "$O/trips-without-enough-time.xlsx"; else echo "email skipped"; fi
           if [ "$SAVE" = "yes" ]; then
             mkdir -p "$S/reports/$KIND"; senc "$O/metrics.json" "$S/reports/$KIND/$START.json.enc"; store_push "study report figures"
+          fi
+          # Monthly archive of the full reports: encrypted on the reports-archive branch, not public.
+          # It only goes on the live site when tools/study/archive_public.txt says "on" (see CLAUDE.md).
+          if [ "$KIND" = "month" ] && [ "$ARCHIVE" != "no" ]; then
+            source tools/study/archive.sh
+            archive_open; archive_add "${START:0:7}" "$O/route-reports.zip" "$START" "$END"; archive_push "archive ${START:0:7}"
+            archive_publish
           fi
           echo "done"
