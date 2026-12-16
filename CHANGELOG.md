@@ -332,7 +332,7 @@ after that date may not be directly comparable. Those are also noted on the site
 - **Counting change:** added a glitch filter (readings over 90 minutes late ignored) and made clear the headline figures are Keolis Region 8 only.
 - **Counting change:** CDC NSW (Region 14) routes through the Northern Beaches tracked separately, found by stop location, and never added into Keolis figures.
 - Tabs, including My bus: is my bus running, the next bus, reliability and crowding.
-- School bus finder: route, stop, times, map and cancellation record.
+- School bus finder: route, stop, times and map.
 - Installable web app with an install page and help for different browsers; Telegram cancellation alerts.
 - Automatic social posts: daily 5pm Facebook summary (today, last 7 days, last 30 days) and a weekly worst-routes post.
 - Report a problem / compliment a driver: emails to Keolis with your local MP picked from the route, or one tap to the Transport for NSW form.

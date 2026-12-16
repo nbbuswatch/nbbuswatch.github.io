@@ -1606,9 +1606,6 @@ def build_outputs(today, live_extra, status):
         "league_late": league_late[:15],
         "by_hour": hours,
         "by_weekday_avg": [round(s / d, 1) if d else None for s, d in zip(wd_sum, wd_days)],
-        "school_cxl_30": dict(Counter(r["route"] for r in read_csv(CXL_LOG)
-                                      if r.get("school") and not r.get("reinstated")
-                                      and r["service_date"] >= iso(today - dt.timedelta(days=29)))),
     }
     write_json(os.path.join(DATA, "summary.json"), summary)
 
@@ -2314,8 +2311,6 @@ def main():
                           for r in sorted(cxl_today, key=lambda r: r["start_time"] or "99")],
                 "active": live_active(home, date, load_state(date), occ_now, cross),
                 "departed": live_departed(home, date, load_state(date), cross),
-                "school_cancelled": [{k: r[k] for k in ("start_time", "route", "headsign")}
-                                     for r in sorted(school_cxl, key=lambda r: r["start_time"] or "99")],
             }
     try:
         apply_row_corrections()

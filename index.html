@@ -430,7 +430,7 @@ nav [data-tab=tip]{position:relative}
     <h2 class="rowh">CDC · Region 14 routes through the Northern Beaches</h2>
     <div class="tiles" id="cdcTiles" style="margin-top:6px"></div>
   </div>
-  <p class="sub" style="margin:8px 2px 0">School services and charters aren't counted. <span id="schoolNote"></span></p>
+  <p class="sub" style="margin:8px 2px 0">School services and charters aren't counted.</p>
   <div class="card opk" id="homeChartCard">
     <h2>Last 14 days</h2>
     <p class="lede" id="homeChartSub">Keolis trips cancelled each day.</p>
@@ -627,7 +627,7 @@ nav [data-tab=tip]{position:relative}
         <li><b>Longest waits.</b> The gap between the scheduled start of the bus before and the bus after a cancelled trip, counting any bus on the same route leaving the same first stop, whatever its destination.</li>
         <li><b>Ghost buses (new 4 Dec 2026).</b> A trip that's 5+ minutes past its departure time, isn't cancelled, but no bus has reported its position on it. Live times show these as "No GPS seen" with a little ghost. Some will be real buses with a broken tracker, so treat it as "may not have run", not proof. Only checked while the bus-position feed is working, and only from 4 Dec 2026 (part of that day). From 6 Dec 2026 they're left out of the on-time figure, along with any trip no bus reported on, and late-night trips are checked too.</li>
         <li><b>Glitch filter.</b> Readings showing a bus more than 90 minutes behind are almost always feed errors, so they're ignored.</li>
-        <li><b>School services excluded.</b> School routes (numbered like 560n, or marked as school buses in the timetable) are left out of every figure, including the comparison with other regions. Any cancelled school service is listed separately under the headline figures. Charter work isn't in the public timetable, so it's never counted.</li>
+        <li><b>School services excluded.</b> School routes (numbered like 560n, or marked as school buses in the timetable) are left out of every figure, including the comparison with other regions. Charter work isn't in the public timetable, so it's never counted.</li>
         <li><b>Comparisons.</b> Every Sydney contract region is measured with exactly the same method. Operators may differ in how promptly they mark trips as cancelled in the live feed, so treat region comparisons alongside the official Transport for NSW figures.</li>
         <li><b>Privacy.</b> This site has no logins and no tracking cookies. Visits are counted with GoatCounter, which stores no personal data and doesn't follow you to other sites. In the School tab, a home address you type is looked up with OpenStreetMap's free address search and never stored. "Save as my bus" is stored only on your own phone. Bus positions kept for the time-lapse video and for checking ghost buses are logged under a code that changes every day, never a fleet number. One-trip reports show cancellations only, not lateness, lateness lists are grouped by route and time of day, and no trip's lateness is kept from day to day, so nothing here follows a particular bus or driver over time. If Telegram alerts are switched on, they store only your chat number and chosen buses, encrypted, so the bot can message you; send /stop to delete them.</li>
         <li><b>Limits.</b> If the live feed is down, nothing is recorded for that time. Tracking began on <span id="mStart"></span>. Marked days (strikes, storms) are shown on the charts so they can be read in context.</li>
@@ -916,8 +916,6 @@ function render() {
   $("gaps").innerHTML = gaps.map(g => `<tr><td><b>${rl(g.route)}</b></td><td>${esc(g.headsign)}<span class="w2">${fmtT(g.from)}–${esc(fmtT(g.to))}${g.cancelled_in_row > 1 ? ` · ${g.cancelled_in_row} in a row` : ""}</span></td><td class="r wt"><span class="${g.gap_min && g.normal_min && g.gap_min >= 2 * g.normal_min ? "warn" : ""}">${g.gap_min ? g.gap_min + " min" : "last bus"}</span><span class="w2">${g.normal_min ? "usually " + Math.round(g.normal_min) + " min" : ""}</span></td></tr>`).join("");
   $("gapsEmpty").hidden = gaps.length > 0;
 
-  const sc = L.school_cancelled || [];
-  $("schoolNote").innerHTML = sc.length ? `<span class="warn">${sc.length} school service${sc.length === 1 ? " was" : "s were"} also cancelled today</span> (${sc.slice(0, 6).map(t => esc(t.route) + " " + esc(fmtT(t.start_time))).join(", ")}${sc.length > 6 ? "…" : ""}).` : "";
   const tripsAll = L.trips || [];
   $("today").innerHTML = cancelRows(tripsAll);
   $("todayRoutes").innerHTML = topRoutes(tripsAll);
@@ -1409,13 +1407,11 @@ function schoolFind() {
   found = found.sort((a, b) => a.d - b.d).filter(f => { const key = f.t[0] + f.t[3][f.k][1] + f.dir; if (seen.has(key)) return false; seen.add(key); return true; });
   const am = found.filter(f => f.dir === "am").sort((a, b) => a.t[3][a.k][1] - b.t[3][b.k][1]).slice(0, 6);
   const pm = found.filter(f => f.dir === "pm").sort((a, b) => a.t[3][a.k][1] - b.t[3][b.k][1]).slice(0, 6);
-  const cx = (S && S.school_cxl_30) || {};
   const row = f => {
-    const board = f.t[3][f.k], sch = f.t[3][f.sk], walk = Math.round(f.d * 1.3 / 10) * 10, c = cx[f.t[0]] || 0;
+    const board = f.t[3][f.k], sch = f.t[3][f.sk], walk = Math.round(f.d * 1.3 / 10) * 10;
     const times = f.dir === "am" ? `Catch at <b>${fmtM(board[1])}</b> · arrives school ${fmtM(sch[1])}` : `Leaves school <b>${fmtM(sch[1])}</b> · gets to your stop ${fmtM(board[1])}`;
     return `<div class="trip"><div class="t">${esc(f.t[0])}</div><div>${times}
       <div class="meta">${f.dir === "am" ? "Board at" : "Get off at"}: ${esc(SC.stops[board[0]][0])} (about ${walk} m walk) · ${esc(f.t[4])}</div>
-      <div class="meta">${c ? `<span class="warn">Cancelled ${c} time${c === 1 ? "" : "s"} in the last 30 days</span>` : "No cancellations recorded in the last 30 days"}</div>
       <div class="meta"><a href="#" data-show="${f.ti}|${f.k}|${f.sk}">Show on map</a></div></div></div>`;
   };
   $("scResults").innerHTML = (am.length || pm.length) ? `<h2>To ${esc(name)} (morning)</h2>${am.length ? am.map(row).join("") : `<p class="empty">No morning school bus stops near your home.</p>`}
