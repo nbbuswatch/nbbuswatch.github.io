@@ -26,6 +26,8 @@ on:
       archive:
         description: "Month reports only: file the full reports in the hidden archive (yes/no)"
         default: "yes"
+permissions:
+  contents: write
 jobs:
   report:
     runs-on: ubuntu-latest

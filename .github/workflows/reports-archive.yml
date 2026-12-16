@@ -15,6 +15,8 @@ on:
         description: "For email: YYYY-MM"
         default: ""
 concurrency: reports-archive
+permissions:
+  contents: write
 jobs:
   archive:
     runs-on: ubuntu-latest
