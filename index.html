@@ -1372,7 +1372,7 @@ function schoolHolidayBanner(today) {
   el.innerHTML = `<b>School holidays.</b> School buses aren't running until school goes back on <b>${back}</b>. Regular route buses are still running.`;
   el.hidden = false;
 }
-schoolHolidayBanner();
+schoolHolidayBanner((new URLSearchParams(location.search).get("hols") || "").match(/^\d{4}-\d{2}-\d{2}$/)?.[0]);   // ?hols=2027-01-10 previews a date
 async function schoolInit() {
   if (scStarted) { if (scMap) setTimeout(() => scMap.invalidateSize(), 50); return; }
   scStarted = true;
