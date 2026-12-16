@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-17T03:56:10+11:00",
+ "updated": "2026-12-17T04:00:52+11:00",
  "status": "ok",
  "date": "2026-12-17",
  "count_due": 0,
- "count_ahead": 37,
+ "count_ahead": 45,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -290,6 +290,62 @@
    "headsign": "Chatswood",
    "trip_id": "2714674",
    "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
+   "start_time": "14:24",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2378764",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
+   "start_time": "14:30",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2089362",
+   "from": "Chatswood Station, Stand A"
+  },
+  {
+   "start_time": "15:00",
+   "route": "150X",
+   "headsign": "Manly",
+   "trip_id": "2440934",
+   "from": "Milsons Point Wharf, Alfred St Sth"
+  },
+  {
+   "start_time": "15:04",
+   "route": "230",
+   "headsign": "Milsons Point",
+   "trip_id": "2421279",
+   "from": "Spit Junction, Military Rd"
+  },
+  {
+   "start_time": "15:19",
+   "route": "114",
+   "headsign": "RNS Hospital",
+   "trip_id": "2714730",
+   "from": "The Esplanade at Awaba St"
+  },
+  {
+   "start_time": "15:27",
+   "route": "166",
+   "headsign": "Manly",
+   "trip_id": "2626936",
+   "from": "Forestway Shopping Centre, Forest Way"
+  },
+  {
+   "start_time": "15:30",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2714638",
+   "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
+   "start_time": "15:45",
+   "route": "154X",
+   "headsign": "Dee Why",
+   "trip_id": "2424386",
+   "from": "Milsons Point Wharf, Alfred St Sth"
   }
  ],
  "active": {
@@ -333,6 +389,11 @@
    0,
    null
   ],
+  "2374637": [
+   0,
+   0,
+   null
+  ],
   "2375925": [
    0,
    0,
@@ -344,6 +405,11 @@
    null
   ],
   "2376104": [
+   0,
+   0,
+   null
+  ],
+  "2377010": [
    0,
    0,
    null
@@ -374,6 +440,11 @@
    null
   ],
   "2714658": [
+   0,
+   0,
+   null
+  ],
+  "c:2720734": [
    0,
    0,
    null
