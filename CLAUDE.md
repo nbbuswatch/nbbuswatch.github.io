@@ -76,3 +76,11 @@ monthly squash.
 
 Note: the key comes from the `TFNSW_API_KEY` secret. If that secret is changed, the archive (and `study-store`)
 can't be read any more, so re-encrypt first. Each month's emailed zip is a second copy.
+
+## School holidays banner (17 Dec 2026)
+
+The School tab shows a banner on student-free days, driven by `SCHOOL_HOLS` in `index.html` (search for it).
+Dates are NSW public schools, Eastern division, from education.nsw.gov.au/schooling/calendars/<year>.
+The list runs out after the spring 2027 holidays. When the Department publishes 2028 student term dates,
+add summer 2027-28 (from Sat 18 Dec 2027, Term 4 2027 ends Fri 17 Dec) and the 2028 holidays. The banner
+never mentions cancellations (owner's rule).

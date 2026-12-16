@@ -8,6 +8,9 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.17: School holidays notice
+- The School tab now shows a notice during NSW public school holidays saying school buses aren't running and the day school goes back. It turns itself on and off using the Department of Education's published term dates. No figures change.
+
 ## v2026.12.16-2: Easier to use on phones
 - Home is shorter. Reports, late-running routes and the Sydney comparison now sit in a fold under the main figures, next to the other extra stats.
 - Times show as 12-hour (7:15am) everywhere, including Near me, Next bus and School.

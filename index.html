@@ -397,6 +397,7 @@ nav [data-tab=tip]{position:relative}
   <div class="card">
     <h2>Find your school bus</h2>
     <p class="lede">Choose the school, then your home, to see which Keolis school bus to catch and where.</p>
+    <div class="note" id="scHoliday" style="border-style:solid;font-size:14px;color:var(--text-primary)" hidden></div>
     <div class="form">
       <label class="full">School<select id="scSchool"><option value="">Loading schools…</option></select></label>
       <label class="full">Home address<input id="scAddr" placeholder="e.g. 12 Pittwater Rd, Manly" autocomplete="street-address"></label>
@@ -1352,6 +1353,26 @@ function decodePolyline(str) {
 }
 function distM(a, b) { const R = 6371000, r = Math.PI / 180, dLat = (b[0] - a[0]) * r, dLon = (b[1] - a[1]) * r; const x = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLon / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
 const fmtM = m => { const h = Math.floor(m / 60) % 24; return `${(h % 12) || 12}:${String(m % 60).padStart(2, "0")}${h < 12 ? "am" : "pm"}`; };   // 12-hour, like the rest of the site (16 Dec 2026)
+// School holidays banner (17 Dec 2026). Student-free days for NSW public schools, Eastern division (Sydney), from the
+// NSW Department of Education term dates pages (education.nsw.gov.au/schooling/calendars/2027). "from" is the first
+// day off after term ends, "to" is the last day off, "back" is the first day of the next term.
+// Add each new year's dates here once the Department publishes them. Banner shows only on these days, by Sydney date.
+const SCHOOL_HOLS = [
+  {from: "2026-12-18", to: "2027-02-02", back: "2027-02-03"},
+  {from: "2027-04-10", to: "2027-04-28", back: "2027-04-29"},
+  {from: "2027-07-03", to: "2027-07-19", back: "2027-07-20"},
+  {from: "2027-09-25", to: "2027-10-10", back: "2027-10-11"},
+];
+function schoolHolidayBanner(today) {
+  const el = $("scHoliday"); if (!el) return;
+  today = today || new Date().toLocaleDateString("en-CA", {timeZone: "Australia/Sydney"});
+  const h = SCHOOL_HOLS.find(x => today >= x.from && today <= x.to);
+  if (!h) { el.hidden = true; return; }
+  const back = new Date(h.back + "T12:00:00").toLocaleDateString("en-AU", {weekday: "long", day: "numeric", month: "long"});
+  el.innerHTML = `<b>School holidays.</b> School buses aren't running until school goes back on <b>${back}</b>. Regular route buses are still running.`;
+  el.hidden = false;
+}
+schoolHolidayBanner();
 async function schoolInit() {
   if (scStarted) { if (scMap) setTimeout(() => scMap.invalidateSize(), 50); return; }
   scStarted = true;
