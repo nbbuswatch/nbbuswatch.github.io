@@ -357,6 +357,7 @@ nav [data-tab=tip]{position:relative}
     <button class="btn primary hmsave" id="hmSave" type="button" hidden>Save as my bus</button>
     <a class="hmalert" id="hmAlert" href="#mybus" hidden>Alerts and the full timetable →</a>
   </div>
+  <div class="card" id="pushCard" hidden></div>
   <div id="installBar" hidden style="margin:14px 0 0"><button class="btn" id="installBtn" type="button"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#smartphone"/></svg> Install app</button>
   <p class="sub" id="installHelp" hidden style="margin-top:6px"></p> <a class="sub" href="install/">How to install</a></div>
   </section>
@@ -705,6 +706,7 @@ nav [data-tab=tip]{position:relative}
 </div>
 <!-- PREDICTIONS OFF (16 Dec 2026): <script src="assets/tip.js?v=20261214a"></script> -->
 <script src="assets/bwchart.js?v=20261217a"></script>
+<script src="assets/alerts.js?v=20261218a"></script>
 <script>
 let S, L, R, G, O, TT, TS, CD = null, E = [], BOT = null, F = null, DEP = null, VEH = null;
 let rangeInit = false;
@@ -1539,7 +1541,11 @@ function myBuses() {
   } catch (e) { return []; }
 }
 function setMyBuses(l) {
-  try { localStorage.setItem(MYB_KEY, JSON.stringify(l)); localStorage.setItem("nbbus.mybus", JSON.stringify(l[0] || null)); return true; }
+  try {
+    localStorage.setItem(MYB_KEY, JSON.stringify(l)); localStorage.setItem("nbbus.mybus", JSON.stringify(l[0] || null));
+    if (window.BWAlerts) { BWAlerts.sync(true); BWAlerts.render(); }   // keep cancellation alerts in step with My buses
+    return true;
+  }
   catch (e) { return false; }
 }
 function hmSaved() { return myBuses()[0] || null; }

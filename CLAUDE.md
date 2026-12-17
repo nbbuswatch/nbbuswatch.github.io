@@ -102,3 +102,26 @@ Dates are NSW public schools, Eastern division, from education.nsw.gov.au/school
 The list runs out after the spring 2027 holidays. When the Department publishes 2028 student term dates,
 add summer 2027-28 (from Sat 18 Dec 2027, Term 4 2027 ends Fri 17 Dec) and the 2028 holidays. The banner
 never mentions cancellations (owner's rule).
+
+## Cancellation alerts (18 Dec 2026)
+
+Riders turn on phone notifications for their saved buses (Next bus > My buses > "Cancellation alerts" card).
+No Telegram (owner's choice for now) and no rider sign-up.
+
+- **Site:** `assets/alerts.js` (the card, sign-up, sync of My buses), `sw.js` (`push` and `notificationclick`),
+  `icons/badge-96.png`. The card stays hidden until `assets/alerts_api.json` exists.
+- **Server:** `alerts/` is its own Cloudflare Worker, `nbbuswatch-alerts`, with its own D1 database `nbbuswatch-alerts`
+  (separate from the paused game server in `worker/`). Deployed by `.github/workflows/alerts-server.yml` with the same
+  two Cloudflare secrets; that workflow also writes `assets/alerts_api.json`.
+- **How it sends:** a cron every 3 minutes reads `data/live.json` from the site. A saved bus with a set time matches a
+  cancelled trip on the same route and direction within 10 minutes of that time, on its saved days (same match as
+  My buses). Each phone gets each cancellation once (table `sent`). Web push is hand-written with WebCrypto
+  (RFC 8291 + VAPID); the key pair is made on first use and kept in the D1 `config` table. Don't delete that row or
+  every rider has to turn alerts on again.
+- **Stored per phone:** push address, its two keys, the bus list, dates. Nothing else. Turning off deletes the row;
+  phones that stop working (404/410) are removed; sign-ups the site hasn't refreshed in 120 days are removed.
+- **Check it:** `https://nbbuswatch-alerts.<subdomain>.workers.dev/health` shows the number of sign-ups and the last check.
+- **Pause:** set `PAUSED = "1"` in `alerts/wrangler.toml` and push. Sign-ups still work, nothing is sent.
+- Owner's rules apply to alert wording too: plain words, no school run cancellations, never a bus number or driver.
+  The server also skips school-numbered routes (like 560n) and any trip marked school.
+- The old Telegram bot code (`tools/telegram_bot.py`) is untouched and still off (no token).

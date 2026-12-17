@@ -1,0 +1,91 @@
+name: alerts-server
+# Puts the cancellation alerts server (alerts/) on Cloudflare's free plan: a Worker plus a D1 database for
+# riders' alert sign-ups. Uses the same two repo secrets as the old game server, CLOUDFLARE_API_TOKEN and
+# CLOUDFLARE_ACCOUNT_ID; without them it does nothing. Runs when alerts/ changes, or by hand from the Actions tab.
+# First run sets up the database, then saves the server's address to assets/alerts_api.json so the site can find it.
+on:
+  push:
+    branches: [main]
+    paths: ["alerts/**", ".github/workflows/alerts-server.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: alerts-server
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - name: Check the Cloudflare secrets
+        id: chk
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID isn't set, so the alerts server wasn't deployed."
+            echo "go=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=1" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.chk.outputs.go == '1'
+      - uses: actions/setup-node@v4
+        if: steps.chk.outputs.go == '1'
+        with:
+          node-version: "22"
+      - name: Install wrangler
+        if: steps.chk.outputs.go == '1'
+        run: npm install -g wrangler@4
+      - name: workers.dev address
+        id: sub
+        if: steps.chk.outputs.go == '1'
+        run: |
+          sub=$(curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | jq -r '.result.subdomain // empty')
+          [ -n "$sub" ] || { echo "::error::No workers.dev address on the account (the game server workflow sets one up)."; exit 1; }
+          echo "sub=$sub" >> "$GITHUB_OUTPUT"
+      - name: Database
+        if: steps.chk.outputs.go == '1'
+        working-directory: alerts
+        run: |
+          find_db() { wrangler d1 list --json | jq -r '.[] | select(.name == "nbbuswatch-alerts") | (.uuid // .id)' | head -1; }
+          id=$(find_db)
+          if [ -z "$id" ]; then wrangler d1 create nbbuswatch-alerts --location oc; id=$(find_db); fi
+          [ -n "$id" ] || { echo "::error::Couldn't find or make the D1 database. Check the API token has D1 Edit."; exit 1; }
+          sed -i "s/00000000-0000-0000-0000-000000000000/$id/" wrangler.toml
+          wrangler d1 migrations apply nbbuswatch-alerts --remote
+      - name: Deploy
+        if: steps.chk.outputs.go == '1'
+        working-directory: alerts
+        run: wrangler deploy
+      - name: Check it works and tell the site where it is
+        if: steps.chk.outputs.go == '1'
+        run: |
+          git checkout -- alerts/wrangler.toml
+          url="https://nbbuswatch-alerts.${{ steps.sub.outputs.sub }}.workers.dev"
+          ok=""
+          for try in $(seq 1 30); do
+            if curl -fsS "$url/health"; then ok=1; echo; break; fi
+            echo " (waiting for the new address to come up)"; sleep 20
+          done
+          [ -n "$ok" ] || { echo "::error::$url didn't answer."; exit 1; }
+          key=$(curl -fsS "$url/key" | jq -r .key); echo "push key: ${key:0:12}… (${#key} chars)"
+          [ "${#key}" -ge 80 ] || { echo "::error::No push key from the server."; exit 1; }
+          # A made-up sign-up must be turned away (only real browser push services are accepted).
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$url/sub" -H 'Origin: https://nbbuswatch.github.io' -H 'Content-Type: application/json' \
+            -d '{"sub":{"endpoint":"https://example.com/x","keys":{"p256dh":"x","auth":"y"}},"buses":[]}')
+          echo "fake sign-up answered $code"; [ "$code" = "400" ] || { echo "::error::Fake sign-up wasn't refused."; exit 1; }
+          echo "cors: $(curl -sSI "$url/health" -H 'Origin: https://nbbuswatch.github.io' | grep -i '^access-control-allow-origin' | tr -d '\r')"
+          printf '{"url": "%s"}\n' "$url" > assets/alerts_api.json
+          git config user.name "Northern Beaches Bus Watch"
+          git config user.email "nbbuswatch@users.noreply.github.com"
+          git add assets/alerts_api.json
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Alerts: server address"
+          for try in 1 2 3 4; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            sleep $((try * 15))
+          done
+          exit 1
