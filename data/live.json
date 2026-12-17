@@ -1,17 +1,17 @@
 {
- "updated": "2026-12-18T04:27:53+11:00",
+ "updated": "2026-12-18T04:32:31+11:00",
  "status": "ok",
  "date": "2026-12-18",
  "count_due": 0,
- "count_ahead": 18,
- "scheduled": 5,
+ "count_ahead": 29,
+ "scheduled": 6,
  "count": 0,
  "cancel_pct": 0.0,
- "observed": 5,
+ "observed": 6,
  "late": 0,
  "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 5,
+ "ontime": 6,
  "ontime_pct": 100.0,
  "anywhere_late_pct": 0.0,
  "am": {
@@ -25,10 +25,10 @@
  "gaps": [],
  "late_groups": [],
  "last_hour": {
-  "scheduled": 5,
+  "scheduled": 6,
   "cancelled": 0,
-  "observed": 5,
-  "ontime": 5,
+  "observed": 6,
+  "ontime": 6,
   "late": 0
  },
  "trips": [
@@ -75,11 +75,32 @@
    "from": "Chatswood Station, Stand A"
   },
   {
+   "start_time": "07:48",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2580295",
+   "from": "Taronga Zoo, Bradleys Head Rd"
+  },
+  {
+   "start_time": "07:55",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2379240",
+   "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
    "start_time": "07:59",
    "route": "173X",
    "headsign": "City Wynyard",
    "trip_id": "2376475",
    "from": "Warringah Mall, Pittwater Rd, Stand B"
+  },
+  {
+   "start_time": "08:03",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2376377",
+   "from": "Spofforth St after Cabramatta Rd"
   },
   {
    "start_time": "08:06",
@@ -110,6 +131,13 @@
    "from": "Manly Wharf, West Esplanade, Stand A"
   },
   {
+   "start_time": "08:21",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2374892",
+   "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
    "start_time": "08:29",
    "route": "230",
    "headsign": "North Sydney",
@@ -131,6 +159,34 @@
    "from": "Dee Why Shops, Pittwater Rd"
   },
   {
+   "start_time": "08:37",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2580152",
+   "from": "Taronga Zoo, Bradleys Head Rd"
+  },
+  {
+   "start_time": "08:39",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2376159",
+   "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "08:46",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2374383",
+   "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "09:05",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2374947",
+   "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
    "start_time": "09:26",
    "route": "144",
    "headsign": "Manly",
@@ -150,6 +206,27 @@
    "headsign": "Neutral Bay Jn",
    "trip_id": "2389244",
    "from": "Bridgepoint Shopping Centre, Brady St"
+  },
+  {
+   "start_time": "15:22",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2580305",
+   "from": "Taronga Zoo, Bradleys Head Rd"
+  },
+  {
+   "start_time": "15:26",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2580242",
+   "from": "Neutral Bay Junction, Military Rd, Stand A"
+  },
+  {
+   "start_time": "15:30",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2580112",
+   "from": "Taronga Zoo, Bradleys Head Rd"
   },
   {
    "start_time": "17:21",
@@ -178,7 +255,7 @@
   "2087635": [
    0,
    0,
-   null
+   1
   ],
   "2087725": [
    0,
@@ -198,7 +275,7 @@
   "2087950": [
    0,
    0,
-   1
+   null
   ],
   "2088134": [
    0,
@@ -221,6 +298,11 @@
    null
   ],
   "2088359": [
+   0,
+   0,
+   null
+  ],
+  "2088944": [
    0,
    0,
    null
@@ -291,16 +373,21 @@
    1
   ],
   "2376084": [
-   0,
-   0,
+   2,
+   2,
    1
   ],
   "2376104": [
    0,
    0,
-   null
+   1
   ],
   "2376820": [
+   0,
+   0,
+   null
+  ],
+  "2376847": [
    0,
    0,
    null
@@ -315,12 +402,27 @@
    0,
    null
   ],
+  "2378100": [
+   0,
+   0,
+   null
+  ],
   "2378306": [
    0,
    0,
    null
   ],
   "2378393": [
+   0,
+   0,
+   null
+  ],
+  "2378727": [
+   0,
+   0,
+   null
+  ],
+  "2389193": [
    0,
    0,
    null
@@ -375,6 +477,11 @@
    0,
    null
   ],
+  "2626886": [
+   0,
+   0,
+   null
+  ],
   "2714032": [
    3,
    4,
@@ -413,7 +520,7 @@
  },
  "ghosts": [],
  "ghost_count": 0,
- "ghost_due": 4,
+ "ghost_due": 5,
  "ghost_routes": [],
  "ghost_since": "00:04",
  "cdc_ghost_count": 0
