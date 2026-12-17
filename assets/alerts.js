@@ -106,17 +106,16 @@
         ? `<p class="sub">On iPhone, alerts only work once Bus Watch is on your Home Screen. In Safari, tap the Share button, then <b>Add to Home Screen</b>. Open Bus Watch from your Home Screen and turn alerts on here. Needs iOS 16.4 or newer.</p>`
         : `<p class="sub">This browser can't show alerts. On Android, open the site in Chrome. On iPhone, add it to your Home Screen from Safari first.</p>`;
     } else if (on) {
-      body = `<p class="sub"><b>${ico("bell")} Alerts are on</b> for ${timed.length ? `${timed.length === 1 ? "1 bus" : `${timed.length} buses`} on this phone` : "this phone, but none of your buses have a set time yet"}.</p>` +
+      body = `<p class="sub"><b>${ico("bell")} Alerts are on</b> for ${timed.length ? `${timed.length === 1 ? "1 bus" : `${timed.length} buses`} on this phone` : "this phone. Add a bus above to start getting them"}.</p>` +
         `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" type="button" id="pushTest" ${busy ? "disabled" : ""}>Send a test</button><button class="btn" type="button" id="pushOff" ${busy ? "disabled" : ""}>Turn off</button></div>`;
     } else if (Notification.permission === "denied") {
       body = `<p class="sub">Notifications are blocked for this site on this phone. To use alerts, allow notifications for nbbuswatch.github.io in your browser's site settings, then come back here.</p>`;
     } else {
-      body = `<p class="sub">Get a notification on this phone when one of your buses is cancelled, often well before it's due. No app, no sign-up.</p>` +
-        (!timed.length ? `<p class="sub" style="margin-top:4px">Alerts work for buses saved with a set time. Add your bus below.</p>` : "") +
-        `<button class="btn primary" type="button" id="pushOn" style="margin-top:10px" ${busy ? "disabled" : ""}>${ico("bell")} ${busy ? "Turning on…" : "Turn on alerts"}</button>` +
+      body = (!timed.length ? `<p class="sub">Add a bus above first.</p>` : "") +
+        `<button class="btn primary" type="button" id="pushOn" style="margin-top:6px" ${busy ? "disabled" : ""}>${ico("bell")} ${busy ? "Turning on…" : "Turn on alerts"}</button>` +
         (isIOS() ? `<p class="sub" style="margin-top:8px">iPhone: works from the Home Screen app only (iOS 16.4 or newer).</p>` : "");
     }
-    box.innerHTML = `<h2>Cancellation alerts</h2>${body}${msg ? `<p class="sub" role="status" style="margin-top:8px"><b>${esc(msg)}</b></p>` : ""}
+    box.innerHTML = `<h3>2. Turn on alerts</h3>${body}${msg ? `<p class="sub" role="status" style="margin-top:8px"><b>${esc(msg)}</b></p>` : ""}
       <p class="sub" style="margin-top:8px;font-size:12px">We only keep this phone's alert address and the buses you saved. Turn alerts off any time and both are deleted.</p>`;
     if ($("pushOn")) $("pushOn").onclick = turnOn;
     if ($("pushOff")) $("pushOff").onclick = turnOff;
@@ -133,7 +132,7 @@
     const word = {cx: "Cancelled", again: "Cancelled again", back: "Back on"};
     const when = t => { const d = new Date(t); return d.toLocaleDateString("en-AU", {weekday: "short", day: "numeric", month: "short"}) + ", " + d.toLocaleTimeString("en-AU", {hour: "numeric", minute: "2-digit"}).replace(" ", "").toLowerCase(); };
     box.hidden = false;
-    box.innerHTML = `<h2>Your recent alerts</h2>` + (list.length
+    box.innerHTML = `<h3>Recent alerts</h3>` + (list.length
       ? `<ul class="alog">${list.map(x => {
           const what = String(x.title || "").replace(/^\S*\s*(CANCELLED AGAIN|CANCELLED|BACK ON):\s*/, "");
           return `<li><span class="${x.kind === "back" ? "al-back" : "al-cx"}">${word[x.kind]}</span> ${esc(what)}<div class="sub" style="font-size:12px">${esc(when(x.at))}</div></li>`; }).join("")}</ul>`

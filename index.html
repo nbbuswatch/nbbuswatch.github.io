@@ -322,6 +322,7 @@ nav [data-tab=tip]{position:relative}
 @media(max-width:520px){.tip-opts{grid-template-columns:1fr}}
 @media(max-width:340px){.tip-kinds{grid-template-columns:1fr}}
 .tip-players{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.tip-players li{padding:4px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--border);font-size:14px;font-weight:600;overflow-wrap:anywhere}.tip-players li.me{background:var(--accent);border-color:var(--accent);color:#fff}
+.alcard h3{font-size:15px;margin:0 0 6px}.alstep{border-top:1px solid var(--border);margin-top:16px;padding-top:14px}
 .al-cx{color:var(--critical);font-weight:700}.al-back{color:var(--good);font-weight:700}
 .alog{list-style:none;margin:8px 0 0;padding:0}.alog li{padding:8px 0;border-top:1px solid var(--border)}.alog li:first-child{border-top:0}
 </style>
@@ -402,9 +403,13 @@ nav [data-tab=tip]{position:relative}
   </div></div>
   </section>
   <section data-tab="alerts" hidden>
-  <div class="card" id="pushCard" hidden></div>
-  <div class="card" id="alertBuses"></div>
-  <div class="card" id="alertLog" hidden></div>
+  <div class="card alcard">
+  <h2>Cancellation alerts</h2>
+  <p class="sub" style="margin:-4px 0 4px">Get a notification on this phone when your bus is cancelled, and again if it's put back on. No app, no sign-up.</p>
+  <div id="alertBuses"></div>
+  <div id="pushCard" class="alstep" hidden></div>
+  <div id="alertLog" class="alstep" hidden></div>
+  </div>
   </section>
   <section data-tab="near" hidden>
   <div class="card">
@@ -715,7 +720,7 @@ nav [data-tab=tip]{position:relative}
 </div>
 <!-- PREDICTIONS OFF (16 Dec 2026): <script src="assets/tip.js?v=20261214a"></script> -->
 <script src="assets/bwchart.js?v=20261217a"></script>
-<script src="assets/alerts.js?v=20261218c"></script>
+<script src="assets/alerts.js?v=20261218d"></script>
 <script>
 let S, L, R, G, O, TT, TS, CD = null, E = [], BOT = null, F = null, DEP = null, VEH = null;
 let rangeInit = false;
@@ -1663,10 +1668,10 @@ function homeList(all) {
 let AB = null;   // the "add a bus" form while it's open: {route, dir, time, days}
 function alertBusesView() {
   const box = $("alertBuses"); if (!box) return;
-  const list = myBuses();
-  const rows = list.map((s, i) => `<div class="hmrow"><div class="tm">${s.time ? fmtT(s.time) : "Any"}</div><div class="mid"><div class="mbl"><span class="rtb">${esc(s.route)}</span><span class="to">To ${esc(s.dir)}</span></div>
-      <div class="hmn">${esc(daysLabel(busDays(s)))}${s.time ? "" : ` · <b>no alerts</b>, pick a set time to get them`}</div></div>
-      <button type="button" class="rm abrm" data-abrm="${i}" aria-label="Remove ${esc(s.route)}">✕</button></div>`).join("");
+  const all0 = myBuses(), list = all0.map((s, i) => ({...s, _i: i})).filter(s => s.time);   // only buses with a set time get alerts, so only they show here
+  const rows = list.map(s => `<div class="hmrow"><div class="tm">${s.time ? fmtT(s.time) : "Any"}</div><div class="mid"><div class="mbl"><span class="rtb">${esc(s.route)}</span><span class="to">To ${esc(s.dir)}</span></div>
+      <div class="hmn">${esc(daysLabel(busDays(s)))}</div></div>
+      <button type="button" class="rm abrm" data-abrm="${s._i}" aria-label="Remove ${esc(s.route)}">✕</button></div>`).join("");
   let form = "";
   if (AB) {
     if (!TT || !TT.routes) form = `<p class="empty">Loading the timetable…</p>`;
@@ -1691,10 +1696,9 @@ function alertBusesView() {
         : `<p class="empty">No ${esc(AB.route)} buses run today. Pick another route.</p>`}`;
     }
   }
-  box.innerHTML = `<h2>Buses you get alerts for</h2>` +
-    (list.length ? rows : `<p class="sub">No buses yet. Add the buses you catch and you'll get an alert if one is cancelled.</p>`) +
-    form + (AB ? "" : (list.length >= 8 ? `<p class="sub" style="margin-top:10px">That's the most you can save (8). Remove one to add another.</p>` : `<button class="btn hmadd" id="abAdd" type="button" style="margin-top:12px">＋ Add a bus</button>`)) +
-    `<p class="sub" style="margin-top:10px;font-size:12px">These are the same buses as My buses on Next bus.</p>`;
+  box.innerHTML = `<h3>1. Your buses</h3>` +
+    (list.length ? rows : `<p class="sub">No buses yet. Add the bus you catch, at the time you catch it.</p>`) +
+    form + (AB ? "" : (all0.length >= 8 ? `<p class="sub" style="margin-top:10px">That's the most you can save (8). Remove one to add another.</p>` : `<button class="btn hmadd" id="abAdd" type="button" style="margin-top:12px">＋ Add a bus</button>`));
   if ($("abAdd")) $("abAdd").onclick = () => { AB = {route: "", dir: "", time: "", days: sydDow() >= 5 ? [5, 6] : [0, 1, 2, 3, 4]}; alertBusesView(); };
   if ($("abCancel")) $("abCancel").onclick = () => { AB = null; alertBusesView(); };
   if ($("abRoute")) $("abRoute").onchange = e => { AB.route = e.target.value; AB.dir = ""; AB.time = ""; alertBusesView(); };

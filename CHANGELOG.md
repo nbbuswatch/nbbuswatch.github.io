@@ -10,7 +10,7 @@ after that date may not be directly comparable. Those are also noted on the site
 
 ## v2026.12.18-2: Alerts tab
 - New Alerts tab (bell icon) between School and Report. The alerts card moved there from Next bus, which now has a link to it.
-- You can add and remove your buses right in the Alerts tab: pick a route, direction, time and days. It's the same list as My buses.
+- The Alerts tab is one card in steps: 1. your buses (add or remove, set times only, same list as My buses), 2. turn on alerts, then recent alerts. Buses saved as "Any" stay on Next bus but don't show here, since they don't get alerts.
 - The Alerts tab lists the alerts this phone got in the last 7 days: cancelled in bold red, back on in bold green.
 - Phone notifications now start with a red 🔴 CANCELLED or a green 🟢 BACK ON. Phones don't let a website colour or bold notification text, so the dots do that job.
 - Display only. No figures change.
