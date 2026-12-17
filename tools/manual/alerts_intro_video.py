@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
-"""Cancellation alerts intro video (18 Dec 2026): 27 s, 9:16, standard Opal blue ticket look, soft music.
+"""Cancellation alerts intro video (18 Dec 2026): about 32 s, 9:16, Opal blue, voice-over, no music.
 
-  python3 tools/manual/alerts_intro_video.py <out.mp4> <cover.png> <REF> "<DAY & TIME text>" [music.m4a]
+  python3 tools/manual/alerts_intro_video.py <out.mp4> <cover.png> <REF> "<DAY & TIME text>" <voice_dir>
+
+<voice_dir> holds vo_0.wav .. vo_6.wav, one per line in VO_LINES (made with tools/manual/alerts_vo.py,
+free offline Kokoro voice). Owner asked 18 Dec: no music, phone big, nothing key under the Insta/FB overlays:
+key content sits between y 250 and 1540 and x 70 to 950 (Reels top bar, right-hand buttons, bottom caption).
 
 Run from the repo root. No bus figures in it: it only shows how the Alerts tab works on a phone
 (open the tab, add your bus, turn alerts on, the cancelled / back on notifications).
@@ -14,8 +18,8 @@ from card_styles import F, fit, mix, card, bus, _ffmpeg, TICKET, NAVY, GREY, FOO
 from PIL import Image, ImageDraw
 
 OUT, COVER, REF, WHEN = sys.argv[1:5]
-MUSIC = sys.argv[5] if len(sys.argv) > 5 else None
-FPS, SECS = 30, 27.0
+VO_DIR = sys.argv[5]
+FPS, SECS = 30, 32.5
 N = int(FPS * SECS)
 W, H = 1080, 1920
 t = TICKET[0]
@@ -32,8 +36,28 @@ STEPS = [(0.0, "1", "Open the Alerts tab"),
          (11.5, "3", "Tap Turn on alerts"),
          (15.0, "4", "Bus cancelled? Your phone tells you"),
          (19.5, "5", "Put back on? You hear that too")]
-CTA_AT = 22.5
-HOOKS = [(0.0, 2.0, "Bus cancelled and nobody told you?"), (2.0, 4.0, "NEW: free cancellation alerts")]
+CTA_AT = 22.5            # on the old (scene) clock
+HOOKS = [(0.0, 2.6, "Bus cancelled and nobody told you?"), (2.6, 5.0, "NEW: free cancellation alerts")]   # real seconds
+
+# voice-over: (start second, line). Scene clock below is stretched to match it.
+VO = [(0.3, "Bus cancelled, and nobody told you? Bus Watch now has free cancellation alerts."),
+      (5.1, "Go to N B bus watch dot github dot I O, and tap the Alerts tab."),
+      (9.7, "Add the bus you catch. Pick the route, the direction, the time, and your days."),
+      (14.6, "Then tap, Turn on alerts, and allow notifications."),
+      (17.9, "If your bus gets cancelled, your phone tells you, straight away."),
+      (21.4, "And if it's put back on, you'll hear about that too."),
+      (24.4, "It's free. No app, no sign-up, and it uses hardly any data. On iPhone, add the site to your Home Screen first.")]
+VO_LINES = [v[1] for v in VO]
+# (real second, scene second): the scenes were timed on a 27 s clock; this maps real time onto it
+ANCHORS = [(0, 0), (7.4, 3.2), (8.6, 4.3), (9.7, 5.5), (11.3, 7.1), (12.9, 8.7), (14.0, 10.0), (14.6, 11.5),
+           (16.3, 13.0), (17.6, 15.0), (18.3, 15.6), (21.5, 19.8), (24.3, 22.5), (32.5, 27.0)]
+
+
+def scene_t(r):
+    for (a, x), (b, y) in zip(ANCHORS, ANCHORS[1:]):
+        if r <= b:
+            return x + (y - x) * (r - a) / (b - a)
+    return ANCHORS[-1][1]
 
 # ---- helpers --------------------------------------------------------------------------------------------
 def fade(im, e):
@@ -87,10 +111,11 @@ def banner(text, sub=None, col=GREEN):
 
 
 # ---- phone screen ---------------------------------------------------------------------------------------
-PX0, PY0, PX1, PY1 = 210, 488, 870, 1548          # phone body on the frame
-DW, DH = PX1 - PX0 - 32, PY1 - PY0 - 32           # screen size on the frame
-ZOOM = 1.167                                      # screen is laid out smaller and scaled up, so its text reads on a phone
-SW, SH = round(DW / ZOOM), round(DH / ZOOM)       # screen layout size
+PX0, PY0, PX1, PY1 = 80, 380, 940, 1535           # phone body: inside the Reels/FB safe area
+DW, DH = PX1 - PX0 - 28, PY1 - PY0 - 28           # screen size on the frame
+SW = 590                                          # screen layout width; scaled up so its text reads on a phone
+ZOOM = DW / SW
+SH = round(DH / ZOOM)
 BG, CARDC, BORDER, INK, SUB = "#f6f6f4", "#ffffff", "#e2e2e2", "#191919", "#666666"
 TABS = ["Home", "Next bus", "Near me", "School", "Alerts", "Report"]
 
@@ -303,7 +328,7 @@ def lock_screen(T):
         im.alpha_composite(fade(n, e), (14, int(yy)))
         y += n.height + 14
     if slots:
-        d.text((SW / 2, SH - 70), "Example alerts", font=F(18, "SemiBold"), fill=(255, 255, 255, 200), anchor="mm")
+        d.text((SW / 2, SH - 26), "Example alerts", font=F(18, "SemiBold"), fill=(255, 255, 255, 200), anchor="mm")
     return im
 
 
@@ -327,101 +352,104 @@ def screen(T):
     return im, tap
 
 
+
 # ---- static base ----------------------------------------------------------------------------------------
 base = Image.new("RGBA", (W, H), t["bg"])
 bd = ImageDraw.Draw(base)
 for y in range(0, W + H, 60):
     bd.line((0, y, y, 0), fill=mix(t["bg"], "#ffffff", .35), width=14)
-card(base, (x0, y0, x1, y1), 36, t["paper"], 22, 10, 60)
+card(base, (PX0, PY0, PX1, PY1), 64, "#1b1f24", 20, 10, 70)
 bd = ImageDraw.Draw(base)
-bd.rounded_rectangle((x0, y0, x1, y0 + 120), 36, fill=t["acc"])
-bd.rectangle((x0, y0 + 60, x1, y0 + 120), fill=t["acc"])
-bus(bd, x0 + 45, y0 + 38, 30, "white", t["acc"], "white", None)
-pf = F(24, "Black")
-pill = "NEW"
-pw = bd.textlength(pill, font=pf) + 36
-bd.rounded_rectangle((x1 - 40 - pw, y0 + 38, x1 - 40, y0 + 82), 22, fill="white")
-bd.text((x1 - 40 - pw / 2, y0 + 60), pill, font=pf, fill=t["acc"], anchor="mm")
-bd.text((x0 + 130, y0 + 60), "NORTHERN BEACHES BUSES",
-        font=fit(bd, "NORTHERN BEACHES BUSES", "Black", 38, x1 - 40 - x0 - 130 - pw - 20), fill="white", anchor="lm")
-title, sub = "Bus Watch cancellation alerts", "Free · no app to download · no sign-up"
-bd.text((540, y0 + 190), title, font=fit(bd, title, "Black", 62, 860), fill=NAVY, anchor="mm")
-bd.text((540, y0 + 255), sub, font=fit(bd, sub, "SemiBold", 32, 860), fill=GREY, anchor="mm")
-line = lambda yy, a=.15: bd.line((x0 + 55, yy, x1 - 55, yy), fill=mix(t["paper"], NAVY, a), width=3)
-line(y0 + 295)
-# phone body
-card(base, (PX0, PY0, PX1, PY1), 58, "#1b1f24", 18, 8, 70)
-bd = ImageDraw.Draw(base)
-yb = y1 - 80
-line(yb)
-bd.text((x0 + 55, yb + 40), "REF", font=F(28, "Bold"), fill=t["muted"], anchor="lm")
-bd.text((x1 - 55, yb + 40), REF, font=F(36, "Black"), fill=t["muted"], anchor="rm")
-bd.text((540, 1852), "Tap the Alerts tab · Follow for daily bus updates", font=F(30, "Bold"), fill=NAVY, anchor="mm")
-bd.text((540, 1895), FOOT, font=fit(bd, FOOT, "SemiBold", 22, 1000), fill=t["foot"], anchor="mm")
+# brand line in the top band (may sit under the app's own header, so nothing needed there)
+_bt = "NORTHERN BEACHES BUS WATCH"
+_bx = 540 - (bd.textlength(_bt, font=F(34, "Black")) + 90) / 2
+bus(bd, _bx, 168, 22, NAVY, t["bg"], NAVY, None)
+bd.text((_bx + 90, 186), _bt, font=F(34, "Black"), fill=NAVY, anchor="lm")
+# below the safe area (may sit under the app's caption): receipt ref and data line only
+bd.text((540, 1850), "REF " + REF + "  ·  " + WHEN, font=F(26, "Bold"), fill=NAVY, anchor="mm")
+bd.text((540, 1890), FOOT, font=fit(bd, FOOT, "SemiBold", 22, 1000), fill=t["foot"], anchor="mm")
 
 MASK = Image.new("L", (DW, DH), 0)
-ImageDraw.Draw(MASK).rounded_rectangle((0, 0, DW - 1, DH - 1), 46, fill=255)
-hooks = [(a, b, banner(txt)) for a, b, txt in HOOKS]
-cta = banner("Free at " + SITE, "Tap the Alerts tab", t["acc"])
+ImageDraw.Draw(MASK).rounded_rectangle((0, 0, DW - 1, DH - 1), 50, fill=255)
+
+
+def top_banner(text, sub=None, col=GREEN):
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    bx0, by0, bx1, by1 = 80, 245, 940, 362
+    d.rounded_rectangle((bx0, by0, bx1, by1), 24, fill=NAVY)
+    d.rounded_rectangle((bx0, by0, bx0 + 24, by1), 12, fill=col)
+    d.rectangle((bx0 + 12, by0, bx0 + 24, by1), fill=col)
+    cx = (bx0 + 24 + bx1) / 2
+    if sub:
+        d.text((cx, by0 + 40), text, font=fit(d, text, "Black", 50, bx1 - bx0 - 80), fill="white", anchor="mm")
+        d.text((cx, by0 + 88), sub, font=fit(d, sub, "Bold", 32, bx1 - bx0 - 80), fill="#bcd3f5", anchor="mm")
+    else:
+        d.text((cx, (by0 + by1) / 2), text, font=fit(d, text, "Black", 52, bx1 - bx0 - 80), fill="white", anchor="mm")
+    return im
+
+
+hooks = [(a, b, top_banner(txt)) for a, b, txt in HOOKS]
+cta = top_banner("Free at " + SITE, "Tap the Alerts tab", t["acc"])
 
 
 def caption(fr, T):
     k = max(i for i, s in enumerate(STEPS) if T >= s[0])
     at, num, txt = STEPS[k]
     d = ImageDraw.Draw(fr)
-    cy = 425
     e = ease((T - at) / .3) if k else 1.0
-    if T >= CTA_AT:      # facts in place of the step line
-        e = ease((T - CTA_AT) / .3)
-        a = "Android: open it in Chrome"
-        b = "iPhone: add it to your Home Screen first (iOS 16.4+)"
-        d.text((540, cy - 20), a, font=F(30, "ExtraBold"), fill=mix(t["paper"], NAVY, e), anchor="mm")
-        d.text((540, cy + 22), b, font=fit(d, b, "Bold", 28, 860), fill=mix(t["paper"], GREY, e), anchor="mm")
-        return
-    off = (1 - e) * 30
-    r = 32
-    d.ellipse((x0 + 60, cy - r + off, x0 + 60 + 2 * r, cy + r + off), fill=mix(t["paper"], t["acc"], e))
-    d.text((x0 + 60 + r, cy + off), num, font=F(36, "Black"), fill=mix(t["paper"], "#ffffff", e), anchor="mm")
-    d.text((x0 + 60 + 2 * r + 22, cy + off), txt, font=fit(d, txt, "Black", 44, x1 - x0 - 200),
-           fill=mix(t["paper"], NAVY, e), anchor="lm")
+    cy, off = 303, (1 - ease((T - at) / .3)) * 24 if k else 0
+    d.rounded_rectangle((80, 245, 940, 362), 24, fill=mix(t["bg"], "#ffffff", .92))
+    r = 34
+    d.ellipse((108, cy - r + off, 108 + 2 * r, cy + r + off), fill=mix("#ffffff", t["acc"], e))
+    d.text((108 + r, cy + off), num, font=F(38, "Black"), fill="white", anchor="mm")
+    d.text((108 + 2 * r + 24, cy + off), txt, font=fit(d, txt, "Black", 48, 940 - 108 - 2 * r - 50),
+           fill=mix("#ffffff", NAVY, e), anchor="lm")
+
+
+def cta_panel(T):
+    """Card over the phone screen at the end: the facts riders need."""
+    e = ease((T - CTA_AT) / .5)
+    im = Image.new("RGBA", (DW, DH), (15, 39, 71, int(150 * e)))
+    d = ImageDraw.Draw(im)
+    pw, ph = DW - 90, 640
+    px, py = 45, (DH - ph) / 2 + (1 - e) * 60
+    d.rounded_rectangle((px, py, px + pw, py + ph), 34, fill=(255, 255, 255, int(255 * e)))
+    rows = [("FREE", "No app, no sign-up"), ("DATA", "About 1 to 2 KB an alert"),
+            ("ANDROID", "Open the site in Chrome"), ("IPHONE", "Add it to your Home Screen first (iOS 16.4+)")]
+    y = py + 60
+    for lab, val in rows:
+        d.text((px + 45, y), lab, font=F(28, "Black"), fill=mix("#ffffff", t["acc"], e), anchor="lm")
+        d.text((px + 45, y + 48), val, font=fit(d, val, "ExtraBold", 40, pw - 90), fill=mix("#ffffff", NAVY, e), anchor="lm")
+        y += 135
+    return im
 
 
 def frame(i):
-    T = i / FPS
+    R = i / FPS                 # real time
+    T = scene_t(R)              # scene time
     fr = base.copy()
-    scr, tap = screen(T)
-    fr.paste(scr.resize((DW, DH), Image.LANCZOS), (PX0 + 16, PY0 + 16), MASK)
-    d = ImageDraw.Draw(fr)
+    scr, tap = screen(min(T, CTA_AT + .01) if T >= CTA_AT else T)
+    scr = scr.resize((DW, DH), Image.LANCZOS)
+    if T >= CTA_AT:
+        scr.alpha_composite(cta_panel(T))
+    fr.paste(scr, (PX0 + 14, PY0 + 14), MASK)
     if tap:          # finger tap: ring that shrinks onto the target then pops
-        cx, cy = PX0 + 16 + tap[0] * ZOOM, PY0 + 16 + tap[1] * ZOOM
-        ph = (T * 1.6) % 1.0
-        rr = 46 - 22 * ease(ph * 1.5)
+        cx, cy = PX0 + 14 + tap[0] * ZOOM, PY0 + 14 + tap[1] * ZOOM
+        ph = (R * 1.4) % 1.0
+        rr = 56 - 26 * ease(ph * 1.5)
         lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        ld = ImageDraw.Draw(lay)
-        ld.ellipse((cx - rr, cy - rr, cx + rr, cy + rr), fill=(26, 95, 180, int(90 * (1 - ph))), outline=(255, 255, 255, 220), width=4)
+        ImageDraw.Draw(lay).ellipse((cx - rr, cy - rr, cx + rr, cy + rr), fill=(26, 95, 180, int(90 * (1 - ph))),
+                                    outline=(255, 255, 255, 230), width=5)
         fr.alpha_composite(lay)
     caption(fr, T)
-    # stat strip under the phone: data used
-    if T >= CTA_AT:
-        e = ease((T - CTA_AT - .2) / .3)
-        txt = "Each alert uses about 1 to 2 KB of data"
-        d.text((540, 1580), txt, font=F(28, "Bold"), fill=mix(t["paper"], NAVY, e), anchor="mm")
     for a, b, hb in hooks:
-        if a <= T < b:
-            e = min(1.0, (T - a) / .25) if a > 0 else 1.0
-            e = min(e, (b - T) / .25)
+        if a <= R < b:
+            e = min(1.0, (R - a) / .25) if a > 0 else 1.0
+            e = min(e, (b - R) / .25)
             fr.alpha_composite(fade(hb, e), (0, 0))
     if T >= CTA_AT:
-        fr.alpha_composite(fade(cta, (T - CTA_AT) / .3), (0, 0))
-    # bottom pill, pulses during the call to action
-    s = 1.0
-    if T >= CTA_AT:
-        s = 1 + .035 * math.sin((T - CTA_AT) * 2 * math.pi * 1.2)
-    d = ImageDraw.Draw(fr)
-    pw2, ph2 = 780 * s, 85 * s
-    d.rounded_rectangle((540 - pw2 / 2, 1772 - ph2 / 2, 540 + pw2 / 2, 1772 + ph2 / 2), 43, fill=t["acc"])
-    txt = "Free alerts: " + SITE
-    d.text((540, 1772), txt, font=fit(d, txt, "ExtraBold", int(38 * s), int(740 * s)), fill="white", anchor="mm")
+        fr.alpha_composite(fade(cta, (T - CTA_AT) / .1), (0, 0))
     return fr
 
 
@@ -430,19 +458,23 @@ if os.environ.get("PREVIEW"):
         frame(int(float(sec) * FPS)).convert("RGB").save(f"/tmp/al_{sec}.png")
     sys.exit()
 exe = _ffmpeg()
-if MUSIC is None:
-    pack = sorted(f for f in os.listdir("assets/music") if f.endswith(".m4a"))
-    MUSIC = os.path.join("assets/music", random.Random(REF).choice(pack))
 with tempfile.TemporaryDirectory() as tmp:
+    # voice track: each line at its start second, levelled for phones
+    ins, parts = [], []
+    for k, (at, _) in enumerate(VO):
+        ins += ["-i", os.path.join(VO_DIR, f"vo_{k}.wav")]
+        parts.append(f"[{k}:a]adelay={int(at * 1000)}:all=1[a{k}]")
+    mixf = ";".join(parts) + ";" + "".join(f"[a{k}]" for k in range(len(VO))) + \
+        f"amix=inputs={len(VO)}:normalize=0,apad,atrim=0:{SECS},loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000[out]"
+    voice = os.path.join(tmp, "voice.wav")
+    subprocess.run([exe, "-y", "-loglevel", "error", *ins, "-filter_complex", mixf, "-map", "[out]", voice], check=True)
     for i in range(N):
         im = frame(i).convert("RGB")
         im.save(os.path.join(tmp, f"f{i:04d}.png"), compress_level=1)
-        if i == int(FPS * 21.5):
+        if i == int(FPS * 23.5):
             im.save(COVER, "PNG", optimize=True)   # cover: both example alerts on the lock screen
-    cmd = [exe, "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", os.path.join(tmp, "f%04d.png"),
-           "-stream_loop", "-1", "-i", MUSIC,
-           "-af", f"afade=t=in:st=0:d=0.4,afade=t=out:st={SECS - 1.5:.1f}:d=1.5",
+    cmd = [exe, "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", os.path.join(tmp, "f%04d.png"), "-i", voice,
            "-vf", "format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "19",
-           "-c:a", "aac", "-b:a", "128k", "-t", f"{SECS}", "-movflags", "+faststart", OUT]
+           "-c:a", "aac", "-b:a", "160k", "-t", f"{SECS}", "-movflags", "+faststart", OUT]
     subprocess.run(cmd, check=True)
-print("made", OUT, "music", os.path.basename(MUSIC))
+print("made", OUT)
