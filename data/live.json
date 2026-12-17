@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-18T03:27:47+11:00",
+ "updated": "2026-12-18T03:32:24+11:00",
  "status": "ok",
  "date": "2026-12-18",
  "count_due": 0,
- "count_ahead": 8,
+ "count_ahead": 14,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -75,6 +75,34 @@
    "from": "Chatswood Station, Stand A"
   },
   {
+   "start_time": "07:59",
+   "route": "173X",
+   "headsign": "City Wynyard",
+   "trip_id": "2376475",
+   "from": "Warringah Mall, Pittwater Rd, Stand B"
+  },
+  {
+   "start_time": "08:06",
+   "route": "230",
+   "headsign": "North Sydney",
+   "trip_id": "2421229",
+   "from": "Rangers Rd before Military Rd"
+  },
+  {
+   "start_time": "08:10",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2550471",
+   "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
+   "start_time": "08:10",
+   "route": "165X",
+   "headsign": "City Wynyard",
+   "trip_id": "2378527",
+   "from": "Carrington Pde after Gardere Ave"
+  },
+  {
    "start_time": "08:20",
    "route": "166",
    "headsign": "Frenchs Forest",
@@ -82,11 +110,25 @@
    "from": "Manly Wharf, West Esplanade, Stand A"
   },
   {
+   "start_time": "08:29",
+   "route": "230",
+   "headsign": "North Sydney",
+   "trip_id": "2421408",
+   "from": "Rangers Rd before Military Rd"
+  },
+  {
    "start_time": "08:36",
    "route": "160X",
    "headsign": "Chatswood",
    "trip_id": "2378537",
    "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "09:26",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2377930",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
   }
  ],
  "active": {
@@ -101,6 +143,11 @@
    null
   ],
   "2375925": [
+   0,
+   0,
+   null
+  ],
+  "2376084": [
    0,
    0,
    null
