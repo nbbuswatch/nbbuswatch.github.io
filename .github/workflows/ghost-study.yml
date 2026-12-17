@@ -1,0 +1,30 @@
+name: ghost-study
+# One-off study on the ghost-study branch only (18 Dec 2026): did "No GPS seen" trips run?
+# Prints grouped counts only. Not on main, never scheduled, sends no email.
+on:
+  push:
+    branches: [ghost-study]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests gtfs-realtime-bindings
+      - name: Use today's data from main
+        run: |
+          git fetch -q origin main
+          git checkout -q origin/main -- data
+      - name: Study
+        env:
+          TFNSW_API_KEY: ${{ secrets.TFNSW_API_KEY }}
+        run: python tools/manual/ghost_study.py 2026-12-11,2026-12-12,2026-12-13,2026-12-14,2026-12-15,2026-12-16,2026-12-17,2026-12-18
