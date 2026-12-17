@@ -117,7 +117,10 @@ No Telegram (owner's choice for now) and no rider sign-up.
   cancelled trip on the same route and direction within 10 minutes of that time, on its saved days (same match as
   My buses). Each phone gets each cancellation once (table `sent`). If a bus we warned about drops off the cancelled list
   for two data updates in a row (so a one-off blip doesn't count) and isn't due yet, the phone gets a "Back on" alert
-  (owner asked 18 Dec). If it's cancelled again, they get "Cancelled again". Web push is hand-written with WebCrypto
+  (owner asked 18 Dec). If it's cancelled again, they get "Cancelled again".
+- Alerts tab (#alerts, owner asked 18 Dec) holds #pushCard and #alertLog. sw.js keeps each alert it shows in Cache
+  "nb-alerts-log" (./alerts-log.json, 7 days, 30 max) for the log. Owner wants cancelled in bold red, back on in bold green;
+  notification titles start "🔴 CANCELLED" / "🔴 CANCELLED AGAIN" / "🟢 BACK ON" (push payload `kind`: cx/again/back/hello/test). Web push is hand-written with WebCrypto
   (RFC 8291 + VAPID); the key pair is made on first use and kept in the D1 `config` table. Don't delete that row or
   every rider has to turn alerts on again.
 - **Stored per phone:** push address, its two keys, the bus list, dates. Nothing else. Turning off deletes the row;

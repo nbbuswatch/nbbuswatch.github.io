@@ -146,7 +146,7 @@ async function handle(req, env) {
     let sent = null;
     if (b.hello) {
       const row = await env.DB.prepare("SELECT id, endpoint, p256dh, auth FROM subs WHERE endpoint = ?").bind(sub.endpoint).first();
-      sent = await sendPush(env, await vapidKeys(env), row, {title: "Bus Watch alerts are on",
+      sent = await sendPush(env, await vapidKeys(env), row, {title: "Bus Watch alerts are on", kind: "hello",
         body: timed ? `We'll let you know if ${timed === 1 ? "your bus is" : `any of your ${timed} buses are`} cancelled.` : "Add a bus with a set time and we'll let you know if it's cancelled.",
         url: env.SITE + "/#next", tag: "hello", ttl: 600});
     }
@@ -158,7 +158,7 @@ async function handle(req, env) {
     if (row.last_test && Date.now() - Date.parse(row.last_test) < 60e3) return json({error: "Give it a minute before the next test"}, 429);
     await env.DB.prepare("UPDATE subs SET last_test = ? WHERE id = ?").bind(iso(), row.id).run();
     const first = (JSON.parse(row.buses) || []).find(x => x.time);
-    const sent = await sendPush(env, await vapidKeys(env), row, {title: "Test alert from Bus Watch",
+    const sent = await sendPush(env, await vapidKeys(env), row, {title: "Test alert from Bus Watch", kind: "test",
       body: first ? `This is what you'll see if your ${busLine(first)} is cancelled. Nothing's been cancelled.` : "Alerts are working on this phone.",
       url: env.SITE + "/#next", tag: "test", ttl: 600});
     return json({ok: sent === "ok", sent});
@@ -213,7 +213,7 @@ async function check(env) {
           ON CONFLICT(sub, day, trip) DO UPDATE SET at = excluded.at, info = excluded.info, gone_seen = NULL, back_at = NULL`).bind(s.id, day, t.trip_id, iso(), info).run();
         sentRow.set(k, {sub: s.id, trip: t.trip_id, info, gone_seen: null, back_at: null});
         const res = await push(s, {
-          title: `${prev ? "Cancelled again" : "Cancelled"}: ${fmtT(t.m)} ${t.route} to ${t.headsign}`,
+          title: `🔴 ${prev ? "CANCELLED AGAIN" : "CANCELLED"}: ${fmtT(t.m)} ${t.route} to ${t.headsign}`, kind: prev ? "again" : "cx",
           body: prev ? `Your ${fmtT(t.m)} ${t.route}${from ? ` from ${from}` : ""} has been cancelled again. Tap to see the next bus.`
             : `Your ${fmtT(t.m)} ${t.route}${from ? ` from ${from}` : ""} won't run today. Tap to see the next bus.`,
           url: env.SITE + "/#next", tag: `cx-${day}-${t.trip_id}`, ttl: Math.max(600, (t.m - nowM + 30) * 60)});
@@ -241,7 +241,7 @@ async function check(env) {
       if (sends + backs >= MAX_SENDS) break;
       await env.DB.prepare("UPDATE sent SET back_at = ? WHERE sub = ? AND day = ? AND trip = ?").bind(iso(), x.sub, day, x.trip).run();
       const res = await push(s, {
-        title: `Back on: ${fmtT(t.m)} ${t.route} to ${t.headsign}`,
+        title: `🟢 BACK ON: ${fmtT(t.m)} ${t.route} to ${t.headsign}`, kind: "back",
         body: `Good news. Your ${fmtT(t.m)} ${t.route}${t.from ? ` from ${t.from}` : ""} has been put back on and should run as timetabled.`,
         url: env.SITE + "/#next", tag: `cx-${day}-${x.trip}`, ttl: Math.max(600, (t.m - nowM + 30) * 60)});
       backs++;

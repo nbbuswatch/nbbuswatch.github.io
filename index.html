@@ -321,6 +321,8 @@ nav [data-tab=tip]{position:relative}
 @media(max-width:520px){.tip-opts{grid-template-columns:1fr}}
 @media(max-width:340px){.tip-kinds{grid-template-columns:1fr}}
 .tip-players{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.tip-players li{padding:4px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--border);font-size:14px;font-weight:600;overflow-wrap:anywhere}.tip-players li.me{background:var(--accent);border-color:var(--accent);color:#fff}
+.al-cx{color:var(--critical);font-weight:700}.al-back{color:var(--good);font-weight:700}
+.alog{list-style:none;margin:8px 0 0;padding:0}.alog li{padding:8px 0;border-top:1px solid var(--border)}.alog li:first-child{border-top:0}
 </style>
 </head>
 <body>
@@ -332,6 +334,7 @@ nav [data-tab=tip]{position:relative}
     <button role="tab" data-tab="next"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#bus"/></svg></span><span class="tl">Next bus</span></button>
     <button role="tab" data-tab="near"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#map-pin"/></svg></span><span class="tl">Near me</span></button>
     <button role="tab" data-tab="school"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#backpack"/></svg></span><span class="tl">School</span></button>
+    <button role="tab" data-tab="alerts"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#bell"/></svg></span><span class="tl">Alerts</span></button>
     <!-- PREDICTIONS OFF (16 Dec 2026): Prediction League tab hidden, code kept. To bring it back see CLAUDE.md.
     <button role="tab" data-tab="tip"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#trophy"/></svg></span><span class="tl">Predictions</span><span class="beta-tag">BETA</span></button>
     -->
@@ -357,7 +360,7 @@ nav [data-tab=tip]{position:relative}
     <button class="btn primary hmsave" id="hmSave" type="button" hidden>Save as my bus</button>
     <a class="hmalert" id="hmAlert" href="#mybus" hidden>Alerts and the full timetable →</a>
   </div>
-  <div class="card" id="pushCard" hidden></div>
+  <p class="sub hm-alertlink" id="pushLink" hidden style="margin:12px 2px 0"><a href="#alerts">Get a phone alert if your bus is cancelled →</a></p>
   <div id="installBar" hidden style="margin:14px 0 0"><button class="btn" id="installBtn" type="button"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#smartphone"/></svg> Install app</button>
   <p class="sub" id="installHelp" hidden style="margin-top:6px"></p> <a class="sub" href="install/">How to install</a></div>
   </section>
@@ -396,6 +399,10 @@ nav [data-tab=tip]{position:relative}
     <p class="sub"><b>Android (Chrome):</b> tap ⋮ then <b>Install app</b> or <b>Add to Home screen</b>.<br><b>iPhone (Safari):</b> tap the Share button then <b>Add to Home Screen</b>.<br>It then opens straight to Next bus, full screen, with its own icon.<br><a href="install/">Step-by-step install guide</a></p>
   </div>
   </div></div>
+  </section>
+  <section data-tab="alerts" hidden>
+  <div class="card" id="pushCard" hidden></div>
+  <div class="card" id="alertLog" hidden></div>
   </section>
   <section data-tab="near" hidden>
   <div class="card">
@@ -706,7 +713,7 @@ nav [data-tab=tip]{position:relative}
 </div>
 <!-- PREDICTIONS OFF (16 Dec 2026): <script src="assets/tip.js?v=20261214a"></script> -->
 <script src="assets/bwchart.js?v=20261217a"></script>
-<script src="assets/alerts.js?v=20261218a"></script>
+<script src="assets/alerts.js?v=20261218b"></script>
 <script>
 let S, L, R, G, O, TT, TS, CD = null, E = [], BOT = null, F = null, DEP = null, VEH = null;
 let rangeInit = false;
@@ -1288,7 +1295,7 @@ function showTab(name) {
   if (bm) { name = "near"; setTimeout(() => { $("busQ").value = bm[1]; if (L) busLookup(bm[1], false); else BUS.q = bm[1]; }, 0); }
   // Home (the stats page) is the "stats" section, so old #stats links still work; #home and a plain address open it too.
   // The old Home tab (today's / next buses) is now "next"; #route=… links open it.
-  const names = ["next", "mybus", "near", "school", "tip", "stats", "report", "about"];
+  const names = ["next", "mybus", "alerts", "near", "school", "tip", "stats", "report", "about"];
   if (name === "home") name = "stats";
   if (name === "predictions") name = "tip";   // the Prediction League tab (was "Tipping"); old #tip links still work
   if (name === "tip" && !TIP_ON) name = "stats";   // Prediction League is off for now, so #predictions and #tip open Home
@@ -1300,6 +1307,7 @@ function showTab(name) {
   if (S) render();
   if (name === "school") schoolInit();
   if (name === "near") nearInit();
+  if (name === "alerts" && window.BWAlerts) BWAlerts.render();
   if (name === "tip" && window.tipInit) tipInit();
   countTab(name);
 }
@@ -1315,7 +1323,7 @@ function countTab(name) {
 function tabsInit() {
   document.querySelector(".tabs").onclick = e => { const bt = e.target.closest("button"), t = bt && bt.dataset.tab; if (t) { history.replaceState(null, "", "#" + (t === "stats" ? "home" : t === "tip" ? "predictions" : t)); showTab(t); window.scrollTo(0, 0); } };
   addEventListener("hashchange", () => showTab(location.hash.slice(1)));
-  document.querySelectorAll('a[href="#home"],a[href="#next"],a[href="#stats"],a[href="#report"],a[href="#about"],a[href="#mybus"],a[href="#near"],a[href="#school"],a[href="#tip"],a[href="#predictions"]').forEach(a => a.onclick = e => { e.preventDefault(); history.replaceState(null, "", a.getAttribute("href")); showTab(a.getAttribute("href").slice(1)); window.scrollTo(0, 0); });
+  document.querySelectorAll('a[href="#home"],a[href="#next"],a[href="#stats"],a[href="#report"],a[href="#about"],a[href="#mybus"],a[href="#alerts"],a[href="#near"],a[href="#school"],a[href="#tip"],a[href="#predictions"]').forEach(a => a.onclick = e => { e.preventDefault(); history.replaceState(null, "", a.getAttribute("href")); showTab(a.getAttribute("href").slice(1)); window.scrollTo(0, 0); });
   showTab(returnHome() ? "stats" : location.hash.slice(1));
   // Coming back to the site after 30+ min away (phone app switcher, PWA resume): back to Home if they have saved buses
   let hiddenAt = 0;
@@ -1331,7 +1339,7 @@ function tabsInit() {
 function returnHome() {
   const h = location.hash.slice(1);
   if (!h || h === "home" || h === "stats" || !myBuses().length) return false;
-  if (!["next", "mybus", "near", "school", "report", "about"].includes(h)) return false;
+  if (!["next", "mybus", "alerts", "near", "school", "report", "about"].includes(h)) return false;
   let nav = "navigate"; try { nav = (performance.getEntriesByType("navigation")[0] || {}).type || "navigate"; } catch (e) {}
   if (nav === "reload" || nav === "back_forward") return false;
   const outside = document.referrer && !document.referrer.startsWith(location.origin);

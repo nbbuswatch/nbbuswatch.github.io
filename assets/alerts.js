@@ -92,8 +92,11 @@
   async function render() {
     const box = $("pushCard");
     if (!box) return;
-    if (!(await api())) { box.hidden = true; return; }
+    const link = $("pushLink");
+    if (!(await api())) { box.hidden = true; if (link) link.hidden = true; return; }
     box.hidden = false;
+    if (link) link.hidden = false;
+    renderLog();
     const list = buses(), timed = list.filter(b => b.time), anyTime = list.length - timed.length;
     let on = false;
     if (canPush() && localStorage.getItem(ON_KEY) === "1" && Notification.permission === "granted") on = !!(await currentSub());
@@ -111,7 +114,7 @@
       body = `<p class="sub">Notifications are blocked for this site on this phone. To use alerts, allow notifications for nbbuswatch.github.io in your browser's site settings, then come back here.</p>`;
     } else {
       body = `<p class="sub">Get a notification on this phone when one of your buses is cancelled, often well before it's due. No app, no sign-up.</p>` +
-        (!timed.length ? `<p class="sub" style="margin-top:4px">Alerts work for buses saved with a set time. Add your regular bus above first.</p>` : "") +
+        (!timed.length ? `<p class="sub" style="margin-top:4px">Alerts work for buses saved with a set time. Save your regular bus on <a href="#next">Next bus</a> first.</p>` : "") +
         `<button class="btn primary" type="button" id="pushOn" style="margin-top:10px" ${busy ? "disabled" : ""}>${ico("bell")} ${busy ? "Turning on…" : "Turn on alerts"}</button>` +
         (isIOS() ? `<p class="sub" style="margin-top:8px">iPhone: works from the Home Screen app only (iOS 16.4 or newer).</p>` : "");
     }
@@ -121,6 +124,24 @@
     if ($("pushOff")) $("pushOff").onclick = turnOff;
     if ($("pushTest")) $("pushTest").onclick = test;
   }
+
+  // Alerts this phone got in the last 7 days (kept by the service worker). Cancelled in bold red, back on in bold green.
+  async function renderLog() {
+    const box = $("alertLog");
+    if (!box) return;
+    let list = [];
+    try { const r = await (await caches.open("nb-alerts-log")).match("./alerts-log.json"); if (r) list = await r.json(); } catch (e) {}
+    list = list.filter(x => x.kind === "cx" || x.kind === "again" || x.kind === "back");
+    const word = {cx: "Cancelled", again: "Cancelled again", back: "Back on"};
+    const when = t => { const d = new Date(t); return d.toLocaleDateString("en-AU", {weekday: "short", day: "numeric", month: "short"}) + ", " + d.toLocaleTimeString("en-AU", {hour: "numeric", minute: "2-digit"}).replace(" ", "").toLowerCase(); };
+    box.hidden = false;
+    box.innerHTML = `<h2>Your recent alerts</h2>` + (list.length
+      ? `<ul class="alog">${list.map(x => {
+          const what = String(x.title || "").replace(/^\S*\s*(CANCELLED AGAIN|CANCELLED|BACK ON):\s*/, "");
+          return `<li><span class="${x.kind === "back" ? "al-back" : "al-cx"}">${word[x.kind]}</span> ${esc(what)}<div class="sub" style="font-size:12px">${esc(when(x.at))}</div></li>`; }).join("")}</ul>`
+      : `<p class="sub">No alerts on this phone in the last 7 days. Cancellations show here in <span class="al-cx">red</span> and buses put back on in <span class="al-back">green</span>.</p>`);
+  }
+  if (navigator.serviceWorker && navigator.serviceWorker.addEventListener) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.bwAlert) renderLog(); });
 
   window.BWAlerts = {render, sync};
   window.addEventListener("load", () => { render(); sync(); });

@@ -8,6 +8,12 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.18-2: Alerts tab
+- New Alerts tab (bell icon) between School and Report. The alerts card moved there from Next bus, which now has a link to it.
+- The Alerts tab lists the alerts this phone got in the last 7 days: cancelled in bold red, back on in bold green.
+- Phone notifications now start with a red 🔴 CANCELLED or a green 🟢 BACK ON. Phones don't let a website colour or bold notification text, so the dots do that job.
+- Display only. No figures change.
+
 ## v2026.12.18: Cancellation alerts on your phone
 - Next bus now has a "Cancellation alerts" card under My buses. Turn it on and your phone gets a notification when one of your saved buses is cancelled, often well before it's due. No app and no sign-up.
 - Works in Chrome on Android straight away. On iPhone, add Bus Watch to your Home Screen from Safari first (iOS 16.4 or newer), then turn alerts on from there.
