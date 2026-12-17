@@ -3,9 +3,10 @@
 Runs on GitHub (needs TFNSW_API_KEY and full git history of data/). Prints grouped counts only: no fleet
 numbers, no bus codes, no single trips (owner's rule), apart from the one trip the owner asked about.
 
-Method ("block test"): TfNSW's timetable gives each trip a block_id, the chain of trips one bus works in a
-day. For a no-GPS trip we look up the trips just before and after it in its block, find which bus ran those
-(end-of-day data/fleet.json from git history), and then check that bus in the position log
+Method ("gap test"): TfNSW leaves block_id empty for Keolis, so each bus's chain of trips is rebuilt from
+the end-of-day data/fleet.json in git history. For a no-GPS trip we look for a bus whose day has a gap that
+fits it: one trip ending where the no-GPS trip starts, the next starting where it ends. Then we check that
+bus in the position log
 (data/history/positions/<day>.csv, daily bus codes) during the no-GPS trip:
   - seen on another trip, or parked, during it      -> that bus didn't run it
   - not seen at all, then turns up at the far end on time -> ran with its tracker off (or ran empty)
@@ -120,59 +121,77 @@ for day in DAYS:
         print(day, "no position log"); continue
     for v in pos.values():
         v.sort()
-    run_today = [tid for tid, (rid, blk, sid, hs) in trips.items() if day in active.get(sid, set()) and tid in first]
-    blocks = collections.defaultdict(list)
-    for tid in run_today:
-        if trips[tid][1]:
-            blocks[trips[tid][1]].append((first[tid][2], tid))
-    for b in blocks.values():
-        b.sort()
-    pos_in_block = {tid: (blk, i) for blk, lst in blocks.items() for i, (_, tid) in enumerate(lst)}
+    # TfNSW leaves block_id empty for Keolis, so work out each bus's chain of trips from what it ran:
+    # data/fleet.json maps every trip a bus reported on today to that bus.
+    chain = collections.defaultdict(list)
+    for tid, X in bus_of.items():
+        if tid in first and tid in last:
+            chain[X].append((first[tid][2], last[tid][2], tid))
+    for v in chain.values():
+        v.sort()
+
+    def where(sid):
+        return stops.get(sid)
 
     def judge(tid):
-        rid, blk, sid, hs = trips[tid]
-        if not blk or tid not in pos_in_block:
-            return "no block info"
-        lst = blocks[blk]
-        i = pos_in_block[tid][1]
-        prev_t = lst[i - 1][1] if i > 0 else None
-        next_t = lst[i + 1][1] if i + 1 < len(lst) else None
-        X = bus_of.get(next_t) if next_t else None
-        Xp = bus_of.get(prev_t) if prev_t else None
-        if not X and not Xp:
-            return "trips either side also had no bus"   # whole run missing: likely not run (or all dark)
-        X = X or Xp
-        code = C.pos_code(day, X)
-        rows = pos.get(code, [])
+        if tid not in first or tid not in last:
+            return "no timetable times"
         s0, s1 = first[tid][2], last[tid][2]
         if s0 >= 1440:
             return "after midnight (skipped)"
-        a = stops.get(first[tid][1]); zz = stops.get(last[tid][1])
-        during = [r for r in rows if s0 + 2 <= r[0] <= s1 - 2]
-        if during:
+        a, zz = where(first[tid][1]), where(last[tid][1])
+        if not a or not zz:
+            return "no stop places"
+        loop = km(a[0], a[1], zz[0], zz[1]) < 1.5
+        fits = []
+        for X, lst in chain.items():
+            for i in range(len(lst) + 1):
+                A = lst[i - 1] if i > 0 else None
+                B = lst[i] if i < len(lst) else None
+                if A and B and not (A[1] <= s0 + 15 and B[0] >= s1 - 15):
+                    continue
+                if A and not B and not (A[1] <= s0 + 15 and A[1] >= s0 - 60):
+                    continue
+                if B and not A and not (B[0] >= s1 - 15 and B[0] <= s1 + 45):
+                    continue
+                if not A and not B:
+                    continue
+                okA = A is None or (where(last[A[2]][1]) and km(*where(last[A[2]][1]), *a) <= 1.0)
+                okB = B is None or (where(first[B[2]][1]) and km(*where(first[B[2]][1]), *zz) <= 1.0)
+                if okA and okB:
+                    fits.append((0 if A and B else 1, X, A, B))
+        if not fits:
+            return "no bus's day has a gap that fits it"
+        fits.sort(key=lambda f: f[0])
+        both = [f for f in fits if f[0] == 0]
+        cands = both or fits
+        verdicts = collections.Counter()
+        for _, X, A, B in cands:
+            rows = pos.get(C.pos_code(day, X), [])
+            during = [r for r in rows if s0 + 3 <= r[0] <= s1 - 3]
             if any(r[3] == "1" for r in during):
-                return "bus was on another trip during it"
-            moved = max(km(during[0][1], during[0][2], r[1], r[2]) for r in during)
-            if moved < 0.5:
-                return "bus seen parked during it"
-            return "bus seen moving, not logged on a trip"
-        after = [r for r in rows if r[0] > s0 + 2]
-        before = [r for r in rows if r[0] <= s0 + 2]
-        if not after:
-            return "bus not seen again"
-        n = after[0]
-        near_end = zz and km(n[1], n[2], zz[0], zz[1]) <= 1.0
-        if near_end and n[0] <= s1 + 30:
-            if before and a and km(before[-1][1], before[-1][2], a[0], a[1]) > 1.5 and before[-1][0] > s0 - 30:
-                return "bus somewhere else just before, then at the far end (dark)"
-            return "bus dark during it, then at the far end on time"
-        if near_end:
-            return "bus dark, then at the far end late (30+ min)"
-        return "bus dark, then turned up somewhere else"
+                verdicts["busy"] += 1
+            elif during:
+                moved = max(km(during[0][1], during[0][2], r[1], r[2]) for r in during)
+                verdicts["moving off-trip" if moved >= 1.0 else "parked"] += 1
+            else:
+                verdicts["dark"] += 1
+        tag = "gap both sides" if both else ("bus starts at its far end next" if cands[0][3] else "bus ended at its start, then nothing")
+        if loop:
+            tag += " (loop route)"
+        if verdicts["moving off-trip"]:
+            return tag + ": a bus seen moving, not logged on"
+        if verdicts["dark"]:
+            return tag + ": that bus dark during it"
+        if verdicts["parked"]:
+            return tag + ": that bus seen parked during it"
+        return tag + ": that bus busy on another trip"
 
     for tid in ghosts:
         if tid not in trips:
             res[("no-GPS", "not in timetable")] += 1; continue
+        if tid in bus_of:
+            res[("no-GPS", "a bus did report on it after all")] += 1; continue
         k = judge(tid)
         res[("no-GPS", k)] += 1
         if first.get(tid):
