@@ -1,17 +1,17 @@
 {
- "updated": "2026-12-18T04:37:07+11:00",
+ "updated": "2026-12-18T04:41:45+11:00",
  "status": "ok",
  "date": "2026-12-18",
  "count_due": 0,
- "count_ahead": 38,
- "scheduled": 9,
+ "count_ahead": 42,
+ "scheduled": 10,
  "count": 0,
  "cancel_pct": 0.0,
- "observed": 9,
+ "observed": 10,
  "late": 0,
  "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 9,
+ "ontime": 10,
  "ontime_pct": 100.0,
  "anywhere_late_pct": 0.0,
  "am": {
@@ -25,10 +25,10 @@
  "gaps": [],
  "late_groups": [],
  "last_hour": {
-  "scheduled": 9,
+  "scheduled": 10,
   "cancelled": 0,
-  "observed": 9,
-  "ontime": 9,
+  "observed": 10,
+  "ontime": 10,
   "late": 0
  },
  "trips": [
@@ -222,11 +222,25 @@
    "from": "Bridgepoint Shopping Centre, Brady St"
   },
   {
+   "start_time": "14:42",
+   "route": "230",
+   "headsign": "Mosman Bay Wharf",
+   "trip_id": "2424389",
+   "from": "Milsons Point Wharf, Alfred St Sth"
+  },
+  {
    "start_time": "15:22",
    "route": "100",
    "headsign": "Taronga Zoo via City QVB",
    "trip_id": "2580305",
    "from": "Taronga Zoo, Bradleys Head Rd"
+  },
+  {
+   "start_time": "15:25",
+   "route": "230",
+   "headsign": "Milsons Point",
+   "trip_id": "2421231",
+   "from": "Mosman High School, Military Rd"
   },
   {
    "start_time": "15:26",
@@ -243,11 +257,25 @@
    "from": "Taronga Zoo, Bradleys Head Rd"
   },
   {
+   "start_time": "15:41",
+   "route": "114",
+   "headsign": "RNS Hospital",
+   "trip_id": "2714725",
+   "from": "The Esplanade at Awaba St"
+  },
+  {
    "start_time": "16:23",
    "route": "100",
    "headsign": "Taronga Zoo via City QVB",
    "trip_id": "2580261",
    "from": "Neutral Bay Junction, Military Rd, Stand A"
+  },
+  {
+   "start_time": "16:29",
+   "route": "114",
+   "headsign": "Balmoral Beach",
+   "trip_id": "2392758",
+   "from": "Royal North Shore Hospital, Reserve Rd"
   },
   {
    "start_time": "16:34",
@@ -305,6 +333,11 @@
    0,
    null
   ],
+  "1890230": [
+   0,
+   0,
+   null
+  ],
   "1890543": [
    0,
    0,
@@ -317,7 +350,7 @@
   ],
   "2087635": [
    0,
-   0,
+   1,
    1
   ],
   "2087725": [
@@ -338,6 +371,11 @@
   "2087950": [
    0,
    0,
+   1
+  ],
+  "2087963": [
+   0,
+   0,
    null
   ],
   "2088134": [
@@ -353,7 +391,7 @@
   "2088156": [
    0,
    0,
-   null
+   1
   ],
   "2088357": [
    0,
@@ -366,6 +404,16 @@
    null
   ],
   "2088944": [
+   0,
+   0,
+   null
+  ],
+  "2089472": [
+   0,
+   0,
+   null
+  ],
+  "2089643": [
    0,
    0,
    null
@@ -430,6 +478,11 @@
    0,
    null
   ],
+  "2375488": [
+   0,
+   0,
+   null
+  ],
   "2375517": [
    0,
    0,
@@ -447,12 +500,12 @@
   ],
   "2376084": [
    2,
-   4,
+   5,
    1
   ],
   "2376104": [
    0,
-   1,
+   2,
    1
   ],
   "2376329": [
@@ -481,6 +534,11 @@
    1
   ],
   "2377609": [
+   0,
+   0,
+   null
+  ],
+  "2377665": [
    0,
    0,
    null
@@ -565,6 +623,11 @@
    0,
    null
   ],
+  "2590066": [
+   0,
+   0,
+   null
+  ],
   "2590152": [
    0,
    0,
@@ -584,6 +647,11 @@
    3,
    5,
    1
+  ],
+  "2714644": [
+   0,
+   0,
+   null
   ],
   "2714650": [
    0,
@@ -610,6 +678,16 @@
    0,
    null
   ],
+  "c:2720411": [
+   0,
+   0,
+   null
+  ],
+  "c:2720531": [
+   0,
+   0,
+   null
+  ],
   "c:2720734": [
    0,
    0,
@@ -623,7 +701,7 @@
  },
  "ghosts": [],
  "ghost_count": 0,
- "ghost_due": 6,
+ "ghost_due": 9,
  "ghost_routes": [],
  "ghost_since": "00:04",
  "cdc_ghost_count": 0
