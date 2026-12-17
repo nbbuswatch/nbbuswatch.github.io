@@ -2900,5 +2900,23 @@
   },
   "note": "Prediction League intro Reel (no bus data): what it is, how to play, free to play, where to find it. Not posted; waits on the owner's yes.",
   "made_at": "2026-12-14T08:40:00+11:00"
+ },
+ {
+  "id": "BW-181226-0735-H",
+  "ref": "BW-181226-0735-H",
+  "kind": "manual",
+  "made_at": "2026-12-18T07:45:00+11:00",
+  "note": "Cancellation alerts intro Reel (no bus figures): open the Alerts tab, add a bus, turn on alerts, example cancelled and back on notifications. Example bus labelled as an example. Not posted; the owner posts it himself.",
+  "facebook_text": "🔔 Sick of waiting for a bus that never turns up?\n\nBus Watch now pings your phone when your bus is cancelled, and again if it's put back on.\n\nOpen the Alerts tab, add your bus, tap Turn on alerts. Free, no app, no sign-up, about 1 to 2 KB of data an alert.\n\niPhone: add the site to your Home Screen first.\n\n👉 nbbuswatch.github.io\n\n👍 Follow Northern Beaches Bus Watch 🚌\n\n🧾 Ref BW-181226-0735-H",
+  "instagram_caption": "🔔 Sick of waiting for a bus that never turns up?\n\nBus Watch now pings your phone when your bus is cancelled, and again if it's put back on.\n\nOpen the Alerts tab, add your bus, tap Turn on alerts. Free, no app, no sign-up, about 1 to 2 KB of data an alert.\n\niPhone: add the site to your Home Screen first.\n\n👉 nbbuswatch.github.io\n\n👍 Follow Northern Beaches Bus Watch 🚌\n\n🧾 Ref BW-181226-0735-H",
+  "facebook_has_image": true,
+  "first_comment": "",
+  "image": "BW-181226-0735-H.png",
+  "video": "alerts-intro.mp4 (27 s, not kept in the repo; remake with tools/manual/alerts_intro_video.py)",
+  "figures": {
+   "kb_per_alert": "about 1 to 2"
+  },
+  "instagram": null,
+  "posted_at": null
  }
 ]
