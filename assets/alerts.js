@@ -106,15 +106,13 @@
         ? `<p class="sub">On iPhone, alerts only work once Bus Watch is on your Home Screen. In Safari, tap the Share button, then <b>Add to Home Screen</b>. Open Bus Watch from your Home Screen and turn alerts on here. Needs iOS 16.4 or newer.</p>`
         : `<p class="sub">This browser can't show alerts. On Android, open the site in Chrome. On iPhone, add it to your Home Screen from Safari first.</p>`;
     } else if (on) {
-      body = `<p class="sub"><b>${ico("bell")} Alerts are on</b> for ${timed.length ? `${timed.length} of your buses` : "this phone, but none of your buses have a set time yet"}.</p>` +
-        (timed.length ? `<p class="sub" style="margin-top:4px">${timed.map(b => `${esc(fmt(b.time))} ${esc(b.route)}${b.dir ? " to " + esc(b.dir) : ""}`).join(" · ")}</p>` : "") +
-        (anyTime ? `<p class="sub" style="margin-top:4px">${anyTime === 1 ? "One bus is" : `${anyTime} buses are`} saved as "Any", so ${anyTime === 1 ? "it doesn't" : "they don't"} get alerts. Add ${anyTime === 1 ? "it" : "them"} again with a set time to get alerts.</p>` : "") +
+      body = `<p class="sub"><b>${ico("bell")} Alerts are on</b> for ${timed.length ? `${timed.length === 1 ? "1 bus" : `${timed.length} buses`} on this phone` : "this phone, but none of your buses have a set time yet"}.</p>` +
         `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" type="button" id="pushTest" ${busy ? "disabled" : ""}>Send a test</button><button class="btn" type="button" id="pushOff" ${busy ? "disabled" : ""}>Turn off</button></div>`;
     } else if (Notification.permission === "denied") {
       body = `<p class="sub">Notifications are blocked for this site on this phone. To use alerts, allow notifications for nbbuswatch.github.io in your browser's site settings, then come back here.</p>`;
     } else {
       body = `<p class="sub">Get a notification on this phone when one of your buses is cancelled, often well before it's due. No app, no sign-up.</p>` +
-        (!timed.length ? `<p class="sub" style="margin-top:4px">Alerts work for buses saved with a set time. Save your regular bus on <a href="#next">Next bus</a> first.</p>` : "") +
+        (!timed.length ? `<p class="sub" style="margin-top:4px">Alerts work for buses saved with a set time. Add your bus below.</p>` : "") +
         `<button class="btn primary" type="button" id="pushOn" style="margin-top:10px" ${busy ? "disabled" : ""}>${ico("bell")} ${busy ? "Turning on…" : "Turn on alerts"}</button>` +
         (isIOS() ? `<p class="sub" style="margin-top:8px">iPhone: works from the Home Screen app only (iOS 16.4 or newer).</p>` : "");
     }

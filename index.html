@@ -202,6 +202,7 @@ img.gh{width:22px;height:22px;vertical-align:-6px;margin:-4px 4px -4px -2px}
 .rtb{font-size:13px;font-weight:800;color:#fff;background:#1a5fb4;border-radius:7px;padding:2px 7px;flex:none}
 .mbx .to{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hmn.us{color:var(--warn)}
+.abrm{flex:none;font:inherit;font-size:16px;width:40px;height:40px;border-radius:99px;border:1px solid var(--border);background:var(--surface-1);color:var(--critical);cursor:pointer}
 .mbx .rm{font:inherit;font-size:16px;width:40px;height:40px;border-radius:99px;border:1px solid var(--border);background:var(--surface-1);color:var(--critical);cursor:pointer}
 .hmdays{display:flex;gap:4px;margin:0 0 4px}.hmdays button{font:inherit;flex:1;font-size:13px;font-weight:700;min-height:40px;border-radius:10px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);cursor:pointer;padding:0}
 .hmdays button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -402,6 +403,7 @@ nav [data-tab=tip]{position:relative}
   </section>
   <section data-tab="alerts" hidden>
   <div class="card" id="pushCard" hidden></div>
+  <div class="card" id="alertBuses"></div>
   <div class="card" id="alertLog" hidden></div>
   </section>
   <section data-tab="near" hidden>
@@ -713,7 +715,7 @@ nav [data-tab=tip]{position:relative}
 </div>
 <!-- PREDICTIONS OFF (16 Dec 2026): <script src="assets/tip.js?v=20261214a"></script> -->
 <script src="assets/bwchart.js?v=20261217a"></script>
-<script src="assets/alerts.js?v=20261218b"></script>
+<script src="assets/alerts.js?v=20261218c"></script>
 <script>
 let S, L, R, G, O, TT, TS, CD = null, E = [], BOT = null, F = null, DEP = null, VEH = null;
 let rangeInit = false;
@@ -1019,6 +1021,7 @@ function render() {
   cdcSection();
   myBus();
   try { homeView(); } catch (e) { console.error(e); }
+  try { if (document.body.dataset.tab === "alerts") alertBusesView(); } catch (e) { console.error(e); }
   if (NR.pos && !document.querySelector('section[data-tab="near"]').hidden) nearRender();
   hourChart();
   weekdayChart();
@@ -1307,7 +1310,7 @@ function showTab(name) {
   if (S) render();
   if (name === "school") schoolInit();
   if (name === "near") nearInit();
-  if (name === "alerts" && window.BWAlerts) BWAlerts.render();
+  if (name === "alerts") { if (window.BWAlerts) BWAlerts.render(); try { alertBusesView(); } catch (e) { console.error(e); } }
   if (name === "tip" && window.tipInit) tipInit();
   countTab(name);
 }
@@ -1655,6 +1658,60 @@ function homeList(all) {
     const s = list[+r.dataset.i]; mb = {route: s.route, dir: s.dir, time: s.time || ""}; mbShow = 7;
     history.replaceState(null, "", "#mybus"); showTab("mybus"); window.scrollTo(0, 0);
   });
+}
+// ---- Alerts tab: add and remove the buses you get alerts for (owner asked 18 Dec 2026). Same list as My buses. ----
+let AB = null;   // the "add a bus" form while it's open: {route, dir, time, days}
+function alertBusesView() {
+  const box = $("alertBuses"); if (!box) return;
+  const list = myBuses();
+  const rows = list.map((s, i) => `<div class="hmrow"><div class="tm">${s.time ? fmtT(s.time) : "Any"}</div><div class="mid"><div class="mbl"><span class="rtb">${esc(s.route)}</span><span class="to">To ${esc(s.dir)}</span></div>
+      <div class="hmn">${esc(daysLabel(busDays(s)))}${s.time ? "" : ` · <b>no alerts</b>, pick a set time to get them`}</div></div>
+      <button type="button" class="rm abrm" data-abrm="${i}" aria-label="Remove ${esc(s.route)}">✕</button></div>`).join("");
+  let form = "";
+  if (AB) {
+    if (!TT || !TT.routes) form = `<p class="empty">Loading the timetable…</p>`;
+    else {
+      const all = Object.keys(TT.routes).sort((a, b) => a.localeCompare(b, "en", {numeric: true}));
+      if (!AB.route || !TT.routes[AB.route]) AB.route = all.includes("199") ? "199" : all[0];
+      const trips = TT.routes[AB.route] || [], cnt = {};
+      trips.forEach(t => cnt[t[2]] = (cnt[t[2]] || 0) + 1);
+      const dirs = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b));
+      if (!dirs.includes(AB.dir)) AB.dir = dirs[0] || "";
+      const times = trips.filter(t => t[2] === AB.dir).sort((a, b) => tmin(a[1]) - tmin(b[1]));
+      if (!times.some(t => t[1] === AB.time)) AB.time = "";
+      const dk = [...AB.days].sort().join("");
+      form = `<div class="hmtop" style="margin-top:14px"><span class="hmlab">ADD A BUS</span><button type="button" class="linkbtn" id="abCancel">Cancel</button></div>
+        <label class="hmtime"><span class="hmlab">ROUTE</span><select id="abRoute">${all.map(r => `<option ${r === AB.route ? "selected" : ""}>${esc(r)}</option>`).join("")}</select></label>
+        ${dirs.length ? `<label class="hmtime"><span class="hmlab">DIRECTION</span><select id="abDir">${dirs.map(d => `<option value="${esc(d)}" ${d === AB.dir ? "selected" : ""}>To ${esc(d)}</option>`).join("")}</select></label>
+        <label class="hmtime"><span class="hmlab">WHICH BUS?</span><select id="abTime"><option value="">Pick a time…</option>${times.map(t => `<option value="${t[1]}" ${t[1] === AB.time ? "selected" : ""}>${fmtT(t[1])}${t[3] ? " from " + esc(t[3].split(",")[0].trim()) : ""}</option>`).join("")}</select></label>
+        <div class="hmlab" style="margin:12px 0 6px">WHICH DAYS? <span class="hmdp">${[["Weekdays", "01234"], ["Weekends", "56"], ["Every day", "0123456"]].map(([l, k]) => `<button type="button" class="linkbtn" data-abdp="${k}" aria-pressed="${dk === k}">${l}</button>`).join(" · ")}</span></div>
+        <div class="hmdays">${DAYN.map((n, d) => `<button type="button" data-abday="${d}" aria-pressed="${AB.days.includes(d)}">${n}</button>`).join("")}</div>
+        <p class="sub" style="margin:6px 0 0">Times are today's timetable. On other days we match the bus leaving within 10 minutes of it.</p>
+        <button class="btn primary" type="button" id="abSave" style="margin-top:12px" ${AB.time ? "" : "disabled"}>＋ Add this bus</button>`
+        : `<p class="empty">No ${esc(AB.route)} buses run today. Pick another route.</p>`}`;
+    }
+  }
+  box.innerHTML = `<h2>Buses you get alerts for</h2>` +
+    (list.length ? rows : `<p class="sub">No buses yet. Add the buses you catch and you'll get an alert if one is cancelled.</p>`) +
+    form + (AB ? "" : (list.length >= 8 ? `<p class="sub" style="margin-top:10px">That's the most you can save (8). Remove one to add another.</p>` : `<button class="btn hmadd" id="abAdd" type="button" style="margin-top:12px">＋ Add a bus</button>`)) +
+    `<p class="sub" style="margin-top:10px;font-size:12px">These are the same buses as My buses on Next bus.</p>`;
+  if ($("abAdd")) $("abAdd").onclick = () => { AB = {route: "", dir: "", time: "", days: sydDow() >= 5 ? [5, 6] : [0, 1, 2, 3, 4]}; alertBusesView(); };
+  if ($("abCancel")) $("abCancel").onclick = () => { AB = null; alertBusesView(); };
+  if ($("abRoute")) $("abRoute").onchange = e => { AB.route = e.target.value; AB.dir = ""; AB.time = ""; alertBusesView(); };
+  if ($("abDir")) $("abDir").onchange = e => { AB.dir = e.target.value; AB.time = ""; alertBusesView(); };
+  if ($("abTime")) $("abTime").onchange = e => { AB.time = e.target.value; alertBusesView(); };
+  box.querySelectorAll("[data-abdp]").forEach(b => b.onclick = () => { AB.days = b.dataset.abdp.split("").map(Number); alertBusesView(); });
+  box.querySelectorAll("[data-abday]").forEach(b => b.onclick = () => { const d = +b.dataset.abday; AB.days = AB.days.includes(d) ? AB.days.filter(x => x !== d) : [...AB.days, d]; if (!AB.days.length) AB.days = [d]; alertBusesView(); });
+  if ($("abSave")) $("abSave").onclick = () => {
+    if (!AB.time) return;
+    const days = [...AB.days].sort();
+    const l = myBuses().filter(x => !(x.route === AB.route && x.dir === AB.dir && (x.time || "") === AB.time && busDays(x).join("") === days.join("")));
+    l.push({route: AB.route, dir: AB.dir, time: AB.time, days});
+    l.sort((a, b) => (tmin(a.time) ?? 9999) - (tmin(b.time) ?? 9999));
+    if (!setMyBuses(l.slice(0, 8))) { $("abSave").textContent = "Couldn't save on this phone"; return; }
+    AB = null; hmS = null; alertBusesView(); try { homeView(); } catch (e) {}
+  };
+  box.querySelectorAll("[data-abrm]").forEach(b => b.onclick = () => { const l = myBuses(); l.splice(+b.dataset.abrm, 1); setMyBuses(l); alertBusesView(); try { homeView(); } catch (e) {} });
 }
 function homePick(list) {
   const all = Object.keys(TT.routes).sort((a, b) => a.localeCompare(b, "en", {numeric: true}));
