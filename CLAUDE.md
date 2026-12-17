@@ -115,7 +115,9 @@ No Telegram (owner's choice for now) and no rider sign-up.
   two Cloudflare secrets; that workflow also writes `assets/alerts_api.json`.
 - **How it sends:** a cron every 3 minutes reads `data/live.json` from the site. A saved bus with a set time matches a
   cancelled trip on the same route and direction within 10 minutes of that time, on its saved days (same match as
-  My buses). Each phone gets each cancellation once (table `sent`). Web push is hand-written with WebCrypto
+  My buses). Each phone gets each cancellation once (table `sent`). If a bus we warned about drops off the cancelled list
+  for two data updates in a row (so a one-off blip doesn't count) and isn't due yet, the phone gets a "Back on" alert
+  (owner asked 18 Dec). If it's cancelled again, they get "Cancelled again". Web push is hand-written with WebCrypto
   (RFC 8291 + VAPID); the key pair is made on first use and kept in the D1 `config` table. Don't delete that row or
   every rider has to turn alerts on again.
 - **Stored per phone:** push address, its two keys, the bus list, dates. Nothing else. Turning off deletes the row;

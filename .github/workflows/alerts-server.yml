@@ -71,7 +71,12 @@ jobs:
             echo " (waiting for the new address to come up)"; sleep 20
           done
           [ -n "$ok" ] || { echo "::error::$url didn't answer."; exit 1; }
-          key=$(curl -fsS "$url/key" | jq -r .key); echo "push key: ${key:0:12}… (${#key} chars)"
+          for try in 1 2 3 4 5 6; do   # a new version can take a few seconds to reach every Cloudflare location
+            res=$(curl -sS -w '\n%{http_code}' "$url/key"); echo "key answer: $(echo "$res" | tail -1) $(echo "$res" | head -1 | cut -c1-60)"
+            key=$(echo "$res" | head -1 | jq -r '.key // empty' 2>/dev/null)
+            [ -n "$key" ] && break; sleep 10
+          done
+          echo "push key: ${key:0:12}… (${#key} chars)"
           [ "${#key}" -ge 80 ] || { echo "::error::No push key from the server."; exit 1; }
           # A made-up sign-up must be turned away (only real browser push services are accepted).
           code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$url/sub" -H 'Origin: https://nbbuswatch.github.io' -H 'Content-Type: application/json' \

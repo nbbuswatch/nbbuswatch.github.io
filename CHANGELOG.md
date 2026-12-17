@@ -11,6 +11,7 @@ after that date may not be directly comparable. Those are also noted on the site
 ## v2026.12.18: Cancellation alerts on your phone
 - Next bus now has a "Cancellation alerts" card under My buses. Turn it on and your phone gets a notification when one of your saved buses is cancelled, often well before it's due. No app and no sign-up.
 - Works in Chrome on Android straight away. On iPhone, add Bus Watch to your Home Screen from Safari first (iOS 16.4 or newer), then turn alerts on from there.
+- If a cancelled bus is put back on, you get a second notification saying it's back on and should run.
 - Alerts go out for buses saved with a set time, on the days you picked. Buses saved as "Any" don't get them.
 - We only keep the phone's alert address and the buses you saved. Turning alerts off deletes both. No figures change.
 

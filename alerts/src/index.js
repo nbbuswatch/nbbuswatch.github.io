@@ -182,12 +182,20 @@ async function check(env) {
   const cancelled = (live.trips || []).filter(t => t.trip_id && t.route && t.start_time && !/^\d+n$/i.test(t.route) && t.school !== "yes").map(t => ({...t, m: tmin(t.start_time)}))
     .filter(t => t.m != null && t.m >= nowM - 2);   // only buses not yet due
   const routes = new Set(cancelled.map(t => t.route));
-  let sends = 0, gone = 0, fails = 0;
-  if (routes.size) {
+  const allCx = new Set((live.trips || []).map(t => t.trip_id));   // everything cancelled today, due or not
+  let sends = 0, backs = 0, gone = 0, fails = 0;
+  const rows = ((await env.DB.prepare("SELECT sub, trip, info, gone_seen, back_at FROM sent WHERE day = ?").bind(day).all()).results || []);
+  const sentRow = new Map(rows.map(x => [`${x.sub}|${x.trip}`, x]));
+  // Is anything to do? A new cancellation on a saved route, or a bus we warned about that's dropped off the list.
+  const maybeBack = rows.filter(x => !x.back_at && x.info && !allCx.has(x.trip));
+  if (routes.size || maybeBack.length || rows.some(x => x.gone_seen && allCx.has(x.trip))) {
     const subs = (await env.DB.prepare("SELECT id, endpoint, p256dh, auth, buses FROM subs").all()).results || [];
-    const done = new Set(((await env.DB.prepare("SELECT sub, trip FROM sent WHERE day = ?").bind(day).all()).results || []).map(x => `${x.sub}|${x.trip}`));
+    const subById = new Map(subs.map(x => [x.id, x]));
     let vk = null;
-    outer: for (const s of subs) {
+    const push = async (s, msg) => { vk = vk || await vapidKeys(env); return sendPush(env, vk, s, msg); };
+
+    // 1. New cancellations (or a bus cancelled again after being put back on)
+    outer: for (const s of routes.size ? subs : []) {
       let buses; try { buses = JSON.parse(s.buses); } catch (e) { continue; }
       for (const b of buses) {
         if (!b.time || !routes.has(b.route) || !(b.days || []).includes(dow)) continue;
@@ -195,20 +203,50 @@ async function check(env) {
         // the cancelled trip nearest their saved time, within 10 minutes (same match as the site's "My buses")
         const t = cancelled.filter(t => t.route === b.route && (!b.dir || t.headsign === b.dir) && Math.abs(t.m - want) <= MATCH_MIN)
           .sort((x, y) => Math.abs(x.m - want) - Math.abs(y.m - want))[0];
-        if (!t || done.has(`${s.id}|${t.trip_id}`)) continue;
-        if (sends >= MAX_SENDS) break outer;   // the rest go on the next run
-        vk = vk || await vapidKeys(env);
-        done.add(`${s.id}|${t.trip_id}`);
-        await env.DB.prepare("INSERT OR IGNORE INTO sent (sub, day, trip, at) VALUES (?, ?, ?, ?)").bind(s.id, day, t.trip_id, iso()).run();
+        if (!t) continue;
+        const k = `${s.id}|${t.trip_id}`, prev = sentRow.get(k);
+        if (prev && !prev.back_at) continue;   // already told them
+        if (sends + backs >= MAX_SENDS) break outer;   // the rest go on the next run
         const from = (t.from || "").split(",")[0].trim();
-        const res = await sendPush(env, vk, s, {
-          title: `Cancelled: ${fmtT(t.m)} ${t.route} to ${t.headsign}`,
-          body: `Your ${fmtT(t.m)} ${t.route}${from ? ` from ${from}` : ""} won't run today. Tap to see the next bus.`,
+        const info = JSON.stringify({route: t.route, headsign: t.headsign, m: t.m, from});
+        await env.DB.prepare(`INSERT INTO sent (sub, day, trip, at, info) VALUES (?, ?, ?, ?, ?)
+          ON CONFLICT(sub, day, trip) DO UPDATE SET at = excluded.at, info = excluded.info, gone_seen = NULL, back_at = NULL`).bind(s.id, day, t.trip_id, iso(), info).run();
+        sentRow.set(k, {sub: s.id, trip: t.trip_id, info, gone_seen: null, back_at: null});
+        const res = await push(s, {
+          title: `${prev ? "Cancelled again" : "Cancelled"}: ${fmtT(t.m)} ${t.route} to ${t.headsign}`,
+          body: prev ? `Your ${fmtT(t.m)} ${t.route}${from ? ` from ${from}` : ""} has been cancelled again. Tap to see the next bus.`
+            : `Your ${fmtT(t.m)} ${t.route}${from ? ` from ${from}` : ""} won't run today. Tap to see the next bus.`,
           url: env.SITE + "/#next", tag: `cx-${day}-${t.trip_id}`, ttl: Math.max(600, (t.m - nowM + 30) * 60)});
         sends++;
-        if (res === "gone") { gone++; continue outer; }
-        if (res === "fail") { fails++; await env.DB.prepare("DELETE FROM sent WHERE sub = ? AND day = ? AND trip = ?").bind(s.id, day, t.trip_id).run(); }   // try again next run
+        if (res === "gone") { gone++; subById.delete(s.id); continue outer; }
+        if (res === "fail") { fails++; sentRow.delete(k); await env.DB.prepare("DELETE FROM sent WHERE sub = ? AND day = ? AND trip = ?").bind(s.id, day, t.trip_id).run(); }   // try again next run
       }
+    }
+
+    // 2. Back on: a bus we warned about has dropped off the cancelled list. Wait for one more data update
+    //    to be sure it wasn't a blip, then tell them it's running after all.
+    for (const x of sentRow.values()) {
+      if (x.back_at || !x.info) continue;
+      if (allCx.has(x.trip)) {
+        if (x.gone_seen) await env.DB.prepare("UPDATE sent SET gone_seen = NULL WHERE sub = ? AND day = ? AND trip = ?").bind(x.sub, day, x.trip).run();
+        continue;
+      }
+      if (live.status !== "ok" || !live.updated) continue;
+      let t; try { t = JSON.parse(x.info); } catch (e) { continue; }
+      if (t.m < nowM - 2) continue;   // already due or gone: nothing useful to say
+      if (!x.gone_seen) { await env.DB.prepare("UPDATE sent SET gone_seen = ? WHERE sub = ? AND day = ? AND trip = ?").bind(live.updated, x.sub, day, x.trip).run(); continue; }
+      if (x.gone_seen === live.updated) continue;
+      const s = subById.get(x.sub);
+      if (!s) continue;
+      if (sends + backs >= MAX_SENDS) break;
+      await env.DB.prepare("UPDATE sent SET back_at = ? WHERE sub = ? AND day = ? AND trip = ?").bind(iso(), x.sub, day, x.trip).run();
+      const res = await push(s, {
+        title: `Back on: ${fmtT(t.m)} ${t.route} to ${t.headsign}`,
+        body: `Good news. Your ${fmtT(t.m)} ${t.route}${t.from ? ` from ${t.from}` : ""} has been put back on and should run as timetabled.`,
+        url: env.SITE + "/#next", tag: `cx-${day}-${x.trip}`, ttl: Math.max(600, (t.m - nowM + 30) * 60)});
+      backs++;
+      if (res === "gone") { gone++; subById.delete(x.sub); }
+      if (res === "fail") { fails++; await env.DB.prepare("UPDATE sent SET back_at = NULL WHERE sub = ? AND day = ? AND trip = ?").bind(x.sub, day, x.trip).run(); }
     }
   }
   // Tidy up about once a day: old send records and sign-ups the site hasn't checked in for 120 days.
@@ -216,7 +254,7 @@ async function check(env) {
     await env.DB.prepare("DELETE FROM sent WHERE day < ?").bind(addDays(day, -3)).run();
     await env.DB.prepare("DELETE FROM subs WHERE seen < ?").bind(new Date(Date.now() - KEEP_SEEN_DAYS * 864e5).toISOString()).run();
   }
-  const out = {...stamp, cancelled_ahead: cancelled.length, sends, gone, fails};
+  const out = {...stamp, cancelled_ahead: cancelled.length, sends, backs, gone, fails};
   await env.DB.prepare("INSERT OR REPLACE INTO config (k, v) VALUES ('last_check', ?)").bind(JSON.stringify(out)).run();
   return out;
 }
