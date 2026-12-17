@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-18T03:32:24+11:00",
+ "updated": "2026-12-18T03:37:01+11:00",
  "status": "ok",
  "date": "2026-12-18",
  "count_due": 0,
- "count_ahead": 14,
+ "count_ahead": 18,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -117,6 +117,13 @@
    "from": "Rangers Rd before Military Rd"
   },
   {
+   "start_time": "08:30",
+   "route": "154X",
+   "headsign": "Milsons Point",
+   "trip_id": "2421341",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
    "start_time": "08:36",
    "route": "160X",
    "headsign": "Chatswood",
@@ -129,9 +136,35 @@
    "headsign": "Manly",
    "trip_id": "2377930",
    "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
+   "start_time": "09:31",
+   "route": "243",
+   "headsign": "Spit Jn",
+   "trip_id": "2388968",
+   "from": "Neutral Bay Junction, Military Rd, Stand E"
+  },
+  {
+   "start_time": "09:50",
+   "route": "243",
+   "headsign": "Neutral Bay Jn",
+   "trip_id": "2389244",
+   "from": "Bridgepoint Shopping Centre, Brady St"
+  },
+  {
+   "start_time": "17:21",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2378231",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
   }
  ],
  "active": {
+  "2087635": [
+   0,
+   0,
+   null
+  ],
   "2087725": [
    0,
    0,
@@ -148,6 +181,16 @@
    null
   ],
   "2376084": [
+   0,
+   0,
+   null
+  ],
+  "2376104": [
+   0,
+   0,
+   null
+  ],
+  "2377566": [
    0,
    0,
    null
