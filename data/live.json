@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-18T03:23:09+11:00",
+ "updated": "2026-12-18T03:27:47+11:00",
  "status": "ok",
  "date": "2026-12-18",
  "count_due": 0,
- "count_ahead": 0,
+ "count_ahead": 8,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -31,7 +31,64 @@
   "ontime": 0,
   "late": 0
  },
- "trips": [],
+ "trips": [
+  {
+   "start_time": "06:00",
+   "route": "199",
+   "headsign": "Manly",
+   "trip_id": "2378257",
+   "from": "Barrenjoey Rd opp Village Park"
+  },
+  {
+   "start_time": "06:58",
+   "route": "167",
+   "headsign": "Warringah Mall",
+   "trip_id": "2377535",
+   "from": "Manly Wharf, West Esplanade, Stand A"
+  },
+  {
+   "start_time": "07:00",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2378345",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "07:21",
+   "route": "166",
+   "headsign": "Manly",
+   "trip_id": "2626871",
+   "from": "Forestway Shopping Centre, Forest Way"
+  },
+  {
+   "start_time": "07:35",
+   "route": "176X",
+   "headsign": "City Wynyard",
+   "trip_id": "2714705",
+   "from": "Howard Ave at Avon Rd"
+  },
+  {
+   "start_time": "07:40",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2378691",
+   "from": "Chatswood Station, Stand A"
+  },
+  {
+   "start_time": "08:20",
+   "route": "166",
+   "headsign": "Frenchs Forest",
+   "trip_id": "1890826",
+   "from": "Manly Wharf, West Esplanade, Stand A"
+  },
+  {
+   "start_time": "08:36",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2378537",
+   "from": "Dee Why Shops, Pittwater Rd"
+  }
+ ],
  "active": {
   "2087725": [
    0,
@@ -44,6 +101,11 @@
    null
   ],
   "2375925": [
+   0,
+   0,
+   null
+  ],
+  "2420803": [
    0,
    0,
    null
