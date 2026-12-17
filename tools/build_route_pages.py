@@ -172,6 +172,14 @@ main{max-width:1080px;margin:0 auto;padding:16px}a{color:inherit;text-decoration
 .ic{width:1.1em;height:1.1em;vertical-align:-.18em;flex:none;display:inline-block}
 .tag{font-size:13px;color:var(--t2);margin:0 0 4px}.tag .s{display:none}@media(max-width:600px){.tag .l{display:none}.tag .s{display:inline}.site{font-size:19px}}
 .chart{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:10px 10px 4px;margin:8px 0}.chart svg{width:100%;height:auto;display:block}
+.bwc{touch-action:pan-y;outline:none;-webkit-tap-highlight-color:transparent;cursor:crosshair}.bwc:focus-visible{outline:2px solid var(--a);outline-offset:2px;border-radius:6px}
+.bwax{font-size:13px;fill:var(--t2);font-variant-numeric:tabular-nums}.bwb{fill:var(--a);transition:opacity .15s}.bwb.part{fill-opacity:.4;stroke:var(--a);stroke-width:1.2;stroke-dasharray:3 2}
+.hov .d:not(.on) .bwb{opacity:.32}.d.on .hit{fill:var(--t);fill-opacity:.05}.bwshade{fill:var(--t2);opacity:.08}
+.bwavg{stroke:var(--t2);stroke-dasharray:4 4;stroke-width:1.2}.bwavgt{font-size:12px;font-weight:600;fill:var(--t2);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.anim .bwb{transform-box:fill-box;transform-origin:50% 100%;animation:bwGrow .6s cubic-bezier(.2,.8,.2,1) both}@keyframes bwGrow{from{transform:scaleY(0)}}
+.bwtip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--b);border-radius:10px;padding:8px 11px;font-size:13px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.14);display:none;z-index:3;max-width:min(270px,92%)}
+.bwtip .tt{color:var(--t2);font-size:12px}.bwtip .tv{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}.bwtip .ts{color:var(--t2)}
+.ck{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--t2);margin:4px 2px 4px}.ck span{display:inline-flex;align-items:center;gap:6px}.ck .sw{width:10px;height:10px;border-radius:3px;background:var(--a);display:inline-block}.ck .sw.p{opacity:.4}.ck .sw.w{background:var(--t2);opacity:.2}
 .sub{color:var(--t2);font-size:14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
 .box{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:12px}
 .big{font-size:26px;font-weight:650;line-height:1.15;font-variant-numeric:tabular-nums}.lbl{font-size:13px;color:var(--t2)}\n@media (max-width:420px){.grid{grid-template-columns:1fr 1fr}.grid .box:first-child{grid-column:1/-1}.big{font-size:22px}}\nhtml,body{overflow-x:hidden}h1,h2,p{overflow-wrap:anywhere}td,th{white-space:nowrap}td:last-child,th:last-child{white-space:normal}h2{font-size:20px;margin:20px 0 8px}\n.note{background:var(--card);border:1px solid var(--b);border-left:4px solid #e5a50a;border-radius:10px;padding:10px 12px;font-size:14px;margin:12px 0}\n.up td{color:var(--t2)}\n.cx{font-size:14px}.cx td,.cx th{padding:8px 6px}.cx td{white-space:normal}.cx td:first-child,.cx td:nth-child(2){white-space:nowrap}
@@ -192,35 +200,62 @@ GC = ('<script data-goatcounter="https://nbbuswatch.goatcounter.com/count" async
 
 
 def day_chart(daily, today):
-    """Bars of trips cancelled each day, last 14 days, drawn as plain SVG (no script needed)."""
+    """Bars of trips cancelled each day, last 14 days, drawn as plain SVG so it works with no script.
+    assets/bwchart.js then adds the grow-in and hover/tap tooltips (17 Dec 2026): each day is a
+    <g class="d" data-tip="date|value|detail"> holding a full-height hit rect and its bar."""
     rows = daily[-14:]
     if len(rows) < 2:
         return ""
-    W, H, L, B, T = 640, 180, 34, 22, 10
-    vmax = max([4] + [x[2] for x in rows])
+    W, H, L, B, T = 640, 200, 34, 24, 18
+    full = [x[2] for x in rows if x[0] != today and x[0] not in PART_DAYS]
+    avg = sum(full) / len(full) if full else None
+    vmax = max([4] + [x[2] for x in rows] + ([avg] if avg else []))
     step = 1 if vmax <= 4 else 2 if vmax <= 10 else 5 if vmax <= 25 else 10 if vmax <= 50 else 25 if vmax <= 125 else 50 if vmax <= 250 else 100
-    top = -(-vmax // step) * step
+    top = int(-(-vmax // step) * step)
     bw = (W - L - 4) / len(rows)
     y = lambda v: (H - T - B) * v / top
     g = []
     for v in range(0, top + 1, step):
         yy = H - B - y(v)
         g.append(f'<line x1="{L}" x2="{W - 4}" y1="{yy:.1f}" y2="{yy:.1f}" stroke="var(--b)"/>'
-                 f'<text x="{L - 6}" y="{yy + 4:.1f}" text-anchor="end" font-size="13" fill="var(--t2)">{v}</text>')
+                 f'<text x="{L - 6}" y="{yy + 4:.1f}" text-anchor="end" class="bwax">{v}</text>')
     for i, x in enumerate(rows):
         d, sch, c = x[0], x[1], x[2]
-        w = min(34, bw - 3)
+        wk = date.fromisoformat(d).weekday() >= 5
+        if wk:
+            g.append(f'<rect x="{L + i * bw:.1f}" y="{T}" width="{bw:.1f}" height="{H - T - B}" class="bwshade"/>')
+    for i, x in enumerate(rows):
+        d, sch, c = x[0], x[1], x[2]
+        w = min(30, bw - 6)
         x0 = L + i * bw + (bw - w) / 2
         h = y(c)
-        lbl = "Today so far" if d == today else nice_date(d)[:-5]
-        tip = f"{lbl}: {c} of {sch} trips cancelled" + (f" ({PART_DAYS[d]})" if d in PART_DAYS else "")
+        dt_ = date.fromisoformat(d)
+        lbl = dt_.strftime("%A ") + str(dt_.day) + dt_.strftime(" %b") + (" so far" if d == today else "")
+        pc = f" ({100 * c / sch:.1f}%)" if sch else ""
+        tip = f"{lbl}|{c} cancelled|of {sch} trips due{pc}" + (f"|{PART_DAYS[d]}" if d in PART_DAYS else "")
+        title = f"{lbl}: {c} of {sch} trips cancelled"
+        part = " part" if d == today else ""
+        gg = [f'<g class="d" data-tip="{html.escape(tip)}"><title>{html.escape(title)}</title>'
+              f'<rect class="hit" x="{L + i * bw:.1f}" y="0" width="{bw:.1f}" height="{H}" fill="transparent"/>']
         if c:
-            g.append(f'<rect x="{x0:.1f}" y="{H - B - h:.1f}" width="{w:.1f}" height="{h:.1f}" rx="3" fill="var(--a)"><title>{html.escape(tip)}</title></rect>')
+            r = min(4, w / 2, h)
+            yt = H - B - h
+            gg.append(f'<path class="bwb{part}" y="{yt:.1f}" d="M{x0:.1f},{H - B}V{yt + r:.1f}Q{x0:.1f},{yt:.1f} {x0 + r:.1f},{yt:.1f}'
+                      f'H{x0 + w - r:.1f}Q{x0 + w:.1f},{yt:.1f} {x0 + w:.1f},{yt + r:.1f}V{H - B}Z"/>')
+        gg.append("</g>")
+        g.append("".join(gg))
         if i % 2 == (len(rows) - 1) % 2:
-            dd = int(d[8:]); mm = int(d[5:7])
-            g.append(f'<text x="{x0 + w / 2:.1f}" y="{H - 6}" text-anchor="middle" font-size="13" fill="var(--t2)">{dd}/{mm}</text>')
-    return (f'<div class="chart"><svg viewBox="0 0 {W} {H}" role="img" aria-label="Trips cancelled each day, last {len(rows)} days">'
-            + "".join(g) + "</svg></div>")
+            g.append(f'<text x="{x0 + w / 2:.1f}" y="{H - 6}" text-anchor="middle" class="bwax">{dt_.day}/{dt_.month}</text>')
+    if avg is not None:
+        ay = H - B - y(avg)
+        a_txt = f"{avg:.1f}" if avg < 10 else f"{avg:.0f}"
+        g.append(f'<line class="bwavg" x1="{L}" x2="{W - 4}" y1="{ay:.1f}" y2="{ay:.1f}"/>'
+                 f'<text class="bwavgt" x="{L + 4}" y="{ay - 5:.1f}">Avg {a_txt} a day</text>')
+    key = ('<p class="ck"><span><i class="sw"></i>Cancelled</span>'
+           + ('<span><i class="sw p"></i>Today so far</span>' if rows[-1][0] == today else "")
+           + '<span><i class="sw w"></i>Weekend</span><span>Tap or hover a bar for that day</span></p>')
+    return (f'<div class="chart" data-bw><svg class="bwc" viewBox="0 0 {W} {H}" role="img" aria-label="Trips cancelled each day, last {len(rows)} days">'
+            + "".join(g) + "</svg>" + key + "</div>")
 
 
 def head(title, desc, url):
@@ -344,7 +379,7 @@ def route_page(rid, r, since, updated, now, today, t_sched, t_cx):
 Figures are calculated from Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>); our figures <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>, checked about every 5 minutes. Cancellations and lateness are worked out from the live feed, which can contain errors
 (<a href="/#about">how this is measured</a>). Independent, not affiliated with or endorsed by Keolis Downer or Transport for NSW. Page updated {now.strftime('%-d %b %Y, %-I:%M%p').replace('AM', 'am').replace('PM', 'pm')}.</p>
 <p class="sub" style="font-size:11px">© 2026 <a href="/">Northern Beaches Bus Watch</a></p>
-</main><script type="application/ld+json">{ld}</script>{GC}</body></html>"""
+</main><script type="application/ld+json">{ld}</script><script src="/assets/bwchart.js?v=20261217a" defer></script>{GC}</body></html>"""
 
 
 def main():

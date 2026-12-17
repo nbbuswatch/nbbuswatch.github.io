@@ -66,8 +66,30 @@ tr.home td{font-weight:650}
 .seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn.primary{background:var(--text-primary);border-color:var(--text-primary);color:var(--surface-1)}
 select{border-radius:8px;padding:6px 10px;min-width:140px}
-.chart{position:relative;overflow:hidden}
-.tip{position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:6px 8px;font-size:12px;box-shadow:0 2px 8px #0002;display:none;white-space:nowrap;z-index:2}
+.chart{position:relative;overflow:hidden;margin:0 -4px}
+.tip{position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:8px 11px;font-size:12.5px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.14);display:none;z-index:3;max-width:min(270px,92%);color:var(--text-primary)}
+.tip .tt{color:var(--text-secondary);font-size:12px;font-weight:500}.tip .tv{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}.tip .ts{color:var(--text-secondary);font-variant-numeric:tabular-nums}.tip .ts b{color:var(--text-primary);font-weight:650}.tip i{color:var(--text-secondary)}
+.lk{display:inline-block;width:12px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.bwc{display:block;touch-action:pan-y;outline:none;-webkit-tap-highlight-color:transparent;cursor:crosshair;font-family:inherit}
+.bwc:focus-visible{outline:2px solid var(--series-1);outline-offset:2px;border-radius:6px}
+.bwax{font-size:12px;fill:var(--text-secondary);font-variant-numeric:tabular-nums}
+.bwb{fill:var(--series-1);transition:opacity .15s}.bwb.part{fill-opacity:.4;stroke:var(--series-1);stroke-width:1.2;stroke-dasharray:3 2}
+.hov .bwb:not(.on){opacity:.32}.bwcol{fill:var(--text-primary);opacity:.05}
+.bwshade{fill:var(--text-secondary);opacity:.08}.bwmark{fill:var(--event);opacity:.2}.bwnull{fill:var(--muted)}
+.bwavg{stroke:var(--text-secondary);stroke-dasharray:4 4;stroke-width:1.2}
+.bwavgt{font-size:11.5px;font-weight:600;fill:var(--text-secondary);paint-order:stroke;stroke:var(--surface-1);stroke-width:4px;stroke-linejoin:round}
+.bwtrend{fill:none;stroke:var(--text-primary);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;opacity:.8}
+.bwdot{fill:var(--text-primary);stroke:var(--surface-1);stroke-width:2}
+.bwl{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.bwl.s1{stroke:var(--series-1);stroke-width:2.5}.bwl.s0{stroke:var(--muted)}
+.bwpt{stroke:var(--surface-1);stroke-width:2}.bwpt.s1{fill:var(--series-1)}.bwpt.s0{fill:var(--text-secondary)}
+.bwend{font-size:12px;font-weight:650}.bwend.s1{fill:var(--text-primary)}.bwend.s0{fill:var(--text-secondary)}
+.bwx{stroke:var(--text-secondary);stroke-dasharray:3 3}.bwmk{stroke:var(--event);stroke-dasharray:4 3}
+.anim .bwb{transform-box:fill-box;transform-origin:50% 100%;animation:bwGrow .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes bwGrow{from{transform:scaleY(0)}}
+.anim .draw{stroke-dasharray:1;animation:bwDraw 1s .1s ease-out both}
+@keyframes bwDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.chartkey{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary);margin:6px 2px 0}.chartkey span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block}
 .scroll{max-height:340px;overflow:auto}
 tbody.cut tr:nth-child(n+6){display:none}
 .showall{width:100%;margin-top:8px}
@@ -440,7 +462,9 @@ nav [data-tab=tip]{position:relative}
   <div class="card opk" id="homeChartCard">
     <h2>Last 14 days</h2>
     <p class="lede" id="homeChartSub">Keolis trips cancelled each day.</p>
+    <div class="seg" id="homeSeg" style="margin-top:0"></div>
     <div class="chart" id="homeChart"><div class="tip" id="tipH"></div></div>
+    <div class="chartkey" id="homeKey"></div>
   </div>
   <div class="card opk">
     <h2 id="leagueHead">Worst routes (last 30 days)</h2>
@@ -526,18 +550,21 @@ nav [data-tab=tip]{position:relative}
   <div class="grid2">
     <div class="card opk" style="margin-top:14px">
       <h2>Cancellations by start hour</h2>
+      <p class="lede">Every cancelled trip since tracking began, by the hour it was due to start.</p>
       <div class="chart" id="hours"><div class="tip" id="tip2"></div></div>
+      <div class="chartkey"><span><span class="sw" style="background:var(--text-secondary);opacity:.2"></span>Peak hours, 6–9am and 4–7pm</span></div>
     </div>
     <div class="card opk" style="margin-top:14px">
       <h2>Average cancellations by weekday</h2>
-      <table><tbody id="wd"></tbody></table>
+      <p class="lede">Trips cancelled on an average day, full days only.</p>
+      <div class="chart" id="wdChart"><div class="tip" id="tip5"></div></div>
     </div>
   </div>
   <div class="card" id="officialCard" hidden>
     <h2>Official Transport for NSW figures</h2>
     <p class="lede">On-time running is the share of trips leaving their first stop no more than 59 seconds early or 5 minutes 59 seconds late, as published monthly by Transport for NSW.</p>
     <div class="seg" id="offSeg"></div>
-    <div class="legend"><span><span class="dot" style="background:var(--series-1)"></span>Northern Beaches</span><span><span class="dot" style="background:var(--muted)"></span>Average of other Sydney regions</span></div>
+    <div class="legend"><span><span class="lk" style="background:var(--series-1);margin:0"></span>Northern Beaches</span><span><span class="lk" style="background:var(--muted);margin:0"></span>Average of other Sydney regions</span></div>
     <div class="chart" id="offChart"><div class="tip" id="tip4"></div></div>
     <h2 style="margin-top:14px">On-time running, last 12 months</h2>
     <table><tbody id="offRank"></tbody></table>
@@ -676,6 +703,7 @@ nav [data-tab=tip]{position:relative}
   <p class="sub" id="visits" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> <b id="visitCount"></b> visits to this site</p>
 </div>
 <!-- PREDICTIONS OFF (16 Dec 2026): <script src="assets/tip.js?v=20261214a"></script> -->
+<script src="assets/bwchart.js?v=20261217a"></script>
 <script>
 let S, L, R, G, O, TT, TS, CD = null, E = [], BOT = null, F = null, DEP = null, VEH = null;
 let rangeInit = false;
@@ -686,7 +714,7 @@ const REG_AREA = {GSBC001: "Penrith and Blacktown", GSBC002: "Campbelltown, Camd
   GSBC008: "Northern Beaches and Lower North Shore", GSBC009: "Eastern Suburbs", GSBC010: "Sutherland Shire and Georges River",
   GSBC014: "Upper North Shore and Hornsby"};
 const ic = n => `<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#${n}"/></svg>`;
-let state = {op: "k", off: 60, metric: "rate", range: 30, peak: "30", reg: "d30", share: "today", route: null, league: "cxl", rr: "wk", rw: "net", trip: null};
+let state = {home: "n", op: "k", off: 60, metric: "rate", range: 30, peak: "30", reg: "d30", share: "today", route: null, league: "cxl", rr: "wk", rw: "net", trip: null};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const rslug = r => String(r).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -983,8 +1011,7 @@ function render() {
   try { homeView(); } catch (e) { console.error(e); }
   if (NR.pos && !document.querySelector('section[data-tab="near"]').hidden) nearRender();
   hourChart();
-  const names7 = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], wv = S.by_weekday_avg, wmx = Math.max(1, ...wv.map(v => v || 0));
-  $("wd").innerHTML = wv.map((v, i) => `<tr><td style="width:50px">${names7[i]}</td><td><span class="bar" style="width:${v == null ? 0 : Math.max(3, v / wmx * 100)}%"></span></td><td class="r" style="width:60px">${v == null ? "–" : (Math.round(v * 10) % 10 === 0 ? Math.round(v) : v.toFixed(1))}</td></tr>`).join("");
+  weekdayChart();
 
   const TT = S.totals, row = (l, f) => `<tr><td>${l}</td>${["7", "30", "all"].map(k => `<td class="r">${f(TT[k])}</td>`).join("")}</tr>`;
   $("totals").innerHTML = row("Scheduled trips", t => nf(t.scheduled)) + row("Cancelled", t => `<b>${nf(t.cancelled)}</b>`) + row("Cancelled (rate)", t => oneIn(t.cancelled, t.scheduled)) + row("On time at first stop", t => pc(t.ontime_pct)) + row("Left first stop 6+ min late", t => pc(t.late_pct)) + row("6+ min late somewhere en route", t => pc(t.anywhere_late_pct));
@@ -997,60 +1024,76 @@ function render() {
 
 function datesBack(n) { const out = [], end = new Date(L.date + "T12:00:00"); for (let i = n - 1; i >= 0; i--) out.push(new Date(end - i * 864e5).toISOString().slice(0, 10)); return out; }
 
-function bars(el, tip, labels, vals, tipText, every, opts = {}) {
-  el.querySelector("svg")?.remove(); // measure the space without the old chart propping it open
-  const w = el.clientWidth || 600, h = 210, p = {l: 38, r: 6, t: 12, b: 24}, n = vals.length;
-  const vmax = Math.max(opts.minMax || 4, ...vals.map(v => v || 0));
-  const step = vmax <= 4 ? 1 : vmax <= 10 ? 2.5 : Math.pow(10, Math.floor(Math.log10(vmax))) / (vmax / Math.pow(10, Math.floor(Math.log10(vmax))) < 2.5 ? 2 : 1);
-  const yMax = Math.ceil(vmax / step) * step, bw = (w - p.l - p.r) / n, y = v => (h - p.t - p.b) * v / yMax;
-  let g = "";
-  for (let k = 0; k <= 4; k++) { const v = yMax * k / 4, yy = h - p.b - y(v); g += `<line x1="${p.l}" x2="${w - p.r}" y1="${yy}" y2="${yy}" stroke="var(--grid)"/><text x="${p.l - 6}" y="${yy + 4}" text-anchor="end" font-size="11" fill="var(--text-secondary)">${+v.toFixed(1)}${opts.unit || ""}</text>`; }
-  vals.forEach((v, i) => {
-    const gap = n > 60 ? 1 : 2, bwid = Math.max(1, Math.min(36, bw - gap)), x0 = p.l + i * bw + (bw - bwid) / 2, hh = y(v || 0), r = Math.min(4, bwid / 2), b = h - p.b;
-    if (opts.shade && opts.shade[i]) g += `<rect x="${p.l + i * bw}" y="${p.t}" width="${bw}" height="${h - p.t - p.b}" fill="var(--text-secondary)" opacity=".1"/>`;
-    if (opts.marks && opts.marks[i]) g += `<rect x="${x0}" y="${p.t}" width="${bwid}" height="${h - p.t - p.b}" fill="var(--event)" opacity=".18"/>`;
-    if (v > 0) g += `<path d="M${x0},${b}V${b - hh + r}Q${x0},${b - hh} ${x0 + r},${b - hh}H${x0 + bwid - r}Q${x0 + bwid},${b - hh} ${x0 + bwid},${b - hh + r}V${b}Z" fill="var(--series-1)"/>`;
-    if (i % every === 0) g += `<text x="${x0 + bwid / 2}" y="${h - 6}" text-anchor="middle" font-size="11" fill="var(--text-secondary)">${labels[i]}</text>`;
-    g += `<rect x="${p.l + i * bw}" y="0" width="${bw}" height="${h}" fill="transparent" data-i="${i}"/>`;
-  });
-  el.querySelector("svg")?.remove();
-  el.insertAdjacentHTML("afterbegin", `<svg width="${w}" height="${h}">${g}</svg>`);
-  const svg = el.querySelector("svg");
-  const show = e => { const t = document.elementFromPoint(e.clientX, e.clientY), i = t?.dataset?.i; if (i === undefined) return;
-    tip.innerHTML = tipText(+i); tip.style.display = "block"; tip.style.left = Math.min(p.l + i * bw + bw, w - 170) + "px"; tip.style.top = "8px"; };
-  svg.addEventListener("pointermove", show); svg.addEventListener("pointerdown", show);
-  svg.addEventListener("pointerleave", () => tip.style.display = "none");
-}
+// Charts are drawn by assets/bwchart.js (17 Dec 2026): hover and tap tooltips, arrow keys, light grow-in.
+const bars = (...a) => BWChart.bars(...a);
+const tt = (title, value, ...rest) => `<div class="tt">${title}</div><div class="tv">${value}</div>` + rest.filter(Boolean).map(r => `<div class="ts">${r}</div>`).join("");
+const dlab = d => { const x = new Date(d + "T12:00:00"); return x.getDate() + "/" + (x.getMonth() + 1); };
+const isWknd = d => [0, 6].includes(new Date(d + "T12:00:00").getDay());
+const mean = a => { const k = a.filter(v => v != null); return k.length ? k.reduce((s, v) => s + v, 0) / k.length : null; };
+// 7-day average, only where at least 5 of the 7 days have a figure
+const roll7 = v => v.map((_, i) => { const w = v.slice(Math.max(0, i - 6), i + 1).filter(x => x != null); return i >= 6 && w.length >= 5 ? w.reduce((s, x) => s + x, 0) / w.length : null; });
+const keyRow = (el, items) => { el.innerHTML = items.filter(Boolean).map(([k, t]) => `<span>${k}${t}</span>`).join(""); };
+const swBar = `<span class="sw" style="background:var(--series-1)"></span>`, swPart = `<span class="sw" style="background:var(--series-1);opacity:.4"></span>`;
+const swWk = `<span class="sw" style="background:var(--text-secondary);opacity:.2"></span>`, swEv = `<span class="sw" style="background:var(--event);opacity:.45"></span>`;
+const lnAvg = `<svg width="16" height="4" aria-hidden="true"><line x1="0" x2="16" y1="2" y2="2" stroke="var(--text-secondary)" stroke-dasharray="3 3" stroke-width="1.5"/></svg>`;
+const lnTrend = `<span class="lk" style="background:var(--text-primary);margin:0"></span>`;
 
 function dailyChart() {
-  const ds = datesBack(state.range), byD = Object.fromEntries(S.daily.map(d => [d.date, d])), ev = Object.fromEntries(E.map(e => [e.date, e.note]));
+  const all = datesBack(state.range), cut = all.filter(d => !S.first_date || d >= S.first_date), ds = cut.length ? cut : all;
+  const byD = Object.fromEntries(S.daily.map(d => [d.date, d])), ev = Object.fromEntries(E.map(e => [e.date, e.note])), today = L && L.date;
   const M = {
-    rate: [d => d && d.scheduled ? pct(d.cancelled, d.scheduled) : null, "%", "Share of scheduled trips cancelled"],
-    count: [d => d ? d.cancelled : null, "", "Trips cancelled"],
-    late: [d => d && d.observed ? pct(d.late, d.observed) : null, "%", "Share of trips leaving their first stop 6+ min late"],
-    gap: [d => d ? d.longest_gap_min || null : null, "m", "Longest wait caused by a cancellation (minutes)"],
+    rate: [d => d && d.scheduled ? pct(d.cancelled, d.scheduled) : null, "%", "Share of scheduled trips cancelled", v => v.toFixed(1) + "% cancelled"],
+    count: [d => d && d.scheduled ? d.cancelled : null, "", "Trips cancelled", v => nf(v) + " cancelled"],
+    late: [d => d && d.observed && tracked(d, 0.9) ? pct(d.late, d.observed) : null, "%", "Share of trips leaving their first stop 6+ min late", v => v.toFixed(1) + "% left late"],
+    gap: [d => d ? d.longest_gap_min || null : null, "", "Longest wait caused by a cancellation (minutes)", v => Math.round(v) + " min wait"],
   }[state.metric];
-  const vals = ds.map(d => M[0](byD[d]));
-  $("chartLegend").innerHTML = `<span><span class="dot" style="background:var(--series-1)"></span>${M[2]}</span>` + (E.length ? `<span><span class="dot" style="background:var(--event)"></span>Marked day</span>` : "");
-  bars($("chart"), $("tip"), ds.map(d => { const x = new Date(d + "T12:00:00"); return x.getDate() + "/" + (x.getMonth() + 1); }), vals,
-    i => { const d = byD[ds[i]]; return `<b>${dfmt(ds[i])}</b><br>` + (d ? `${nf(d.cancelled)} cancelled of ${nf(d.scheduled)} (${pc(pct(d.cancelled, d.scheduled))})<br>Left 6+ min late: ${tracked(d, 0.9) ? pc(pct(d.late, d.observed)) : "– (not all buses tracked)"}${d.longest_gap_min ? `<br>Longest wait: ${d.longest_gap_min} min` : ""}` : "Not tracked") + (PART_DAYS[ds[i]] ? `<br><i>${PART_DAYS[ds[i]]}</i>` : "") + (ev[ds[i]] ? `<br><i>${esc(ev[ds[i]])}</i>` : ""); },
-    Math.ceil(state.range / 6), {unit: M[1] === "%" ? "%" : "", marks: ds.map(d => !!ev[d])});
+  const vals = ds.map(d => M[0](byD[d])), ti = ds.indexOf(today);
+  const full = ds.map((d, i) => d === today || PART_DAYS[d] ? null : vals[i]);
+  const trend = state.range >= 30 ? roll7(full) : null, avg = state.range < 30 ? mean(full) : null;
+  keyRow($("chartLegend"), [[swBar, M[2]], ti >= 0 && [swPart, "Today so far"], trend && trend.some(v => v != null) && [lnTrend, "7-day average"], avg != null && [lnAvg, "Average"], E.length && ds.some(d => ev[d]) && [swEv, "Marked day"]]);
+  bars($("chart"), $("tip"), ds.map(dlab), vals,
+    i => { const d = byD[ds[i]], v = vals[i];
+      return tt(dfmt(ds[i], {weekday: "long", day: "numeric", month: "short"}) + (i === ti ? " · so far" : ""), v == null ? (d && d.scheduled ? "–" : "Not tracked") : M[3](v),
+        d && d.scheduled && `<b>${nf(d.cancelled)}</b> of ${nf(d.scheduled)} trips cancelled (${pc(pct(d.cancelled, d.scheduled))})`,
+        d && d.scheduled && state.metric !== "late" && `Left 6+ min late: <b>${tracked(d, 0.9) ? pc(pct(d.late, d.observed)) : "–"}</b>${tracked(d, 0.9) ? "" : " (not all buses tracked)"}`,
+        d && d.longest_gap_min && state.metric !== "gap" && `Longest wait: <b>${d.longest_gap_min} min</b>`,
+        trend && trend[i] != null && `7-day average: <b>${M[1] === "%" ? trend[i].toFixed(1) + "%" : Math.round(trend[i])}</b>`,
+        PART_DAYS[ds[i]] && `<i>${PART_DAYS[ds[i]]}</i>`, ev[ds[i]] && `<i>${esc(ev[ds[i]])}</i>`); },
+    1, {unit: M[1], marks: ds.map(d => !!ev[d]), shade: state.range <= 30 ? ds.map(isWknd) : null, partial: ti >= 0 ? ti : null,
+      line: trend ? {vals: trend} : null, avg: avg != null ? {v: avg, label: `Avg ${M[1] === "%" ? avg.toFixed(1) + "%" : Math.round(avg)}`} : null, label: M[2] + ", last " + state.range + " days"});
 }
 
-// Home chart (12 Dec 2026): trips cancelled each day, last 14 days, so Home isn't only tables.
+// Home chart (12 Dec 2026, made interactive 17 Dec): trips cancelled each day, last 14 days, as a number or a share.
 function homeChart() {
-  const ds = datesBack(14), byD = Object.fromEntries(S.daily.map(d => [d.date, d])), today = L && L.date;
-  const vals = ds.map(d => byD[d] && byD[d].scheduled ? byD[d].cancelled : null);
-  bars($("homeChart"), $("tipH"), ds.map(d => { const x = new Date(d + "T12:00:00"); return x.getDate() + "/" + (x.getMonth() + 1); }), vals,
-    i => { const d = byD[ds[i]]; return `<b>${dfmt(ds[i])}</b><br>` + (d && d.scheduled ? `${nf(d.cancelled)} cancelled of ${nf(d.scheduled)} (${pc(pct(d.cancelled, d.scheduled))})${ds[i] === today ? "<br><i>Today so far</i>" : ""}` : "Not tracked") + (PART_DAYS[ds[i]] ? `<br><i>${PART_DAYS[ds[i]]}</i>` : ""); },
-    2, {minMax: 10, shade: ds.map(d => [0, 6].includes(new Date(d + "T12:00:00").getDay()))});
+  const ds = datesBack(14), byD = Object.fromEntries(S.daily.map(d => [d.date, d])), today = L && L.date, share = state.home === "pct";
+  seg($("homeSeg"), [["n", "Number"], ["pct", "% of trips"]], state.home, v => { state.home = v; render(); });
+  const vals = ds.map(d => byD[d] && byD[d].scheduled ? (share ? pct(byD[d].cancelled, byD[d].scheduled) : byD[d].cancelled) : null), ti = ds.indexOf(today);
   const known = ds.filter(d => byD[d] && byD[d].scheduled && !PART_DAYS[d] && d !== today);
-  const tot = known.reduce((a, d) => a + byD[d].cancelled, 0);
-  $("homeChartSub").textContent = (known.length ? `Keolis trips cancelled each day. Average ${nf(Math.round(tot / known.length))} a day over the last ${known.length} full days.` : "Keolis trips cancelled each day.") + " Grey = weekend, when fewer buses run, so the bars are lower. Tap a bar for the full figure.";
+  const avg = known.length ? (share ? pct(known.reduce((a, d) => a + byD[d].cancelled, 0), known.reduce((a, d) => a + byD[d].scheduled, 0)) : known.reduce((a, d) => a + byD[d].cancelled, 0) / known.length) : null;
+  bars($("homeChart"), $("tipH"), ds.map(dlab), vals,
+    i => { const d = byD[ds[i]];
+      return d && d.scheduled ? tt(dfmt(ds[i], {weekday: "long", day: "numeric", month: "short"}) + (i === ti ? " · so far" : ""), `${nf(d.cancelled)} cancelled`, `of ${nf(d.scheduled)} trips due (${pc(pct(d.cancelled, d.scheduled))}), about ${oneIn(d.cancelled, d.scheduled)}`, PART_DAYS[ds[i]] && `<i>${PART_DAYS[ds[i]]}</i>`)
+        : tt(dfmt(ds[i]), "Not tracked"); },
+    1, {minMax: share ? 2 : 10, unit: share ? "%" : "", shade: ds.map(isWknd), partial: ti >= 0 ? ti : null,
+      avg: avg != null ? {v: avg, label: share ? `Avg ${avg.toFixed(1)}%` : `Avg ${nf(Math.round(avg))} a day`} : null, label: "Keolis trips cancelled each day, last 14 days"});
+  $("homeChartSub").textContent = (known.length ? `Keolis trips cancelled each day. The dashed line is the average over the last ${known.length} full days.` : "Keolis trips cancelled each day.") + " Tap or hover a bar for that day.";
+  keyRow($("homeKey"), [[swBar, "Cancelled"], ti >= 0 && [swPart, "Today so far"], [swWk, "Weekend, fewer buses run"]]);
 }
 
+const h12 = i => `${(i % 12) || 12}${i % 24 < 12 ? "am" : "pm"}`;
 function hourChart() {
-  bars($("hours"), $("tip2"), [...Array(24)].map((_, i) => i), S.by_hour, i => `<b>${String(i).padStart(2, "0")}:00–${String(i).padStart(2, "0")}:59</b><br>${nf(S.by_hour[i])} cancelled`, 3);
+  const tot = S.by_hour.reduce((a, v) => a + (v || 0), 0), peak = i => (i >= 6 && i < 9) || (i >= 16 && i < 19);
+  bars($("hours"), $("tip2"), [...Array(24)].map((_, i) => h12(i)), S.by_hour,
+    i => tt(`Trips starting ${h12(i)} to ${h12(i + 1)}${peak(i) ? " · peak" : ""}`, `${nf(S.by_hour[i])} cancelled`, tot && `${pc(pct(S.by_hour[i], tot))} of all cancellations`),
+    3, {shade: [...Array(24)].map((_, i) => peak(i)), label: "Cancelled trips by start hour, since tracking began"});
+}
+
+const WD = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+function weekdayChart() {
+  const wv = S.by_weekday_avg, fmt = v => Math.round(v * 10) % 10 === 0 ? nf(Math.round(v)) : v.toFixed(1);
+  bars($("wdChart"), $("tip5"), WD.map(d => d.slice(0, 3)), wv,
+    i => wv[i] == null ? tt(WD[i] + "s", "No full days yet") : tt(WD[i] + "s", `${fmt(wv[i])} cancelled`, "on average each day"),
+    1, {shade: [0, 0, 0, 0, 0, 1, 1], label: "Average trips cancelled by day of the week"});
 }
 
 // Last full Monday to Sunday week before today (Sydney date), as [first, last] dates. On a Sunday the week
@@ -1096,8 +1139,10 @@ function routePreview() {
     <h2 style="margin-top:12px">Recent cancellations on route ${esc(state.route)}</h2>
     <div class="scroll" style="max-height:220px"><table><tbody>${R[state.route].recent.length ? R[state.route].recent.map(c => `<tr><td style="width:130px">${dfmt(c[0])}</td><td style="width:70px">${esc(/^\d\d:\d\d$/.test(c[1]) ? t12(c[1]) : c[1])}</td><td>${esc(c[2])}</td></tr>`).join("") : `<tr><td class="empty">None recorded</td></tr>`}</tbody></table></div>
     <p class="sub" style="margin:8px 0 0"><a href="route/${rslug(state.route)}/">Route ${esc(state.route)}'s own page →</a></p>`;
-  bars($("routeChart"), $("tip3"), dd.map(d => { const x = new Date(d[0] + "T12:00:00"); return x.getDate() + "/" + (x.getMonth() + 1); }), dd.map(d => d[2]),
-    i => `<b>${dfmt(dd[i][0])}</b><br>${dd[i][2]} cancelled of ${dd[i][1]}<br>Left 6+ min late: ${dd[i][4]} of ${dd[i][3]}`, Math.max(1, Math.ceil(dd.length / 6)));
+  const rti = q.hasToday ? dd.length - 1 : -1, ravg = mean(dd.filter(d => d[0] !== L.date).map(d => d[2]));
+  bars($("routeChart"), $("tip3"), dd.map(d => dlab(d[0])), dd.map(d => d[2]),
+    i => tt(dfmt(dd[i][0], {weekday: "long", day: "numeric", month: "short"}) + (i === rti ? " · so far" : ""), `${nf(dd[i][2])} cancelled`, `of ${nf(dd[i][1])} trips due`, dd[i][3] ? `Left 6+ min late: <b>${dd[i][4]} of ${dd[i][3]}</b>` : ""),
+    1, {shade: dd.length <= 31 ? dd.map(d => isWknd(d[0])) : null, partial: rti >= 0 ? rti : null, avg: ravg != null && dd.length > 2 ? {v: ravg, label: `Avg ${ravg < 10 ? ravg.toFixed(1) : Math.round(ravg)} a day`} : null, label: `Route ${state.route}, trips cancelled each day`});
 }
 
 // Reports card (11 Dec 2026): 1 what (whole network / one route / one trip), 2 which, 3 period, then PDF / image / link
@@ -1209,30 +1254,13 @@ function officialSection() {
   if ($("officialCard").hidden) return;
   seg($("offSeg"), [[24, "2 years"], [60, "5 years"], [999, "Since 2010"]], state.off, v => { state.off = +v; render(); });
   const ser = O.otr_series.filter(r => r.home != null || r.others_avg != null).slice(-state.off);
-  const el = $("offChart"), tip = $("tip4");
-  el.querySelector("svg")?.remove();
-  const w = el.clientWidth || 600, h = 220, p = {l: 38, r: 8, t: 12, b: 24};
-  const vals = ser.flatMap(r => [r.home, r.others_avg]).filter(v => v != null);
-  const lo = Math.floor(Math.min(...vals) - 1), hi = Math.min(100, Math.ceil(Math.max(...vals) + 0.5));
-  const x = i => p.l + (ser.length < 2 ? 0 : i * (w - p.l - p.r) / (ser.length - 1)), y = v => p.t + (h - p.t - p.b) * (1 - (v - lo) / (hi - lo));
-  let g = "";
-  for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; g += `<line x1="${p.l}" x2="${w - p.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${p.l - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--text-secondary)">${v.toFixed(0)}%</text>`; }
-  const take = ser.findIndex(r => r.month >= "2021-10");
-  if (take > 0) g += `<line x1="${x(take)}" x2="${x(take)}" y1="${p.t}" y2="${h - p.b}" stroke="var(--event)" stroke-dasharray="4 3"/><text x="${x(take) + 4}" y="${p.t + 10}" font-size="11" fill="var(--text-secondary)">Keolis takes over</text>`;
-  const path = k => { let d = "", on = false; ser.forEach((r, i) => { if (r[k] == null) { on = false; return; } d += `${on ? "L" : "M"}${x(i).toFixed(1)},${y(r[k]).toFixed(1)}`; on = true; }); return d; };
-  g += `<path d="${path("others_avg")}" fill="none" stroke="var(--muted)" stroke-width="2"/><path d="${path("home")}" fill="none" stroke="var(--series-1)" stroke-width="2"/>`;
-  const every = Math.max(1, Math.ceil(ser.length / 6));
-  ser.forEach((r, i) => { if (i % every === 0) g += `<text x="${x(i)}" y="${h - 6}" text-anchor="${i === 0 ? "start" : "middle"}" font-size="11" fill="var(--text-secondary)">${r.month.slice(5)}/${r.month.slice(2, 4)}</text>`; });
-  g += `<line id="offX" y1="${p.t}" y2="${h - p.b}" stroke="var(--text-secondary)" stroke-dasharray="3 3" visibility="hidden"/>`;
-  el.querySelector("svg")?.remove();
-  el.insertAdjacentHTML("afterbegin", `<svg width="${w}" height="${h}" role="img" aria-label="Official on-time running">${g}</svg>`);
-  const svg = el.querySelector("svg"), xh = svg.querySelector("#offX");
-  const mv = e => { const r = svg.getBoundingClientRect(), cx = e.clientX - r.left, i = Math.max(0, Math.min(ser.length - 1, Math.round((cx - p.l) / ((w - p.l - p.r) / Math.max(1, ser.length - 1))))), d = ser[i];
-    xh.setAttribute("x1", x(i)); xh.setAttribute("x2", x(i)); xh.setAttribute("visibility", "visible");
-    tip.innerHTML = `<b>${new Date(d.month + "-15").toLocaleDateString("en-AU", {month: "long", year: "numeric"})}</b><br><span class="dot" style="background:var(--series-1)"></span> Northern Beaches: ${d.home ?? "–"}%${d.home_operator ? ` <span class="sub">(${esc(d.home_operator)})</span>` : ""}<br><span class="dot" style="background:var(--muted)"></span> Other regions: ${d.others_avg ?? "–"}%`;
-    tip.style.display = "block"; tip.style.left = Math.min(x(i) + 8, w - 230) + "px"; tip.style.top = "8px"; };
-  svg.addEventListener("pointermove", mv); svg.addEventListener("pointerdown", mv);
-  svg.addEventListener("pointerleave", () => { tip.style.display = "none"; xh.setAttribute("visibility", "hidden"); });
+  const take = ser.findIndex(r => r.month >= "2021-10"), mlab = m => new Date(m + "-15").toLocaleDateString("en-AU", {month: "long", year: "numeric"});
+  const lk = c => `<span class="lk" style="background:var(${c})"></span>`;
+  BWChart.lines($("offChart"), $("tip4"), ser,
+    [{key: "others_avg", short: "Others", cls: "s0"}, {key: "home", short: "N. Beaches", cls: "s1"}],
+    r => state.off >= 60 ? r.month.slice(0, 4) : new Date(r.month + "-15").toLocaleDateString("en-AU", {month: "short"}).slice(0, 3) + " " + r.month.slice(2, 4),
+    i => { const d = ser[i]; return `<div class="tt">${mlab(d.month)}</div><div class="ts">${lk("--series-1")}<b>${d.home ?? "–"}${d.home != null ? "%" : ""}</b> Northern Beaches${d.home_operator ? ` (${esc(d.home_operator)})` : ""}</div><div class="ts">${lk("--muted")}<b>${d.others_avg ?? "–"}${d.others_avg != null ? "%" : ""}</b> other Sydney regions</div>`; },
+    {unit: "%", hi: 100, tickAt: state.off >= 60 ? r => r.month.endsWith("-01") : r => /-(01|04|07|10)$/.test(r.month), marker: take > 0 ? {i: take, label: "Keolis takes over"} : null, label: "Official on-time running, Northern Beaches and the average of other Sydney regions"});
 
   const rk = O.otr_ranking_12m, mx = Math.max(...rk.map(r => r.otr_12m)), mn = Math.min(...rk.map(r => r.otr_12m)) - 1;
   $("offRank").innerHTML = rk.map((r, i) => `<tr class="${r.home ? "home" : ""}"><td>${i + 1}. ${esc(r.operator)} <span class="sub">(Region ${r.region})</span>${r.home ? " ◀" : ""}</td><td class="r" style="width:150px;white-space:nowrap"><span class="bar ${r.home ? "" : "muted"}" style="width:${Math.max(4, (r.otr_12m - mn) / (mx - mn) * 70)}px;margin-right:6px"></span>${r.otr_12m.toFixed(1)}%</td></tr>`).join("");

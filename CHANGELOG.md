@@ -8,6 +8,14 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.17-4: Charts you can tap
+- Every chart on the site has been redrawn. Tap or hover any bar or line to see that day, hour or month, with the full figures. On a phone, tap once to pin the details and tap elsewhere to close them.
+- The Home chart can now show the number of trips cancelled or the share of trips, with a dashed line for the average.
+- The day by day chart shows a 7-day average line on the longer views, shades weekends, and marks today as "so far". The late running view now leaves a day blank when not every bus was tracked that day.
+- The weekday table is now a chart, the hour chart shades the morning and afternoon peaks, and the official on-time chart has clearer dates.
+- Each route page chart works the same way. Display only, no figures change.
+
+
 ## v2026.12.17-3: Behind the scenes, one daily email
 - Internal only: the team's automatic Bus Watch emails (daily report, group posts, timetable checks, weekly numbers and run-time reports) are now sent together as one email each morning, grouped by topic. Nothing on the site or in any post changes.
 
