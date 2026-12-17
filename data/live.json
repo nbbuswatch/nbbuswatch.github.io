@@ -1,17 +1,17 @@
 {
- "updated": "2026-12-18T04:41:45+11:00",
+ "updated": "2026-12-18T04:46:45+11:00",
  "status": "ok",
  "date": "2026-12-18",
  "count_due": 0,
- "count_ahead": 42,
- "scheduled": 10,
+ "count_ahead": 43,
+ "scheduled": 11,
  "count": 0,
  "cancel_pct": 0.0,
- "observed": 10,
+ "observed": 11,
  "late": 0,
  "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 10,
+ "ontime": 11,
  "ontime_pct": 100.0,
  "anywhere_late_pct": 0.0,
  "am": {
@@ -25,10 +25,10 @@
  "gaps": [],
  "late_groups": [],
  "last_hour": {
-  "scheduled": 10,
+  "scheduled": 11,
   "cancelled": 0,
-  "observed": 10,
-  "ontime": 10,
+  "observed": 11,
+  "ontime": 11,
   "late": 0
  },
  "trips": [
@@ -292,6 +292,13 @@
    "from": "Neutral Bay Junction, Military Rd, Stand A"
   },
   {
+   "start_time": "16:43",
+   "route": "230",
+   "headsign": "Mosman Bay Wharf",
+   "trip_id": "2424404",
+   "from": "Milsons Point Wharf, Alfred St Sth"
+  },
+  {
    "start_time": "16:46",
    "route": "100",
    "headsign": "Taronga Zoo via City QVB",
@@ -370,7 +377,7 @@
   ],
   "2087950": [
    0,
-   0,
+   2,
    1
   ],
   "2087963": [
@@ -390,7 +397,7 @@
   ],
   "2088156": [
    0,
-   0,
+   1,
    1
   ],
   "2088357": [
@@ -409,6 +416,11 @@
    null
   ],
   "2089472": [
+   0,
+   0,
+   null
+  ],
+  "2089511": [
    0,
    0,
    null
@@ -495,12 +507,12 @@
   ],
   "2375925": [
    0,
-   4,
+   5,
    1
   ],
   "2376084": [
    2,
-   5,
+   6,
    1
   ],
   "2376104": [
@@ -554,8 +566,8 @@
    null
   ],
   "2378393": [
-   0,
-   0,
+   1,
+   1,
    null
   ],
   "2378720": [
@@ -593,15 +605,20 @@
    0,
    null
   ],
+  "2415759": [
+   0,
+   0,
+   null
+  ],
   "2420803": [
    0,
    0,
-   1
+   null
   ],
   "2420888": [
    0,
    0,
-   null
+   1
   ],
   "2421001": [
    0,
@@ -623,6 +640,11 @@
    0,
    null
   ],
+  "2589970": [
+   0,
+   0,
+   null
+  ],
   "2590066": [
    0,
    0,
@@ -634,6 +656,11 @@
    null
   ],
   "2626830": [
+   0,
+   0,
+   null
+  ],
+  "2626861": [
    0,
    0,
    null
@@ -661,9 +688,19 @@
   "2714658": [
    0,
    0,
-   null
+   1
   ],
   "2714698": [
+   0,
+   0,
+   null
+  ],
+  "c:2719494": [
+   0,
+   0,
+   null
+  ],
+  "c:2719686": [
    0,
    0,
    null
@@ -674,6 +711,11 @@
    null
   ],
   "c:2719920": [
+   0,
+   0,
+   null
+  ],
+  "c:2720332": [
    0,
    0,
    null
@@ -701,7 +743,7 @@
  },
  "ghosts": [],
  "ghost_count": 0,
- "ghost_due": 9,
+ "ghost_due": 10,
  "ghost_routes": [],
  "ghost_since": "00:04",
  "cdc_ghost_count": 0
