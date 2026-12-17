@@ -24,7 +24,19 @@ jobs:
         run: |
           git fetch -q origin main
           git checkout -q origin/main -- data
+      - name: History of the live files
+        run: |
+          git clone -q --filter=blob:none --no-checkout --sparse "https://github.com/${{ github.repository }}" /tmp/hist
+          cd /tmp/hist
+          git sparse-checkout set --no-cone data/live.json data/departed.json
+          git backfill --sparse || echo "backfill not available"
+          cp "$GITHUB_WORKSPACE/data/cancellations.csv" /tmp/cxl.csv
+      - name: Outcomes
+        run: |
+          mkdir -p /tmp/hist/data && cp /tmp/cxl.csv /tmp/hist/data/cancellations.csv
+          python tools/manual/ghost_outcomes.py 2026-12-11,2026-12-12,2026-12-13,2026-12-14,2026-12-15,2026-12-16,2026-12-17 /tmp/hist
       - name: Study
+        if: false
         env:
           TFNSW_API_KEY: ${{ secrets.TFNSW_API_KEY }}
         run: python tools/manual/ghost_study.py 2026-12-11,2026-12-12,2026-12-13,2026-12-14,2026-12-15,2026-12-16,2026-12-17,2026-12-18
