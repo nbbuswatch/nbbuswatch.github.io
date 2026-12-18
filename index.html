@@ -1697,7 +1697,7 @@ function alertBusesView() {
       if (!times.some(x => x.t[1] === AB.time)) AB.time = "";
       const tLabel = x => AB.stop != null ? `${fmtT(mm2t(tmin(x.t[1]) + x.off))} at ${esc(sn(AB.stop))}` : `${fmtT(x.t[1])}${x.t[3] ? " from " + esc(x.t[3].split(",")[0].trim()) : ""}`;
       const stopUI = `<div class="hmtime"><div class="hmtop" style="margin:0"><span class="hmlab">YOUR STOP <span class="abopt">(optional)</span></span>${stops && stops.length ? `<button type="button" class="linkbtn" id="abLoc">${ic("locate-fixed")} Use my location</button>` : ""}</div>
-          <select id="abStop" ${stops && stops.length ? "" : "disabled"}>${!D ? `<option value="">${NR.failed ? "Stops couldn't load. Times are from the first stop." : "Loading stops…"}</option>`
+          <select id="abStop" aria-label="Your stop" ${stops && stops.length ? "" : "disabled"}>${!D ? `<option value="">${NR.failed ? "Stops couldn't load. Times are from the first stop." : "Loading stops…"}</option>`
             : `<option value="">I get on at the first stop</option>${(stops || []).map(i => `<option value="${i}" ${i === AB.stop ? "selected" : ""}>${esc(D.stops[i][0])}</option>`).join("")}`}</select>
           ${AB.msg ? `<p class="sub" style="margin:6px 0 0">${esc(AB.msg)}</p>` : ""}</div>`;
       const dk = [...AB.days].sort().join("");
