@@ -38,7 +38,12 @@
     const reg = await navigator.serviceWorker.getRegistration();
     return reg ? reg.pushManager.getSubscription() : null;
   }
-  const busList = () => buses().map(b => ({route: b.route, dir: b.dir || "", time: b.time || "", days: Array.isArray(b.days) ? b.days : [0, 1, 2, 3, 4, 5, 6]}));
+  const busList = () => buses().map(b => {
+    const o = {route: b.route, dir: b.dir || "", time: b.time || "", days: Array.isArray(b.days) ? b.days : [0, 1, 2, 3, 4, 5, 6]};
+    if (b.time && b.stop && Number.isInteger(b.off)) { o.stop = b.stop; o.off = b.off; }   // "Your stop": alerts give the time at their stop
+    if (b.time && b.from) o.from = b.from;
+    return o;
+  });
 
   // Keep the server's copy of "My buses" up to date (on each visit, at most twice a day, or when the list changes)
   async function sync(force) {

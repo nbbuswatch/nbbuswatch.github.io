@@ -119,6 +119,7 @@ No Telegram (owner's choice for now) and no rider sign-up.
   for two data updates in a row (so a one-off blip doesn't count) and isn't due yet, the phone gets a "Back on" alert
   (owner asked 18 Dec). If it's cancelled again, they get "Cancelled again".
 - Alerts tab (#alerts, owner asked 18 Dec) is one card (.alcard, owner OK'd "merge it"): #alertBuses (step 1, set-time buses only), #pushCard (step 2), #alertLog. Old note: (alertBusesView() in index.html: add/remove buses,
+- Your stop (18 Dec 2026, owner asked): saved bus may carry stop (short stop name), off (minutes from first stop to it, from data/stops.json pats) and from (trip's first stop). time stays the trip START time, so matching (site and worker) is unchanged; display uses atStop(s, t) = start + off. abStops()/abOff() in index.html build the stop list and offsets (reuses NR.data / nearData()). Worker: cleanBuses keeps stop/off/from, prefers a cancelled trip with the same first stop, alerts while start + off is still ahead, messages say "at <stop>" and use the stop time.
   time required, same nbbus.mybuses list as My buses) and #alertLog. sw.js keeps each alert it shows in Cache
   "nb-alerts-log" (./alerts-log.json, 7 days, 30 max) for the log. Owner wants cancelled in bold red, back on in bold green;
   notification titles start "🔴 CANCELLED" / "🔴 CANCELLED AGAIN" / "🟢 BACK ON" (push payload `kind`: cx/again/back/hello/test). Web push is hand-written with WebCrypto

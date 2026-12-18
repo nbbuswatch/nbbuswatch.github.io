@@ -95,7 +95,12 @@ function cleanBuses(list) {
     const dir = typeof b.dir === "string" ? b.dir.slice(0, 80) : "";
     const time = typeof b.time === "string" && /^\d{1,2}:\d{2}$/.test(b.time) ? b.time : "";
     const days = Array.isArray(b.days) ? [...new Set(b.days.filter(d => Number.isInteger(d) && d >= 0 && d <= 6))].sort() : [];
-    out.push({route: b.route, dir, time, days: days.length ? days : [0, 1, 2, 3, 4, 5, 6]});
+    const o = {route: b.route, dir, time, days: days.length ? days : [0, 1, 2, 3, 4, 5, 6]};
+    // Optional "Your stop" (18 Dec 2026): time stays the trip's start time (what we match on); off = minutes from the
+    // first stop to their stop, so messages can give the time the bus reaches them. from = the trip's first stop.
+    if (time && typeof b.stop === "string" && b.stop.trim() && Number.isInteger(b.off) && b.off >= 0 && b.off <= 240) { o.stop = b.stop.trim().slice(0, 80); o.off = b.off; }
+    if (time && typeof b.from === "string" && b.from.trim()) o.from = b.from.trim().slice(0, 80);
+    out.push(o);
   }
   return out;
 }
@@ -107,7 +112,7 @@ function cleanSub(s, env) {
   if (typeof p256dh !== "string" || typeof auth !== "string" || !/^[A-Za-z0-9_-]{80,100}=*$/.test(p256dh) || !/^[A-Za-z0-9_-]{16,32}=*$/.test(auth)) return null;
   return {endpoint: s.endpoint, p256dh: p256dh.replace(/=+$/, ""), auth: auth.replace(/=+$/, "")};
 }
-const busLine = b => `${b.time ? fmtT(tmin(b.time)) + " " : ""}${b.route}${b.dir ? " to " + b.dir : ""}`;
+const busLine = b => `${b.time ? fmtT(tmin(b.time) + (b.stop ? b.off || 0 : 0)) + " " : ""}${b.route}${b.dir ? " to " + b.dir : ""}${b.stop ? " at " + b.stop : ""}`;
 
 async function handle(req, env) {
   const url = new URL(req.url), path = url.pathname.replace(/\/+$/, "") || "/";
@@ -180,7 +185,7 @@ async function check(env) {
   }
   const n = sydNow(), nowM = n.h * 60 + n.m + (n.h < 4 ? 1440 : 0), dow = dowOf(day);
   const cancelled = (live.trips || []).filter(t => t.trip_id && t.route && t.start_time && !/^\d+n$/i.test(t.route) && t.school !== "yes").map(t => ({...t, m: tmin(t.start_time)}))
-    .filter(t => t.m != null && t.m >= nowM - 2);   // only buses not yet due
+    .filter(t => t.m != null && t.m >= nowM - 150);   // buses still to reach someone's stop (checked per rider below)
   const routes = new Set(cancelled.map(t => t.route));
   const allCx = new Set((live.trips || []).map(t => t.trip_id));   // everything cancelled today, due or not
   let sends = 0, backs = 0, gone = 0, fails = 0;
@@ -199,24 +204,27 @@ async function check(env) {
       let buses; try { buses = JSON.parse(s.buses); } catch (e) { continue; }
       for (const b of buses) {
         if (!b.time || !routes.has(b.route) || !(b.days || []).includes(dow)) continue;
-        const want = tmin(b.time);
-        // the cancelled trip nearest their saved time, within 10 minutes (same match as the site's "My buses")
-        const t = cancelled.filter(t => t.route === b.route && (!b.dir || t.headsign === b.dir) && Math.abs(t.m - want) <= MATCH_MIN)
-          .sort((x, y) => Math.abs(x.m - want) - Math.abs(y.m - want))[0];
+        const want = tmin(b.time), off = b.stop ? b.off || 0 : 0;
+        // the cancelled trip nearest their saved time, within 10 minutes (same match as the site's "My buses"),
+        // preferring one that starts from the same first stop, and only if it hasn't reached their stop yet
+        const sameFrom = t => b.from && (t.from || "").split(",")[0].trim() === b.from ? 0 : 1;
+        const t = cancelled.filter(t => t.route === b.route && (!b.dir || t.headsign === b.dir) && Math.abs(t.m - want) <= MATCH_MIN && t.m + off >= nowM - 2)
+          .sort((x, y) => sameFrom(x) - sameFrom(y) || Math.abs(x.m - want) - Math.abs(y.m - want))[0];
         if (!t) continue;
         const k = `${s.id}|${t.trip_id}`, prev = sentRow.get(k);
         if (prev && !prev.back_at) continue;   // already told them
         if (sends + backs >= MAX_SENDS) break outer;   // the rest go on the next run
-        const from = (t.from || "").split(",")[0].trim();
-        const info = JSON.stringify({route: t.route, headsign: t.headsign, m: t.m, from});
+        const from = b.stop ? "" : (t.from || "").split(",")[0].trim(), sm = t.m + off;
+        const where = b.stop ? ` at ${b.stop}` : from ? ` from ${from}` : "";
+        const info = JSON.stringify({route: t.route, headsign: t.headsign, m: t.m, from, sm, stop: b.stop || ""});
         await env.DB.prepare(`INSERT INTO sent (sub, day, trip, at, info) VALUES (?, ?, ?, ?, ?)
           ON CONFLICT(sub, day, trip) DO UPDATE SET at = excluded.at, info = excluded.info, gone_seen = NULL, back_at = NULL`).bind(s.id, day, t.trip_id, iso(), info).run();
         sentRow.set(k, {sub: s.id, trip: t.trip_id, info, gone_seen: null, back_at: null});
         const res = await push(s, {
-          title: `🔴 ${prev ? "CANCELLED AGAIN" : "CANCELLED"}: ${fmtT(t.m)} ${t.route} to ${t.headsign}`, kind: prev ? "again" : "cx",
-          body: prev ? `Your ${fmtT(t.m)} ${t.route}${from ? ` from ${from}` : ""} has been cancelled again. Tap to see the next bus.`
-            : `Your ${fmtT(t.m)} ${t.route}${from ? ` from ${from}` : ""} won't run today. Tap to see the next bus.`,
-          url: env.SITE + "/#next", tag: `cx-${day}-${t.trip_id}`, ttl: Math.max(600, (t.m - nowM + 30) * 60)});
+          title: `🔴 ${prev ? "CANCELLED AGAIN" : "CANCELLED"}: ${fmtT(sm)} ${t.route} to ${t.headsign}`, kind: prev ? "again" : "cx",
+          body: prev ? `Your ${fmtT(sm)} ${t.route}${where} has been cancelled again. Tap to see the next bus.`
+            : `Your ${fmtT(sm)} ${t.route}${where} won't run today. Tap to see the next bus.`,
+          url: env.SITE + "/#next", tag: `cx-${day}-${t.trip_id}`, ttl: Math.max(600, (sm - nowM + 30) * 60)});
         sends++;
         if (res === "gone") { gone++; subById.delete(s.id); continue outer; }
         if (res === "fail") { fails++; sentRow.delete(k); await env.DB.prepare("DELETE FROM sent WHERE sub = ? AND day = ? AND trip = ?").bind(s.id, day, t.trip_id).run(); }   // try again next run
@@ -233,7 +241,8 @@ async function check(env) {
       }
       if (live.status !== "ok" || !live.updated) continue;
       let t; try { t = JSON.parse(x.info); } catch (e) { continue; }
-      if (t.m < nowM - 2) continue;   // already due or gone: nothing useful to say
+      const sm = t.sm ?? t.m, where = t.stop ? ` at ${t.stop}` : t.from ? ` from ${t.from}` : "";
+      if (sm < nowM - 2) continue;   // already due or gone: nothing useful to say
       if (!x.gone_seen) { await env.DB.prepare("UPDATE sent SET gone_seen = ? WHERE sub = ? AND day = ? AND trip = ?").bind(live.updated, x.sub, day, x.trip).run(); continue; }
       if (x.gone_seen === live.updated) continue;
       const s = subById.get(x.sub);
@@ -241,9 +250,9 @@ async function check(env) {
       if (sends + backs >= MAX_SENDS) break;
       await env.DB.prepare("UPDATE sent SET back_at = ? WHERE sub = ? AND day = ? AND trip = ?").bind(iso(), x.sub, day, x.trip).run();
       const res = await push(s, {
-        title: `🟢 BACK ON: ${fmtT(t.m)} ${t.route} to ${t.headsign}`, kind: "back",
-        body: `Good news. Your ${fmtT(t.m)} ${t.route}${t.from ? ` from ${t.from}` : ""} has been put back on and should run as timetabled.`,
-        url: env.SITE + "/#next", tag: `cx-${day}-${x.trip}`, ttl: Math.max(600, (t.m - nowM + 30) * 60)});
+        title: `🟢 BACK ON: ${fmtT(sm)} ${t.route} to ${t.headsign}`, kind: "back",
+        body: `Good news. Your ${fmtT(sm)} ${t.route}${where} has been put back on and should run as timetabled.`,
+        url: env.SITE + "/#next", tag: `cx-${day}-${x.trip}`, ttl: Math.max(600, (sm - nowM + 30) * 60)});
       backs++;
       if (res === "gone") { gone++; subById.delete(x.sub); }
       if (res === "fail") { fails++; await env.DB.prepare("UPDATE sent SET back_at = NULL WHERE sub = ? AND day = ? AND trip = ?").bind(x.sub, day, x.trip).run(); }

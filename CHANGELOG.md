@@ -8,6 +8,12 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.18-3: Your stop
+- Adding a bus in the Alerts tab now has an optional "Your stop" box, with a "Use my location" button that picks the closest stop on that route. Once a stop is picked, the time list shows when each bus gets to that stop.
+- Saved buses with a stop show that stop's time and name in the Alerts tab and on Next bus, and the phone alert gives the time the bus reaches the rider's stop.
+- Matching still uses the bus's start time, so buses saved before this keep working. A bus that has already left its first stop still alerts if it hasn't reached the rider's stop yet.
+- Display only. No figures change.
+
 ## v2026.12.18-2: Alerts tab
 - New Alerts tab (bell icon) between School and Report. The alerts card moved there from Next bus, which now has a link to it.
 - The Alerts tab is one card in steps: 1. your buses (add or remove, set times only, same list as My buses), 2. turn on alerts, then recent alerts. Buses saved as "Any" stay on Next bus but don't show here, since they don't get alerts.

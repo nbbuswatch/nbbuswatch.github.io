@@ -323,6 +323,7 @@ nav [data-tab=tip]{position:relative}
 @media(max-width:340px){.tip-kinds{grid-template-columns:1fr}}
 .tip-players{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.tip-players li{padding:4px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--border);font-size:14px;font-weight:600;overflow-wrap:anywhere}.tip-players li.me{background:var(--accent);border-color:var(--accent);color:#fff}
 .alcard h3{font-size:15px;margin:0 0 6px}.alstep{border-top:1px solid var(--border);margin-top:16px;padding-top:14px}
+.abopt{font-weight:400;text-transform:none;letter-spacing:0}.alcard .hmtime .hmtop .linkbtn .ic{width:14px;height:14px;vertical-align:-2px}
 .al-cx{color:var(--critical);font-weight:700}.al-back{color:var(--good);font-weight:700}
 .alog{list-style:none;margin:8px 0 0;padding:0}.alog li{padding:8px 0;border-top:1px solid var(--border)}.alog li:first-child{border-top:0}
 </style>
@@ -720,7 +721,7 @@ nav [data-tab=tip]{position:relative}
 </div>
 <!-- PREDICTIONS OFF (16 Dec 2026): <script src="assets/tip.js?v=20261214a"></script> -->
 <script src="assets/bwchart.js?v=20261217a"></script>
-<script src="assets/alerts.js?v=20261218d"></script>
+<script src="assets/alerts.js?v=20261218e"></script>
 <script>
 let S, L, R, G, O, TT, TS, CD = null, E = [], BOT = null, F = null, DEP = null, VEH = null;
 let rangeInit = false;
@@ -1577,6 +1578,10 @@ function daysLabel(days) {
   return k === "0123456" ? "Every day" : k === "01234" ? "Weekdays" : k === "56" ? "Weekends" : [...days].sort().map(d => DAYN[d]).join(", ");
 }
 const tmin = t => { let m = hm(t); if (m != null && m < 240) m += 1440; return m; };
+// "Your stop" (18 Dec 2026): a saved bus keeps time = the trip's start (what we match on) plus stop + off = minutes to their stop
+const mm2t = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
+const stopOff = s => s && s.stop && Number.isInteger(s.off) ? s.off : 0;
+const atStop = (s, t) => { const m = tmin(t); return m == null ? fmtT(t) : fmtT(mm2t(m + stopOff(s))); };
 // Today's status of one trip t = [trip id, "HH:MM", direction, from], within its direction's list
 function tripState(t, dirTrips, now, cset, gset, act) {
   const m = tmin(t[1]), a = act[t[0]], from = t[3] ? t[3].split(",")[0].trim() : "";
@@ -1638,8 +1643,8 @@ function homeList(all) {
   items.sort((a, b) => (a.done - b.done) || (a.m - b.m));
   const part = x => x.any ? "" : x.m < 720 ? "MORNING" : "AFTERNOON & EVENING";
   const split = new Set(items.map(part).filter(Boolean)).size > 1;
-  const when = x => x.t ? fmtT(x.t[1]) : x.s.time ? fmtT(x.s.time) : "–";
-  const minsTo = x => { if (x.done || x.k === "bad" || x.k === "ghost" || x.k === "none" || x.exp == null) return ""; const d = x.exp - now; return d < -1 ? "" : d <= 0 ? "Due" : d < 90 ? `${d} min` : ""; };
+  const when = x => x.t ? atStop(x.s, x.t[1]) : x.s.time ? atStop(x.s, x.s.time) : "–";
+  const minsTo = x => { if (x.done || x.k === "bad" || x.k === "ghost" || x.k === "none" || x.exp == null) return ""; const d = x.exp + stopOff(x.s) - now; return d < -1 ? "" : d <= 0 ? "Due" : d < 90 ? `${d} min` : ""; };
   $("hmHead").innerHTML = `<div class="hmtop"><span class="hmlab">MY BUSES</span><button type="button" class="linkbtn" id="hmEditBtn">${hmEdit ? "Done" : "Edit"}</button></div>` +
     warn.map(x => `<div class="hmwarn ${x.k}">${x.k === "ghost" ? `<img class="gh" src="assets/ghost.gif" alt="">` : ic("triangle-alert")} <b>Your ${when(x)} ${esc(x.s.route)} ${x.k === "bad" ? "is cancelled" : x.k === "ghost" ? "has no GPS showing" : `is running ${x.exp - x.m} min late`}.</b> ${esc(x.note || "")}</div>`).join("");
   $("hmEditBtn").onclick = () => { hmEdit = !hmEdit; homeView(); };
@@ -1648,11 +1653,11 @@ function homeList(all) {
   const head = x => { if (!split || x.done) return ""; const p = part(x) || "ANY TIME"; if (p === lastPart) return ""; lastPart = p; return `<div class="hmlab hmpart">${p}</div>`; };
   $("hmBody").innerHTML = (items.length ? "" : `<p class="empty">None of your buses run on ${["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"][dow]}.</p>`) + items.map(x => head(x) + `<div class="hmrow mbx ${x.done ? "done" : ""}" data-i="${x.i}" role="button" tabindex="0">
       <div class="tm ${x.k === "bad" ? "x" : ""}">${x.any ? "Next" : when(x)}</div>
-      <div class="mid"><div class="mbl"><span class="rtb">${esc(x.s.route)}</span><span class="to">To ${esc(x.s.dir)}</span></div>
+      <div class="mid"><div class="mbl"><span class="rtb">${esc(x.s.route)}</span><span class="to">To ${esc(x.s.dir)}</span></div>${x.s.stop ? `<div class="hmn">At ${esc(x.s.stop)}</div>` : ""}
         ${hmEdit ? `<span class="hmn" style="display:inline">${esc(daysLabel(busDays(x.s)))} · </span>` : ""}<span class="pb ${x.k === "none" ? "sch" : x.k}">${x.txt}</span>${x.any && x.t ? ` <span class="hmn" style="display:inline">${fmtT(x.t[1])}</span>` : ""}
         ${x.note && !x.done ? `<div class="hmn">${esc(x.note)}</div>` : ""}${x.usual && !x.done ? `<div class="hmn us">${esc(x.usual)}</div>` : ""}</div>
       ${hmEdit ? `<button type="button" class="rm" data-rm="${x.i}" aria-label="Remove">✕</button>` : `<div class="mins">${minsTo(x)}</div>`}</div>`).join("") +
-    (later.length ? `<details class="hmlater" ${hmEdit ? "open" : ""}><summary>${later.length} more on other days</summary>${later.map(({s, i}) => `<div class="hmrow"><div class="tm">${s.time ? fmtT(s.time) : "Any"}</div><div class="mid"><div class="mbl"><span class="rtb">${esc(s.route)}</span><span class="to">To ${esc(s.dir)}</span></div><div class="hmn">${esc(daysLabel(busDays(s)))}</div></div>${hmEdit ? `<button type="button" class="rm" data-rm="${i}" aria-label="Remove">✕</button>` : ""}</div>`).join("")}</details>` : "") +
+    (later.length ? `<details class="hmlater" ${hmEdit ? "open" : ""}><summary>${later.length} more on other days</summary>${later.map(({s, i}) => `<div class="hmrow"><div class="tm">${s.time ? atStop(s, s.time) : "Any"}</div><div class="mid"><div class="mbl"><span class="rtb">${esc(s.route)}</span><span class="to">To ${esc(s.dir)}</span></div><div class="hmn">${s.stop ? `At ${esc(s.stop)} · ` : ""}${esc(daysLabel(busDays(s)))}</div></div>${hmEdit ? `<button type="button" class="rm" data-rm="${i}" aria-label="Remove">✕</button>` : ""}</div>`).join("")}</details>` : "") +
     `<button class="btn hmadd" id="hmAdd" type="button">＋ Add a regular bus</button>` +
     (BOT ? `<p class="sub" style="margin:10px 0 0">${ic("bell")} Want a message when one is cancelled? <a href="https://t.me/${BOT}" target="_blank" rel="noopener">Free Telegram alerts</a></p>` : "");
   $("hmSave").hidden = true; $("hmAlert").hidden = true;
@@ -1669,8 +1674,8 @@ let AB = null;   // the "add a bus" form while it's open: {route, dir, time, day
 function alertBusesView() {
   const box = $("alertBuses"); if (!box) return;
   const all0 = myBuses(), list = all0.map((s, i) => ({...s, _i: i})).filter(s => s.time);   // only buses with a set time get alerts, so only they show here
-  const rows = list.map(s => `<div class="hmrow"><div class="tm">${s.time ? fmtT(s.time) : "Any"}</div><div class="mid"><div class="mbl"><span class="rtb">${esc(s.route)}</span><span class="to">To ${esc(s.dir)}</span></div>
-      <div class="hmn">${esc(daysLabel(busDays(s)))}</div></div>
+  const rows = list.map(s => `<div class="hmrow"><div class="tm">${s.time ? atStop(s, s.time) : "Any"}</div><div class="mid"><div class="mbl"><span class="rtb">${esc(s.route)}</span><span class="to">To ${esc(s.dir)}</span></div>
+      <div class="hmn">${s.stop ? `At ${esc(s.stop)} · ` : ""}${esc(daysLabel(busDays(s)))}</div></div>
       <button type="button" class="rm abrm" data-abrm="${s._i}" aria-label="Remove ${esc(s.route)}">✕</button></div>`).join("");
   let form = "";
   if (AB) {
@@ -1682,13 +1687,25 @@ function alertBusesView() {
       trips.forEach(t => cnt[t[2]] = (cnt[t[2]] || 0) + 1);
       const dirs = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b));
       if (!dirs.includes(AB.dir)) AB.dir = dirs[0] || "";
-      const times = trips.filter(t => t[2] === AB.dir).sort((a, b) => tmin(a[1]) - tmin(b[1]));
-      if (!times.some(t => t[1] === AB.time)) AB.time = "";
+      // Your stop (optional): stops this route/direction uses today, in order. Needs data/stops.json (same file as Near me).
+      const D = NR.data, stops = D ? abStops(AB.route, AB.dir) : null;
+      if (AB.stop != null && !(stops || []).includes(AB.stop)) AB.stop = null;
+      const sn = i => D.stops[i][0].split(",")[0].trim();
+      let times = trips.filter(t => t[2] === AB.dir).map(t => ({t, off: 0}));
+      if (AB.stop != null) times = times.map(({t}) => ({t, off: abOff(t, AB.stop)})).filter(x => x.off != null);
+      times.sort((a, b) => tmin(a.t[1]) + a.off - tmin(b.t[1]) - b.off);
+      if (!times.some(x => x.t[1] === AB.time)) AB.time = "";
+      const tLabel = x => AB.stop != null ? `${fmtT(mm2t(tmin(x.t[1]) + x.off))} at ${esc(sn(AB.stop))}` : `${fmtT(x.t[1])}${x.t[3] ? " from " + esc(x.t[3].split(",")[0].trim()) : ""}`;
+      const stopUI = `<div class="hmtime"><div class="hmtop" style="margin:0"><span class="hmlab">YOUR STOP <span class="abopt">(optional)</span></span>${stops && stops.length ? `<button type="button" class="linkbtn" id="abLoc">${ic("locate-fixed")} Use my location</button>` : ""}</div>
+          <select id="abStop" ${stops && stops.length ? "" : "disabled"}>${!D ? `<option value="">${NR.failed ? "Stops couldn't load. Times are from the first stop." : "Loading stops…"}</option>`
+            : `<option value="">I get on at the first stop</option>${(stops || []).map(i => `<option value="${i}" ${i === AB.stop ? "selected" : ""}>${esc(D.stops[i][0])}</option>`).join("")}`}</select>
+          ${AB.msg ? `<p class="sub" style="margin:6px 0 0">${esc(AB.msg)}</p>` : ""}</div>`;
       const dk = [...AB.days].sort().join("");
       form = `<div class="hmtop" style="margin-top:14px"><span class="hmlab">ADD A BUS</span><button type="button" class="linkbtn" id="abCancel">Cancel</button></div>
         <label class="hmtime"><span class="hmlab">ROUTE</span><select id="abRoute">${all.map(r => `<option ${r === AB.route ? "selected" : ""}>${esc(r)}</option>`).join("")}</select></label>
         ${dirs.length ? `<label class="hmtime"><span class="hmlab">DIRECTION</span><select id="abDir">${dirs.map(d => `<option value="${esc(d)}" ${d === AB.dir ? "selected" : ""}>To ${esc(d)}</option>`).join("")}</select></label>
-        <label class="hmtime"><span class="hmlab">WHICH BUS?</span><select id="abTime"><option value="">Pick a time…</option>${times.map(t => `<option value="${t[1]}" ${t[1] === AB.time ? "selected" : ""}>${fmtT(t[1])}${t[3] ? " from " + esc(t[3].split(",")[0].trim()) : ""}</option>`).join("")}</select></label>
+        ${stopUI}
+        <label class="hmtime"><span class="hmlab">WHICH BUS?</span><select id="abTime"><option value="">${AB.stop != null ? "Pick the time it gets to your stop…" : "Pick a time…"}</option>${times.map(x => `<option value="${x.t[1]}" ${x.t[1] === AB.time ? "selected" : ""}>${tLabel(x)}</option>`).join("")}</select></label>
         <div class="hmlab" style="margin:12px 0 6px">WHICH DAYS? <span class="hmdp">${[["Weekdays", "01234"], ["Weekends", "56"], ["Every day", "0123456"]].map(([l, k]) => `<button type="button" class="linkbtn" data-abdp="${k}" aria-pressed="${dk === k}">${l}</button>`).join(" · ")}</span></div>
         <div class="hmdays">${DAYN.map((n, d) => `<button type="button" data-abday="${d}" aria-pressed="${AB.days.includes(d)}">${n}</button>`).join("")}</div>
         <p class="sub" style="margin:6px 0 0">Times are today's timetable. On other days we match the bus leaving within 10 minutes of it.</p>
@@ -1699,10 +1716,24 @@ function alertBusesView() {
   box.innerHTML = `<h3>1. Your buses</h3>` +
     (list.length ? rows : `<p class="sub">No buses yet. Add the bus you catch, at the time you catch it.</p>`) +
     form + (AB ? "" : (all0.length >= 8 ? `<p class="sub" style="margin-top:10px">That's the most you can save (8). Remove one to add another.</p>` : `<button class="btn hmadd" id="abAdd" type="button" style="margin-top:12px">＋ Add a bus</button>`));
-  if ($("abAdd")) $("abAdd").onclick = () => { AB = {route: "", dir: "", time: "", days: sydDow() >= 5 ? [5, 6] : [0, 1, 2, 3, 4]}; alertBusesView(); };
+  if ($("abAdd")) $("abAdd").onclick = () => { AB = {route: "", dir: "", time: "", stop: null, msg: "", days: sydDow() >= 5 ? [5, 6] : [0, 1, 2, 3, 4]}; alertBusesView(); };
+  if (AB && !NR.data && !NR.failed && !NR.loading) { NR.loading = true; nearData().then(d => { NR.loading = false; if (!d) NR.failed = true; if (AB) alertBusesView(); }); }
+  if ($("abStop")) $("abStop").onchange = e => { AB.stop = e.target.value === "" ? null : +e.target.value; AB.msg = ""; alertBusesView(); };
+  if ($("abLoc")) $("abLoc").onclick = () => {
+    if (!navigator.geolocation) { AB.msg = "Your browser can't share its location. Pick your stop from the list."; alertBusesView(); return; }
+    AB.msg = "Finding you…"; alertBusesView();
+    navigator.geolocation.getCurrentPosition(p => {
+      if (!AB) return;
+      const D = NR.data, here = [p.coords.latitude, p.coords.longitude];
+      const best = abStops(AB.route, AB.dir).map(i => [i, distM(here, [D.stops[i][1], D.stops[i][2]])]).sort((a, b) => a[1] - b[1])[0];
+      if (best) { AB.stop = best[0]; const d = best[1]; AB.msg = `That's the closest ${AB.route} stop to you, ${d < 1000 ? Math.round(d / 10) * 10 + " m" : (d / 1000).toFixed(1) + " km"} away.${d > 2000 ? " Pick another from the list if it's not yours." : ""}`; }
+      alertBusesView();
+    }, e => { if (!AB) return; AB.msg = e.code === 1 ? "Location is blocked. Allow it for this site in your browser settings, or pick your stop from the list." : "Couldn't get your location. Pick your stop from the list."; alertBusesView(); },
+    {enableHighAccuracy: true, timeout: 15000, maximumAge: 60000});
+  };
   if ($("abCancel")) $("abCancel").onclick = () => { AB = null; alertBusesView(); };
-  if ($("abRoute")) $("abRoute").onchange = e => { AB.route = e.target.value; AB.dir = ""; AB.time = ""; alertBusesView(); };
-  if ($("abDir")) $("abDir").onchange = e => { AB.dir = e.target.value; AB.time = ""; alertBusesView(); };
+  if ($("abRoute")) $("abRoute").onchange = e => { AB.route = e.target.value; AB.dir = ""; AB.time = ""; AB.stop = null; AB.msg = ""; alertBusesView(); };
+  if ($("abDir")) $("abDir").onchange = e => { AB.dir = e.target.value; AB.time = ""; AB.stop = null; AB.msg = ""; alertBusesView(); };
   if ($("abTime")) $("abTime").onchange = e => { AB.time = e.target.value; alertBusesView(); };
   box.querySelectorAll("[data-abdp]").forEach(b => b.onclick = () => { AB.days = b.dataset.abdp.split("").map(Number); alertBusesView(); });
   box.querySelectorAll("[data-abday]").forEach(b => b.onclick = () => { const d = +b.dataset.abday; AB.days = AB.days.includes(d) ? AB.days.filter(x => x !== d) : [...AB.days, d]; if (!AB.days.length) AB.days = [d]; alertBusesView(); });
@@ -1710,12 +1741,33 @@ function alertBusesView() {
     if (!AB.time) return;
     const days = [...AB.days].sort();
     const l = myBuses().filter(x => !(x.route === AB.route && x.dir === AB.dir && (x.time || "") === AB.time && busDays(x).join("") === days.join("")));
-    l.push({route: AB.route, dir: AB.dir, time: AB.time, days});
-    l.sort((a, b) => (tmin(a.time) ?? 9999) - (tmin(b.time) ?? 9999));
+    const nb = {route: AB.route, dir: AB.dir, time: AB.time, days};
+    const trip = (TT.routes[AB.route] || []).find(t => t[2] === AB.dir && t[1] === AB.time);
+    if (trip && trip[3]) nb.from = trip[3].split(",")[0].trim();
+    if (AB.stop != null && NR.data && trip) { const off = abOff(trip, AB.stop); if (off != null) { nb.stop = NR.data.stops[AB.stop][0].split(",")[0].trim(); nb.off = off; } }
+    l.push(nb);
+    l.sort((a, b) => (tmin(a.time) ?? 9999) + stopOff(a) - (tmin(b.time) ?? 9999) - stopOff(b));
     if (!setMyBuses(l.slice(0, 8))) { $("abSave").textContent = "Couldn't save on this phone"; return; }
     AB = null; hmS = null; alertBusesView(); try { homeView(); } catch (e) {}
   };
   box.querySelectorAll("[data-abrm]").forEach(b => b.onclick = () => { const l = myBuses(); l.splice(+b.dataset.abrm, 1); setMyBuses(l); alertBusesView(); try { homeView(); } catch (e) {} });
+}
+// Stops a route uses today in one direction, in route order (busiest pattern first, then any extra stops)
+function abStops(route, dir) {
+  const D = NR.data; if (!D || !TT || !TT.routes[route]) return [];
+  const pc = {};
+  TT.routes[route].forEach(t => { if (t[2] !== dir) return; const p = D.trips[t[0]]; if (p != null) pc[p] = (pc[p] || 0) + 1; });
+  const order = [], seen = new Set();
+  Object.keys(pc).sort((a, b) => pc[b] - pc[a] || D.pats[b][1].length - D.pats[a][1].length).forEach(p => {
+    const f = D.pats[p][1]; for (let i = 0; i < f.length - 2; i += 2) if (!seen.has(f[i])) { seen.add(f[i]); order.push(f[i]); }   // skip each trip's last stop
+  });
+  return order;
+}
+// Minutes from a trip's first stop to the given stop, or null if the trip doesn't stop there
+function abOff(t, stop) {
+  const D = NR.data, p = D && D.trips[t[0]]; if (p == null) return null;
+  const f = D.pats[p][1]; for (let i = 0; i < f.length - 2; i += 2) if (f[i] === stop) return f[i + 1];
+  return null;
 }
 function homePick(list) {
   const all = Object.keys(TT.routes).sort((a, b) => a.localeCompare(b, "en", {numeric: true}));
