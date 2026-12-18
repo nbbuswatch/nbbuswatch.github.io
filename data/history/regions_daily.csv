@@ -686,16 +686,16 @@ date,code,name,scheduled,cancelled,observed,late,ontime
 2026-12-18,agency:3000,Operator 3000,0,0,1182,48,1134
 2026-12-18,agency:700003,Operator 700003,0,0,46,0,46
 2026-12-18,agency:700077,Operator 700077,0,0,0,0,0
-2026-12-19,GSBC001,Busways R1,2519,0,69,0,69
-2026-12-19,GSBC002,Transit Systems NSW SW,1434,0,32,0,32
-2026-12-19,GSBC003,Transit Systems NSW,1734,1,89,2,87
-2026-12-19,GSBC004,CDC NSW R4,2066,0,172,9,163
-2026-12-19,GSBC007,Busways North West,1851,0,129,3,126
-2026-12-19,GSBC008,Keolis Downer Northern Beaches,2596,0,85,1,84
-2026-12-19,GSBC009,Transdev John Holland Buses,3889,2,311,12,299
-2026-12-19,GSBC010,U-Go Mobility,1803,0,68,3,65
-2026-12-19,GSBC014,CDC NSW R14,787,0,5,0,5
-2026-12-19,SBSC006,Transit Systems,3979,0,196,2,194
+2026-12-19,GSBC001,Busways R1,2519,0,72,0,72
+2026-12-19,GSBC002,Transit Systems NSW SW,1434,0,36,0,36
+2026-12-19,GSBC003,Transit Systems NSW,1734,1,92,2,90
+2026-12-19,GSBC004,CDC NSW R4,2066,0,175,9,166
+2026-12-19,GSBC007,Busways North West,1851,0,133,3,130
+2026-12-19,GSBC008,Keolis Downer Northern Beaches,2596,0,92,1,91
+2026-12-19,GSBC009,Transdev John Holland Buses,3889,2,323,12,311
+2026-12-19,GSBC010,U-Go Mobility,1803,0,73,3,70
+2026-12-19,GSBC014,CDC NSW R14,787,0,6,0,6
+2026-12-19,SBSC006,Transit Systems,3979,0,206,3,203
 2026-12-19,agency:2447,Operator 2447,0,0,1,0,1
 2026-12-19,agency:2448,Operator 2448,0,0,2,0,2
 2026-12-19,agency:2449,Operator 2449,0,0,2,0,2
@@ -704,10 +704,10 @@ date,code,name,scheduled,cancelled,observed,late,ontime
 2026-12-19,agency:2456,Operator 2456,0,0,1,0,1
 2026-12-19,agency:2458,Operator 2458,0,0,1,0,1
 2026-12-19,agency:2606,Operator 2606,0,0,16,0,16
-2026-12-19,agency:2607,Operator 2607,0,0,10,0,10
-2026-12-19,agency:3000,Operator 3000,0,0,34,0,34
+2026-12-19,agency:2607,Operator 2607,0,0,15,0,15
+2026-12-19,agency:3000,Operator 3000,0,0,36,0,36
 2026-12-19,agency:700011,Operator 700011,0,0,8,0,8
-2026-12-19,agency:7016,Operator 7016,0,0,14,0,14
+2026-12-19,agency:7016,Operator 7016,0,0,15,0,15
 2026-12-19,agency:7063,Operator 7063,0,0,9,0,9
 2026-12-19,agency:7066,Operator 7066,0,0,15,0,15
-2026-12-19,agency:7073,Operator 7073,0,0,16,2,14
+2026-12-19,agency:7073,Operator 7073,0,0,18,2,16
