@@ -39,7 +39,7 @@
    "BW-191226-0902-H6"
   ],
   "report": "2026-12-19",
-  "timelapse": "2026-12-12",
+  "timelapse": "2026-12-19",
   "report_tries": {
    "2026-12-13": 3
   },
@@ -49,6 +49,6 @@
   "story": "2026-12-19T07:00+11:00 ok (video story, music: own track soft06.m4a)",
   "summary": "2026-12-18T17:32+11:00 ok (reel, music: own track soft06.m4a)",
   "weekly": "2026-12-14T09:03+11:00 ok (reel, music: own track soft08.m4a)",
-  "timelapse": "2026-12-12T10:03+11:00 ok (reel, music: own track)"
+  "timelapse": "2026-12-19T10:03+11:00 ok (reel, music: own track)"
  }
 }
