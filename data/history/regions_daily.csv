@@ -691,7 +691,7 @@ date,code,name,scheduled,cancelled,observed,late,ontime
 2026-12-19,GSBC003,Transit Systems NSW,1734,13,1722,108,1614
 2026-12-19,GSBC004,CDC NSW R4,2066,2,2061,37,2024
 2026-12-19,GSBC007,Busways North West,1851,1,1844,83,1761
-2026-12-19,GSBC008,Keolis Downer Northern Beaches,2596,14,2569,96,2473
+2026-12-19,GSBC008,Keolis Downer Northern Beaches,2596,14,2572,97,2475
 2026-12-19,GSBC009,Transdev John Holland Buses,3889,21,3868,113,3755
 2026-12-19,GSBC010,U-Go Mobility,1803,11,1791,72,1719
 2026-12-19,GSBC014,CDC NSW R14,787,3,783,13,770
@@ -721,10 +721,10 @@ date,code,name,scheduled,cancelled,observed,late,ontime
 2026-12-20,GSBC001,Busways R1,1993,0,22,1,21
 2026-12-20,GSBC002,Transit Systems NSW SW,1115,0,0,0,0
 2026-12-20,GSBC003,Transit Systems NSW,1486,0,29,0,29
-2026-12-20,GSBC004,CDC NSW R4,1807,3,91,6,85
+2026-12-20,GSBC004,CDC NSW R4,1807,3,97,5,92
 2026-12-20,GSBC007,Busways North West,1626,0,69,4,65
 2026-12-20,GSBC008,Keolis Downer Northern Beaches,2455,0,0,0,0
-2026-12-20,GSBC009,Transdev John Holland Buses,3819,0,141,17,124
+2026-12-20,GSBC009,Transdev John Holland Buses,3819,0,144,17,127
 2026-12-20,GSBC010,U-Go Mobility,1341,0,28,3,25
 2026-12-20,GSBC014,CDC NSW R14,654,0,0,0,0
 2026-12-20,SBSC006,Transit Systems,3256,0,84,9,75
@@ -732,13 +732,13 @@ date,code,name,scheduled,cancelled,observed,late,ontime
 2026-12-20,agency:2454,Operator 2454,0,0,5,0,5
 2026-12-20,agency:2606,Operator 2606,0,0,4,0,4
 2026-12-20,agency:2607,Operator 2607,0,0,3,0,3
-2026-12-20,agency:3000,Operator 3000,0,0,15,0,15
+2026-12-20,agency:3000,Operator 3000,0,0,16,0,16
 2026-12-20,agency:700003,Operator 700003,0,0,48,7,41
 2026-12-20,agency:700011,Operator 700011,0,0,51,6,45
 2026-12-20,agency:700015,Operator 700015,0,0,21,0,21
 2026-12-20,agency:7016,Operator 7016,0,0,12,1,11
 2026-12-20,agency:7051,Operator 7051,0,0,40,2,38
 2026-12-20,agency:7057,Operator 7057,0,0,14,1,13
-2026-12-20,agency:7063,Operator 7063,0,0,24,2,22
+2026-12-20,agency:7063,Operator 7063,0,0,25,2,23
 2026-12-20,agency:7066,Operator 7066,0,0,12,0,12
-2026-12-20,agency:7073,Operator 7073,0,0,3,2,1
+2026-12-20,agency:7073,Operator 7073,0,0,3,3,0
