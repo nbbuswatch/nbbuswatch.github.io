@@ -10,6 +10,7 @@ queued (no token or key in that job), it is emailed straight away to the Bus Wat
 
   python tools/mail_outbox.py add --topic run-time "Subject" body.txt [file ...]   queue an item
   python tools/mail_outbox.py list                                                 subjects waiting (needs the key)
+  python tools/mail_outbox.py drop "Subject"                                       remove waiting items with that subject
 
 To go back to separate emails: have each job call mail_outbox.send_now() instead of add() (see CLAUDE.md).
 """
@@ -213,11 +214,22 @@ def main():
     a.add_argument("body")
     a.add_argument("files", nargs="*")
     sub.add_parser("list")
+    d = sub.add_parser("drop")
+    d.add_argument("subject")
     args = ap.parse_args()
     if args.cmd == "add":
         text = open(args.body, encoding="utf-8").read()
         sys.exit(0 if add(args.topic, args.subject, text, files=args.files) else 1)
     ob = Outbox()
+    if args.cmd == "drop":
+        try:
+            gone = [x for x in ob.take() if x["subject"] == args.subject]
+            if gone:
+                ob.clear(gone)
+            print("Dropped", len(gone), "waiting item(s)")
+        finally:
+            ob.close()
+        return
     try:
         for x in ob.take():
             print(x["topic"], "|", x["subject"], "|", len(x["file_data"]), "files")
