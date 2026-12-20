@@ -96,11 +96,11 @@ jobs:
           import json, sys, datetime as dt
           o, k, s, e = sys.argv[1:5]; c = json.load(open(o + '/_work/cfg.json'))
           f = lambda d: dt.date.fromisoformat(d).strftime('%-d %B %Y')
-          print(f"Private run-time report for {f(s)} to {f(e)}, made automatically on GitHub from the Bus Watch recording.\n")
+          print(f"Running on Empty: how tight timetables eat driver breaks. Private run-time report for {f(s)} to {f(e)}, made automatically on GitHub from the Bus Watch recording.\n")
           print("Attached: the summary report, a short and a detailed report for each route (zip), the ranking, and the spreadsheet of every timetabled trip flagged as short.")
           print("Results are grouped only: no bus, driver or single trip is shown. Please keep this private.")
           PY
-          if [ "$KIND" = "week" ]; then SUBJ="Bus Watch run-time report, week to $(date -d "$END" '+%-d %b')"; else SUBJ="Bus Watch run-time report, $(date -d "$START" '+%B %Y')"; fi
+          if [ "$KIND" = "week" ]; then SUBJ="Running on Empty: run-time report, week to $(date -d "$END" '+%-d %b')"; else SUBJ="Running on Empty: run-time report, $(date -d "$START" '+%B %Y')"; fi
           if [ "$EMAIL" != "no" ]; then python tools/mail_outbox.py drop "$SUBJ" || true; python tools/mail_outbox.py add --topic run-time "$SUBJ" "$W/body.txt" "$O/route-summary-report.pdf" "$O/route-reports.zip" "$O/route-ranking.csv" "$O/trips-without-enough-time.xlsx"; else echo "email skipped"; fi
           if [ "$SAVE" = "yes" ]; then
             mkdir -p "$S/reports/$KIND"; senc "$O/metrics.json" "$S/reports/$KIND/$START.json.enc"; store_push "study report figures"
