@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-21T01:31:43+11:00",
+ "updated": "2026-12-21T01:36:19+11:00",
  "status": "ok",
  "date": "2026-12-21",
  "count_due": 0,
- "count_ahead": 8,
+ "count_ahead": 14,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -40,6 +40,27 @@
    "from": "Barrenjoey Rd opp Village Park"
   },
   {
+   "start_time": "07:11",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2095834",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "07:25",
+   "route": "174X",
+   "headsign": "City Wynyard",
+   "trip_id": "2614285",
+   "from": "Warringah Rd after Pine Ave"
+  },
+  {
+   "start_time": "07:26",
+   "route": "165X",
+   "headsign": "City Wynyard",
+   "trip_id": "2375235",
+   "from": "Carrington Pde after Gardere Ave"
+  },
+  {
    "start_time": "07:29",
    "route": "166",
    "headsign": "Manly",
@@ -47,11 +68,32 @@
    "from": "Forestway Shopping Centre, Forest Way"
   },
   {
+   "start_time": "07:32",
+   "route": "165X",
+   "headsign": "City Wynyard",
+   "trip_id": "2377442",
+   "from": "Carrington Pde after Gardere Ave"
+  },
+  {
    "start_time": "07:50",
    "route": "199",
    "headsign": "Palm Beach",
    "trip_id": "2376103",
    "from": "Manly Wharf, West Esplanade, Stand B"
+  },
+  {
+   "start_time": "07:50",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2095780",
+   "from": "Chatswood Station, Stand A"
+  },
+  {
+   "start_time": "08:16",
+   "route": "172X",
+   "headsign": "City Wynyard",
+   "trip_id": "2375228",
+   "from": "Wakehurst Pkwy opp Seaforth Oval"
   },
   {
    "start_time": "08:30",
