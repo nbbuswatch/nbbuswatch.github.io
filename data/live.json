@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-21T01:40:56+11:00",
+ "updated": "2026-12-21T01:45:32+11:00",
  "status": "ok",
  "date": "2026-12-21",
  "count_due": 0,
- "count_ahead": 21,
+ "count_ahead": 26,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -52,6 +52,20 @@
    "headsign": "City Wynyard",
    "trip_id": "2383261",
    "from": "Manly Wharf, Belgrave St, Stand E"
+  },
+  {
+   "start_time": "07:10",
+   "route": "166",
+   "headsign": "Frenchs Forest",
+   "trip_id": "1890269",
+   "from": "Manly Wharf, West Esplanade, Stand A"
+  },
+  {
+   "start_time": "07:10",
+   "route": "165X",
+   "headsign": "City Wynyard",
+   "trip_id": "2376965",
+   "from": "Carrington Pde after Gardere Ave"
   },
   {
    "start_time": "07:11",
@@ -124,6 +138,13 @@
    "from": "Manly Wharf, Belgrave St, Stand E"
   },
   {
+   "start_time": "08:08",
+   "route": "166",
+   "headsign": "Manly",
+   "trip_id": "2626914",
+   "from": "Forestway Shopping Centre, Forest Way"
+  },
+  {
    "start_time": "08:16",
    "route": "172X",
    "headsign": "City Wynyard",
@@ -138,11 +159,25 @@
    "from": "Manly Wharf, West Esplanade, Stand A"
   },
   {
+   "start_time": "08:44",
+   "route": "154X",
+   "headsign": "Milsons Point",
+   "trip_id": "2421217",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
    "start_time": "09:10",
    "route": "144",
    "headsign": "Chatswood",
    "trip_id": "2567019",
    "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
+   "start_time": "09:20",
+   "route": "177",
+   "headsign": "Warringah Mall",
+   "trip_id": "2700037",
+   "from": "Dee Why Grand Shopping Centre, Pacific Pde"
   },
   {
    "start_time": "09:22",
