@@ -1,11 +1,11 @@
 name: rt-report
-# Private run-time study report: every Monday early afternoon for the week just ended (Monday to Sunday) and on
+# Private run-time study report: every Monday at about 7am Sydney for the week just ended (Monday to Sunday) and on
 # the 1st of each month for the month just ended, rebuild the grouped report from the encrypted study-store branch and email it to the Bus Watch inbox. Only grouped results go
 # out (groups of 5+ trips, no bus or single trip). Nothing from the report is printed here.
 on:
   schedule:
-    - cron: "30 2 * * 1"
-    - cron: "45 2 1 * *"
+    - cron: "0 20 * * 0"
+    - cron: "15 20 * * *"
   workflow_dispatch:
     inputs:
       kind:
@@ -46,9 +46,10 @@ jobs:
             echo "kind=${{ inputs.kind }}" >> $GITHUB_OUTPUT; echo "start=${{ inputs.start }}" >> $GITHUB_OUTPUT; echo "end=${{ inputs.end }}" >> $GITHUB_OUTPUT
             echo "save=${{ inputs.save }}" >> $GITHUB_OUTPUT; echo "email=${{ inputs.email }}" >> $GITHUB_OUTPUT; echo "archive=${{ inputs.archive }}" >> $GITHUB_OUTPUT; exit 0
           fi
-          if [ "${{ github.event.schedule }}" = "30 2 * * 1" ]; then
+          if [ "${{ github.event.schedule }}" = "0 20 * * 0" ]; then
             echo "kind=week" >> $GITHUB_OUTPUT; echo "start=$(date -d "$today -7 day" +%Y-%m-%d)" >> $GITHUB_OUTPUT; echo "end=$(date -d "$today -1 day" +%Y-%m-%d)" >> $GITHUB_OUTPUT
           else
+            [ "${today:8:2}" = "01" ] || { echo "kind=none" >> $GITHUB_OUTPUT; exit 0; }
             last=$(date -d "$today -1 day" +%Y-%m-%d)
             echo "kind=month" >> $GITHUB_OUTPUT; echo "start=${last:0:8}01" >> $GITHUB_OUTPUT; echo "end=$last" >> $GITHUB_OUTPUT
           fi
@@ -97,11 +98,11 @@ jobs:
           o, k, s, e = sys.argv[1:5]; c = json.load(open(o + '/_work/cfg.json'))
           f = lambda d: dt.date.fromisoformat(d).strftime('%-d %B %Y')
           print(f"Running on Empty: how tight timetables eat driver breaks. Private run-time report for {f(s)} to {f(e)}, made automatically on GitHub from the Bus Watch recording.\n")
-          print("Attached: the summary report, a short and a detailed report for each route (zip), the ranking, and the spreadsheet of every timetabled trip flagged as short.")
+          print("Attached: the evaluation against earlier weeks (running-on-empty-evaluation.pdf), the summary report, a short and a detailed report for each route (zip), the ranking, and the spreadsheet of every timetabled trip flagged as short.")
           print("Results are grouped only: no bus, driver or single trip is shown. Please keep this private.")
           PY
           if [ "$KIND" = "week" ]; then SUBJ="Running on Empty: run-time report, week to $(date -d "$END" '+%-d %b')"; else SUBJ="Running on Empty: run-time report, $(date -d "$START" '+%B %Y')"; fi
-          if [ "$EMAIL" != "no" ]; then python tools/mail_outbox.py drop "$SUBJ" || true; python tools/mail_outbox.py add --topic run-time "$SUBJ" "$W/body.txt" "$O/route-summary-report.pdf" "$O/route-reports.zip" "$O/route-ranking.csv" "$O/trips-without-enough-time.xlsx"; else echo "email skipped"; fi
+          if [ "$EMAIL" != "no" ]; then python tools/mail_outbox.py drop "$SUBJ" || true; python tools/mail_outbox.py add --topic run-time "$SUBJ" "$W/body.txt" "$O/running-on-empty-evaluation.pdf" "$O/route-summary-report.pdf" "$O/route-reports.zip" "$O/route-ranking.csv" "$O/trips-without-enough-time.xlsx"; else echo "email skipped"; fi
           if [ "$SAVE" = "yes" ]; then
             mkdir -p "$S/reports/$KIND"; senc "$O/metrics.json" "$S/reports/$KIND/$START.json.enc"; store_push "study report figures"
           fi
