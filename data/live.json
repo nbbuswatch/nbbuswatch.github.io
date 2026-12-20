@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-21T01:22:31+11:00",
+ "updated": "2026-12-21T01:27:07+11:00",
  "status": "ok",
  "date": "2026-12-21",
  "count_due": 0,
- "count_ahead": 0,
+ "count_ahead": 1,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -31,7 +31,15 @@
   "ontime": 0,
   "late": 0
  },
- "trips": [],
+ "trips": [
+  {
+   "start_time": "09:10",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2567019",
+   "from": "Manly Wharf, Belgrave St, Stand G"
+  }
+ ],
  "active": {},
  "ghosts": [],
  "ghost_count": 0,
