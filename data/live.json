@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-21T01:36:19+11:00",
+ "updated": "2026-12-21T01:40:56+11:00",
  "status": "ok",
  "date": "2026-12-21",
  "count_due": 0,
- "count_ahead": 14,
+ "count_ahead": 21,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -33,6 +33,13 @@
  },
  "trips": [
   {
+   "start_time": "06:02",
+   "route": "199",
+   "headsign": "Manly",
+   "trip_id": "2373926",
+   "from": "Barrenjoey Rd opp Village Park"
+  },
+  {
    "start_time": "06:56",
    "route": "199",
    "headsign": "Manly",
@@ -40,11 +47,25 @@
    "from": "Barrenjoey Rd opp Village Park"
   },
   {
+   "start_time": "07:00",
+   "route": "170X",
+   "headsign": "City Wynyard",
+   "trip_id": "2383261",
+   "from": "Manly Wharf, Belgrave St, Stand E"
+  },
+  {
    "start_time": "07:11",
    "route": "160X",
    "headsign": "Chatswood",
    "trip_id": "2095834",
    "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "07:19",
+   "route": "167",
+   "headsign": "Manly",
+   "trip_id": "1950354",
+   "from": "Warringah Mall, Pittwater Rd, Stand A"
   },
   {
    "start_time": "07:25",
@@ -89,6 +110,20 @@
    "from": "Chatswood Station, Stand A"
   },
   {
+   "start_time": "07:55",
+   "route": "243",
+   "headsign": "City Wynyard",
+   "trip_id": "2375884",
+   "from": "Bridgepoint Shopping Centre, Brady St"
+  },
+  {
+   "start_time": "08:07",
+   "route": "150X",
+   "headsign": "Milsons Point",
+   "trip_id": "2421383",
+   "from": "Manly Wharf, Belgrave St, Stand E"
+  },
+  {
    "start_time": "08:16",
    "route": "172X",
    "headsign": "City Wynyard",
@@ -122,6 +157,20 @@
    "headsign": "Manly",
    "trip_id": "2626909",
    "from": "Forestway Shopping Centre, Forest Way"
+  },
+  {
+   "start_time": "09:29",
+   "route": "230",
+   "headsign": "Mosman Bay Wharf",
+   "trip_id": "2424360",
+   "from": "Milsons Point Wharf, Alfred St Sth"
+  },
+  {
+   "start_time": "10:10",
+   "route": "230",
+   "headsign": "Milsons Point",
+   "trip_id": "2421356",
+   "from": "Mosman Bay Wharf, Avenue Rd"
   },
   {
    "start_time": "10:16",
