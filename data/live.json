@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-22T02:53:13+11:00",
+ "updated": "2026-12-22T02:57:51+11:00",
  "status": "ok",
  "date": "2026-12-22",
  "count_due": 0,
- "count_ahead": 6,
+ "count_ahead": 13,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -40,6 +40,13 @@
    "from": "Warringah Mall, Pittwater Rd, Stand A"
   },
   {
+   "start_time": "07:19",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2376454",
+   "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
    "start_time": "07:33",
    "route": "179",
    "headsign": "Dee Why",
@@ -54,11 +61,53 @@
    "from": "Balgowlah Rd after Condamine St"
   },
   {
+   "start_time": "07:57",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2377314",
+   "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "08:03",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2376377",
+   "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
    "start_time": "08:04",
    "route": "154X",
    "headsign": "Milsons Point",
    "trip_id": "2421233",
    "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "08:21",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2374892",
+   "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "08:26",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2375844",
+   "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "08:46",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2374383",
+   "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "09:05",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2374947",
+   "from": "Spofforth St after Cabramatta Rd"
   },
   {
    "start_time": "09:10",
