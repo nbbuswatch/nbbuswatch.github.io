@@ -754,7 +754,7 @@ date,code,name,scheduled,cancelled,observed,late,ontime
 2026-12-21,GSBC002,Transit Systems NSW SW,2312,2,2310,104,2206
 2026-12-21,GSBC003,Transit Systems NSW,2786,3,2784,99,2685
 2026-12-21,GSBC004,CDC NSW R4,3595,1,3593,51,3542
-2026-12-21,GSBC007,Busways North West,2953,5,2944,59,2885
+2026-12-21,GSBC007,Busways North West,2953,5,2944,60,2884
 2026-12-21,GSBC008,Keolis Downer Northern Beaches,3402,89,3291,201,3090
 2026-12-21,GSBC009,Transdev John Holland Buses,4727,32,4692,174,4518
 2026-12-21,GSBC010,U-Go Mobility,2580,19,2558,109,2449
@@ -779,7 +779,7 @@ date,code,name,scheduled,cancelled,observed,late,ontime
 2026-12-21,agency:7016,Operator 7016,0,0,8,0,8
 2026-12-21,agency:7051,Operator 7051,0,0,36,0,36
 2026-12-21,agency:7054,Operator 7054,0,0,22,0,22
-2026-12-21,agency:7057,Operator 7057,0,0,19,0,19
+2026-12-21,agency:7057,Operator 7057,0,0,19,1,18
 2026-12-21,agency:7060,Operator 7060,0,0,18,0,18
 2026-12-21,agency:7063,Operator 7063,0,0,19,0,19
 2026-12-21,agency:7066,Operator 7066,0,0,8,0,8
@@ -787,16 +787,16 @@ date,code,name,scheduled,cancelled,observed,late,ontime
 2026-12-22,GSBC001,Busways R1,3704,0,13,0,13
 2026-12-22,GSBC002,Transit Systems NSW SW,2312,0,0,0,0
 2026-12-22,GSBC003,Transit Systems NSW,2786,0,10,0,10
-2026-12-22,GSBC004,CDC NSW R4,3597,0,26,0,26
+2026-12-22,GSBC004,CDC NSW R4,3597,0,28,0,28
 2026-12-22,GSBC007,Busways North West,2953,0,23,0,23
 2026-12-22,GSBC008,Keolis Downer Northern Beaches,3402,0,0,0,0
-2026-12-22,GSBC009,Transdev John Holland Buses,4716,0,84,0,84
+2026-12-22,GSBC009,Transdev John Holland Buses,4716,0,86,0,86
 2026-12-22,GSBC010,U-Go Mobility,2580,0,11,0,11
 2026-12-22,GSBC014,CDC NSW R14,1403,0,0,0,0
 2026-12-22,SBSC006,Transit Systems,5343,0,49,0,49
 2026-12-22,agency:2454,Operator 2454,0,0,1,0,1
 2026-12-22,agency:3000,Operator 3000,0,0,1,0,1
-2026-12-22,agency:700015,Operator 700015,0,0,12,0,12
+2026-12-22,agency:700015,Operator 700015,0,0,12,1,11
 2026-12-22,agency:7051,Operator 7051,0,0,12,0,12
 2026-12-22,agency:7054,Operator 7054,0,0,23,0,23
 2026-12-22,agency:7057,Operator 7057,0,0,4,1,3
