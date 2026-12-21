@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-22T03:02:33+11:00",
+ "updated": "2026-12-22T03:07:11+11:00",
  "status": "ok",
  "date": "2026-12-22",
  "count_due": 0,
- "count_ahead": 21,
+ "count_ahead": 24,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -117,6 +117,13 @@
    "from": "Manly Wharf, Belgrave St, Stand G"
   },
   {
+   "start_time": "08:20",
+   "route": "170X",
+   "headsign": "City Wynyard",
+   "trip_id": "2383167",
+   "from": "Manly Wharf, Belgrave St, Stand E"
+  },
+  {
    "start_time": "08:21",
    "route": "100",
    "headsign": "Taronga Zoo via City QVB",
@@ -136,6 +143,13 @@
    "headsign": "Taronga Zoo via City QVB",
    "trip_id": "2374383",
    "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "08:49",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2095957",
+   "from": "Dee Why Shops, Pittwater Rd"
   },
   {
    "start_time": "09:05",
@@ -159,6 +173,13 @@
    "from": "Chatswood Station, Victoria Ave, Stand F"
   },
   {
+   "start_time": "09:30",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2089625",
+   "from": "Chatswood Station, Stand A"
+  },
+  {
    "start_time": "09:50",
    "route": "144",
    "headsign": "Chatswood",
@@ -180,7 +201,13 @@
    "from": "Chatswood Station, Victoria Ave, Stand F"
   }
  ],
- "active": {},
+ "active": {
+  "2375925": [
+   0,
+   0,
+   null
+  ]
+ },
  "planned_trips": [],
  "planned_due": 0,
  "planned_reasons": [],
