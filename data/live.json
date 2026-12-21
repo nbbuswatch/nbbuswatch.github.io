@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-22T02:43:58+11:00",
+ "updated": "2026-12-22T02:48:36+11:00",
  "status": "ok",
  "date": "2026-12-22",
  "count_due": 0,
- "count_ahead": 0,
+ "count_ahead": 3,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -31,7 +31,29 @@
   "ontime": 0,
   "late": 0
  },
- "trips": [],
+ "trips": [
+  {
+   "start_time": "05:25",
+   "route": "167",
+   "headsign": "Manly",
+   "trip_id": "1950374",
+   "from": "Warringah Mall, Pittwater Rd, Stand A"
+  },
+  {
+   "start_time": "07:33",
+   "route": "179",
+   "headsign": "Dee Why",
+   "trip_id": "2626846",
+   "from": "RSL ANZAC Village, Lakeshore Dr"
+  },
+  {
+   "start_time": "07:34",
+   "route": "168X",
+   "headsign": "City Wynyard",
+   "trip_id": "2374831",
+   "from": "Balgowlah Rd after Condamine St"
+  }
+ ],
  "active": {},
  "planned_trips": [],
  "planned_due": 0,
