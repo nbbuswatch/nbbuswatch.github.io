@@ -1,19 +1,19 @@
 {
- "updated": "2026-12-22T04:49:24+11:00",
+ "updated": "2026-12-22T04:54:02+11:00",
  "status": "ok",
  "date": "2026-12-22",
  "count_due": 0,
- "count_ahead": 29,
- "scheduled": 13,
+ "count_ahead": 32,
+ "scheduled": 15,
  "count": 0,
  "cancel_pct": 0.0,
- "observed": 13,
+ "observed": 15,
  "late": 1,
- "late_pct": 7.7,
+ "late_pct": 6.7,
  "avg_late_min": 37.0,
- "ontime": 12,
- "ontime_pct": 92.3,
- "anywhere_late_pct": 7.7,
+ "ontime": 14,
+ "ontime_pct": 93.3,
+ "anywhere_late_pct": 6.7,
  "am": {
   "scheduled": 0,
   "cancelled": 0
@@ -25,10 +25,10 @@
  "gaps": [],
  "late_groups": [],
  "last_hour": {
-  "scheduled": 13,
+  "scheduled": 15,
   "cancelled": 0,
-  "observed": 13,
-  "ontime": 12,
+  "observed": 15,
+  "ontime": 14,
   "late": 1
  },
  "trips": [
@@ -38,6 +38,13 @@
    "headsign": "Manly",
    "trip_id": "1950374",
    "from": "Warringah Mall, Pittwater Rd, Stand A"
+  },
+  {
+   "start_time": "06:02",
+   "route": "180",
+   "headsign": "Collaroy Plateau",
+   "trip_id": "2255354",
+   "from": "Warringah Mall, Green St"
   },
   {
    "start_time": "06:10",
@@ -52,6 +59,13 @@
    "headsign": "Chatswood",
    "trip_id": "2095757",
    "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "06:36",
+   "route": "180X",
+   "headsign": "City Wynyard",
+   "trip_id": "2375147",
+   "from": "Hall Ave before Heather St"
   },
   {
    "start_time": "07:15",
@@ -115,6 +129,13 @@
    "headsign": "Taronga Zoo via City QVB",
    "trip_id": "2377314",
    "from": "Spofforth St after Cabramatta Rd"
+  },
+  {
+   "start_time": "07:58",
+   "route": "172X",
+   "headsign": "City Wynyard",
+   "trip_id": "2374144",
+   "from": "Sydney Rd after Kempbridge Ave"
   },
   {
    "start_time": "08:03",
@@ -290,12 +311,12 @@
   "2088134": [
    0,
    2,
-   1
+   null
   ],
   "2088143": [
    0,
-   0,
-   null
+   1,
+   1
   ],
   "2088156": [
    37,
@@ -313,6 +334,11 @@
    1
   ],
   "2088944": [
+   0,
+   0,
+   null
+  ],
+  "2089256": [
    0,
    0,
    null
@@ -342,6 +368,11 @@
    0,
    null
   ],
+  "2317880": [
+   0,
+   0,
+   null
+  ],
   "2317888": [
    0,
    0,
@@ -354,7 +385,7 @@
   ],
   "2373735": [
    0,
-   0,
+   2,
    1
   ],
   "2373745": [
@@ -373,6 +404,11 @@
    null
   ],
   "2374129": [
+   0,
+   0,
+   null
+  ],
+  "2374322": [
    0,
    0,
    null
@@ -418,6 +454,11 @@
    null
   ],
   "2375626": [
+   0,
+   0,
+   null
+  ],
+  "2375845": [
    0,
    0,
    null
@@ -575,7 +616,7 @@
   "2590152": [
    0,
    0,
-   null
+   1
   ],
   "2626884": [
    0,
@@ -609,7 +650,7 @@
   ],
   "2714658": [
    0,
-   0,
+   2,
    1
   ],
   "2718615": [
@@ -638,6 +679,11 @@
    null
   ],
   "c:2719920": [
+   0,
+   0,
+   null
+  ],
+  "c:2720051": [
    0,
    0,
    null
@@ -678,7 +724,7 @@
  "planned_reasons": [],
  "ghosts": [],
  "ghost_count": 0,
- "ghost_due": 11,
+ "ghost_due": 13,
  "ghost_routes": [],
  "ghost_since": "00:01",
  "cdc_ghost_count": 0
