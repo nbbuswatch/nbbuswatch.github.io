@@ -784,10 +784,10 @@ date,code,name,scheduled,cancelled,observed,late,ontime
 2026-12-21,agency:7063,Operator 7063,0,0,19,0,19
 2026-12-21,agency:7066,Operator 7066,0,0,8,0,8
 2026-12-21,agency:7073,Operator 7073,0,0,2,2,0
-2026-12-22,GSBC001,Busways R1,3704,0,13,0,13
+2026-12-22,GSBC001,Busways R1,3704,0,14,0,14
 2026-12-22,GSBC002,Transit Systems NSW SW,2312,0,0,0,0
 2026-12-22,GSBC003,Transit Systems NSW,2786,0,24,0,24
-2026-12-22,GSBC004,CDC NSW R4,3597,0,51,1,50
+2026-12-22,GSBC004,CDC NSW R4,3597,0,52,1,51
 2026-12-22,GSBC007,Busways North West,2953,0,50,0,50
 2026-12-22,GSBC008,Keolis Downer Northern Beaches,3402,0,0,0,0
 2026-12-22,GSBC009,Transdev John Holland Buses,4716,0,145,0,145
