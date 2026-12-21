@@ -8,6 +8,13 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.21: Planned cancellations
+
+- **Counting change (from 22 Dec 2026): planned cancellations.** When Transport for NSW takes a trip off for a planned reason (a special event, road closure or roadworks) and says so in its own service alerts, the trip is now treated as taken out of the timetable. It's left out of both the cancelled and the scheduled count, for Keolis and CDC alike. Trips cancelled for operational reasons (staff, buses, breakdowns) are always counted, even during an event, and so is any trip that Transport for NSW's own alerts name as cancelled for an operational reason. Only 22 Dec on uses this; earlier days were not recalculated. The all-Sydney regions table still counts these trips, because other operators can't be checked the same way.
+- Live times show these trips in grey as "Planned: road closure" (or similar) instead of red "Cancelled". On days it happens, the headline adds "+N taken off for …, not counted", and the 5:30pm post adds one line saying how many trips were left out and why.
+- Every trip left out is listed with its reason and the alert's wording in data/planned.csv, so it can be checked. Today's alerts are in data/alerts.json.
+- Phone alerts still warn you when a saved bus is taken off for a planned event, since it still isn't running.
+
 ## v2026.12.18-3: Your stop
 - Adding a bus in the Alerts tab now has an optional "Your stop" box, with a "Use my location" button that picks the closest stop on that route. Once a stop is picked, the time list shows when each bus gets to that stop.
 - Saved buses with a stop show that stop's time and name in the Alerts tab and on Next bus, and the phone alert gives the time the bus reaches the rider's stop.

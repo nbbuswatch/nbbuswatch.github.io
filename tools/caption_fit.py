@@ -1,13 +1,13 @@
 """Keep every post caption to at most 400 characters (12 Dec 2026, Trappy's rule).
 
 fit(text) trims a finished caption step by step until it fits, dropping the least useful lines first.
-Never dropped: the opening (hook) line, the 💬 question, the 👉 link, the 👍 follow line and the 🧾 Ref line.
+Never dropped: the opening (hook) line, the 🚧 planned-trips note, the 💬 question, the 👉 link, the 👍 follow line and the 🧾 Ref line.
 Length is counted in UTF-16 units, the way Facebook and Instagram count, so emoji count as 2.
 """
 
 CAP = 400
 
-KEEP = ("💬", "👉", "👍", "🧾", "🚍")
+KEEP = ("💬", "👉", "👍", "🧾", "🚍", "🚧")   # 🚧 = planned trips not counted (fairness note)
 DROP_FIRST = ("ℹ️", "📲", "🗓️", "Worked out from", "Routes counted", "Every dot is a bus")
 DROP_LATER = ("📅",)
 

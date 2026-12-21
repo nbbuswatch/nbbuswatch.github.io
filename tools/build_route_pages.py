@@ -69,6 +69,20 @@ def one_in_short(sched, cxl):
     return f"1 in {n}"
 
 
+PLANNED_FROM = "2026-12-22"   # same as collector.py
+
+
+def planned_keys():
+    """(service_date, trip_id) of Keolis trips cancelled for a planned event / road closure (data/planned.csv).
+    They're treated as not timetabled, the same as the main figures."""
+    try:
+        with open(os.path.join(ROOT, "data", "planned.csv"), newline="") as f:
+            return {(r["service_date"], r["trip_id"]) for r in csv.DictReader(f)
+                    if r.get("op") == "KD" and r["service_date"] >= PLANNED_FROM}
+    except OSError:
+        return set()
+
+
 def load_today(now):
     """Today's timetable and cancellations, so today only counts buses due to have left already."""
     tt = {}
@@ -77,14 +91,15 @@ def load_today(now):
     except OSError:
         pass
     today = tt.get("date") or now.date().isoformat()
+    pk = planned_keys()
     sched = {}
     for rn, trips in (tt.get("routes") or {}).items():
-        sched[rn] = [t[1] for t in trips]
+        sched[rn] = [t[1] for t in trips if (today, t[0]) not in pk]
     cx = []
     try:
         with open(os.path.join(ROOT, "data", "cancellations.csv")) as f:
             for r in csv.DictReader(f):
-                if r.get("school") or r.get("reinstated"):
+                if r.get("school") or r.get("reinstated") or (r["service_date"], r["trip_id"]) in pk:
                     continue
                 cx.append(r)
     except OSError:
@@ -106,7 +121,7 @@ def day_trips(d, today, now):
             tt = load("data/timetable_today.json")
         except OSError:
             tt = {}
-        cx = set()
+        cx, pk = set(), planned_keys()
         try:
             with open(os.path.join(ROOT, "data", "cancellations.csv")) as f:
                 for r in csv.DictReader(f):
@@ -115,7 +130,7 @@ def day_trips(d, today, now):
         except OSError:
             pass
         for rn, trips in (tt.get("routes") or {}).items():
-            out[rn] = [(t[1], t[2], t[3], t[0] in cx) for t in trips]
+            out[rn] = [(t[1], t[2], t[3], t[0] in cx) for t in trips if (d, t[0]) not in pk]
     elif os.path.exists(fp):
         with gzip.open(fp, "rt") as f:
             for r in csv.DictReader(f):

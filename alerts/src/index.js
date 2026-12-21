@@ -184,10 +184,13 @@ async function check(env) {
     return {skipped: "old data"};
   }
   const n = sydNow(), nowM = n.h * 60 + n.m + (n.h < 4 ? 1440 : 0), dow = dowOf(day);
-  const cancelled = (live.trips || []).filter(t => t.trip_id && t.route && t.start_time && !/^\d+n$/i.test(t.route) && t.school !== "yes").map(t => ({...t, m: tmin(t.start_time)}))
+  // Trips taken off for a planned event / road closure (live.planned_trips, 22 Dec 2026) aren't in the figures but
+  // still aren't running, so riders are warned about them too, and they never trigger a false "back on".
+  const notRunning = [...(live.trips || []), ...(live.planned_trips || [])];
+  const cancelled = notRunning.filter(t => t.trip_id && t.route && t.start_time && !/^\d+n$/i.test(t.route) && t.school !== "yes").map(t => ({...t, m: tmin(t.start_time)}))
     .filter(t => t.m != null && t.m >= nowM - 150);   // buses still to reach someone's stop (checked per rider below)
   const routes = new Set(cancelled.map(t => t.route));
-  const allCx = new Set((live.trips || []).map(t => t.trip_id));   // everything cancelled today, due or not
+  const allCx = new Set(notRunning.map(t => t.trip_id));   // everything cancelled today, due or not
   let sends = 0, backs = 0, gone = 0, fails = 0;
   const rows = ((await env.DB.prepare("SELECT sub, trip, info, gone_seen, back_at FROM sent WHERE day = ?").bind(day).all()).results || []);
   const sentRow = new Map(rows.map(x => [`${x.sub}|${x.trip}`, x]));
@@ -223,7 +226,7 @@ async function check(env) {
         const res = await push(s, {
           title: `🔴 ${prev ? "CANCELLED AGAIN" : "CANCELLED"}: ${fmtT(sm)} ${t.route} to ${t.headsign}`, kind: prev ? "again" : "cx",
           body: prev ? `Your ${fmtT(sm)} ${t.route}${where} has been cancelled again. Tap to see the next bus.`
-            : `Your ${fmtT(sm)} ${t.route}${where} won't run today. Tap to see the next bus.`,
+            : `Your ${fmtT(sm)} ${t.route}${where} won't run today${t.reason ? ` (planned: ${t.reason.toLowerCase()})` : ""}. Tap to see the next bus.`,
           url: env.SITE + "/#next", tag: `cx-${day}-${t.trip_id}`, ttl: Math.max(600, (sm - nowM + 30) * 60)});
         sends++;
         if (res === "gone") { gone++; subById.delete(s.id); continue outer; }

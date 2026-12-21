@@ -841,7 +841,7 @@ def daily_text():
         HOOK = pick_hook(today, d, "", None, None, daily, routes, quiet=True)
         gl = ghost_info()[1] if DAILY_GHOSTS else ""
         text = "\n".join([f"✅ A quiet one on the Beaches buses today ({when}, as at {at}): {today_line}."] + (["", gl] if gl else [])
-                         + (["", *wx] if wx else []) + ["", QUESTION] + tail)
+                         + ([pl] if (pl := planned_line(today)) else []) + (["", *wx] if wx else []) + ["", QUESTION] + tail)
         return text, False
     try:
         gaps = [g for g in (load_json(os.path.join(DATA, "live.json")).get("gaps") or []) if g.get("gap_min")]
@@ -874,9 +874,26 @@ def daily_text():
     week = f"📅 Last 7 days: {w['cxl']:,} cancelled (about {one_in(w['cxl'], w['sched'])} trips)."
     QUESTION = question_line(today, d, routes, {today.isoformat()}, rt[0] if rt and rt[0][1] >= 3 else None,
                              g if g and g["gap_min"] >= 30 else None)
+    pl = planned_line(today)
     text = "\n".join([f"🚨 {HOOK}", ""] + ([mood, ""] if mood else []) + [head, ""] + lead + ([""] if lead else []) + [week]
-                      + wx + ["", QUESTION] + tail)
+                      + ([pl] if pl else []) + wx + ["", QUESTION] + tail)
     return text, lvl >= 3
+
+
+def planned_line(today):
+    """One short line when TfNSW took trips off for a planned event / road closure today (not counted), else ""."""
+    try:
+        live = load_json(os.path.join(DATA, "live.json"))
+    except (OSError, ValueError):
+        return ""
+    k = live.get("planned_due") or 0
+    if live.get("date") != today.isoformat() or not k:
+        return ""
+    why = {"new year's eve": "New Year's Eve", "special event": "a special event", "road closure": "road closures",
+           "roadworks": "roadworks"}
+    rs = [why.get(r.lower(), r.lower()) for r in (live.get("planned_reasons") or [])][:2]
+    return (f"🚧 Not counted: {k} trip{'s' if k != 1 else ''} taken off for {' and '.join(rs) or 'a planned event'}, "
+            f"as announced by Transport for NSW.")
 
 
 WEATHER = None   # 11 Dec 2026: weather at post time (tools/weather.py), context only
@@ -983,8 +1000,12 @@ def hook_candidates(today, d, since, gap, worst, daily, routes, quiet=False):
         now = dt.datetime.now(SYD).strftime("%H:%M")
         busy = Counter({r["route"]: n(r["scheduled"]) for r in routes if r["date"] == iso})
         best = None
+        try:   # planned (event / road closure) cancellations aren't counted
+            planned_ids = {r["trip_id"] for r in rows("planned.csv") if r.get("op") == "KD" and r.get("service_date") == iso}
+        except OSError:
+            planned_ids = set()
         for c in rows("cancellations.csv"):
-            if c.get("service_date") != iso or c.get("school") or c.get("reinstated"):
+            if c.get("service_date") != iso or c.get("school") or c.get("reinstated") or c.get("trip_id") in planned_ids:
                 continue
             st = (c.get("start_time") or "")[:5]
             if not st or st > now or not (PEAK_AM[0] <= st < PEAK_AM[1] or PEAK_PM[0] <= st < PEAK_PM[1]):

@@ -197,7 +197,8 @@ body.is-next .status-row,body.is-home .allroutes,body.is-home #history-note{disp
 img.gh{width:22px;height:22px;vertical-align:-6px;margin:-4px 4px -4px -2px}
 .pb.ok{color:#1d6b32;background:#e6f4ea}.pb.bad{color:#a3201b;background:#fde8e7}.pb.late{color:#8a4a00;background:#fff1dc}.pb.sch{color:var(--text-secondary);background:var(--grid)}
 .hmwarn{border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px;background:#fde8e7;color:#7a1712}
-.hmwarn.late{background:#fff1dc;color:#5c3a00}.hmwarn.ghost{background:#efeafb;color:#3b2f66}
+.hmwarn.late{background:#fff1dc;color:#5c3a00}.hmwarn.ghost{background:#efeafb;color:#3b2f66}.hmwarn.planned{background:var(--grid);color:inherit}
+.pb.planned{color:var(--text-secondary);background:var(--grid)}.badge.planned{color:var(--text-secondary);border-style:dashed}
 .mbx{cursor:pointer}.mbx.done{opacity:.5}.mbx .mbl{display:flex;align-items:center;gap:8px;margin-bottom:4px;min-width:0}
 .rtb{font-size:13px;font-weight:800;color:#fff;background:#1a5fb4;border-radius:7px;padding:2px 7px;flex:none}
 .mbx .to{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -678,6 +679,7 @@ nav [data-tab=tip]{position:relative}
         <li><b>Longest waits.</b> The gap between the scheduled start of the bus before and the bus after a cancelled trip, counting any bus on the same route leaving the same first stop, whatever its destination.</li>
         <li><b>Ghost buses (new 4 Dec 2026).</b> A trip that's 5+ minutes past its departure time, isn't cancelled, but no bus has reported its position on it. Live times show these as "No GPS seen" with a little ghost. Some will be real buses with a broken tracker, so treat it as "may not have run", not proof. Only checked while the bus-position feed is working, and only from 4 Dec 2026 (part of that day). From 6 Dec 2026 they're left out of the on-time figure, along with any trip no bus reported on, and late-night trips are checked too.</li>
         <li><b>Do ghost buses run? (checked 18 Dec 2026).</b> We looked at a week of data (11 to 17 Dec). About 4 in 10 trips shown as "No GPS seen" got a GPS signal later, and about 2 in 100 were cancelled later. For the trips that never showed GPS, the next bus on the route was about as full as usual, which isn't what happens after a real cancellation. So about 9 in 10 of them most likely ran with the tracker off, and about 1 in 10 may not have run. We can't tell which ones, so they stay out of the cancellation figure. That means the real number of missed trips may be a little higher than the cancellation figure (that week, about 3.9% against 3.5% cancelled). No figures change.</li>
+        <li><b>Planned cancellations (from 22 Dec 2026).</b> When Transport for NSW takes a trip off for a planned reason (a special event, road closure or roadworks) and says so in its own service alerts, that trip is treated as taken out of the timetable. It's left out of both the cancelled and the scheduled count, and live times show it in grey as "Planned". Trips cancelled for operational reasons (staff, buses, breakdowns) are always counted, even during an event, and so is any trip Transport for NSW's alerts name as cancelled for an operational reason. Every trip left out is listed in <a href="data/planned.csv" download>planned.csv</a>. The all-Sydney regions table still counts them, because other operators can't be checked the same way.</li>
         <li><b>Glitch filter.</b> Readings showing a bus more than 90 minutes behind are almost always feed errors, so they're ignored.</li>
         <li><b>School services excluded.</b> School routes (numbered like 560n, or marked as school buses in the timetable) are left out of every figure, including the comparison with other regions. Charter work isn't in the public timetable, so it's never counted.</li>
         <li><b>Comparisons.</b> Every Sydney contract region is measured with exactly the same method. Operators may differ in how promptly they mark trips as cancelled in the live feed, so treat region comparisons alongside the official Transport for NSW figures.</li>
@@ -686,6 +688,7 @@ nav [data-tab=tip]{position:relative}
       </ul>
       <p class="sub" style="margin-top:12px"><b>Changes to how things are counted</b> (newest first). Figures before and after a change aren&#39;t directly comparable.</p>
       <ul class="sub" style="padding-left:18px">
+        <li><b>Changed 22 Dec 2026 (planned cancellations).</b> From 22 Dec, trips Transport for NSW takes off for a planned special event, road closure or roadworks, and announces in its own service alerts, are left out of both the cancelled and the scheduled count (see "Planned cancellations" above). Before this they were counted as ordinary cancellations. Earlier days were not recalculated.</li>
         <li><b>Changed 11 Dec 2026 (worst routes and regions).</b> The 30-day worst-routes table and the 7- and 30-day regions tables now leave out 26 Nov, which was only partly tracked, to match the route pages and posts. These tables are worked out afresh at every update, so every day in them was recalculated. The 30-day and all-time totals on Home still include 26 Nov.</li>
         <li><b>Changed 11 Dec 2026 (longest waits).</b> A cancelled trip next to a break of more than 3 hours in the timetable (for example the last morning-peak trip from a stop that next has a bus in the evening) is now shown as "end of run", not as a wait of many hours. Before, on stops with only a few trips a day this could show a wait like 682 min (route 263, 11 Dec). 11 Dec was recalculated; earlier days had no such case.</li>
         <li><b>Changed 9 Dec 2026 (ghost buses).</b> When Keolis runs a replacement for a timetabled trip, the live feed shows it under a new trip number that isn't in the timetable. From 9 Dec, a trip with no bus seen isn't counted as a ghost if a replacement bus on the same route and direction appeared from 5 minutes before to 20 minutes after it was due. Each replacement clears one trip at most. On 7 Dec this would have cleared 3 of 140. Earlier days were not recalculated. Ghost trips are now labelled "No GPS seen" on live times, as some are buses running with their tracker off.</li>
@@ -749,6 +752,10 @@ const dfmt = (d, o) => new Date(d + "T12:00:00").toLocaleDateString("en-AU", o |
 const dueAgo = (m, now) => now - m <= 60 ? `Due ${now - m} min ago` : `Was due at ${hhmm(m)}`;
 const GHOST_TIP = "It isn't cancelled, but no GPS has shown on this trip. The bus may be running with its tracker off, or may not be running.";
 const ghostTag = (txt = "No GPS seen") => `<img class="gh" src="assets/ghost.gif" alt="Ghost bus">${txt}`;
+// Planned cancellations (21 Dec 2026): trips Transport for NSW took off for a planned event, road closure or roadworks,
+// as announced in its own service alerts. Shown in grey and not counted. trip id -> short reason.
+const plannedMap = () => { const m = {}; ((L && L.planned_trips) || []).forEach(t => m[t.trip_id] = t.reason); ((CD && CD.today && CD.today.planned) || []).forEach(t => m["c:" + t.trip_id] = t.reason); return m; };
+const plannedNote = (n, reasons) => n ? `<br>+${nf(n)} taken off for ${esc((reasons || []).map(r => r.toLowerCase()).join(", ") || "a planned event")}, not counted` : "";
 const ghostSet = () => new Set([...((L && L.ghosts) || []), ...(DONE && L && DONE.date === L.date ? DONE.ghosts || [] : [])]);
 // Live files: cache key changes each minute (data updates every ~5 min), so repeat
 // visits inside a minute hit the browser/CDN cache. Slow-changing files: hourly key,
@@ -963,7 +970,7 @@ function render() {
     ["Cancelled last 7 days", S.totals["7"] ? nf(S.totals["7"].cancelled) : "–", S.totals["7"] ? `out of ${nf(S.totals["7"].scheduled)} trips (${pcOf(S.totals["7"].cancelled, S.totals["7"].scheduled)})` : ""],
     ["Longest wait yesterday", YD.longest_gap_min ? YD.longest_gap_min + " min" : "–", YD.longest_gap_min ? "caused by a cancellation" : "No gaps from cancellations"],
   ] : [
-    ["Cancelled today so far", nf(L.count), (L.scheduled ? `out of ${nf(L.scheduled)} trips due (${pcOf(L.count, L.scheduled)})` : "No trips due yet") + ((L.count_ahead || peakC) ? "<br>" + [L.count_ahead ? `+${nf(L.count_ahead)} already cancelled for later` : "", peakC ? `${nf(peakC)} in peak hours` : ""].filter(Boolean).join(" · ") : "")],
+    ["Cancelled today so far", nf(L.count), (L.scheduled ? `out of ${nf(L.scheduled)} trips due (${pcOf(L.count, L.scheduled)})` : "No trips due yet") + ((L.count_ahead || peakC) ? "<br>" + [L.count_ahead ? `+${nf(L.count_ahead)} already cancelled for later` : "", peakC ? `${nf(peakC)} in peak hours` : ""].filter(Boolean).join(" · ") : "") + plannedNote(L.planned_due, L.planned_reasons)],
     ["On time today", pc(L.ontime_pct), L.observed ? `${pc(L.late_pct)} left 6+ min late${officialOtr() ? ` · TfNSW's official 12-month figure: ${officialOtr()}%` : ""}` : L.part_tracked ? "Left blank: some of today's buses weren't tracked" : "No departures tracked yet"],
     ["Cancelled last 7 days", S.totals["7"] ? nf(S.totals["7"].cancelled) : "–", S.totals["7"] ? `out of ${nf(S.totals["7"].scheduled)} trips (${pcOf(S.totals["7"].cancelled, S.totals["7"].scheduled)}), incl. today so far` : ""],
     ["Longest wait today", g0 ? g0.gap_min + " min" : "–", g0 ? `Route ${rl(g0.route)}, ${fmtT(g0.from)}–${fmtT(g0.to)}${g0.normal_min ? ` · usually ${Math.round(g0.normal_min)} min` : ""}` : "No gaps yet today"],
@@ -1167,9 +1174,13 @@ function routePreview() {
 // Reports card (11 Dec 2026): 1 what (whole network / one route / one trip), 2 which, 3 period, then PDF / image / link
 let CXROWS = null, cxP = null;
 function loadCx() {
-  return cxP || (cxP = fetch("data/cancellations.csv?v=" + Math.floor(Date.now() / 600000)).then(r => r.ok ? r.text() : "").then(t => {
-    const [h, ...ls] = t.trim().split(/\r?\n/), k = h.split(",").map(x => x.trim());   // file has Windows line ends
-    CXROWS = ls.map(l => { const v = l.trim().split(","); const o = {}; k.forEach((n, i) => o[n] = v[i] || ""); return o; });
+  const v = "?v=" + Math.floor(Date.now() / 600000), txt = f => fetch(f + v).then(r => r.ok ? r.text() : "").catch(() => "");
+  const parse = t => { if (!t.trim()) return []; const [h, ...ls] = t.trim().split(/\r?\n/), k = h.split(",").map(x => x.trim());   // file has Windows line ends
+    return ls.map(l => { const v = l.trim().split(","); const o = {}; k.forEach((n, i) => o[n] = v[i] || ""); return o; }); };
+  return cxP || (cxP = Promise.all([txt("data/cancellations.csv"), txt("data/planned.csv")]).then(([t, p]) => {
+    // planned cancellations (special event / road closure, from 22 Dec 2026) are left out, the same as the main figures
+    const pk = new Set(parse(p).filter(r => r.op === "KD" && r.service_date >= "2026-12-22").map(r => r.service_date + "|" + r.trip_id));
+    CXROWS = parse(t).filter(r => !pk.has(r.service_date + "|" + r.trip_id));
     if (state.rw === "trip") render();
   }).catch(() => { CXROWS = []; }));
 }
@@ -1251,7 +1262,7 @@ function cdcSection() {
   $("cdcNote").hidden = days >= 7;
   $("cdcNote").textContent = since ? `CDC tracking started ${since.toLocaleString("en-AU", {weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Australia/Sydney"})}. Trips before then aren't counted, and weekly figures become meaningful after the first week.` : "";
   $("cdcTiles").innerHTML = [
-    ["Cancelled today so far", nf(t.cancelled), (t.scheduled ? `out of ${nf(t.scheduled)} trips due (${pcOf(t.cancelled, t.scheduled)})` : "No trips due yet") + (t.ahead ? `<br>+${nf(t.ahead)} already cancelled for later` : "")],
+    ["Cancelled today so far", nf(t.cancelled), (t.scheduled ? `out of ${nf(t.scheduled)} trips due (${pcOf(t.cancelled, t.scheduled)})` : "No trips due yet") + (t.ahead ? `<br>+${nf(t.ahead)} already cancelled for later` : "") + plannedNote((t.planned || []).filter(x => hm(x.start_time) != null && hm(x.start_time) <= nowMin()).length, [...new Set((t.planned || []).map(x => x.reason))])],
     ["Buses on time", pc(t.ontime_pct), t.observed ? `${pc(t.late_pct)} left 6+ min late` : "No departures tracked yet"],
     ["Cancelled last 7 days", T7 ? nf(T7.cancelled) : "–", T7 ? `out of ${nf(T7.scheduled)} trips (${pcOf(T7.cancelled, T7.scheduled)})` : ""],
     ["Longest wait caused", t.longest_gap_min ? t.longest_gap_min + " min" : "–", (t.gaps || []).find(g => g.gap_min) ? `Route ${esc(t.gaps.find(g => g.gap_min).route)}` : "No gaps yet today"],
@@ -1584,9 +1595,13 @@ const stopOff = s => s && s.stop && Number.isInteger(s.off) ? s.off : 0;
 const atStop = (s, t) => { const m = tmin(t); return m == null ? fmtT(t) : fmtT(mm2t(m + stopOff(s))); };
 // Today's status of one trip t = [trip id, "HH:MM", direction, from], within its direction's list
 function tripState(t, dirTrips, now, cset, gset, act) {
-  const m = tmin(t[1]), a = act[t[0]], from = t[3] ? t[3].split(",")[0].trim() : "";
+  const m = tmin(t[1]), a = act[t[0]], from = t[3] ? t[3].split(",")[0].trim() : "", pm = plannedMap();
+  if (pm[t[0]]) {
+    const nx = dirTrips.find(u => tmin(u[1]) > m && !cset.has(u[0]) && !pm[u[0]]);
+    return {t, m, k: "planned", reason: pm[t[0]].toLowerCase(), txt: `Not running: ${esc(pm[t[0]].toLowerCase())}`, exp: null, note: nx ? `Next bus ${fmtT(nx[1])} (${tmin(nx[1]) - m} min later)` : "No later bus today", next: nx};
+  }
   if (cset.has(t[0])) {
-    const nx = dirTrips.find(u => tmin(u[1]) > m && !cset.has(u[0]));
+    const nx = dirTrips.find(u => tmin(u[1]) > m && !cset.has(u[0]) && !pm[u[0]]);
     return {t, m, k: "bad", txt: "Cancelled", exp: null, note: nx ? `Next bus ${fmtT(nx[1])} (${tmin(nx[1]) - m} min later)` : "No later bus today", next: nx};
   }
   if (gset.has(t[0])) return {t, m, k: "ghost", txt: ghostTag("No GPS seen"), exp: m, note: `${dueAgo(m, now)}, but no GPS has shown on this trip.`};
@@ -1639,20 +1654,20 @@ function homeList(all) {
     x.usual = x.t && !x.any ? usualLine(s.route, s.dir, x.t[1]) : "";
     return x;
   });
-  const warn = items.filter(x => !x.done && (x.k === "bad" || x.k === "ghost" || x.k === "late"));
+  const warn = items.filter(x => !x.done && (x.k === "bad" || x.k === "ghost" || x.k === "late" || x.k === "planned"));
   items.sort((a, b) => (a.done - b.done) || (a.m - b.m));
   const part = x => x.any ? "" : x.m < 720 ? "MORNING" : "AFTERNOON & EVENING";
   const split = new Set(items.map(part).filter(Boolean)).size > 1;
   const when = x => x.t ? atStop(x.s, x.t[1]) : x.s.time ? atStop(x.s, x.s.time) : "–";
-  const minsTo = x => { if (x.done || x.k === "bad" || x.k === "ghost" || x.k === "none" || x.exp == null) return ""; const d = x.exp + stopOff(x.s) - now; return d < -1 ? "" : d <= 0 ? "Due" : d < 90 ? `${d} min` : ""; };
+  const minsTo = x => { if (x.done || x.k === "bad" || x.k === "planned" || x.k === "ghost" || x.k === "none" || x.exp == null) return ""; const d = x.exp + stopOff(x.s) - now; return d < -1 ? "" : d <= 0 ? "Due" : d < 90 ? `${d} min` : ""; };
   $("hmHead").innerHTML = `<div class="hmtop"><span class="hmlab">MY BUSES</span><button type="button" class="linkbtn" id="hmEditBtn">${hmEdit ? "Done" : "Edit"}</button></div>` +
-    warn.map(x => `<div class="hmwarn ${x.k}">${x.k === "ghost" ? `<img class="gh" src="assets/ghost.gif" alt="">` : ic("triangle-alert")} <b>Your ${when(x)} ${esc(x.s.route)} ${x.k === "bad" ? "is cancelled" : x.k === "ghost" ? "has no GPS showing" : `is running ${x.exp - x.m} min late`}.</b> ${esc(x.note || "")}</div>`).join("");
+    warn.map(x => `<div class="hmwarn ${x.k}">${x.k === "ghost" ? `<img class="gh" src="assets/ghost.gif" alt="">` : ic("triangle-alert")} <b>Your ${when(x)} ${esc(x.s.route)} ${x.k === "bad" ? "is cancelled" : x.k === "planned" ? `isn't running (planned: ${esc(x.reason || "")})` : x.k === "ghost" ? "has no GPS showing" : `is running ${x.exp - x.m} min late`}.</b> ${esc(x.note || "")}</div>`).join("");
   $("hmEditBtn").onclick = () => { hmEdit = !hmEdit; homeView(); };
   $("hmPick").innerHTML = "";
   let lastPart = null;
   const head = x => { if (!split || x.done) return ""; const p = part(x) || "ANY TIME"; if (p === lastPart) return ""; lastPart = p; return `<div class="hmlab hmpart">${p}</div>`; };
   $("hmBody").innerHTML = (items.length ? "" : `<p class="empty">None of your buses run on ${["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"][dow]}.</p>`) + items.map(x => head(x) + `<div class="hmrow mbx ${x.done ? "done" : ""}" data-i="${x.i}" role="button" tabindex="0">
-      <div class="tm ${x.k === "bad" ? "x" : ""}">${x.any ? "Next" : when(x)}</div>
+      <div class="tm ${x.k === "bad" || x.k === "planned" ? "x" : ""}">${x.any ? "Next" : when(x)}</div>
       <div class="mid"><div class="mbl"><span class="rtb">${esc(x.s.route)}</span><span class="to">To ${esc(x.s.dir)}</span></div>${x.s.stop ? `<div class="hmn">At ${esc(x.s.stop)}</div>` : ""}
         ${hmEdit ? `<span class="hmn" style="display:inline">${esc(daysLabel(busDays(x.s)))} · </span>` : ""}<span class="pb ${x.k === "none" ? "sch" : x.k}">${x.txt}</span>${x.any && x.t ? ` <span class="hmn" style="display:inline">${fmtT(x.t[1])}</span>` : ""}
         ${x.note && !x.done ? `<div class="hmn">${esc(x.note)}</div>` : ""}${x.usual && !x.done ? `<div class="hmn us">${esc(x.usual)}</div>` : ""}</div>
@@ -1825,8 +1840,8 @@ function homePick(list) {
   else rows = st.filter(x => x.k === "ghost" ? now - x.m <= 30 : (x.exp == null ? x.m : x.exp) >= now - 1)
     .sort((x, y) => (x.exp == null ? x.m : x.exp) - (y.exp == null ? y.m : y.exp)).slice(0, 3);   // soonest expected first, so a very late bus doesn't sit above the one due now (16 Dec 2026)
   if (!rows.length) { $("hmBody").innerHTML = `<p class="empty">No more ${esc(hmS.route)} buses to ${esc(hmS.dir)} today. You can still add it for tomorrow.</p>`; return; }
-  const minsTo = x => { if (x.k === "bad" || x.k === "ghost" || x.exp == null) return ""; const d = x.exp - now; return d < -1 ? "" : d <= 0 ? "Due" : d < 90 ? `${d} min` : ""; };
-  $("hmBody").innerHTML = `<div class="hmlab" style="margin:14px 0 0">${hmS.time ? "TODAY" : "NEXT BUSES"}</div>` + rows.map(x => `<div class="hmrow"><div class="tm ${x.k === "bad" ? "x" : ""}">${fmtT(x.t[1])}</div><div class="mid"><span class="pb ${x.k}">${x.txt}</span>${x.note ? `<div class="hmn">${esc(x.note)}</div>` : ""}</div><div class="mins">${minsTo(x)}</div></div>`).join("");
+  const minsTo = x => { if (x.k === "bad" || x.k === "planned" || x.k === "ghost" || x.exp == null) return ""; const d = x.exp - now; return d < -1 ? "" : d <= 0 ? "Due" : d < 90 ? `${d} min` : ""; };
+  $("hmBody").innerHTML = `<div class="hmlab" style="margin:14px 0 0">${hmS.time ? "TODAY" : "NEXT BUSES"}</div>` + rows.map(x => `<div class="hmrow"><div class="tm ${x.k === "bad" || x.k === "planned" ? "x" : ""}">${fmtT(x.t[1])}</div><div class="mid"><span class="pb ${x.k}">${x.txt}</span>${x.note ? `<div class="hmn">${esc(x.note)}</div>` : ""}</div><div class="mins">${minsTo(x)}</div></div>`).join("");
 }
 let mbShow = 7;
 const MBOPEN = new Set();   // trips opened on My bus, kept open across the 2-minute refresh
@@ -1869,7 +1884,7 @@ function myBus() {
     flash(setMyBuses(l) ? `Added ✓ ${time ? fmtT(time) + " " : ""}${mb.route} (${daysLabel(days).toLowerCase()})` : "Couldn't save on this phone");
   };
 
-  const cset = new Set([...cx.map(t => t.trip_id), ...((CD && CD.today && CD.today.trips) || []).map(t => "c:" + t.trip_id)]), gset = ghostSet(), act = actMap(), now = nowMin();
+  const cset = new Set([...cx.map(t => t.trip_id), ...((CD && CD.today && CD.today.trips) || []).map(t => "c:" + t.trip_id)]), gset = ghostSet(), act = actMap(), now = nowMin(), pmap = plannedMap();
   let centre = mb.time ? hm(mb.time) : now; if (mb.time && centre < 240) centre += 1440;
   const list = trips.filter(t => !mb.dir || t[2] === mb.dir);
   const sorted = [...list].sort((a, b) => tmin(a[1]) - tmin(b[1]));
@@ -1884,9 +1899,13 @@ function myBus() {
   $("mbList").innerHTML = win.length ? win.map(t => {
     const m = hm(t[1]), a = act[t[0]], past = m < now - 5;
     let badges = "", extra = "";
-    if (cset.has(t[0])) {
+    if (pmap[t[0]]) {
+      badges = `<span class="badge planned">Planned: ${esc(pmap[t[0]].toLowerCase())}</span>`;
+      const nxt = list.find(u => hm(u[1]) > m && u[2] === t[2] && !cset.has(u[0]) && !pmap[u[0]]);
+      extra = (nxt ? `Next bus: ${fmtT(nxt[1])} (${hm(nxt[1]) - m} min later)` : "No later bus today in this direction") + ". Taken off by Transport for NSW for a planned event, so not counted as a cancellation.";
+    } else if (cset.has(t[0])) {
       badges = `<span class="badge bad">Cancelled</span>`;
-      const nxt = list.find(u => hm(u[1]) > m && u[2] === t[2] && !cset.has(u[0]));
+      const nxt = list.find(u => hm(u[1]) > m && u[2] === t[2] && !cset.has(u[0]) && !pmap[u[0]]);
       extra = nxt ? `Next bus: ${fmtT(nxt[1])} (${hm(nxt[1]) - m} min later)` : "No later bus today in this direction";
     } else if (gset.has(t[0])) {
       badges = `<span class="badge ghost" title="${GHOST_TIP}">${ghostTag()}</span>`;
@@ -1899,9 +1918,9 @@ function myBus() {
       badges = m > now ? `<span class="badge">Scheduled</span>` : `<span class="badge">No live data</span>`;
     }
     const r = rel(t), al = alertLink(mb.route, t[1], t[2]);
-    const mins = !past && !cset.has(t[0]) ? (d => d <= 0 ? "Due" : d < 90 ? `${d} min` : "")(m + Math.max((a && a[0]) || 0, 0) - now) : "";
+    const mins = !past && !cset.has(t[0]) && !pmap[t[0]] ? (d => d <= 0 ? "Due" : d < 90 ? `${d} min` : "")(m + Math.max((a && a[0]) || 0, 0) - now) : "";
     const ft = fleetTag(t[0]);
-    return `<details class="tripd" data-id="${esc(t[0])}" ${MBOPEN.has(t[0]) ? "open" : ""}><summary><span class="t ${past ? "past" : ""}">${fmtT(t[1])}</span><span class="bx">${badges.replace(/<span class="badge (?:warn|)">(?:Empty|Plenty|Few|Standing|Very|Full|Not taking)[^<]*<\/span>/g, "")}${mb.dir ? "" : `<div class="meta">To ${esc(t[2])}</div>`}${extra && (cset.has(t[0]) || gset.has(t[0])) ? `<div class="ex">${extra}</div>` : ""}</span><span class="mins">${mins}</span></summary>
+    return `<details class="tripd" data-id="${esc(t[0])}" ${MBOPEN.has(t[0]) ? "open" : ""}><summary><span class="t ${past ? "past" : ""}">${fmtT(t[1])}</span><span class="bx">${badges.replace(/<span class="badge (?:warn|)">(?:Empty|Plenty|Few|Standing|Very|Full|Not taking)[^<]*<\/span>/g, "")}${mb.dir ? "" : `<div class="meta">To ${esc(t[2])}</div>`}${extra && (cset.has(t[0]) || gset.has(t[0]) || pmap[t[0]]) ? `<div class="ex">${extra}</div>` : ""}</span><span class="mins">${mins}</span></summary>
       <div class="more">${ft ? `<div class="meta">${ft}</div>` : ""}<div class="meta">To ${esc(t[2])}${t[3] ? ` · from ${esc(t[3])}` : ""}</div>${a && a[2] != null ? `<div class="meta">Crowding: ${OCC[a[2]] || ""}</div>` : ""}${r ? `<div class="meta">${r}</div>` : ""}${al ? `<div class="meta"><a href="${al}" target="_blank" rel="noopener">🔔 Alert me if this bus is cancelled</a></div>` : ""}</div></details>`;
   }).join("") : `<p class="empty">No ${esc(mb.route)} buses in this direction around that time today.</p>`;
   if (mbMiss) $("mbList").insertAdjacentHTML("afterbegin", `<div class="note">No ${esc(mbMiss)} buses run today. It may only run on weekdays or in peak hours. <a href="route/${rslug(mbMiss)}/">Back to the ${esc(mbMiss)} page</a></div>`);
@@ -2050,7 +2069,7 @@ async function nearRender() {
   // today's trips by pattern
   const byPat = {}, now = nowMin();
   Object.entries(TT.routes).forEach(([route, trips]) => trips.forEach(t => { const p = D.trips[t[0]]; if (p != null) (byPat[p] = byPat[p] || []).push([t, route]); }));
-  const cset = new Set((L.trips || []).map(t => t.trip_id)), gset = ghostSet(), act = actMap();
+  const cset = new Set((L.trips || []).map(t => t.trip_id)), gset = ghostSet(), act = actMap(), pmap = plannedMap();
   $("nrMsg").textContent = NR.label === "you" ? `Showing the ${near.length} stops closest to you.` : `Showing stops near ${NR.label}.`;
   $("nrList").innerHTML = near.map(([i, d]) => {
     const [name] = D.stops[i], deps = [];
@@ -2063,8 +2082,8 @@ async function nearRender() {
       const a = act[t[0]], delay = a && a[1] != null ? a[1] : a && a[0] != null ? a[0] : 0, at = start + off;
       const gh = gset.has(t[0]);
       if ((gh ? at < now - 30 : at + delay < now - 1) || at > now + 60) return;
-      const cx = cset.has(t[0]), live = a && (a[1] != null ? a[1] : a[0]);
-      deps.push({t, route, at, a, cx, gh, exp: !cx && !gh && live != null && Math.abs(live) > 1 ? at + live : at});
+      const pl = pmap[t[0]], cx = !pl && cset.has(t[0]), live = a && (a[1] != null ? a[1] : a[0]);
+      deps.push({t, route, at, a, cx, gh, pl, exp: !cx && !pl && !gh && live != null && Math.abs(live) > 1 ? at + live : at});
     }));
     deps.sort((x, y) => x.exp - y.exp);
     const seen = new Set(), list = deps.filter(x => { const k = x.t[0]; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 8);
@@ -2072,14 +2091,15 @@ async function nearRender() {
     const rows = list.length ? list.map(x => {
       const a = x.a, live = a && (a[1] != null ? a[1] : a[0]);
       let badge;
-      if (x.cx) badge = `<span class="badge bad">Cancelled</span>`;
+      if (x.pl) badge = `<span class="badge planned">Planned: ${esc(x.pl.toLowerCase())}</span>`;
+      else if (x.cx) badge = `<span class="badge bad">Cancelled</span>`;
       else if (x.gh) badge = `<span class="badge ghost" title="${GHOST_TIP}">${ghostTag()}</span>`;
       else if (live != null) badge = live > 5 ? `<span class="badge warn">${live} min late</span>` : live < -1 ? `<span class="badge warn">${-live} min early</span>` : `<span class="badge ok">On time</span>`;
       else badge = `<span class="badge">Scheduled</span>`;
       if (a && a[2] != null && a[2] >= 3) badge += `<span class="badge warn">${OCC[a[2]] || ""}</span>`;
       const exp = x.exp, mins = exp - now;
       const when = mins <= 0 ? "Due" : mins < 60 ? `${mins} min` : fmtM(exp);
-      return `<div class="trip"><div class="t">${x.cx ? `<s>${fmtM(x.at)}</s>` : x.gh ? fmtM(x.at) : when}</div><div><span class="rt">${esc(x.route)}</span>${fleetTag(x.t[0])}${badge}<div class="meta">To ${esc(x.t[2])} · scheduled ${fmtM(x.at)}</div></div></div>`;
+      return `<div class="trip"><div class="t">${x.cx || x.pl ? `<s>${fmtM(x.at)}</s>` : x.gh ? fmtM(x.at) : when}</div><div><span class="rt">${esc(x.route)}</span>${fleetTag(x.t[0])}${badge}<div class="meta">To ${esc(x.t[2])} · scheduled ${fmtM(x.at)}</div></div></div>`;
     }).join("") : `<p class="empty">No buses from this stop in the next hour.</p>`;
     const dist = NR.label !== "you" && d < 15 ? "The stop you searched for" : `${d < 1000 ? Math.round(d / 10) * 10 + " m" : (d / 1000).toFixed(1) + " km"} · about ${walk} min walk${NR.label === "you" ? "" : " from " + esc(NR.label)}`;
     return `<div class="nstop"><h3>${esc(name)}</h3>${towards ? `<div class="d nto">Buses towards ${towards}</div>` : ""}<div class="d">${dist}</div>${rows}</div>`;
