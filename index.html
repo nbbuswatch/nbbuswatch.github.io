@@ -328,6 +328,12 @@ nav [data-tab=tip]{position:relative}
 .al-cx{color:var(--critical);font-weight:700}.al-back{color:var(--good);font-weight:700}
 .alog{list-style:none;margin:8px 0 0;padding:0}.alog li{padding:8px 0;border-top:1px solid var(--border)}.alog li:first-child{border-top:0}
 </style>
+<script>
+// Start downloading the live numbers straight away (21 Dec 2026), before the rest of the page is read.
+// load() picks these up through j(); on mobile this showed the numbers about 1.5 s sooner.
+window.EARLY = {};
+["data/live.json", "data/summary.json"].forEach(p => { try { EARLY[p] = fetch(p + "?t=" + Math.floor(Date.now() / 60000)).then(r => r.ok ? r.json() : null).catch(() => null); } catch (e) {} });
+</script>
 </head>
 <body>
 <div class="viz-root">
@@ -761,6 +767,7 @@ const ghostSet = () => new Set([...((L && L.ghosts) || []), ...(DONE && L && DON
 // visits inside a minute hit the browser/CDN cache. Slow-changing files: hourly key,
 // and only re-fetched every 30 min while the page is open.
 async function j(path, slow) {
+  if (!slow && window.EARLY && EARLY[path]) { const p = EARLY[path]; delete EARLY[path]; const v = await p; if (v) return v; }
   const key = slow ? "v=" + Math.floor(Date.now() / 3600000) : "t=" + Math.floor(Date.now() / 60000);
   const r = await fetch(path + "?" + key); if (!r.ok) throw new Error(path); return r.json();
 }
@@ -775,6 +782,10 @@ async function load() {
   try {
     // Start every download at once instead of one after another.
     const core = Promise.all([j("data/live.json"), j("data/summary.json")]);
+    try { [L, S] = await core; blankPartial(L); }
+    catch (e) { if (!S) $("live").textContent = "No data yet"; return; }
+    // Only now ask for the other tabs' files (fleet, depots, trip history...), so on a slow phone connection they
+    // don't hold up the live numbers (21 Dec 2026).
     const slow = Date.now() - lastSlow > 30 * 60000;
     const get = (path, fallback, isSlow) => j(path, isSlow).catch(() => fallback);
     const ex = {
@@ -791,8 +802,6 @@ async function load() {
       BOT: BOT === null ? get("data/telegram.json", {}, true) : null,
     };
     if (slow) lastSlow = Date.now();
-    try { [L, S] = await core; blankPartial(L); }
-    catch (e) { if (!S) $("live").textContent = "No data yet"; return; }
     // Earlier trips: fetch only when the collector has written a newer copy than ours (same run as live.json)
     ex.DONE = !DONE || DONE.updated !== L.updated ? j("data/departed.json").catch(() => DONE) : null;
     const tt = (!TT || TT.date !== L.date) ? j("data/timetable_today.json").catch(() => TT) : null;
