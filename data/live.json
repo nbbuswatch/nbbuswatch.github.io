@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-22T02:57:51+11:00",
+ "updated": "2026-12-22T03:02:33+11:00",
  "status": "ok",
  "date": "2026-12-22",
  "count_due": 0,
- "count_ahead": 13,
+ "count_ahead": 21,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -40,6 +40,27 @@
    "from": "Warringah Mall, Pittwater Rd, Stand A"
   },
   {
+   "start_time": "06:32",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2095757",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "07:15",
+   "route": "176X",
+   "headsign": "City Wynyard",
+   "trip_id": "2714682",
+   "from": "Howard Ave at Avon Rd"
+  },
+  {
+   "start_time": "07:15",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2376294",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
    "start_time": "07:19",
    "route": "100",
    "headsign": "Taronga Zoo via City QVB",
@@ -61,6 +82,13 @@
    "from": "Balgowlah Rd after Condamine St"
   },
   {
+   "start_time": "07:55",
+   "route": "170X",
+   "headsign": "City Wynyard",
+   "trip_id": "2383311",
+   "from": "Manly Wharf, Belgrave St, Stand E"
+  },
+  {
    "start_time": "07:57",
    "route": "100",
    "headsign": "Taronga Zoo via City QVB",
@@ -80,6 +108,13 @@
    "headsign": "Milsons Point",
    "trip_id": "2421233",
    "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "08:20",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2567027",
+   "from": "Manly Wharf, Belgrave St, Stand G"
   },
   {
    "start_time": "08:21",
@@ -117,10 +152,31 @@
    "from": "Manly Wharf, Belgrave St, Stand G"
   },
   {
+   "start_time": "09:24",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2374870",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
+   "start_time": "09:50",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2714690",
+   "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
    "start_time": "10:16",
    "route": "144",
    "headsign": "Manly",
    "trip_id": "2374146",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
+   "start_time": "10:56",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2377028",
    "from": "Chatswood Station, Victoria Ave, Stand F"
   }
  ],
