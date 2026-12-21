@@ -149,11 +149,26 @@ jobs:
             return 1
           }
           end=$(( $(date +%s) + 310*60 ))
+          # Start every update from the latest data on main (21 Dec 2026). On 18 and 21 Dec a run that had been stuck for
+          # hours saved an older copy of the files over newer ones (its rebase keeps "our" side), and the day then locked.
+          # Only when everything of ours is pushed, so nothing unsaved is thrown away.
+          sync_main() {
+            git fetch -q origin main || return 0
+            git rev-parse -q --verify origin/main >/dev/null || return 0
+            if [ -z "$(git log origin/main..HEAD --oneline 2>/dev/null)" ] && git diff --quiet -- data route sitemap.xml robots.txt \
+               && [ -z "$(git status --porcelain -- data route sitemap.xml robots.txt)" ]; then
+              git reset -q --hard origin/main
+            else
+              echo "::warning::unpushed data in this run; not syncing with main before this update"
+            fi
+          }
           while [ "$(date +%s)" -lt "$end" ]; do
-            python collector.py || echo "collector reported a problem"
-            python tools/snapshot.py || echo "snapshot reported a problem"
-            python tools/post_social.py auto || echo "social posting reported a problem"
-            python tools/telegram_bot.py alerts || echo "telegram alerts reported a problem"
+            sync_main
+            # A stuck step can't hold up the run for hours any more (18 Dec: about 3 h 40 min).
+            timeout 1500 python collector.py || echo "collector reported a problem (or took over 25 min)"
+            timeout 120 python tools/snapshot.py || echo "snapshot reported a problem"
+            timeout 2700 python tools/post_social.py auto || echo "social posting reported a problem (or took over 45 min)"
+            timeout 120 python tools/telegram_bot.py alerts || echo "telegram alerts reported a problem"
             publish
             # Answer Telegram messages every 30 seconds until the next data update.
             for i in 1 2 3 4 5 6 7 8 9; do

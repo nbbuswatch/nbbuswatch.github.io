@@ -8,6 +8,11 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.21-2: Corrected 14, 17 and 20 Dec
+
+- **Correction.** The day totals for 14, 17 and 20 Dec were a little short: 4, 26 and 22 trips were missing from the trip count (mostly late-night BN1 trips), and the on-time figures were worked out on slightly fewer trips. Cancellation counts were right. Overnight on those days, a collector run that had been stuck for hours saved an older copy of the figures over the newer ones just before the day locked. The three days have been put back from the trip-by-trip records, which were complete. Rates change by less than 0.1 of a percentage point. Corrected: 17 Dec 3,456 trips (was 3,430), 20 Dec 2,455 (was 2,433), 14 Dec 3,453 (was 3,449; its on-time figure is now 94.5%, worked out on 3,023 tracked trips instead of 3,139).
+- To stop it happening again: each update now starts from the latest saved figures, a stuck step is stopped after a time limit, files are saved in one go so a stopped run can't leave half a file, and each day gets one last whole-day update before it locks.
+
 ## v2026.12.21: Planned cancellations
 
 - **Counting change (from 22 Dec 2026): planned cancellations.** When Transport for NSW takes a trip off for a planned reason (a special event, road closure or roadworks) and says so in its own service alerts, the trip is now treated as taken out of the timetable. It's left out of both the cancelled and the scheduled count, for Keolis and CDC alike. Trips cancelled for operational reasons (staff, buses, breakdowns) are always counted, even during an event, and so is any trip that Transport for NSW's own alerts name as cancelled for an operational reason. Only 22 Dec on uses this; earlier days were not recalculated. The all-Sydney regions table still counts these trips, because other operators can't be checked the same way.

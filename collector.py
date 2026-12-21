@@ -126,8 +126,10 @@ def read_json(path, default):
 
 def write_json(path, obj, pretty=False):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w") as f:
+    tmp = path + ".tmp"   # temp file then swap, as in write_csv
+    with open(tmp, "w") as f:
         json.dump(obj, f, indent=1 if pretty else None, separators=None if pretty else (",", ":"))
+    os.replace(tmp, path)
 
 
 def read_csv(path):
@@ -138,11 +140,14 @@ def read_csv(path):
 
 
 def write_csv(path, fields, rows):
+    # Written to a temp file then swapped in, so a run stopped part-way (collect.yml time limit) never leaves half a file.
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", newline="") as f:
+    tmp = path + ".tmp"
+    with open(tmp, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
         w.writeheader()
         w.writerows(rows)
+    os.replace(tmp, path)
 
 
 def upsert_csv(path, fields, new_rows, key_fields, keep_max=()):
@@ -719,6 +724,35 @@ ROW_CORRECTIONS = [
     ("r8_routes", {"date": "2026-12-06", "route": "199"}, {"scheduled": "209", "observed": "193", "ontime": "182"}),
     ("r8_routes", {"date": "2026-12-06", "route": "BN1"}, {"scheduled": "20", "observed": "19", "ontime": "19"}),
     ("regions", {"date": "2026-12-06", "code": "GSBC008"}, {"scheduled": "2455"}),
+    # 14, 17 and 20 Dec (corrected 21 Dec 2026): overnight, a collector run that had been stuck for hours saved an
+    # older copy of these rows over the newer ones just before the day locked, so late-night trips (mostly BN1)
+    # were missing. Put back from the saved per-trip files data/history/trips/<day>.csv.gz, which were complete.
+    ("r8_daily", {"date": "2026-12-14"}, {"scheduled": "3453", "cancelled": "152", "observed": "3023", "late": "166", "ontime": "2857", "am_scheduled": "800", "am_cancelled": "58", "pm_scheduled": "765", "pm_cancelled": "34", "am_observed": "710", "am_late": "34", "pm_observed": "695", "pm_late": "48", "late_minutes": "2787"}),
+    ("r8_routes", {"date": "2026-12-14", "route": "100"}, {"scheduled": "184", "cancelled": "11", "observed": "167", "late": "10", "ontime": "157"}),
+    ("r8_routes", {"date": "2026-12-14", "route": "114"}, {"scheduled": "133", "cancelled": "8", "observed": "115", "late": "9", "ontime": "106"}),
+    ("r8_routes", {"date": "2026-12-14", "route": "144"}, {"scheduled": "218", "cancelled": "19", "observed": "175", "late": "7", "ontime": "168"}),
+    ("r8_routes", {"date": "2026-12-14", "route": "156"}, {"scheduled": "81", "cancelled": "1", "observed": "78", "late": "7", "ontime": "71"}),
+    ("r8_routes", {"date": "2026-12-14", "route": "160X"}, {"scheduled": "214", "cancelled": "16", "observed": "169", "late": "13", "ontime": "156"}),
+    ("r8_routes", {"date": "2026-12-14", "route": "162"}, {"scheduled": "72", "cancelled": "5", "observed": "63", "late": "3", "ontime": "60"}),
+    ("r8_routes", {"date": "2026-12-14", "route": "166"}, {"scheduled": "144", "cancelled": "11", "observed": "125", "late": "2", "ontime": "123"}),
+    ("r8_routes", {"date": "2026-12-14", "route": "167"}, {"scheduled": "95", "cancelled": "2", "observed": "80", "late": "11", "ontime": "69"}),
+    ("r8_routes", {"date": "2026-12-14", "route": "172X"}, {"scheduled": "87", "cancelled": "3", "observed": "73", "late": "6", "ontime": "67"}),
+    ("r8_routes", {"date": "2026-12-14", "route": "173X"}, {"scheduled": "103", "cancelled": "3", "observed": "90", "late": "8", "ontime": "82"}),
+    ("r8_routes", {"date": "2026-12-14", "route": "178"}, {"scheduled": "114", "cancelled": "1", "observed": "110", "late": "3", "ontime": "107"}),
+    ("r8_routes", {"date": "2026-12-14", "route": "179"}, {"scheduled": "90", "cancelled": "2", "observed": "77", "late": "2", "ontime": "75"}),
+    ("r8_routes", {"date": "2026-12-14", "route": "180"}, {"scheduled": "85", "cancelled": "3", "observed": "73", "late": "0", "ontime": "73"}),
+    ("r8_routes", {"date": "2026-12-14", "route": "185"}, {"scheduled": "92", "cancelled": "3", "observed": "80", "late": "4", "ontime": "76"}),
+    ("r8_routes", {"date": "2026-12-14", "route": "199"}, {"scheduled": "225", "cancelled": "7", "observed": "201", "late": "9", "ontime": "192"}),
+    ("r8_routes", {"date": "2026-12-14", "route": "225"}, {"scheduled": "110", "cancelled": "0", "observed": "104", "late": "1", "ontime": "103"}),
+    ("r8_routes", {"date": "2026-12-14", "route": "230"}, {"scheduled": "166", "cancelled": "7", "observed": "141", "late": "11", "ontime": "130"}),
+    ("r8_routes", {"date": "2026-12-14", "route": "280"}, {"scheduled": "91", "cancelled": "12", "observed": "74", "late": "6", "ontime": "68"}),
+    ("r8_routes", {"date": "2026-12-14", "route": "B1"}, {"scheduled": "391", "cancelled": "8", "observed": "361", "late": "17", "ontime": "344"}),
+    ("r8_routes", {"date": "2026-12-14", "route": "BN1"}, {"scheduled": "20", "cancelled": "0", "observed": "1", "late": "0", "ontime": "1"}),
+    ("r8_daily", {"date": "2026-12-17"}, {"scheduled": "3456", "cancelled": "113", "observed": "3201", "late": "171", "ontime": "3030", "am_scheduled": "800", "am_cancelled": "41", "pm_scheduled": "765", "pm_cancelled": "23", "am_observed": "723", "am_late": "21", "pm_observed": "711", "pm_late": "38", "late_minutes": "1982"}),
+    ("r8_routes", {"date": "2026-12-17", "route": "199"}, {"scheduled": "225", "cancelled": "8", "observed": "212", "late": "9", "ontime": "203"}),
+    ("r8_routes", {"date": "2026-12-17", "route": "BN1"}, {"scheduled": "20", "cancelled": "0", "observed": "18", "late": "1", "ontime": "17"}),
+    ("r8_daily", {"date": "2026-12-20"}, {"scheduled": "2455", "cancelled": "29", "observed": "2307", "late": "84", "ontime": "2223", "am_scheduled": "311", "am_cancelled": "8", "pm_scheduled": "445", "pm_cancelled": "5", "am_observed": "294", "am_late": "3", "pm_observed": "412", "pm_late": "21", "late_minutes": "1370"}),
+    ("r8_routes", {"date": "2026-12-20", "route": "BN1"}, {"scheduled": "20", "cancelled": "0", "observed": "19", "late": "1", "ontime": "18"}),
 ]
 VEHICLES = {}   # (service date, trip id as used on the site) -> [fleet number, lat, lon, unix time], filled by read_occupancy
 SEEN_TRIPS = set()   # (service date, trip id as used on the site): any bus in the vehicle feed on that trip, even one
@@ -2363,7 +2397,6 @@ def main():
             print("ghost buses not worked out:", exc)
     today = now_syd().date()
     write_timetable(home, iso(today), cross)
-    finalise_trips(home, cxl_rows)
     dates = sorted(set(touched) | {iso(today), iso(today - dt.timedelta(days=1))})
     # Only yesterday and today: once the feed starts showing tomorrow's trips, a "tomorrow" row would be all zeros
     # and drag down the Stats averages and day count.
@@ -2410,6 +2443,9 @@ def main():
                 "departed": live_departed(home, date, load_state(date), cross),
                 **planned_live(planned_rows),
             }
+    # Lock yesterday only after the loop above has given it one last whole-day update (21 Dec 2026: before, the
+    # per-trip file was saved first, so a day could lock with an update from hours earlier and miss night trips).
+    finalise_trips(home, cxl_rows)
     try:
         apply_row_corrections()
     except Exception as exc:
