@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-23T02:13:01+11:00",
+ "updated": "2026-12-23T02:17:41+11:00",
  "status": "ok",
  "date": "2026-12-23",
  "count_due": 0,
- "count_ahead": 24,
+ "count_ahead": 25,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -199,6 +199,13 @@
    "headsign": "Palm Beach",
    "trip_id": "2374763",
    "from": "Manly Wharf, West Esplanade, Stand B"
+  },
+  {
+   "start_time": "13:50",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2095862",
+   "from": "Chatswood Station, Stand A"
   }
  ],
  "active": {},
