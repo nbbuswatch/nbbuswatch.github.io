@@ -20,6 +20,11 @@ after that date may not be directly comparable. Those are also noted on the site
 - Every trip left out is listed with its reason and the alert's wording in data/planned.csv, so it can be checked. Today's alerts are in data/alerts.json.
 - Phone alerts still warn you when a saved bus is taken off for a planned event, since it still isn't running.
 
+## v2026.12.22: Tapping an alert opens your bus
+- Tapping a cancellation or "back on" alert now opens that bus on My bus, with the cancelled trip and the buses after it, so you can see the next one straight away. Before, the tap sent returning riders to Home.
+- Alerts sent before this change open Next bus instead of Home.
+- Display only. No figures change.
+
 ## v2026.12.18-3: Your stop
 - Adding a bus in the Alerts tab now has an optional "Your stop" box, with a "Use my location" button that picks the closest stop on that route. Once a stop is picked, the time list shows when each bus gets to that stop.
 - Saved buses with a stop show that stop's time and name in the Alerts tab and on Next bus, and the phone alert gives the time the bus reaches the rider's stop.

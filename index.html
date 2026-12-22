@@ -1310,7 +1310,7 @@ function officialSection() {
 
 
 // ---------- tabs
-let MBR = null, HMR = null, RR_WANT = null;
+let MBR = null, HMR = null, RR_WANT = null, ALERT_AT = 0;
 // Prediction League on/off (16 Dec 2026: off, code kept). See CLAUDE.md to bring it back.
 const TIP_ON = false;
 function showTab(name) {
@@ -1319,6 +1319,16 @@ function showTab(name) {
   if (rp) { name = "stats"; const who = decodeURIComponent(rp[1]);
     if (who === "net") state.rw = "net"; else { state.route = RR_WANT = who.toUpperCase(); state.rw = rp[3] ? "trip" : "route"; if (rp[3]) state.trip = decodeURIComponent(rp[3]); }
     if (rp[2]) state.rr = rp[2]; $("moreTools").open = true; setTimeout(() => { if (S) render(); $("routeReport").scrollIntoView({behavior: "smooth", block: "start"}); }, 400); }
+  // Tapping a cancellation alert (22 Dec 2026): #alert=<route>|<direction>|<HH:MM start> opens that bus on My bus,
+  // with the cancelled trip and the buses after it. A bare #alert (older alerts) opens Next bus.
+  const al = /^alert(?:=([^|]*)\|([^|]*)\|(\d{1,2}:\d{2}))?$/.exec(name || "");
+  if (al) {
+    ALERT_AT = Date.now();
+    const dec = v => { try { return decodeURIComponent(v); } catch (e) { return v; } };
+    if (al[1]) { mb = {route: dec(al[1]).toUpperCase(), dir: dec(al[2]), time: al[3].padStart(5, "0")}; mbShow = 7; name = "mybus"; }
+    else name = "next";
+    history.replaceState(null, "", "#" + name); window.scrollTo(0, 0);
+  }
   const rm = /^route=([^&]+)$/.exec(name || "");
   if (rm) { name = "next"; HMR = decodeURIComponent(rm[1]).toUpperCase(); }
   if (bm) { name = "near"; setTimeout(() => { $("busQ").value = bm[1]; if (L) busLookup(bm[1], false); else BUS.q = bm[1]; }, 0); }
@@ -1352,13 +1362,18 @@ function countTab(name) {
 function tabsInit() {
   document.querySelector(".tabs").onclick = e => { const bt = e.target.closest("button"), t = bt && bt.dataset.tab; if (t) { history.replaceState(null, "", "#" + (t === "stats" ? "home" : t === "tip" ? "predictions" : t)); showTab(t); window.scrollTo(0, 0); } };
   addEventListener("hashchange", () => showTab(location.hash.slice(1)));
+  // The service worker asks an open Bus Watch tab to show the bus from a tapped alert
+  if (navigator.serviceWorker && navigator.serviceWorker.addEventListener) navigator.serviceWorker.addEventListener("message", e => {
+    const h = e.data && e.data.bwOpen; if (typeof h !== "string" || !/^#alert/.test(h)) return;
+    ALERT_AT = Date.now(); showTab(h.slice(1));
+  });
   document.querySelectorAll('a[href="#home"],a[href="#next"],a[href="#stats"],a[href="#report"],a[href="#about"],a[href="#mybus"],a[href="#alerts"],a[href="#near"],a[href="#school"],a[href="#tip"],a[href="#predictions"]').forEach(a => a.onclick = e => { e.preventDefault(); history.replaceState(null, "", a.getAttribute("href")); showTab(a.getAttribute("href").slice(1)); window.scrollTo(0, 0); });
   showTab(returnHome() ? "stats" : location.hash.slice(1));
   // Coming back to the site after 30+ min away (phone app switcher, PWA resume): back to Home if they have saved buses
   let hiddenAt = 0;
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) { hiddenAt = Date.now(); return; }
-    if (hiddenAt && Date.now() - hiddenAt > 30 * 60000 && myBuses().length && !["stats", "report"].includes(document.body.dataset.tab)) {
+    if (hiddenAt && Date.now() - hiddenAt > 30 * 60000 && Date.now() - ALERT_AT > 15000 && myBuses().length && !["stats", "report"].includes(document.body.dataset.tab)) {
       hmS = null; hmEdit = false; history.replaceState(null, "", location.pathname + location.search); showTab("stats"); window.scrollTo(0, 0);
     }
   });

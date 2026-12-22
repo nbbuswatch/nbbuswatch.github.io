@@ -112,6 +112,8 @@ function cleanSub(s, env) {
   if (typeof p256dh !== "string" || typeof auth !== "string" || !/^[A-Za-z0-9_-]{80,100}=*$/.test(p256dh) || !/^[A-Za-z0-9_-]{16,32}=*$/.test(auth)) return null;
   return {endpoint: s.endpoint, p256dh: p256dh.replace(/=+$/, ""), auth: auth.replace(/=+$/, "")};
 }
+// Where a tapped alert opens: that bus on the site's My bus view (22 Dec 2026)
+const openUrl = (env, route, dir, m) => `${env.SITE}/#alert=${encodeURIComponent(route)}|${encodeURIComponent(dir || "")}|${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 const busLine = b => `${b.time ? fmtT(tmin(b.time) + (b.stop ? b.off || 0 : 0)) + " " : ""}${b.route}${b.dir ? " to " + b.dir : ""}${b.stop ? " at " + b.stop : ""}`;
 
 async function handle(req, env) {
@@ -227,7 +229,7 @@ async function check(env) {
           title: `🔴 ${prev ? "CANCELLED AGAIN" : "CANCELLED"}: ${fmtT(sm)} ${t.route} to ${t.headsign}`, kind: prev ? "again" : "cx",
           body: prev ? `Your ${fmtT(sm)} ${t.route}${where} has been cancelled again. Tap to see the next bus.`
             : `Your ${fmtT(sm)} ${t.route}${where} won't run today${t.reason ? ` (planned: ${t.reason.toLowerCase()})` : ""}. Tap to see the next bus.`,
-          url: env.SITE + "/#next", tag: `cx-${day}-${t.trip_id}`, ttl: Math.max(600, (sm - nowM + 30) * 60)});
+          url: openUrl(env, t.route, t.headsign, t.m), tag: `cx-${day}-${t.trip_id}`, ttl: Math.max(600, (sm - nowM + 30) * 60)});
         sends++;
         if (res === "gone") { gone++; subById.delete(s.id); continue outer; }
         if (res === "fail") { fails++; sentRow.delete(k); await env.DB.prepare("DELETE FROM sent WHERE sub = ? AND day = ? AND trip = ?").bind(s.id, day, t.trip_id).run(); }   // try again next run
@@ -255,7 +257,7 @@ async function check(env) {
       const res = await push(s, {
         title: `🟢 BACK ON: ${fmtT(sm)} ${t.route} to ${t.headsign}`, kind: "back",
         body: `Good news. Your ${fmtT(sm)} ${t.route}${where} has been put back on and should run as timetabled.`,
-        url: env.SITE + "/#next", tag: `cx-${day}-${x.trip}`, ttl: Math.max(600, (sm - nowM + 30) * 60)});
+        url: openUrl(env, t.route, t.headsign, t.m), tag: `cx-${day}-${x.trip}`, ttl: Math.max(600, (sm - nowM + 30) * 60)});
       backs++;
       if (res === "gone") { gone++; subById.delete(x.sub); }
       if (res === "fail") { fails++; await env.DB.prepare("UPDATE sent SET back_at = NULL WHERE sub = ? AND day = ? AND trip = ?").bind(x.sub, day, x.trip).run(); }

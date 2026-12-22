@@ -1,7 +1,7 @@
 // Lets the tracker install like an app. Data is always fetched fresh;
 // the saved page is only used if there's no connection.
 // Also shows cancellation alerts (push messages from the alerts server, 17 Dec 2026).
-const CACHE = "nb-buses-v6";
+const CACHE = "nb-buses-v7";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./assets/icons.svg", "./assets/bwchart.js", "./fonts/inter-var-latin.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
@@ -38,10 +38,14 @@ self.addEventListener("push", e => {
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
-  const url = new URL((e.notification.data && e.notification.data.url) || "./#next", self.registration.scope).href;
+  // Alerts carry #alert=<route>|<direction>|<start> so the page opens that bus, not Home (22 Dec 2026).
+  // Older alerts said #next: turn that into #alert so the page doesn't send it back to Home.
+  const u = new URL((e.notification.data && e.notification.data.url) || "./#alert", self.registration.scope);
+  if (u.origin !== self.location.origin) u.href = new URL("./#alert", self.registration.scope).href;
+  if (!/^#alert/.test(u.hash)) u.hash = "#alert";
   e.waitUntil(self.clients.matchAll({type: "window", includeUncontrolled: true}).then(list => {
     const open = list.find(c => c.url.startsWith(self.registration.scope));
-    if (open) return open.navigate(url).then(c => (c || open).focus()).catch(() => open.focus());
-    return self.clients.openWindow(url);
+    if (open) { open.postMessage({bwOpen: u.hash}); return open.focus().catch(() => self.clients.openWindow(u.href)); }
+    return self.clients.openWindow(u.href);
   }));
 });
