@@ -11,7 +11,7 @@
   "token": {
    "since": "2026-11-29T10:27+11:00",
    "state": "ok",
-   "checked": "2026-12-23T08:27+11:00",
+   "checked": "2026-12-23T09:00+11:00",
    "reason": "OK: Page token for Northern Beaches Bus Watch",
    "expires": "never",
    "instagram": "linked: @nbbuswatch"
@@ -20,7 +20,7 @@
   "story_test": "2026-11-29T11:46+11:00 posted on request",
   "weekly": "2026-12-21",
   "doubles": {
-   "checked": "2026-12-23T08:27+11:00",
+   "checked": "2026-12-23T09:00+11:00",
    "date": "2026-12-23",
    "today": "Facebook today: 0 stories, 0 posts, 0 reels",
    "issues": []
@@ -29,21 +29,21 @@
   "weekly_format": "2026-12-21T09:02+11:00 reel",
   "approval": {},
   "records_checked": "2026-12-23",
-  "groups": "2026-12-22",
+  "groups": "2026-12-23",
   "groups_refs": [
-   "BW-221226-0902-H",
-   "BW-221226-0902-H2",
-   "BW-221226-0902-H3",
-   "BW-221226-0902-H4",
-   "BW-221226-0902-H5",
-   "BW-221226-0902-H6"
+   "BW-231226-0900-H",
+   "BW-231226-0900-H2",
+   "BW-231226-0900-H3",
+   "BW-231226-0900-H4",
+   "BW-231226-0900-H5",
+   "BW-231226-0900-H6"
   ],
-  "report": "2026-12-22",
+  "report": "2026-12-23",
   "timelapse": "2026-12-19",
   "report_tries": {
    "2026-12-13": 3
   },
-  "email_last": "2026-12-22T09:02+11:00"
+  "email_last": "2026-12-23T09:00+11:00"
  },
  "instagram": {
   "story": "2026-12-23T07:02+11:00 ok (video story, music: own track soft07.m4a)",
