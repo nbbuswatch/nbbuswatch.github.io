@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-23T02:08:23+11:00",
+ "updated": "2026-12-23T02:13:01+11:00",
  "status": "ok",
  "date": "2026-12-23",
  "count_due": 0,
- "count_ahead": 11,
+ "count_ahead": 24,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -33,6 +33,13 @@
  },
  "trips": [
   {
+   "start_time": "06:00",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2567049",
+   "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
    "start_time": "06:13",
    "route": "280",
    "headsign": "Chatswood",
@@ -40,11 +47,32 @@
    "from": "Warringah Mall, Green St"
   },
   {
+   "start_time": "06:16",
+   "route": "180X",
+   "headsign": "City Wynyard",
+   "trip_id": "2373732",
+   "from": "Hall Ave before Heather St"
+  },
+  {
+   "start_time": "06:45",
+   "route": "177X",
+   "headsign": "City Wynyard",
+   "trip_id": "2700047",
+   "from": "Sturdee Pde after Pittwater Rd"
+  },
+  {
    "start_time": "06:55",
    "route": "176X",
    "headsign": "City Wynyard",
    "trip_id": "2714629",
    "from": "Howard Ave at Avon Rd"
+  },
+  {
+   "start_time": "06:56",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2376488",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
   },
   {
    "start_time": "07:00",
@@ -59,6 +87,27 @@
    "headsign": "Warringah Mall",
    "trip_id": "2590119",
    "from": "Chatswood Station, Stand C"
+  },
+  {
+   "start_time": "07:43",
+   "route": "230",
+   "headsign": "Mosman Bay Wharf",
+   "trip_id": "2424450",
+   "from": "Milsons Point Wharf, Alfred St Sth"
+  },
+  {
+   "start_time": "07:53",
+   "route": "180X",
+   "headsign": "City Wynyard",
+   "trip_id": "2375912",
+   "from": "Hall Ave before Heather St"
+  },
+  {
+   "start_time": "08:00",
+   "route": "144",
+   "headsign": "Chatswood",
+   "trip_id": "2567016",
+   "from": "Manly Wharf, Belgrave St, Stand G"
   },
   {
    "start_time": "08:02",
@@ -80,6 +129,13 @@
    "headsign": "Seaforth",
    "trip_id": "2376328",
    "from": "Condamine St at Sydney Rd"
+  },
+  {
+   "start_time": "08:25",
+   "route": "230",
+   "headsign": "Milsons Point",
+   "trip_id": "2421396",
+   "from": "Mosman Bay Wharf, Avenue Rd"
   },
   {
    "start_time": "08:30",
@@ -108,6 +164,41 @@
    "headsign": "Warringah Mall",
    "trip_id": "2590060",
    "from": "Chatswood Station, Stand C"
+  },
+  {
+   "start_time": "09:13",
+   "route": "144",
+   "headsign": "Manly",
+   "trip_id": "2376968",
+   "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
+   "start_time": "09:14",
+   "route": "230",
+   "headsign": "Mosman Bay Wharf",
+   "trip_id": "2424364",
+   "from": "Milsons Point Wharf, Alfred St Sth"
+  },
+  {
+   "start_time": "09:26",
+   "route": "114",
+   "headsign": "RNS Hospital",
+   "trip_id": "2714717",
+   "from": "The Esplanade at Awaba St"
+  },
+  {
+   "start_time": "09:55",
+   "route": "230",
+   "headsign": "Milsons Point",
+   "trip_id": "2421378",
+   "from": "Mosman Bay Wharf, Avenue Rd"
+  },
+  {
+   "start_time": "12:50",
+   "route": "199",
+   "headsign": "Palm Beach",
+   "trip_id": "2374763",
+   "from": "Manly Wharf, West Esplanade, Stand B"
   }
  ],
  "active": {},
