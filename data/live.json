@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-23T02:03:43+11:00",
+ "updated": "2026-12-23T02:08:23+11:00",
  "status": "ok",
  "date": "2026-12-23",
  "count_due": 0,
- "count_ahead": 0,
+ "count_ahead": 11,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -31,7 +31,85 @@
   "ontime": 0,
   "late": 0
  },
- "trips": [],
+ "trips": [
+  {
+   "start_time": "06:13",
+   "route": "280",
+   "headsign": "Chatswood",
+   "trip_id": "2590146",
+   "from": "Warringah Mall, Green St"
+  },
+  {
+   "start_time": "06:55",
+   "route": "176X",
+   "headsign": "City Wynyard",
+   "trip_id": "2714629",
+   "from": "Howard Ave at Avon Rd"
+  },
+  {
+   "start_time": "07:00",
+   "route": "165X",
+   "headsign": "City Wynyard",
+   "trip_id": "2375657",
+   "from": "Carrington Pde after Gardere Ave"
+  },
+  {
+   "start_time": "07:05",
+   "route": "280",
+   "headsign": "Warringah Mall",
+   "trip_id": "2590119",
+   "from": "Chatswood Station, Stand C"
+  },
+  {
+   "start_time": "08:02",
+   "route": "280",
+   "headsign": "Chatswood",
+   "trip_id": "2590007",
+   "from": "Warringah Mall, Green St"
+  },
+  {
+   "start_time": "08:09",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2095639",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "08:17",
+   "route": "162",
+   "headsign": "Seaforth",
+   "trip_id": "2376328",
+   "from": "Condamine St at Sydney Rd"
+  },
+  {
+   "start_time": "08:30",
+   "route": "154X",
+   "headsign": "Milsons Point",
+   "trip_id": "2421341",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "08:50",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2095943",
+   "from": "Chatswood Station, Stand A"
+  },
+  {
+   "start_time": "08:51",
+   "route": "173X",
+   "headsign": "City Wynyard",
+   "trip_id": "2375095",
+   "from": "Warringah Mall, Pittwater Rd, Stand B"
+  },
+  {
+   "start_time": "09:06",
+   "route": "280",
+   "headsign": "Warringah Mall",
+   "trip_id": "2590060",
+   "from": "Chatswood Station, Stand C"
+  }
+ ],
  "active": {},
  "planned_trips": [],
  "planned_due": 0,
