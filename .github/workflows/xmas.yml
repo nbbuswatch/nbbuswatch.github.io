@@ -1,0 +1,50 @@
+name: xmas-icons
+# Christmas home screen icon (24 Dec 2026, owner asked). Just after midnight Sydney time (AEDT, UTC+11) on
+# 24, 25, 26 and 27 Dec it puts the right icon set in place: Santa hat 24 to 26 Dec, normal from 27 Dec.
+# The page's own Christmas touches switch by date in index.html and need nothing from here.
+# Runs again each December by itself. A second time slot covers a late or skipped scheduled run.
+on:
+  schedule:
+    - cron: "7 13 23-26 12 *"
+    - cron: "41 14 23-26 12 *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Leave blank to go by the date, or type xmas or normal"
+        required: false
+        default: ""
+concurrency:
+  group: xmas-icons
+  cancel-in-progress: false
+jobs:
+  icons:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            icons
+            tools/xmas
+      - name: Put the right icons in place
+        id: set
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          if [ -n "$FORCE" ]; then OUT=$(python tools/xmas/set_icons.py --force "$FORCE"); else OUT=$(python tools/xmas/set_icons.py); fi
+          echo "$OUT"
+          echo "out=$OUT" >> "$GITHUB_OUTPUT"
+      - name: Commit
+        if: contains(steps.set.outputs.out, ' changed')
+        run: |
+          git config user.name "Northern Beaches Bus Watch"
+          git config user.email "nbbuswatch@users.noreply.github.com"
+          git add icons/icon-192.png icons/icon-512.png icons/maskable-512.png icons/apple-touch-icon.png
+          git commit -m "Christmas icons: ${{ steps.set.outputs.out }}"
+          for i in 1 2 3 4 5; do
+            git pull --rebase -q origin main && git push -q origin HEAD:main && exit 0
+            sleep $((i * 10))
+          done
+          exit 1

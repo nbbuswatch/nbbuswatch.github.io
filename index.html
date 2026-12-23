@@ -327,6 +327,21 @@ nav [data-tab=tip]{position:relative}
 .abopt{font-weight:400;text-transform:none;letter-spacing:0}.alcard .hmtime .hmtop .linkbtn .ic{width:14px;height:14px;vertical-align:-2px}
 .al-cx{color:var(--critical);font-weight:700}.al-back{color:var(--good);font-weight:700}
 .alog{list-style:none;margin:8px 0 0;padding:0}.alog li{padding:8px 0;border-top:1px solid var(--border)}.alog li:first-child{border-top:0}
+/* Christmas look, 24 to 26 Dec Sydney time (24 Dec 2026). Only used when the script below adds .xmas to <html>. */
+.xmas .viz-root{position:relative}
+.xmas-lights{display:flex;justify-content:space-between;height:16px;margin:-6px 4px 6px;background:linear-gradient(#2c5a3c,#2c5a3c) 0 3px/100% 1.5px no-repeat}
+.xmas-lights i{width:7px;height:10px;margin-top:3px;border-radius:45% 45% 50% 50%;background:var(--c);box-shadow:0 0 7px var(--c);animation:xmasTw 2.4s ease-in-out infinite;position:relative}
+.xmas-lights i::before{content:"";position:absolute;top:-2px;left:2px;width:3px;height:3px;background:#5b6b60;border-radius:1px}
+.xmas-lights i:nth-child(4n+1){--c:#ef4444}.xmas-lights i:nth-child(4n+2){--c:#22c55e;animation-delay:.6s}.xmas-lights i:nth-child(4n+3){--c:#facc15;animation-delay:1.2s}.xmas-lights i:nth-child(4n){--c:#3b82f6;animation-delay:1.8s}
+@keyframes xmasTw{50%{opacity:.4;box-shadow:none}}
+.xmas-hi{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:7px 12px;border-radius:10px;margin:0 0 10px;background:#fdecec;border:1px solid #f3b6b6;color:#7a1d1d}
+.xmas-hi b{font-weight:650}
+@media (prefers-color-scheme:dark){.xmas-hi{background:#3a1717;border-color:#7a2e2e;color:#ffd9d9}.xmas-lights{background:linear-gradient(#5b8a6a,#5b8a6a) 0 3px/100% 1.5px no-repeat}}
+.xmas-snow{position:absolute;left:0;right:0;top:0;height:110px;overflow:hidden;pointer-events:none;z-index:0}
+.xmas-snow i{position:absolute;top:-8px;width:5px;height:5px;border-radius:50%;background:#b9c9dd;opacity:.75;animation:xmasFall linear infinite}
+@media (prefers-color-scheme:dark){.xmas-snow i{background:#e8eef7;opacity:.6}}
+@keyframes xmasFall{to{transform:translate(18px,120px)}}
+@media (prefers-reduced-motion:reduce){.xmas-lights i{animation:none}.xmas-snow{display:none}}
 </style>
 <script>
 // Start downloading the live numbers straight away (21 Dec 2026), before the rest of the page is read.
@@ -339,6 +354,38 @@ window.EARLY = {};
 <div class="viz-root">
   <h1 class="tohome" onclick="history.replaceState(null,'','#home');showTab('stats');window.scrollTo(0,0)"><img src="icons/icon-192.png" alt="">Northern Beaches Bus Watch</h1>
   <p class="lede lede-top"><span class="lt-l">Independent tracking of cancelled and late buses on the Northern Beaches and Lower North Shore, worked out from Keolis's own live data, published by Transport for NSW.</span><span class="lt-s">Independent tracking of cancelled and late local buses.</span></p>
+<script>
+// Christmas look (24 Dec 2026, owner asked): on 24, 25 and 26 Dec, Sydney time, every year. Off from 27 Dec by itself.
+// Lights above the title, a little snow in the header, a greeting, and the Santa hat icon. ?xmas=1 / ?xmas=0 to preview.
+// The home screen icon itself is swapped by .github/workflows/xmas.yml (manifest icons can't change by date).
+(function () {
+  var on = false, q = location.search.match(/[?&]xmas=([01])/);
+  if (q) on = q[1] === "1";
+  else try {
+    var p = new Intl.DateTimeFormat("en-AU", {timeZone: "Australia/Sydney", month: "numeric", day: "numeric"}).formatToParts(new Date()), m = 0, d = 0;
+    p.forEach(function (x) { if (x.type === "month") m = +x.value; if (x.type === "day") d = +x.value; });
+    on = m === 12 && d >= 24 && d <= 26;
+  } catch (e) {}
+  if (!on) return;
+  document.documentElement.classList.add("xmas");
+  var root = document.querySelector(".viz-root"), h1 = root.querySelector("h1"), lede = root.querySelector(".lede-top");
+  var lights = document.createElement("div"); lights.className = "xmas-lights"; lights.setAttribute("aria-hidden", "true");
+  lights.innerHTML = new Array(25).join("<i></i>");
+  root.insertBefore(lights, h1);
+  var snow = document.createElement("div"); snow.className = "xmas-snow"; snow.setAttribute("aria-hidden", "true");
+  var h = "";
+  for (var i = 0; i < 16; i++) {
+    var sz = 3 + (i * 7 % 4);
+    h += '<i style="left:' + ((i * 61 + 7) % 100) + '%;width:' + sz + 'px;height:' + sz + 'px;animation-duration:' + (7 + (i * 3 % 6)) + 's;animation-delay:-' + (i * 1.3 % 9).toFixed(1) + 's"></i>';
+  }
+  snow.innerHTML = h; root.insertBefore(snow, root.firstChild);
+  var hi = document.createElement("p"); hi.className = "xmas-hi";
+  hi.innerHTML = "<span aria-hidden=\"true\">🎄</span><span><b>Merry Christmas from Bus Watch.</b> Have a safe and happy break.</span>";
+  lede.parentNode.insertBefore(hi, lede.nextSibling);
+  var img = h1.querySelector("img"); if (img) img.src = "icons/xmas/icon-192.png";
+  var fav = document.querySelector('link[rel="icon"]'); if (fav) fav.href = "icons/xmas/icon-192.png";
+})();
+</script>
 <nav class="tabs" role="tablist">
     <button role="tab" data-tab="stats"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#house"/></svg></span><span class="tl">Home</span></button>
     <button role="tab" data-tab="next"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#bus"/></svg></span><span class="tl">Next bus</span></button>

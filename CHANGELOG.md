@@ -8,6 +8,10 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.24: Christmas look
+
+- Merry Christmas! From 24 to 26 Dec the site has fairy lights, a little snow and a Christmas greeting at the top, and the app icon wears a Santa hat. It all goes back to normal on 27 Dec by itself. No figures change.
+
 ## v2026.12.21-2: Corrected 14, 17 and 20 Dec
 
 - **Correction.** The day totals for 14, 17 and 20 Dec were a little short: 4, 26 and 22 trips were missing from the trip count (mostly late-night BN1 trips), and the on-time figures were worked out on slightly fewer trips. Cancellation counts were right. Overnight on those days, a collector run that had been stuck for hours saved an older copy of the figures over the newer ones just before the day locked. The three days have been put back from the trip-by-trip records, which were complete. Rates change by less than 0.1 of a percentage point. Corrected: 17 Dec 3,456 trips (was 3,430), 20 Dec 2,455 (was 2,433), 14 Dec 3,453 (was 3,449; its on-time figure is now 94.5%, worked out on 3,023 tracked trips instead of 3,139).
