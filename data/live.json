@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-24T02:30:05+11:00",
+ "updated": "2026-12-24T02:34:50+11:00",
  "status": "ok",
  "date": "2026-12-24",
  "count_due": 0,
- "count_ahead": 18,
+ "count_ahead": 29,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -47,11 +47,39 @@
    "from": "Manly Wharf, Belgrave St, Stand G"
   },
   {
+   "start_time": "06:54",
+   "route": "166",
+   "headsign": "Manly",
+   "trip_id": "2626876",
+   "from": "Forestway Shopping Centre, Forest Way"
+  },
+  {
    "start_time": "07:25",
    "route": "280",
    "headsign": "Warringah Mall",
    "trip_id": "2590082",
    "from": "Chatswood Station, Stand C"
+  },
+  {
+   "start_time": "07:35",
+   "route": "171X",
+   "headsign": "City Wynyard",
+   "trip_id": "2377426",
+   "from": "Balgowlah Uniting Church, Condamine St"
+  },
+  {
+   "start_time": "07:39",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2095784",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "07:50",
+   "route": "166",
+   "headsign": "Frenchs Forest",
+   "trip_id": "1890676",
+   "from": "Manly Wharf, West Esplanade, Stand A"
   },
   {
    "start_time": "07:53",
@@ -66,6 +94,13 @@
    "headsign": "City Wynyard",
    "trip_id": "2374896",
    "from": "Carrington Pde after Gardere Ave"
+  },
+  {
+   "start_time": "07:55",
+   "route": "170X",
+   "headsign": "City Wynyard",
+   "trip_id": "2383311",
+   "from": "Manly Wharf, Belgrave St, Stand E"
   },
   {
    "start_time": "07:59",
@@ -89,6 +124,20 @@
    "from": "Warringah Mall, Pittwater Rd, Stand B"
   },
   {
+   "start_time": "08:20",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2095994",
+   "from": "Chatswood Station, Stand A"
+  },
+  {
+   "start_time": "08:20",
+   "route": "170X",
+   "headsign": "City Wynyard",
+   "trip_id": "2383167",
+   "from": "Manly Wharf, Belgrave St, Stand E"
+  },
+  {
    "start_time": "08:37",
    "route": "172X",
    "headsign": "City Wynyard",
@@ -110,11 +159,25 @@
    "from": "Dee Why Shops, Pittwater Rd"
   },
   {
+   "start_time": "08:55",
+   "route": "166",
+   "headsign": "Manly",
+   "trip_id": "2626934",
+   "from": "Forestway Shopping Centre, Forest Way"
+  },
+  {
    "start_time": "09:00",
    "route": "144",
    "headsign": "Chatswood",
    "trip_id": "2567022",
    "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
+   "start_time": "09:09",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2095877",
+   "from": "Dee Why Shops, Pittwater Rd"
   },
   {
    "start_time": "09:30",
@@ -131,11 +194,25 @@
    "from": "Dee Why Shops, Pittwater Rd"
   },
   {
+   "start_time": "09:40",
+   "route": "173X",
+   "headsign": "Warringah Mall",
+   "trip_id": "2373636",
+   "from": "Wynyard Station, Carrington St, Stand A"
+  },
+  {
    "start_time": "09:50",
    "route": "144",
    "headsign": "Chatswood",
    "trip_id": "2714690",
    "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
+   "start_time": "09:50",
+   "route": "160X",
+   "headsign": "Dee Why",
+   "trip_id": "2089754",
+   "from": "Chatswood Station, Stand A"
   },
   {
    "start_time": "09:56",
