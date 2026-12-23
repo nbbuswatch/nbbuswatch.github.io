@@ -124,11 +124,13 @@ def syd(ms):
 
 
 def record(feat, area, source, layer):
-    p = feat.get("properties") or {}
+    p = as_obj(feat.get("properties")) or {}
+    if not isinstance(p, dict):
+        return None
     created = p.get("created")
     if not created:
         return None
-    pts = points(feat.get("geometry"))
+    pts = points(as_obj(feat.get("geometry")))
     near = area.nearest(pts) if pts else None
     if near is None or near > NEAR_M:
         return None
@@ -267,7 +269,7 @@ def from_live(area):
 
 
 def from_history(area, start, end):
-    out, layers = [], {}
+    out, layers, shapes = [], {}, {}
     t = start
     while t < end:
         t2 = min(t + dt.timedelta(days=7), end)
@@ -276,18 +278,36 @@ def from_history(area, start, end):
                 "latitude": CENTRE[0], "longitude": CENTRE[1], "radius": RADIUS_KM, "showHistory": False}
         j = get(f"{API}/traffic/historicaldata", body)
         for item in j.get("result") or []:
-            hz = (item or {}).get("Hazards") or {}
+            hz = as_obj((as_obj(item) or {}).get("Hazards")) or {}
             layer = str(hz.get("layerName") or "?")
             layers[layer] = layers.get(layer, 0) + 1
             if "incident" not in layer.lower():
                 continue
-            for f in hz.get("features") or []:
+            feats = as_obj(hz.get("features")) or []
+            if isinstance(feats, dict):
+                feats = [feats]
+            for f in feats:
+                f = as_obj(f)
+                if not isinstance(f, dict):
+                    shapes[type(f).__name__] = shapes.get(type(f).__name__, 0) + 1
+                    continue
                 r = record(f, area, "history", layer)
                 if r:
                     out.append(r)
         t = t2
-    print("history layers read:", ", ".join(f"{k} {v}" for k, v in sorted(layers.items())))
+    print("history layers read:", ", ".join(f"{k} {v}" for k, v in sorted(layers.items())),
+          "| skipped shapes:", shapes or "none")
     return out
+
+
+def as_obj(x):
+    """The history API sometimes nests JSON as text."""
+    if isinstance(x, (str, bytes)):
+        try:
+            return json.loads(x)
+        except Exception:
+            return x
+    return x
 
 
 def counts(recs):
