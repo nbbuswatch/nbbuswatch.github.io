@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-24T02:20:48+11:00",
+ "updated": "2026-12-24T02:25:26+11:00",
  "status": "ok",
  "date": "2026-12-24",
  "count_due": 0,
- "count_ahead": 11,
+ "count_ahead": 18,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -33,11 +33,25 @@
  },
  "trips": [
   {
+   "start_time": "06:20",
+   "route": "165X",
+   "headsign": "City Wynyard",
+   "trip_id": "2374452",
+   "from": "Carrington Pde after Gardere Ave"
+  },
+  {
    "start_time": "06:50",
    "route": "144",
    "headsign": "Chatswood",
    "trip_id": "2567035",
    "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
+   "start_time": "07:25",
+   "route": "280",
+   "headsign": "Warringah Mall",
+   "trip_id": "2590082",
+   "from": "Chatswood Station, Stand C"
   },
   {
    "start_time": "07:53",
@@ -59,6 +73,27 @@
    "headsign": "Chatswood",
    "trip_id": "2095609",
    "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "08:04",
+   "route": "154X",
+   "headsign": "Milsons Point",
+   "trip_id": "2421233",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
+   "start_time": "08:14",
+   "route": "172X",
+   "headsign": "City Wynyard",
+   "trip_id": "2375620",
+   "from": "Warringah Mall, Pittwater Rd, Stand B"
+  },
+  {
+   "start_time": "08:37",
+   "route": "172X",
+   "headsign": "City Wynyard",
+   "trip_id": "2377145",
+   "from": "Warringah Mall, Pittwater Rd, Stand B"
   },
   {
    "start_time": "08:40",
@@ -89,11 +124,25 @@
    "from": "Chatswood Station, Stand A"
   },
   {
+   "start_time": "09:31",
+   "route": "160X",
+   "headsign": "Chatswood",
+   "trip_id": "2095764",
+   "from": "Dee Why Shops, Pittwater Rd"
+  },
+  {
    "start_time": "09:50",
    "route": "144",
    "headsign": "Chatswood",
    "trip_id": "2714690",
    "from": "Manly Wharf, Belgrave St, Stand G"
+  },
+  {
+   "start_time": "09:56",
+   "route": "177",
+   "headsign": "Dee Why",
+   "trip_id": "1973292",
+   "from": "Warringah Mall, Pittwater Rd, Stand D"
   },
   {
    "start_time": "10:06",
