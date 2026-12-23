@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-24T03:35:24+11:00",
+ "updated": "2026-12-24T03:40:08+11:00",
  "status": "ok",
  "date": "2026-12-24",
  "count_due": 0,
- "count_ahead": 34,
+ "count_ahead": 35,
  "scheduled": 0,
  "count": 0,
  "cancel_pct": null,
@@ -59,6 +59,13 @@
    "headsign": "Warringah Mall",
    "trip_id": "2590082",
    "from": "Chatswood Station, Stand C"
+  },
+  {
+   "start_time": "07:26",
+   "route": "165X",
+   "headsign": "City Wynyard",
+   "trip_id": "2375235",
+   "from": "Carrington Pde after Gardere Ave"
   },
   {
    "start_time": "07:35",
