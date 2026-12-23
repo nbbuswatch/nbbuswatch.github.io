@@ -281,7 +281,7 @@ def from_history(area, start, end):
             hz = as_obj((as_obj(item) or {}).get("Hazards")) or {}
             layer = str(hz.get("layerName") or "?")
             layers[layer] = layers.get(layer, 0) + 1
-            if "incident" not in layer.lower():
+            if not ("incident" in layer.lower() or layer.lower().startswith("lga")):
                 continue
             feats = as_obj(hz.get("features")) or []
             if isinstance(feats, dict):
