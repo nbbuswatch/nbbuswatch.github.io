@@ -1,17 +1,17 @@
 {
- "updated": "2026-12-24T05:08:37+11:00",
+ "updated": "2026-12-24T05:13:16+11:00",
  "status": "ok",
  "date": "2026-12-24",
  "count_due": 0,
- "count_ahead": 36,
- "scheduled": 23,
+ "count_ahead": 42,
+ "scheduled": 29,
  "count": 0,
  "cancel_pct": 0.0,
- "observed": 22,
+ "observed": 28,
  "late": 0,
  "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 22,
+ "ontime": 28,
  "ontime_pct": 100.0,
  "anywhere_late_pct": 0.0,
  "am": {
@@ -25,10 +25,10 @@
  "gaps": [],
  "late_groups": [],
  "last_hour": {
-  "scheduled": 22,
+  "scheduled": 26,
   "cancelled": 0,
-  "observed": 21,
-  "ontime": 21,
+  "observed": 25,
+  "ontime": 25,
   "late": 0
  },
  "trips": [
@@ -283,6 +283,48 @@
    "headsign": "Manly",
    "trip_id": "2374938",
    "from": "Chatswood Station, Victoria Ave, Stand F"
+  },
+  {
+   "start_time": "13:35",
+   "route": "263",
+   "headsign": "Crows Nest",
+   "trip_id": "2550162",
+   "from": "Burns Philp Building, Bridge St"
+  },
+  {
+   "start_time": "14:24",
+   "route": "263",
+   "headsign": "City Gresham St",
+   "trip_id": "2618165",
+   "from": "Crows Nest, Burlington St, Stand D"
+  },
+  {
+   "start_time": "15:25",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2373951",
+   "from": "Neutral Bay Junction, Military Rd, Stand A"
+  },
+  {
+   "start_time": "16:24",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2375961",
+   "from": "Neutral Bay Junction, Military Rd, Stand A"
+  },
+  {
+   "start_time": "16:40",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2374673",
+   "from": "Neutral Bay Junction, Military Rd, Stand A"
+  },
+  {
+   "start_time": "17:00",
+   "route": "100",
+   "headsign": "Taronga Zoo via City QVB",
+   "trip_id": "2375165",
+   "from": "Neutral Bay Junction, Military Rd, Stand A"
   }
  ],
  "active": {
@@ -338,13 +380,13 @@
   ],
   "2087838": [
    0,
-   0,
+   1,
    1
   ],
   "2087946": [
    0,
    3,
-   1
+   null
   ],
   "2087950": [
    0,
@@ -396,7 +438,17 @@
    0,
    null
   ],
+  "2089248": [
+   0,
+   0,
+   null
+  ],
   "2089256": [
+   0,
+   0,
+   null
+  ],
+  "2089386": [
    0,
    0,
    null
@@ -446,7 +498,17 @@
    0,
    null
   ],
+  "2317869": [
+   0,
+   0,
+   null
+  ],
   "2317880": [
+   0,
+   0,
+   null
+  ],
+  "2317887": [
    0,
    0,
    null
@@ -454,12 +516,12 @@
   "2317888": [
    0,
    0,
-   null
+   1
   ],
   "2373614": [
    0,
    0,
-   null
+   1
   ],
   "2373735": [
    0,
@@ -469,7 +531,7 @@
   "2373745": [
    0,
    0,
-   null
+   1
   ],
   "2373869": [
    0,
@@ -493,7 +555,7 @@
   ],
   "2374088": [
    0,
-   0,
+   2,
    1
   ],
   "2374129": [
@@ -523,10 +585,15 @@
   ],
   "2374461": [
    0,
-   0,
+   1,
    1
   ],
   "2374520": [
+   0,
+   0,
+   null
+  ],
+  "2374615": [
    0,
    0,
    null
@@ -557,6 +624,11 @@
    null
   ],
   "2375220": [
+   0,
+   0,
+   null
+  ],
+  "2375325": [
    0,
    0,
    null
@@ -636,6 +708,11 @@
    0,
    null
   ],
+  "2376638": [
+   0,
+   0,
+   null
+  ],
   "2376820": [
    0,
    0,
@@ -653,7 +730,7 @@
   ],
   "2376901": [
    0,
-   1,
+   2,
    1
   ],
   "2376928": [
@@ -677,8 +754,8 @@
    null
   ],
   "2377225": [
-   0,
-   0,
+   1,
+   1,
    null
   ],
   "2377301": [
@@ -771,6 +848,11 @@
    0,
    null
   ],
+  "2421494": [
+   0,
+   0,
+   null
+  ],
   "2424305": [
    0,
    0,
@@ -811,7 +893,17 @@
    0,
    null
   ],
+  "2454773": [
+   0,
+   0,
+   null
+  ],
   "2457045": [
+   0,
+   0,
+   null
+  ],
+  "2567014": [
    0,
    0,
    null
@@ -846,6 +938,11 @@
    0,
    null
   ],
+  "2590146": [
+   0,
+   0,
+   null
+  ],
   "2590152": [
    2,
    4,
@@ -862,6 +959,11 @@
    null
   ],
   "2626887": [
+   0,
+   0,
+   null
+  ],
+  "2664866": [
    0,
    0,
    null
@@ -901,6 +1003,11 @@
    2,
    null
   ],
+  "2714359": [
+   0,
+   0,
+   null
+  ],
   "2714650": [
    0,
    0,
@@ -908,7 +1015,7 @@
   ],
   "2714658": [
    0,
-   4,
+   5,
    1
   ],
   "2714679": [
@@ -936,6 +1043,11 @@
    0,
    null
   ],
+  "c:2719665": [
+   0,
+   0,
+   null
+  ],
   "c:2719686": [
    0,
    0,
@@ -947,8 +1059,8 @@
    null
   ],
   "c:2719814": [
-   0,
-   0,
+   1,
+   1,
    null
   ],
   "c:2719920": [
@@ -971,7 +1083,17 @@
    0,
    null
   ],
+  "c:2720139": [
+   0,
+   0,
+   null
+  ],
   "c:2720332": [
+   0,
+   0,
+   null
+  ],
+  "c:2720363": [
    0,
    0,
    null
@@ -986,7 +1108,22 @@
    0,
    null
   ],
+  "c:2720440": [
+   0,
+   0,
+   null
+  ],
   "c:2720531": [
+   0,
+   0,
+   null
+  ],
+  "c:2720544": [
+   0,
+   0,
+   null
+  ],
+  "c:2720602": [
    0,
    0,
    null
@@ -1019,7 +1156,7 @@
   "2374637"
  ],
  "ghost_count": 1,
- "ghost_due": 21,
+ "ghost_due": 23,
  "ghost_routes": [
   [
    "199",
