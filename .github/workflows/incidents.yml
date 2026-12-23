@@ -45,7 +45,11 @@ jobs:
           case "$a" in
             live)
               days=0; [ "${{ github.event.schedule }}" = "41 17 * * *" ] && days=3
-              python tools/incidents/log.py live --days $days ;;
+              python tools/incidents/log.py live --days $days
+              # an export is only for reading once: remove it on the next scheduled run
+              if [ "${{ github.event_name }}" = "schedule" ] && git ls-remote --exit-code --heads origin tmp-incidents-export >/dev/null 2>&1; then
+                git push -q origin --delete tmp-incidents-export || true
+              fi ;;
             backfill) python tools/incidents/log.py backfill "${{ inputs.from }}" ;;
             export)
               [ -z "$PUBKEY" ] && { echo "export needs a public key"; exit 1; }

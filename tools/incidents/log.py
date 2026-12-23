@@ -47,7 +47,8 @@ KEY = os.environ.get("TFNSW_API_KEY", "").strip()
 
 BUS = re.compile(r"\bbus(es)?\b(?!\s*(lanes?|stops?|zones?|ways?|interchange|bays?|shelters?|only|priority))", re.I)
 BUS_ANY = re.compile(r"\bbus(es)?\b", re.I)
-CRASH = re.compile(r"crash|accident|collision|breakdown|broken down|vehicle fire|car fire|bus fire|rollover", re.I)
+CRASH = re.compile(r"\bcra[s]?h|accident|collision|vehicle fire|car fire|rollover", re.I)   # car breakdowns are left out
+START = "2026-11-28 00:00"   # Bus Watch data starts here; older records the history API returns are dropped
 
 
 def get(url, body=None):
@@ -129,6 +130,8 @@ def record(feat, area, source, layer):
         return None
     created = p.get("created")
     if not created:
+        return None
+    if syd(created) < START:
         return None
     pts = points(as_obj(feat.get("geometry")))
     near = area.nearest(pts) if pts else None
@@ -218,6 +221,15 @@ def merge(recs):
     for r in recs:
         by_month.setdefault(r["month"], {})[r["key"]] = r   # one per key per run (last wins)
     stamp = dt.datetime.now(SYD).strftime("%Y-%m-%d %H:%M")
+    for f in glob.glob(os.path.join(d, "*.json.enc")):   # tidy: drop anything outside the log's scope
+        month = os.path.basename(f)[:7]
+        cur = load_month(d, month)
+        keep = {k: v for k, v in cur.items() if v.get("created", "") >= START and (v.get("kind") != "context" or CRASH.search(v.get("category", "") + " " + v.get("sub", "")))}
+        if not keep:
+            os.remove(f)
+        elif len(keep) != len(cur):
+            with open(f, "wb") as fh:
+                fh.write(crypt(json.dumps(keep, sort_keys=True).encode()))
     for month, rs in by_month.items():
         cur = load_month(d, month)
         changed = False
