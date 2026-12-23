@@ -133,3 +133,20 @@ No Telegram (owner's choice for now) and no rider sign-up.
 - Owner's rules apply to alert wording too: plain words, no school run cancellations, never a bus number or driver.
   The server also skips school-numbered routes (like 560n) and any trip marked school.
 - The old Telegram bot code (`tools/telegram_bot.py`) is untouched and still off (no token).
+
+## Private bus incident log (24 Dec 2026)
+
+The owner asked to log traffic incidents (crashes, breakdowns) in the Region 8 area that involve or mention buses,
+quietly, and review a month before anything is shown. Nothing is on the site, in posts or in emails, and no
+CHANGELOG line yet (add one if it's ever published).
+
+- **What runs:** `.github/workflows/incidents.yml` every 20 min (TfNSW Live Traffic incident and council-road
+  incident feeds, open and closed) and once a day at 4:41am Sydney (also the last 3 days from the Historical Traffic
+  API, `POST /v1/traffic/historicaldata`, which keeps a rolling 3 months). Backfilled from 28 Nov 2026.
+- **What's kept:** incidents within 300 m of a Region 8 stop north of the Harbour, as `bus` (the incident names a bus),
+  `affected` (only the advice mentions buses) or `context` (other crashes and breakdowns). TfNSW's text names no
+  bus, driver or run, and none is added. Any public use must be grouped by suburb and month only.
+- **Where:** encrypted month files on the `incident-log` branch (key from `TFNSW_API_KEY`, as the mail outbox).
+  Actions logs only print new/updated totals, because they're public.
+- **Read it:** run the workflow by hand with action `export` and a base64 PEM public key; it leaves an encrypted
+  copy on `tmp-incidents-export` (delete that branch after reading).
