@@ -34,6 +34,7 @@ jobs:
           sparse-checkout: |
             tools/incidents
             data/stops.json
+            data/history/trips
           sparse-checkout-cone-mode: false
       - name: Log incidents
         env:

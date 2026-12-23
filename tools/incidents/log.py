@@ -9,7 +9,9 @@ Kept: incidents within NEAR_M metres of a Region 8 bus stop north of the Harbour
   bus       - the incident itself names a bus (e.g. "CRASH Car and bus", "BREAKDOWN Bus")
   affected  - only the advice text mentions buses (diversions, delays to buses)
   context   - any other crash or breakdown on a bus route road
-Nothing here names a bus, driver or run: TfNSW's text doesn't, and none is added.
+Each record also gets a type (bus breakdown / bus crash / crash on a bus road / notice), the Region 8 routes with a
+stop nearby, and a likely effect on those routes (likely affected / no sign / can't tell / pending), from Bus Watch's
+own per-trip files (see tag_effects). Nothing here names a bus, driver or run: TfNSW's text doesn't, and none is added.
 
 The log is NOT published. Month files live encrypted on the incident-log branch (key made from TFNSW_API_KEY, like
 the mail outbox). `export` hands a copy over encrypted to a public key given at run time.
@@ -19,8 +21,10 @@ the mail outbox). `export` hands a copy over encrypted to a public key given at 
   python tools/incidents/log.py export           needs PUBKEY (base64 PEM); writes $RUNNER_TEMP/out/*
 """
 import base64
+import csv
 import datetime as dt
 import glob
+import gzip
 import hashlib
 import json
 import math
@@ -167,6 +171,144 @@ def record(feat, area, source, layer):
     }
 
 
+# ---------- likely effect on Keolis Region 8 services (owner asked 24 Dec 2026) ----------
+# Matches each incident to the Region 8 routes with a stop within NEAR_M of it, then compares those routes' trips
+# that started in the incident window (from 30 min before to 90 min after it ended) with the same routes at the
+# same clock times on other days of the same kind (weekday / Saturday / Sunday), from data/history/trips.
+# Only cancellations and late starts (more than 5:59 late leaving the first stop) are in that data, so a bus held up
+# mid-route that still left its next trip on time shows as "no sign". Results stay grouped by route and time.
+LATE_S = 359
+MIN_TRIPS = 4
+
+
+class Routes:
+    def __init__(self):
+        d = json.load(open(os.path.join(ROOT, "data", "stops.json")))
+        stops = d["stops"]
+        self.grid = {}
+        for route, seq in d["pats"]:
+            for i in range(0, len(seq), 2):
+                s = stops[seq[i]]
+                self.grid.setdefault((round(s[1] * 200), round(s[2] * 200)), []).append((route, s[1], s[2]))
+
+    def near(self, lat, lon):
+        out = set()
+        gx, gy = round(lat * 200), round(lon * 200)
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for route, a, b in self.grid.get((gx + dx, gy + dy), []):
+                    if metres((lat, lon), (a, b)) <= NEAR_M:
+                        out.add(route)
+        return sorted(out)
+
+
+def daytype(day):
+    w = dt.date.fromisoformat(day).weekday()
+    return "Sat" if w == 5 else "Sun" if w == 6 else "Wkd"
+
+
+def load_trips():
+    days = {}
+    for f in sorted(glob.glob(os.path.join(ROOT, "data", "history", "trips", "*.csv.gz"))):
+        day = os.path.basename(f)[:10]
+        rows = []
+        with gzip.open(f, "rt") as fh:
+            for r in csv.DictReader(fh):
+                try:
+                    h, m = (int(x) for x in r["start"].split(":")[:2])
+                except Exception:
+                    continue
+                rows.append((r["route"], h * 60 + m, r["cancelled"] == "1", r["start_delay"]))
+        days[day] = rows
+    return days
+
+
+def mins(ts):
+    return int(ts[11:13]) * 60 + int(ts[14:16])
+
+
+def stats(rows, routes, lo, hi):
+    n = cx = seen = late = 0
+    for route, start, c, delay in rows:
+        if route in routes and lo <= start <= hi:
+            n += 1
+            if c:
+                cx += 1
+            elif delay != "":
+                seen += 1
+                if int(delay) > LATE_S:
+                    late += 1
+    return n, cx, seen, late
+
+
+def tod(m):
+    m %= 1440
+    return ("early morning" if m < 360 else "morning peak" if m < 570 else "midday" if m < 900
+            else "afternoon peak" if m < 1140 else "evening")
+
+
+def incident_type(r):
+    t = (r.get("category", "") + " " + r.get("sub", "")).lower()
+    if r["kind"] == "bus":
+        return "bus crash" if re.search(r"cra[s]?h|collision", t) else "bus breakdown" if "breakdown" in t else "bus incident"
+    if r["kind"] == "context":
+        return "crash on a bus road"
+    return "notice affecting buses"
+
+
+def tag_effects(recs, routes, trips):
+    """Adds type, routes, effect and the figures behind it to each record (dict of key -> record)."""
+    for r in recs.values():
+        r["type"] = incident_type(r)
+        rs = routes.near(r["lat"], r["lon"])
+        r["routes"] = rs
+        day = r["created"][:10]
+        start = mins(r["created"])
+        end = start + 60
+        if r.get("ended_at"):
+            e = r["ended_at"]
+            end = (dt.date.fromisoformat(e[:10]) - dt.date.fromisoformat(day)).days * 1440 + mins(e)
+            end = max(start + 15, min(end, start + 360))   # a record left open for days isn't one long incident
+        lo, hi = start - 30, end + 90
+        r["window"] = f"{lo // 60 % 24:02d}:{lo % 60:02d}-{hi // 60 % 24:02d}:{hi % 60:02d}"
+        r["daytype"], r["time_of_day"] = daytype(day), tod(start)
+        r.pop("figures", None)
+        if r["kind"] == "affected":
+            r["effect"], r["effect_why"] = "can't tell", "an advance notice, not a one-off incident"
+            continue
+        if not rs:
+            r["effect"], r["effect_why"] = "can't tell", "no Region 8 route stops near it"
+            continue
+        if day not in trips:
+            r["effect"], r["effect_why"] = "pending", "that day's trip data isn't saved yet"
+            continue
+        n, cx, seen, late = stats(trips[day], set(rs), lo, hi)
+        bn = bcx = bseen = blate = 0
+        for d2, rows in trips.items():
+            if d2 != day and daytype(d2) == r["daytype"]:
+                a = stats(rows, set(rs), lo, hi)
+                bn, bcx, bseen, blate = bn + a[0], bcx + a[1], bseen + a[2], blate + a[3]
+        cx_pct = 100 * cx / n if n else 0
+        late_pct = 100 * late / seen if seen else 0
+        bcx_pct = 100 * bcx / bn if bn else 0
+        blate_pct = 100 * blate / bseen if bseen else 0
+        r["figures"] = {"trips": n, "cancelled": cx, "cancel_pct": round(cx_pct, 1), "usual_cancel_pct": round(bcx_pct, 1),
+                        "tracked": seen, "late_starts": late, "late_pct": round(late_pct, 1),
+                        "usual_late_pct": round(blate_pct, 1)}
+        if n < MIN_TRIPS or seen < n / 2:
+            r["effect"], r["effect_why"] = "can't tell", "too few trips tracked in the window"
+        elif (cx >= 2 and cx_pct >= bcx_pct + 10) or (late >= 2 and late_pct >= blate_pct + 15):
+            why = []
+            if cx >= 2 and cx_pct >= bcx_pct + 10:
+                why.append(f"{cx} of {n} trips cancelled ({cx_pct:.0f}% vs usual {bcx_pct:.0f}%)")
+            if late >= 2 and late_pct >= blate_pct + 15:
+                why.append(f"{late} of {seen} late starts ({late_pct:.0f}% vs usual {blate_pct:.0f}%)")
+            r["effect"], r["effect_why"] = "likely affected", "; ".join(why)
+        else:
+            r["effect"], r["effect_why"] = "no sign", "cancellations and late starts close to usual"
+    return recs
+
+
 # ---------- encrypted store ----------
 def skey():
     return hashlib.sha256(f"nbw-incidents-v1:{KEY}".encode()).hexdigest()
@@ -252,6 +394,16 @@ def merge(recs):
         if changed:
             with open(os.path.join(d, f"{month}.json.enc"), "wb") as fh:
                 fh.write(crypt(json.dumps(cur, sort_keys=True).encode()))
+    try:   # re-tag every record: pending days fill in, and the usual levels move as days are added
+        routes, trips = Routes(), load_trips()
+        for f in glob.glob(os.path.join(d, "*.json.enc")):
+            cur = load_month(d, os.path.basename(f)[:7])
+            new_cur = tag_effects(json.loads(json.dumps(cur)), routes, trips)
+            if new_cur != cur:
+                with open(f, "wb") as fh:
+                    fh.write(crypt(json.dumps(new_cur, sort_keys=True).encode()))
+    except Exception as e:
+        print(f"::warning::effect tagging skipped: {type(e).__name__}")
     git(d, "add", "-A")
     if git(d, "commit", "-q", "-m", "incident log update", check=False).returncode == 0:
         for t in range(6):

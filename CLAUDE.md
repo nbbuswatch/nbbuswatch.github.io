@@ -146,6 +146,10 @@ CHANGELOG line yet (add one if it's ever published).
 - **What's kept:** incidents within 300 m of a Region 8 stop north of the Harbour, as `bus` (the incident names a bus),
   `affected` (only the advice mentions buses) or `context` (other crashes and breakdowns). TfNSW's text names no
   bus, driver or run, and none is added. Any public use must be grouped by suburb and month only.
+- **Effect on Region 8 (owner asked 24 Dec):** each record gets a type, the Region 8 routes with a stop within 300 m,
+  and `effect` = likely affected / no sign / can't tell / pending. It compares those routes' cancellations and late
+  starts (over 5:59 at the first stop) from 30 min before to 90 min after the incident with the same clock window on
+  other days of the same kind, from `data/history/trips`. A correlation, not proof; mid-route lateness isn't seen.
 - **Where:** encrypted month files on the `incident-log` branch (key from `TFNSW_API_KEY`, as the mail outbox).
   Actions logs only print new/updated totals, because they're public.
 - **Read it:** run the workflow by hand with action `export` and a base64 PEM public key; it leaves an encrypted
