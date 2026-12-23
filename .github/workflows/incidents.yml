@@ -1,0 +1,29 @@
+name: incidents
+# Private log of traffic incidents in the Region 8 area that involve or mention buses (owner asked 24 Dec 2026).
+# Nothing is published: the log is kept encrypted on the incident-log branch. See tools/incidents/.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "probe"
+        default: probe
+permissions:
+  contents: write
+concurrency:
+  group: incidents
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools/incidents
+            data/stops.json
+          sparse-checkout-cone-mode: false
+      - if: inputs.action == 'probe'
+        run: python tools/incidents/probe.py
+        env:
+          TFNSW_API_KEY: ${{ secrets.TFNSW_API_KEY }}
