@@ -11,15 +11,25 @@ def get(url, data=None, hdr=H):
         return e.code, e.read()[:300]
     except Exception as e:
         return 0, str(e).encode()[:300]
-s, b = get("https://opendata.transport.nsw.gov.au/data/dataset/43fb02b2-fc26-48ac-b8ef-53ac3afa5048/resource/aa67489d-0765-4452-a032-336457b0a937/download/historicaldata.yaml", hdr={"User-Agent": "nbbuswatch-incidents"})
-print("SPEC", s, len(b)); print(b.decode("utf-8", "replace")[:9000])
-for name in ["incident-open", "incident-closed", "incident", "regional/lga-incidents-closed"]:
-    s, b = get(f"https://api.transport.nsw.gov.au/v1/live/hazards/{name}.json")
+def show(name, s, b):
     try:
-        f = json.loads(b).get("features", [])
-        cr = sorted(x["properties"].get("created", 0) for x in f)
-        print(name, s, len(f), time.strftime("%Y-%m-%d %H:%M", time.gmtime(cr[0] / 1000)) if cr else "-",
-              time.strftime("%Y-%m-%d %H:%M", time.gmtime(cr[-1] / 1000)) if cr else "-",
-              sorted({k for x in f[:50] for k in x["properties"]}))
+        j = json.loads(b)
+        f = j.get("features", j) if isinstance(j, dict) else j
+        if isinstance(f, dict):
+            print(name, s, "dict keys", list(f)[:20]); return
+        props = [x.get("properties", x) for x in f]
+        cr = sorted(p.get("created", 0) or 0 for p in props if isinstance(p, dict))
+        fmt = lambda v: time.strftime("%Y-%m-%d %H:%M", time.gmtime(v / 1000)) if v else "-"
+        print(name, s, len(f), fmt(cr[0]) if cr else "-", fmt(cr[-1]) if cr else "-")
+        if f:
+            print("  keys:", sorted(f[0].keys()), sorted(props[0].keys()) if isinstance(props[0], dict) else "")
     except Exception as e:
-        print(name, s, "unparsed", b[:200])
+        print(name, s, "unparsed", type(e).__name__, b[:160])
+for name in ["incident/open", "incident/closed", "incident/all", "regional-lga-incident/open"]:
+    show(name, *get(f"https://api.transport.nsw.gov.au/v1/live/hazards/{name}"))
+now = time.time()
+for days, rad, hist in [(1, 2, False), (26, 25, False)]:
+    body = {"created": time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime(now - days * 86400)),
+            "end": time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime(now)),
+            "latitude": -33.75, "longitude": 151.27, "radius": rad, "showHistory": hist}
+    show(f"historical {days}d r{rad}", *get("https://api.transport.nsw.gov.au/v1/traffic/historicaldata", json.dumps(body).encode()))
