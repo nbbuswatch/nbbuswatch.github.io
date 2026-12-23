@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T03:02:48+11:00",
+ "updated": "2026-12-24T03:07:31+11:00",
  "status": "ok",
  "date": "2026-12-24",
  "count_due": 0,
@@ -236,7 +236,13 @@
    "from": "Chatswood Station, Victoria Ave, Stand F"
   }
  ],
- "active": {},
+ "active": {
+  "2375925": [
+   0,
+   0,
+   null
+  ]
+ },
  "planned_trips": [],
  "planned_due": 0,
  "planned_reasons": [],
