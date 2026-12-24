@@ -338,9 +338,9 @@ nav [data-tab=tip]{position:relative}
 .xmas-hi b{font-weight:650}
 @media (prefers-color-scheme:dark){.xmas-hi{background:#3a1717;border-color:#7a2e2e;color:#ffd9d9}.xmas-lights{background:linear-gradient(#5b8a6a,#5b8a6a) 0 3px/100% 1.5px no-repeat}}
 .xmas-snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:50;contain:strict}
-.xmas-snow i{position:absolute;top:-10px;width:5px;height:5px;border-radius:50%;background:#a9bdd6;opacity:.7;animation:xmasFall linear infinite;will-change:transform}
-@media (prefers-color-scheme:dark){.xmas-snow i{background:#e8eef7;opacity:.6}}
-@keyframes xmasFall{to{transform:translate(40px,calc(100vh + 20px))}}
+.xmas-snow i{position:absolute;top:-24px;font-style:normal;line-height:1;color:#8eaed4;opacity:.8;text-shadow:0 0 2px rgba(255,255,255,.9);animation:xmasFall linear infinite;will-change:transform}
+@media (prefers-color-scheme:dark){.xmas-snow i{color:#e8eef7;opacity:.65;text-shadow:none}}
+@keyframes xmasFall{to{transform:translate(40px,calc(100vh + 40px)) rotate(240deg)}}
 @media (prefers-reduced-motion:reduce){.xmas-lights i{animation:none}.xmas-snow{display:none}}
 </style>
 <script>
@@ -376,8 +376,8 @@ window.EARLY = {};
   var h = "";
   // Falling snow over the whole page until the Christmas look ends (owner asked 24 Dec). Light, no taps blocked.
   for (var i = 0; i < 28; i++) {
-    var sz = 3 + (i * 7 % 4), dur = 10 + (i * 5 % 9);
-    h += '<i style="left:' + ((i * 37 + 5) % 100) + '%;width:' + sz + 'px;height:' + sz + 'px;animation-duration:' + dur + 's;animation-delay:-' + (i * 2.3 % dur).toFixed(1) + 's"></i>';
+    var sz = 10 + (i * 7 % 9), dur = 10 + (i * 5 % 9);
+    h += '<i style="left:' + ((i * 37 + 5) % 100) + '%;font-size:' + sz + 'px;animation-duration:' + dur + 's;animation-delay:-' + (i * 2.3 % dur).toFixed(1) + 's">\u2744\uFE0E</i>';
   }
   snow.innerHTML = h; document.body.appendChild(snow);
   var hi = document.createElement("p"); hi.className = "xmas-hi";
