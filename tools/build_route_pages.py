@@ -200,7 +200,7 @@ main{max-width:1080px;margin:0 auto;padding:16px}a{color:inherit;text-decoration
 .big{font-size:26px;font-weight:650;line-height:1.15;font-variant-numeric:tabular-nums}.lbl{font-size:13px;color:var(--t2)}\n@media (max-width:420px){.grid{grid-template-columns:1fr 1fr}.grid .box:first-child{grid-column:1/-1}.big{font-size:22px}}\nhtml,body{overflow-x:hidden}h1,h2,p{overflow-wrap:anywhere}td,th{white-space:nowrap}td:last-child,th:last-child{white-space:normal}h2{font-size:20px;margin:20px 0 8px}\n.note{background:var(--card);border:1px solid var(--b);border-left:4px solid #e5a50a;border-radius:10px;padding:10px 12px;font-size:14px;margin:12px 0}\n.up td{color:var(--t2)}\n.cx{font-size:14px}.cx td,.cx th{padding:8px 6px}.cx td{white-space:normal}.cx td:first-child,.cx td:nth-child(2){white-space:nowrap}
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:15px}
 td,th{padding:8px 10px;border-bottom:1px solid var(--b);text-align:left}th{font-size:13px;color:var(--t2)}
-.btn{display:block;text-align:center;background:var(--t);color:var(--card);text-decoration:none;font-weight:700;padding:12px;border-radius:99px;margin:16px 0}
+.btn{display:block;text-align:center;background:var(--t);color:var(--card);text-decoration:none;font-weight:700;padding:12px;border-radius:99px;margin:16px 0}.btn.alt{background:var(--card);color:var(--t);border:1.5px solid var(--t);margin-top:-6px}
 .chips a{display:inline-block;margin:4px;padding:6px 12px;border:1px solid var(--b);border-radius:20px;background:var(--card);text-decoration:none;font-weight:600}.chips a:hover{border-color:var(--a);color:var(--a)}
 .homebar{display:flex;align-items:center;gap:10px;margin:0 0 8px}.homebtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:99px;background:var(--a);color:#fff!important;font-weight:700;text-decoration:none;font-size:15px}
 .site{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:700;color:var(--t);text-decoration:none;margin:0 0 2px}.site img{width:36px;height:36px;border-radius:50%}
@@ -221,7 +221,7 @@ def day_chart(daily, today):
     rows = daily[-14:]
     if len(rows) < 2:
         return ""
-    W, H, L, B, T = 640, 200, 34, 24, 18
+    W, H, L, B, T = 640, 200, 34, 24, 26
     full = [x[2] for x in rows if x[0] != today and x[0] not in PART_DAYS]
     avg = sum(full) / len(full) if full else None
     vmax = max([4] + [x[2] for x in rows] + ([avg] if avg else []))
@@ -264,8 +264,11 @@ def day_chart(daily, today):
     if avg is not None:
         ay = H - B - y(avg)
         a_txt = f"{avg:.1f}" if avg < 10 else f"{avg:.0f}"
+        a_lbl = f"Avg {a_txt} a day"
+        lx = W - 4 - len(a_lbl) * 6.7 - 6   # label above the plot, top right, so it never covers a bar (24 Dec 2026)
         g.append(f'<line class="bwavg" x1="{L}" x2="{W - 4}" y1="{ay:.1f}" y2="{ay:.1f}"/>'
-                 f'<text class="bwavgt" x="{L + 4}" y="{ay - 5:.1f}">Avg {a_txt} a day</text>')
+                 f'<line class="bwavg" x1="{lx - 16:.1f}" x2="{lx - 2:.1f}" y1="10" y2="10"/>'
+                 f'<text class="bwavgt" x="{W - 4}" y="14" text-anchor="end">{a_lbl}</text>')
     key = ('<p class="ck"><span><i class="sw"></i>Cancelled</span>'
            + ('<span><i class="sw p"></i>Today so far</span>' if rows[-1][0] == today else "")
            + '<span><i class="sw w"></i>Weekend</span><span>Tap or hover a bar for that day</span></p>')
@@ -284,7 +287,7 @@ def head(title, desc, url):
 <style>{CSS}</style></head><body><main>
 <a class="site" href="/" style="text-decoration:none"><img src="/icons/icon-192.png" alt="">Northern Beaches Bus Watch</a>
 <p class="tag"><span class="l">Independent tracking of cancelled and late buses on the Northern Beaches and Lower North Shore, worked out from Keolis's own live data, published by Transport for NSW.</span><span class="s">Independent tracking of cancelled and late local buses.</span></p>
-<nav class="tabs"><a href="/#home"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#house"/></svg></span><span class="tl">Home</span></a><a href="/#next"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#bus"/></svg></span><span class="tl">Next bus</span></a><a href="/#near"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#map-pin"/></svg></span><span class="tl">Near me</span></a><a href="/#school"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#backpack"/></svg></span><span class="tl">School</span></a><a href="/#report"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#message-square-warning"/></svg></span><span class="tl">Report</span></a></nav>"""
+<nav class="tabs"><a href="/#home"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#house"/></svg></span><span class="tl">Home</span></a><a href="/#next"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#bus"/></svg></span><span class="tl">Next bus</span></a><a href="/#near"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#map-pin"/></svg></span><span class="tl">Near me</span></a><a href="/#school"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#backpack"/></svg></span><span class="tl">School</span></a><a href="/#alerts"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#bell"/></svg></span><span class="tl">Alerts</span></a><a href="/#report"><span class="ti" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#message-square-warning"/></svg></span><span class="tl">Report</span></a></nav>"""
 
 
 def adjusted(rid, r, now, today, t_sched, t_cx):
@@ -380,6 +383,7 @@ def route_page(rid, r, since, updated, now, today, t_sched, t_cx):
 <div class="box"><div class="big">{rate.replace('about ', '').replace(' trips', '')}</div><div class="lbl">{'trips cancelled' if a['cancelled'] and a['scheduled'] else 'cancellation rate'}</div></div>
 <div class="box"><div class="big">{ontime}</div><div class="lbl">left on time*</div></div></div>{early}
 <a class="btn" href="/#route={quote(rid)}">Is the {html.escape(rid)} running now? Live times →</a>
+<a class="btn alt" href="/#alerts={quote(rid)}">Get a phone alert when a {html.escape(rid)} is cancelled</a>
 {ahead_block}
 <h2>Recently cancelled {html.escape(rid)} trips</h2>
 <p class="sub">Wait = from the bus before to the next {html.escape(rid)} that ran, at the first stop.</p>
@@ -394,7 +398,7 @@ def route_page(rid, r, since, updated, now, today, t_sched, t_cx):
 Figures are calculated from Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>); our figures <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>, checked about every 5 minutes. Cancellations and lateness are worked out from the live feed, which can contain errors
 (<a href="/#about">how this is measured</a>). Independent, not affiliated with or endorsed by Keolis Downer or Transport for NSW. Page updated {now.strftime('%-d %b %Y, %-I:%M%p').replace('AM', 'am').replace('PM', 'pm')}.</p>
 <p class="sub" style="font-size:11px">© 2026 <a href="/">Northern Beaches Bus Watch</a></p>
-</main><script type="application/ld+json">{ld}</script><script src="/assets/bwchart.js?v=20261217a" defer></script>{GC}</body></html>"""
+</main><script type="application/ld+json">{ld}</script><script src="/assets/bwchart.js?v=20261224a" defer></script>{GC}</body></html>"""
 
 
 def main():
@@ -442,8 +446,37 @@ def main():
                 + "</urlset>\n")
     with open(os.path.join(ROOT, "robots.txt"), "w") as f:
         f.write(f"User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: {SITE}/sitemap.xml\n")
+    try:
+        home_seo_line(summ, now)
+    except Exception as e:   # never stop the route pages over this
+        print("home figure line skipped:", e)
     print(f"built {len(ids)} route pages")
     indexnow(urls)
+
+
+def home_seo_line(summ, now):
+    """Bake today's headline into the home page's FAQ (24 Dec 2026), so search engines and AI tools that
+    don't run scripts still see real figures. Written at most once an hour to keep commits small;
+    the page refreshes the same line live for visitors."""
+    live = load("data/live.json")
+    sched, cxl = live.get("scheduled") or 0, live.get("count") or 0
+    if not sched:
+        return
+    t7 = (summ.get("totals") or {}).get("7") or {}
+    hour = now.strftime("%-I%p").lower() + " " + now.strftime("%-d %b %Y")
+    txt = (f"At {hour}, {cxl:,} of {sched:,} Keolis trips due so far that day had been cancelled ({100 * cxl / sched:.1f}%)"
+           + (f". Over the last 7 days, {t7['cancelled']:,} of {t7['scheduled']:,} trips were cancelled ({100 * t7['cancelled'] / t7['scheduled']:.1f}%)"
+              if t7.get("scheduled") else "") + ". Updated about every 5 minutes.")
+    fp = os.path.join(ROOT, "index.html")
+    with open(fp) as f:
+        page = f.read()
+    m = re.search(r"<!--SEO-LINE-->(.*?)<!--/SEO-LINE-->", page, re.S)
+    if not m or f"At {hour}," in m.group(1):
+        return
+    page = page[:m.start(1)] + html.escape(txt, quote=False) + page[m.end(1):]
+    with open(fp, "w") as f:
+        f.write(page)
+    print("home figure line updated")
 
 
 INDEXNOW_KEY = "10c246a82f97f3498e34c14724a3873c"

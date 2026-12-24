@@ -10,15 +10,25 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bus Watch">
-<title>Northern Beaches Bus Watch</title>
+<title>Northern Beaches bus cancellations today | Bus Watch</title>
+<link rel="canonical" href="https://nbbuswatch.github.io/">
 <meta name="google-site-verification" content="NBejDuHY6ygWRu3JvR73j0596AhwpgaStRD35TSkMMM" />
-<meta name="description" content="Independent daily tracking of cancelled and late Keolis Northern Beaches bus services, from Transport for NSW open data.">
+<meta name="description" content="Is my bus cancelled? Live, independent tracking of cancelled and late Northern Beaches buses (Keolis Region 8 and CDC Forest routes), checked about every 5 minutes from Transport for NSW data.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Northern Beaches Bus Watch">
 <meta property="og:title" content="Northern Beaches Bus Watch">
 <meta property="og:description" content="Live tracking of cancelled and late Keolis Northern Beaches buses, from Transport for NSW data.">
 <meta property="og:url" content="https://nbbuswatch.github.io/">
 <meta property="og:image" content="https://nbbuswatch.github.io/icons/facebook-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","name":"Northern Beaches Bus Watch","alternateName":"Bus Watch","url":"https://nbbuswatch.github.io/"},
+{"@type":"Dataset","name":"Northern Beaches bus cancellations and lateness","description":"Every cancelled Keolis Northern Beaches (Region 8) bus trip and daily on-time figures since 26 Nov 2026, worked out from the Transport for NSW live feed and updated about every 5 minutes.","url":"https://nbbuswatch.github.io/","license":"https://creativecommons.org/licenses/by-nc/4.0/","isAccessibleForFree":true,"spatialCoverage":"Northern Beaches, Sydney, NSW, Australia","temporalCoverage":"2026-11-26/..","distribution":[{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://nbbuswatch.github.io/data/cancellations.csv"},{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://nbbuswatch.github.io/data/history/r8_daily.csv"}]},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is my Northern Beaches bus cancelled today?","acceptedAnswer":{"@type":"Answer","text":"Open the Next bus tab on Bus Watch and pick your route and direction. It lists today's buses with their live status, and cancelled trips show in red. You can also turn on free phone alerts for the buses you catch."}},
+{"@type":"Question","name":"How many Northern Beaches buses are cancelled?","acceptedAnswer":{"@type":"Answer","text":"Bus Watch counts every Keolis Northern Beaches (Region 8) trip that is cancelled, about every 5 minutes, and shows today's total, the last 7 days and every route since 26 Nov 2026."}},
+{"@type":"Question","name":"Where do the figures come from?","acceptedAnswer":{"@type":"Answer","text":"From Transport for NSW's open data live feed. Bus Watch is independent and not linked to Keolis Downer or Transport for NSW."}},
+{"@type":"Question","name":"Can I get an alert when my bus is cancelled?","acceptedAnswer":{"@type":"Answer","text":"Yes. Add your bus in the Alerts tab and turn on notifications. It's free and needs no sign-up."}}]}]}</script>
 <style>
 .viz-root{color-scheme:light;--bg:#f6f6f4;--surface-1:#fff;--text-primary:#191919;--text-secondary:#666;--grid:#e6e6e6;--border:#e2e2e2;
 --series-1:#257de0;--accent:#1a5fb4;--muted:#c9c9c9;--critical:#d93636;--good:#008a17;--warn:#b86e00;--event:#f2a600}
@@ -174,6 +184,9 @@ body.is-next .status-row,body.is-home .allroutes,body.is-home #history-note{disp
 .hmh{font-size:26px;font-weight:800;margin:0 0 12px;letter-spacing:-.02em;line-height:1.15}
 .hmtop{display:flex;align-items:center;margin-bottom:10px}
 .hmlab{font-size:13px;font-weight:700;color:var(--text-secondary);letter-spacing:.05em}
+.hmsetup{margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
+.faq h2{margin-bottom:4px}.faq h3{font-size:15px;margin:14px 0 2px}.faq p{margin:0;color:var(--text-secondary)}
+body[data-tab]:not([data-tab=stats]) .faq{display:none}
 .linkbtn{font:inherit;font-size:14px;font-weight:600;margin-left:auto;background:none;border:0;padding:8px 0;color:var(--series-1);text-decoration:underline;cursor:pointer}
 .hmyb{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 .hmyb .rt{font-size:22px;font-weight:800;color:#fff;background:#1a5fb4;border-radius:12px;padding:8px 12px}
@@ -415,6 +428,7 @@ window.EARLY = {};
     <div id="hmHead"></div>
     <div id="hmPick"></div>
     <div id="hmBody"><p class="empty">Loading today's buses…</p></div>
+    <div id="hmSetup"></div>
     <button class="btn primary hmsave" id="hmSave" type="button" hidden>Save as my bus</button>
     <a class="hmalert" id="hmAlert" href="#mybus" hidden>Alerts and the full timetable →</a>
   </div>
@@ -556,7 +570,7 @@ window.EARLY = {};
   </div>
   <div class="card opk">
     <h2>Longest waits caused by cancellations today</h2>
-    <p class="lede">From the bus before a cancelled trip to the next one that ran, at the first stop.</p>
+    <p class="lede">From the bus before a cancelled trip to the next one that ran, at the first stop. <span class="warn">Red</span> means at least twice the usual wait.</p>
     <table><thead><tr><th>Route</th><th>Towards</th><th class="r">Wait</th></tr></thead><tbody id="gaps"></tbody></table>
     <div id="gapsEmpty" class="empty" hidden>No gaps caused by cancellations yet today.</div>
   </div>
@@ -770,6 +784,15 @@ window.EARLY = {};
     </ul>
   </div>
   </section>
+  <div class="card faq" id="faq">
+    <h2>Questions people ask</h2>
+    <h3>Is my bus cancelled today?</h3>
+    <p>Open <a href="#next">Next bus</a> and pick your route and direction. It lists today's buses with their live status, and cancelled trips show in red. You can also get a free <a href="#alerts">phone alert</a> when a bus you catch is cancelled.</p>
+    <h3>How many Northern Beaches buses are cancelled?</h3>
+    <p id="seoLine"><!--SEO-LINE-->At 4pm 24 Dec 2026, 46 of 2,043 Keolis trips due so far that day had been cancelled (2.3%). Over the last 7 days, 440 of 20,716 trips were cancelled (2.1%). Updated about every 5 minutes.<!--/SEO-LINE--></p>
+    <h3>Where do the figures come from?</h3>
+    <p>From Transport for NSW's open data live feed, checked about every 5 minutes. Bus Watch is independent and not linked to Keolis Downer or Transport for NSW. See <a href="#about">how this is measured</a>.</p>
+  </div>
   <p class="sub"><a href="route/"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#list"/></svg> Cancellations for every route (B1, 199, 100 and more)</a></p>
   <p class="sub">Updated about every 5 minutes. Source: Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Our figures: <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>. Cancellations and lateness are worked out from the live feed, which can contain errors (<a href="#about">how this is measured</a>). Independent; not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p>
   <p class="sub"><a href="#about" style="font-weight:600">About Bus Watch</a> · <a href="mailto:nbbuswatch@gmail.com?subject=Bus%20Watch" style="font-weight:600"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#mail"/></svg> Contact: nbbuswatch@gmail.com</a></p>
@@ -777,7 +800,7 @@ window.EARLY = {};
   <p class="sub" id="visits" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> <b id="visitCount"></b> visits to this site</p>
 </div>
 <!-- PREDICTIONS OFF (16 Dec 2026): <script src="assets/tip.js?v=20261214a"></script> -->
-<script src="assets/bwchart.js?v=20261217a"></script>
+<script src="assets/bwchart.js?v=20261224a"></script>
 <script src="assets/alerts.js?v=20261218e"></script>
 <script>
 let S, L, R, G, O, TT, TS, CD = null, E = [], BOT = null, F = null, DEP = null, VEH = null;
@@ -1033,6 +1056,7 @@ function render() {
     ["Longest wait today", g0 ? g0.gap_min + " min" : "–", g0 ? `Route ${rl(g0.route)}, ${fmtT(g0.from)}–${fmtT(g0.to)}${g0.normal_min ? ` · usually ${Math.round(g0.normal_min)} min` : ""}` : "No gaps yet today"],
   ]).map(([l, n, s]) => `<div class="tile"><div class="l">${l}</div><div class="n">${n}</div><div class="s">${s}</div></div>`).join("");
 
+  try { seoLine(); } catch (e) {}
   // gaps
   const gaps = (L.gaps || []).slice(0, 10);
   $("gaps").innerHTML = gaps.map(g => `<tr><td><b>${rl(g.route)}</b></td><td>${esc(g.headsign)}<span class="w2">${fmtT(g.from)}–${esc(fmtT(g.to))}${g.cancelled_in_row > 1 ? ` · ${g.cancelled_in_row} in a row` : ""}</span></td><td class="r wt"><span class="${g.gap_min && g.normal_min && g.gap_min >= 2 * g.normal_min ? "warn" : ""}">${g.gap_min ? g.gap_min + " min" : "last bus"}</span><span class="w2">${g.normal_min ? "usually " + Math.round(g.normal_min) + " min" : ""}</span></td></tr>`).join("");
@@ -1041,7 +1065,8 @@ function render() {
   const tripsAll = L.trips || [];
   $("today").innerHTML = cancelRows(tripsAll);
   $("todayRoutes").innerHTML = topRoutes(tripsAll);
-  $("todaySum").textContent = `Show all ${tripsAll.length} cancelled trips`;
+  // Say how the list's total splits, so it matches the "Cancelled today so far" tile (24 Dec 2026)
+  $("todaySum").textContent = L.count_ahead && tripsAll.length > (L.count || 0) ? `Show all ${tripsAll.length} cancelled trips: ${nf(L.count || 0)} so far + ${nf(tripsAll.length - (L.count || 0))} for later today` : `Show all ${tripsAll.length} cancelled trips`;
   $("todayEmpty").hidden = (L.trips || []).length > 0;
   $("lateTrips").innerHTML = (L.late_groups || []).map(t => `<tr><td><b>${rl(t.route)}</b></td><td>${esc(t.band)}</td><td class="r">${t.late} of ${t.tracked}</td><td class="r">${t.avg_late_min} min</td></tr>`).join("");
   $("lateEmpty").hidden = (L.late_groups || []).length > 0;
@@ -1325,7 +1350,7 @@ function cdcSection() {
     ["Longest wait caused", t.longest_gap_min ? t.longest_gap_min + " min" : "–", (t.gaps || []).find(g => g.gap_min) ? `Route ${esc(t.gaps.find(g => g.gap_min).route)}` : "No gaps yet today"],
   ].map(([l, n, x]) => `<div class="tile"><div class="l">${l}</div><div class="n">${n}</div><div class="s">${x}</div></div>`).join("");
   $("cdcTop").innerHTML = topRoutes(tr);
-  $("cdcSum").textContent = `Show all ${tr.length} cancelled CDC trips`;
+  $("cdcSum").textContent = t.ahead && tr.length > (t.cancelled || 0) ? `Show all ${tr.length} cancelled CDC trips: ${nf(t.cancelled || 0)} so far + ${nf(tr.length - (t.cancelled || 0))} for later today` : `Show all ${tr.length} cancelled CDC trips`;
   $("cdcToday").innerHTML = cancelRows(tr);
   const lg = CD.league || [];
   $("cdcLeague").innerHTML = lg.length ? lg.map(r => `<tr><td><b>${rl(r.route)}</b></td><td class="sub">${nf(r.cancelled)} of ${nf(r.scheduled)} cancelled</td><td class="r"><b>${oneIn(r.cancelled, r.scheduled)}</b></td><td class="r">${pc(r.late_pct)}</td></tr>`).join("") : `<tr><td class="empty">Not enough data yet</td></tr>`;
@@ -1358,7 +1383,7 @@ function officialSection() {
 
 
 // ---------- tabs
-let MBR = null, HMR = null, RR_WANT = null, ALERT_AT = 0;
+let MBR = null, HMR = null, RR_WANT = null, ALERT_AT = 0, ABR = null;
 // Prediction League on/off (16 Dec 2026: off, code kept). See CLAUDE.md to bring it back.
 const TIP_ON = false;
 function showTab(name) {
@@ -1379,6 +1404,9 @@ function showTab(name) {
   }
   const rm = /^route=([^&]+)$/.exec(name || "");
   if (rm) { name = "next"; HMR = decodeURIComponent(rm[1]).toUpperCase(); }
+  // #alerts=199 (from a route page) opens Alerts with that route ready to add (24 Dec 2026)
+  const am = /^alerts=([^&]+)$/.exec(name || "");
+  if (am) { try { ABR = decodeURIComponent(am[1]).toUpperCase(); } catch (e) { ABR = null; } name = "alerts"; history.replaceState(null, "", "#alerts"); }
   if (bm) { name = "near"; setTimeout(() => { $("busQ").value = bm[1]; if (L) busLookup(bm[1], false); else BUS.q = bm[1]; }, 0); }
   // Home (the stats page) is the "stats" section, so old #stats links still work; #home and a plain address open it too.
   // The old Home tab (today's / next buses) is now "next"; #route=… links open it.
@@ -1735,7 +1763,7 @@ function homeList(all) {
   $("hmHead").innerHTML = `<div class="hmtop"><span class="hmlab">MY BUSES</span><button type="button" class="linkbtn" id="hmEditBtn">${hmEdit ? "Done" : "Edit"}</button></div>` +
     warn.map(x => `<div class="hmwarn ${x.k}">${x.k === "ghost" ? `<img class="gh" src="assets/ghost.gif" alt="">` : ic("triangle-alert")} <b>Your ${when(x)} ${esc(x.s.route)} ${x.k === "bad" ? "is cancelled" : x.k === "planned" ? `isn't running (planned: ${esc(x.reason || "")})` : x.k === "ghost" ? "has no GPS showing" : `is running ${x.exp - x.m} min late`}.</b> ${esc(x.note || "")}</div>`).join("");
   $("hmEditBtn").onclick = () => { hmEdit = !hmEdit; homeView(); };
-  $("hmPick").innerHTML = "";
+  $("hmPick").innerHTML = ""; $("hmSetup").innerHTML = "";
   let lastPart = null;
   const head = x => { if (!split || x.done) return ""; const p = part(x) || "ANY TIME"; if (p === lastPart) return ""; lastPart = p; return `<div class="hmlab hmpart">${p}</div>`; };
   $("hmBody").innerHTML = (items.length ? "" : `<p class="empty">None of your buses run on ${["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"][dow]}.</p>`) + items.map(x => head(x) + `<div class="hmrow mbx ${x.done ? "done" : ""}" data-i="${x.i}" role="button" tabindex="0">
@@ -1765,6 +1793,7 @@ function alertBusesView() {
       <div class="hmn">${s.stop ? `At ${esc(s.stop)} · ` : ""}${esc(daysLabel(busDays(s)))}</div></div>
       <button type="button" class="rm abrm" data-abrm="${s._i}" aria-label="Remove ${esc(s.route)}">✕</button></div>`).join("");
   let form = "";
+  if (ABR) { AB = {route: ABR, dir: "", time: "", stop: null, msg: "", days: sydDow() >= 5 ? [5, 6] : [0, 1, 2, 3, 4]}; ABR = null; }
   if (AB) {
     if (!TT || !TT.routes) form = `<p class="empty">Loading the timetable…</p>`;
     else {
@@ -1883,14 +1912,16 @@ function homePick(list) {
     <div class="hmdays">${DAYN.map((n, d) => `<button type="button" data-day="${d}" aria-pressed="${hmS.days.includes(d)}">${n}</button>`).join("")}</div>`;
   $("hmPick").innerHTML = `<div class="hmlab" style="margin-bottom:6px">ROUTE</div>
     <div class="hmchips">${chips.map(r => `<button type="button" data-r="${esc(r)}" aria-pressed="${r === hmS.route}">${esc(r)}</button>`).join("")}
-    <select id="hmMore" aria-label="More routes"><option value="">More…</option>${all.map(r => `<option>${esc(r)}</option>`).join("")}</select></div>${dirUI}${timeUI}${dayUI}`;
+    <select id="hmMore" aria-label="More routes"><option value="">More…</option>${all.map(r => `<option>${esc(r)}</option>`).join("")}</select></div>${dirUI}`;
+  // Next buses show straight under route and direction; the "save this bus" questions come after them (24 Dec 2026)
+  $("hmSetup").innerHTML = runs ? `<div class="hmsetup"><div class="hmlab">SAVE THIS BUS FOR NEXT TIME</div>${timeUI}${dayUI}</div>` : "";
   $("hmPick").querySelectorAll("[data-r]").forEach(b => b.onclick = () => { hmS.route = b.dataset.r; hmS.dir = ""; hmS.time = ""; homeView(); });
   $("hmPick").querySelectorAll("[data-d]").forEach(b => b.onclick = () => { hmS.dir = b.dataset.d; hmS.time = ""; homeView(); });
   $("hmMore").onchange = e => { if (e.target.value) { hmS.route = e.target.value; hmS.dir = ""; hmS.time = ""; homeView(); } };
   if ($("hmDirSel")) $("hmDirSel").onchange = e => { hmS.dir = e.target.value; hmS.time = ""; homeView(); };
   if ($("hmTimeSel")) $("hmTimeSel").onchange = e => { hmS.time = e.target.value; homeView(); };
-  $("hmPick").querySelectorAll("[data-dp]").forEach(b => b.onclick = () => { hmS.days = b.dataset.dp.split("").map(Number); homeView(); });
-  $("hmPick").querySelectorAll("[data-day]").forEach(b => b.onclick = () => { const d = +b.dataset.day; hmS.days = hmS.days.includes(d) ? hmS.days.filter(x => x !== d) : [...hmS.days, d]; if (!hmS.days.length) hmS.days = [d]; homeView(); });
+  $("hmSetup").querySelectorAll("[data-dp]").forEach(b => b.onclick = () => { hmS.days = b.dataset.dp.split("").map(Number); homeView(); });
+  $("hmSetup").querySelectorAll("[data-day]").forEach(b => b.onclick = () => { const d = +b.dataset.day; hmS.days = hmS.days.includes(d) ? hmS.days.filter(x => x !== d) : [...hmS.days, d]; if (!hmS.days.length) hmS.days = [d]; homeView(); });
   $("hmSave").hidden = !runs;
   $("hmSave").textContent = "＋ Add to my buses";
   $("hmSave").onclick = () => {
@@ -1914,6 +1945,12 @@ function homePick(list) {
   if (!rows.length) { $("hmBody").innerHTML = `<p class="empty">No more ${esc(hmS.route)} buses to ${esc(hmS.dir)} today. You can still add it for tomorrow.</p>`; return; }
   const minsTo = x => { if (x.k === "bad" || x.k === "planned" || x.k === "ghost" || x.exp == null) return ""; const d = x.exp - now; return d < -1 ? "" : d <= 0 ? "Due" : d < 90 ? `${d} min` : ""; };
   $("hmBody").innerHTML = `<div class="hmlab" style="margin:14px 0 0">${hmS.time ? "TODAY" : "NEXT BUSES"}</div>` + rows.map(x => `<div class="hmrow"><div class="tm ${x.k === "bad" || x.k === "planned" ? "x" : ""}">${fmtT(x.t[1])}</div><div class="mid"><span class="pb ${x.k}">${x.txt}</span>${x.note ? `<div class="hmn">${esc(x.note)}</div>` : ""}</div><div class="mins">${minsTo(x)}</div></div>`).join("");
+}
+// The FAQ's figure line: baked into the HTML hourly by tools/build_route_pages.py for search engines, refreshed live here (24 Dec 2026)
+function seoLine() {
+  const el = $("seoLine"), T7 = S && S.totals && S.totals["7"]; if (!el || !L || !L.scheduled) return;
+  el.textContent = `So far today, ${nf(L.count || 0)} of ${nf(L.scheduled)} Keolis trips due have been cancelled (${pcOf(L.count || 0, L.scheduled)})` +
+    (T7 ? `. Over the last 7 days, ${nf(T7.cancelled)} of ${nf(T7.scheduled)} trips were cancelled (${pcOf(T7.cancelled, T7.scheduled)})` : "") + ". Updated about every 5 minutes.";
 }
 let mbShow = 7;
 const MBOPEN = new Set();   // trips opened on My bus, kept open across the 2-minute refresh

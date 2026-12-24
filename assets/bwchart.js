@@ -59,7 +59,7 @@
     const {step, top} = niceTop(vmax, phone ? 3 : 4);
     const yl = [];
     for (let v = 0; v <= top + 1e-9; v += step) yl.push(tickTxt(v, opts.unit));
-    const p = {l: Math.max(26, 8 + Math.max(...yl.map(s => s.length)) * fs * 0.6), r: 8, t: 16, b: 26};
+    const p = {l: Math.max(26, 8 + Math.max(...yl.map(s => s.length)) * fs * 0.6), r: 8, t: opts.avg ? 26 : 16, b: 26};
     const pw = w - p.l - p.r, ph = h - p.t - p.b, bw = pw / n, base = h - p.b, Y = v => base - ph * v / top;
     const bwid = clamp(bw - (bw > 10 ? Math.max(2, bw * 0.22) : 1), 1, phone ? 30 : 38), r = Math.min(4, bwid / 2);
     const cx = i => p.l + i * bw + bw / 2;
@@ -97,8 +97,11 @@
     }
     if (opts.avg && opts.avg.v != null) {
       const ay = f1(Y(opts.avg.v));
+      // Label sits above the plot at the top right, with a dashed key, so it never covers a bar (24 Dec 2026)
+      const lx = f1(w - p.r - opts.avg.label.length * fs * 0.56 - 6), ly = p.t - 10;
       g += `<line class="bwavg" x1="${p.l}" x2="${w - p.r}" y1="${ay}" y2="${ay}"/>`
-        + `<text class="bwavgt" x="${p.l + 4}" y="${ay - 5}">${opts.avg.label}</text>`;
+        + `<line class="bwavg" x1="${f1(lx - 16)}" x2="${lx - 2}" y1="${ly - 4}" y2="${ly - 4}"/>`
+        + `<text class="bwavgt" x="${w - p.r}" y="${ly}" text-anchor="end">${opts.avg.label}</text>`;
     }
     for (let i = n - 1; i >= 0; i -= ev) { const end = cx(i) + lw / 2 - 5 > w; g += `<text x="${f1(end ? w - 2 : cx(i))}" y="${h - 7}" text-anchor="${end ? "end" : "middle"}" class="bwax">${labels[i]}</text>`; }
     g += `<circle class="bwdot" r="4.5" cx="-99" cy="-99"/>`;

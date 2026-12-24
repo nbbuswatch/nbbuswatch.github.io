@@ -8,6 +8,16 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.24-2: Easier to find your next bus
+
+- Next bus: the next buses now show straight under the route and direction, so you don't have to scroll on a phone. The questions for saving a bus come after them.
+- Route pages have the Alerts tab and a button to get a phone alert when that route is cancelled. It opens Alerts with the route already picked.
+- Home: the full list of today's cancelled trips now says how many are so far and how many are cancelled for later, so it matches the "Cancelled today so far" figure.
+- Longest waits: says that a red wait means at least twice the usual wait.
+- Charts: the "Avg a day" label now sits above the chart, so it doesn't cover a bar.
+- Search: clearer page title and description, a short "Questions people ask" section at the bottom of Home, and today's headline figures written into the page about once an hour so search engines can read them.
+- Display only. No figures change.
+
 ## v2026.12.24: Christmas look
 
 - Merry Christmas! From 24 to 26 Dec the site has fairy lights, gently falling snow and a Christmas greeting, and the app icon wears a Santa hat. It all goes back to normal on 27 Dec by itself. No figures change.

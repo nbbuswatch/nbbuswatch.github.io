@@ -94,7 +94,7 @@ jobs:
           publish() {
             python tools/build_route_pages.py || echo "route pages reported a problem"
             push_private
-            git add -A data route sitemap.xml robots.txt
+            git add -A data route sitemap.xml robots.txt index.html
             if ! git diff --cached --quiet; then
               git commit -q -m "update data"
               # Monthly squash (squash.yml) replaces main's history. If main no longer shares any history
@@ -109,7 +109,7 @@ jobs:
                 rm -rf data route
                 cp -a "$keep"/. ./
                 rm -rf "$keep"
-                git add -A data route sitemap.xml robots.txt
+                git add -A data route sitemap.xml robots.txt index.html
                 git commit -q -m "update data" || true
               fi
               push_data
@@ -131,7 +131,7 @@ jobs:
                 git reset -q --hard origin/main
                 [ -f "$keep/ours.tar" ] && tar -xf "$keep/ours.tar"
                 rm -rf "$keep"
-                git add -A data route sitemap.xml robots.txt
+                git add -A data route sitemap.xml robots.txt index.html
                 git commit -q -m "update data" || true
               fi
               if git push -q origin HEAD:main; then
