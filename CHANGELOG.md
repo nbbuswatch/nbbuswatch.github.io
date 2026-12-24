@@ -10,7 +10,7 @@ after that date may not be directly comparable. Those are also noted on the site
 
 ## v2026.12.24: Christmas look
 
-- Merry Christmas! From 24 to 26 Dec the site has fairy lights, a little snow and a Christmas greeting at the top, and the app icon wears a Santa hat. It all goes back to normal on 27 Dec by itself. No figures change.
+- Merry Christmas! From 24 to 26 Dec the site has fairy lights, gently falling snow and a Christmas greeting, and the app icon wears a Santa hat. It all goes back to normal on 27 Dec by itself. No figures change.
 
 ## v2026.12.21-2: Corrected 14, 17 and 20 Dec
 

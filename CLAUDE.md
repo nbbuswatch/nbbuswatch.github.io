@@ -159,7 +159,7 @@ CHANGELOG line yet (add one if it's ever published).
 
 The owner asked for a Christmas look "for the days of Christmas": 24, 25 and 26 Dec, Sydney time, every year.
 - **Page:** the inline script just under the title in `index.html` (search `xmas`) adds `.xmas` to `<html>`,
-  fairy lights, a little header snow (none with reduced motion), a greeting line and the Santa hat icon in the
+  fairy lights, light falling snow over the whole page (fixed layer, pointer-events none, none with reduced motion), a greeting line and the Santa hat icon in the
   header and tab. Preview any day with `?xmas=1`, hide with `?xmas=0`. Data and the school holidays banner are untouched.
 - **App icon:** the manifest can't change by date, so `.github/workflows/xmas.yml` runs just after midnight Sydney
   on 24-27 Dec and `tools/xmas/set_icons.py` copies `icons/xmas/` (24-26 Dec) or `icons/normal/` (other days) over
