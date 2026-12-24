@@ -103,7 +103,7 @@ select{border-radius:8px;padding:6px 10px;min-width:140px}
 .chartkey{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary);margin:6px 2px 0}.chartkey span{display:inline-flex;align-items:center;gap:6px}
 .sw{width:10px;height:10px;border-radius:3px;display:inline-block}
 .scroll{max-height:340px;overflow:auto}
-tbody.cut tr:nth-child(n+6){display:none}
+tbody.cut tr:nth-child(n+6 of :not(.lgx)){display:none}tbody.cut tr.lgx.past{display:none}
 .showall{width:100%;margin-top:8px}
 .bar{height:8px;border-radius:0 4px 4px 0;display:inline-block;vertical-align:middle;background:var(--series-1)}
 .bar.muted{background:var(--muted)}
@@ -191,7 +191,29 @@ body.is-next .status-row,body.is-home .allroutes,body.is-home #history-note{disp
 .hmlab{font-size:13px;font-weight:700;color:var(--text-secondary);letter-spacing:.05em}
 .hmsetup{margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
 .faq h2{margin-bottom:4px}.faq h3{font-size:15px;margin:14px 0 2px}.faq p{margin:0;color:var(--text-secondary)}
-body[data-tab]:not([data-tab=stats]) .faq{display:none}
+body[data-tab]:not([data-tab=stats]) .faq,body[data-tab]:not([data-tab=stats]) .hwc{display:none}
+.tile.tap{cursor:pointer;position:relative;transition:box-shadow .15s,border-color .15s}.tile.tap:hover{border-color:var(--accent)}
+.tile.tap:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.tile.open{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.tile .more{font-size:12px;font-weight:700;color:var(--accent);margin-top:6px}.tile .chev{display:inline-block;transition:transform .15s}.tile.open .chev{transform:rotate(180deg)}
+.tile .n a.rl{color:inherit}
+.tpanel{background:var(--surface-1);border:1px solid var(--accent);border-radius:12px;padding:12px 14px;margin-top:10px}
+.tph{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.tpanel h3{font-size:14px;margin:12px 0 6px}
+.tpk{font-size:12px;margin:6px 0 0}.tpt{width:100%}
+.hb{display:grid;gap:6px}.hbr{display:grid;grid-template-columns:56px 1fr auto;gap:2px 8px;align-items:center}
+.hbt{height:12px;background:var(--grid);border-radius:6px;overflow:hidden}.hbt i{display:block;height:100%;background:var(--series-1);border-radius:6px}.hbt i.hi{background:var(--warn)}
+.hbv{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.hbn{grid-column:2/4;font-size:12px;color:var(--text-secondary);margin-top:-2px}
+.vb{display:flex;gap:4px;align-items:flex-end;overflow-x:auto;padding-bottom:2px}.vbc{flex:1 0 28px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:28px}
+.vbt{height:80px;width:70%;max-width:34px;display:flex;align-items:flex-end;background:var(--grid);border-radius:5px}.vbt i{display:block;width:100%;background:var(--series-1);border-radius:5px}
+.vbt i.hi{background:var(--warn)}.vbt i.part{opacity:.45}.vbv{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;min-height:14px}.vbl{font-size:11px;color:var(--text-secondary);white-space:nowrap}
+.dialx{margin-top:8px;border-top:1px solid var(--border);padding-top:6px}.dialx summary,.svca summary,.hwc summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--accent)}
+.dxt{width:100%;margin-top:6px}.dxt td,.dxt th{font-size:13px;padding:5px 4px}.dxt .lvd{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.svca{background:color-mix(in srgb,var(--warn) 10%,var(--surface-1));border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);border-radius:12px;padding:10px 12px;margin:0 0 12px}
+.svca summary{display:flex;gap:10px;align-items:flex-start;color:var(--text-primary);font-weight:400;list-style:none}.svca summary::-webkit-details-marker{display:none}
+.svci{flex:none;width:22px;height:22px;border-radius:50%;background:var(--warn);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.svca ul{margin:10px 0 6px;padding-left:18px}.svca li{margin:0 0 8px}
+.hwc summary{list-style:none}.hwc summary h2{display:inline;font-size:inherit;color:inherit;margin:0}.hwc summary::after{content:" ▾"}.hwc[open] summary::after{content:" ▴"}.hwc ul{padding-left:18px}.hwc li{margin:0 0 6px}
+.lgt{font:inherit;border:0;background:none;color:var(--accent);cursor:pointer;padding:0 6px 0 0;font-size:13px;transition:transform .15s;display:inline-block}
+tr.lgb{cursor:pointer}tr.lgb[aria-expanded=true] .lgt{transform:rotate(90deg)}tr.lgx td{background:var(--surface-2,transparent);padding:8px 6px 12px}
 .linkbtn{font:inherit;font-size:14px;font-weight:600;margin-left:auto;background:none;border:0;padding:8px 0;color:var(--series-1);text-decoration:underline;cursor:pointer}
 .hmyb{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 .hmyb .rt{font-size:22px;font-weight:800;color:#fff;background:#1a5fb4;border-radius:12px;padding:8px 12px}
@@ -429,6 +451,17 @@ window.EARLY = {};
         <div id="wx" class="wx" hidden></div>
       </div>
     </div>
+    <details class="dialx">
+      <summary>What the ratings mean</summary>
+      <p class="sub">The rating looks at the last hour of trips and goes by the worse of two figures: the share of trips cancelled and the share that left their first stop on time. Good matches Transport for NSW's 95% on-time target.</p>
+      <table class="dxt"><thead><tr><th>Rating</th><th class="r">Cancelled</th><th class="r">On time</th></tr></thead><tbody>
+        <tr><td><span class="lvd" style="background:#2e9e3e"></span>Good</td><td class="r">1% or less</td><td class="r">95% or more</td></tr>
+        <tr><td><span class="lvd" style="background:#f2c200"></span>Fair</td><td class="r">up to 3%</td><td class="r">90% or more</td></tr>
+        <tr><td><span class="lvd" style="background:#f08a00"></span>Poor</td><td class="r">up to 6%</td><td class="r">85% or more</td></tr>
+        <tr><td><span class="lvd" style="background:#d62d20"></span>Bad</td><td class="r">up to 10%</td><td class="r">75% or more</td></tr>
+        <tr><td><span class="lvd" style="background:#8e0e0e"></span>Extremely bad</td><td class="r">over 10%</td><td class="r">under 75%</td></tr>
+      </tbody></table>
+    </details>
   </div>
   <section data-tab="next" hidden>
   <div class="hmnet" id="hmNet" hidden></div>
@@ -545,11 +578,14 @@ window.EARLY = {};
   <div class="seg opseg" id="opSeg" style="margin:0 0 6px"></div>
   <p class="sub" id="opNote" style="margin:0 2px 10px"></p>
   <div id="history-note" class="note" hidden></div>
+  <div id="svcAlerts" class="opk" hidden></div>
   <h2 class="rowh opk">Keolis · Region 8</h2>
   <div class="tiles opk" id="tiles" style="margin-top:6px"></div>
+  <div class="tpanel opk" id="tilesPanel" role="region" aria-live="polite" hidden></div>
   <div id="cdcRow" class="opc" hidden>
     <h2 class="rowh">CDC · Region 14 routes through the Northern Beaches</h2>
     <div class="tiles" id="cdcTiles" style="margin-top:6px"></div>
+    <div class="tpanel" id="cdcPanel" role="region" aria-live="polite" hidden></div>
   </div>
   <p class="sub" style="margin:8px 2px 0">School services and charters aren't counted.</p>
   <div class="card opk" id="homeChartCard">
@@ -801,6 +837,18 @@ window.EARLY = {};
     <h3>Where do the figures come from?</h3>
     <p>From Transport for NSW's open data live feed, checked about every 5 minutes. Bus Watch is independent and not linked to Keolis Downer or Transport for NSW. See <a href="#about">how this is measured</a>.</p>
   </div>
+  <details class="card hwc" id="howCount">
+    <summary><h2>How we count</h2></summary>
+    <ul class="sub">
+      <li><b>Cancelled:</b> a trip that Transport for NSW's live feed marks as cancelled, counted once its start time has passed. Trips cancelled hours ahead show as "cancelled for later" until then. A trip that runs after all comes off the count.</li>
+      <li><b>Planned changes:</b> trips taken off for a planned event, road closure or roadworks, named in Transport for NSW's own alerts, aren't counted as cancelled (from 22 Dec 2026).</li>
+      <li><b>On time:</b> the bus left its first stop no more than 5 minutes 59 seconds late. Late means 6 or more minutes behind.</li>
+      <li><b>Not counted:</b> school services and charters.</li>
+      <li><b>Grouped figures:</b> lateness is only shown grouped by route and time of day, never for a single trip.</li>
+      <li><b>Updates:</b> about every 5 minutes, worked out from Transport for NSW open data. The live feed can contain errors.</li>
+    </ul>
+    <p class="sub"><a href="#about">Full details of how this is measured →</a></p>
+  </details>
   <p class="sub"><a href="route/"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#list"/></svg> Cancellations for every route (B1, 199, 100 and more)</a></p>
   <p class="sub">Updated about every 5 minutes. Source: Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Our figures: <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>. Cancellations and lateness are worked out from the live feed, which can contain errors (<a href="#about">how this is measured</a>). Independent; not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p>
   <p class="sub"><a href="#about" style="font-weight:600">About Bus Watch</a> · <a href="mailto:nbbuswatch@gmail.com?subject=Bus%20Watch" style="font-weight:600"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#mail"/></svg> Contact: nbbuswatch@gmail.com</a></p>
@@ -812,6 +860,7 @@ window.EARLY = {};
 <script src="assets/alerts.js?v=20261218e"></script>
 <script>
 let S, L, R, G, O, TT, TS, CD = null, E = [], BOT = null, F = null, DEP = null, VEH = null;
+let AL = null, AL_OPEN = false; const TILE = {k: null, c: null}, LG_OPEN = new Set();   // alerts banner, open headline box, open worst-route rows (25 Dec 2026)
 let rangeInit = false;
 const PART_DAYS = {"2026-11-26": "Part day: tracking started part-way through, so not comparable with full days"};
 // Main area each Sydney bus contract region covers, shown under the operator's name in the regions table.
@@ -869,6 +918,7 @@ async function load() {
     const get = (path, fallback, isSlow) => j(path, isSlow).catch(() => fallback);
     const ex = {
       CD: get("data/cdc.json", CD),
+      AL: get("data/alerts.json", AL),
       O: slow ? get("data/official/official.json", O, true) : null,
       R: slow ? get("data/routes.json", R || {}, true) : null,
       G: slow ? get("data/regions.json", G || {}, true) : null,
@@ -889,7 +939,7 @@ async function load() {
     if (!R) R = {}; if (!G) G = {};
     render();
     const v = {}; await Promise.all(Object.entries(ex).filter(([, p]) => p).map(async ([k, p]) => { v[k] = await p; }));
-    if ("CD" in v) CD = v.CD; if ("O" in v) O = v.O; if ("R" in v) R = v.R || {}; if ("G" in v) G = v.G || {};
+    if ("CD" in v) CD = v.CD; if ("AL" in v) AL = v.AL; if ("O" in v) O = v.O; if ("R" in v) R = v.R || {}; if ("G" in v) G = v.G || {};
     if ("E" in v) E = (v.E && v.E.events) || []; if ("F" in v) F = v.F; if ("DEP" in v) DEP = v.DEP;
     if ("VEH" in v) VEH = v.VEH; if ("TS" in v) TS = v.TS; if ("DONE" in v) DONE = v.DONE; if ("BOT" in v) BOT = (v.BOT || {}).bot || "";
     if (tt) TT = await tt;
@@ -904,7 +954,7 @@ document.addEventListener("toggle", e => { if ((e.target.id === "moreStats" || e
 // On a phone, long tables show their first 5 rows and a "Show all" button (11 Dec 2026).
 const CUT_OPEN = {};
 function cutRows(id) {
-  const tb = $(id), n = tb.rows.length, tbl = tb.closest("table");
+  const tb = $(id), n = [...tb.rows].filter(r => !r.classList.contains("lgx")).length, tbl = tb.closest("table");
   let b = tbl.nextElementSibling && tbl.nextElementSibling.classList.contains("showall") ? tbl.nextElementSibling : null;
   if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "btn showall"; tbl.after(b);
     b.onclick = () => { CUT_OPEN[id] = !CUT_OPEN[id]; cutRows(id); }; }
@@ -1062,9 +1112,11 @@ function render() {
     ["On time today", pc(L.ontime_pct), L.observed ? `${pc(L.late_pct)} left 6+ min late${officialOtr() ? ` · TfNSW's official 12-month figure: ${officialOtr()}%` : ""}` : L.part_tracked ? "Left blank: some of today's buses weren't tracked" : "No departures tracked yet"],
     ["Cancelled last 7 days", S.totals["7"] ? nf(S.totals["7"].cancelled) : "–", S.totals["7"] ? `out of ${nf(S.totals["7"].scheduled)} trips (${pcOf(S.totals["7"].cancelled, S.totals["7"].scheduled)}), incl. today so far` : ""],
     ["Longest wait today", g0 ? g0.gap_min + " min" : "–", g0 ? `Route ${rl(g0.route)}, ${fmtT(g0.from)}–${fmtT(g0.to)}${g0.normal_min ? ` · usually ${Math.round(g0.normal_min)} min` : ""}` : "No gaps yet today"],
-  ]).map(([l, n, s], i) => { const c = tileCmp(i, YD, g0); return `<div class="tile${c ? " cmp " + c[0] : ""}"><div class="l">${l}</div><div class="n">${n}</div><div class="s">${s}</div>${c ? `<div class="vs">${c[1]}</div>` : ""}</div>`; }).join("");
+  ]).map(([l, n, s], i) => tileHtml(l, n, s, tileCmp(i, YD, g0), YD && i !== 2 ? null : ["cx", "ot", "d7", "gap"][i])).join("") + extraTiles().join("");
+  tileWire("tiles", "tilesPanel", "k");
 
   try { seoLine(); } catch (e) {}
+  try { svcAlerts(); } catch (e) { console.error(e); }
   // gaps
   const gaps = (L.gaps || []).slice(0, 10);
   $("gaps").innerHTML = gaps.map(g => `<tr><td><b>${rl(g.route)}</b></td><td>${esc(g.headsign)}<span class="w2">${fmtT(g.from)}–${esc(fmtT(g.to))}${g.cancelled_in_row > 1 ? ` · ${g.cancelled_in_row} in a row` : ""}</span></td><td class="r wt"><span class="${g.gap_min && g.normal_min && g.gap_min >= 2 * g.normal_min ? "warn" : ""}">${g.gap_min ? g.gap_min + " min" : "last bus"}</span><span class="w2">${g.normal_min ? "usually " + Math.round(g.normal_min) + " min" : ""}</span></td></tr>`).join("");
@@ -1110,7 +1162,8 @@ function render() {
   $("leagueLede").textContent = (byLate ? "Routes with 30+ tracked trips, worst first by share leaving 6+ min late." : "Routes with 50+ trips, worst first. Late = left the first stop 6+ min late.") + (PART_DAYS[S.first_date] && S.days_tracked <= 30 ? ` Leaves out ${dfmt(S.first_date, {day: "numeric", month: "short"})} (part-tracked).` : "");
   const lgMax = Math.max(1e-9, ...LG.slice(0, 10).map(r => byLate ? (r.late_pct || 0) : (r.scheduled ? r.cancelled / r.scheduled : 0)));
   const lgBar = r => { const f = (byLate ? (r.late_pct || 0) : (r.scheduled ? r.cancelled / r.scheduled : 0)) / lgMax; return ` style="--f:${Math.round(100 * f)}%;--a:${(0.12 + 0.3 * f).toFixed(2)}"`; };   // shaded bar behind the rate, darker = worse (24 Dec 2026)
-  $("league").innerHTML = LG.length ? LG.slice(0, 10).map(r => `<tr class="lgb"${lgBar(r)}><td><b>${rl(r.route)}</b></td><td class="sub">${byLate ? `${nf(r.late)} of ${nf(r.observed)} late` : `${nf(r.cancelled)} of ${nf(r.scheduled)} cancelled`}</td><td class="r">${byLate ? oneIn(r.cancelled, r.scheduled) : `<b>${oneIn(r.cancelled, r.scheduled)}</b>`}</td><td class="r">${byLate ? `<b>${pc(r.late_pct)}</b>` : pc(r.late_pct)}</td></tr>`).join("") : `<tr><td class="empty">Not enough data yet</td></tr>`;
+  $("league").innerHTML = LG.length ? LG.slice(0, 10).map((r, ix) => `<tr class="lgb" data-route="${esc(r.route)}" aria-expanded="${LG_OPEN.has(r.route)}"${lgBar(r)}><td><button type="button" class="lgt" aria-label="Last 7 days for route ${esc(r.route)}" aria-expanded="${LG_OPEN.has(r.route)}">▸</button><b>${rl(r.route)}</b></td><td class="sub">${byLate ? `${nf(r.late)} of ${nf(r.observed)} late` : `${nf(r.cancelled)} of ${nf(r.scheduled)} cancelled`}</td><td class="r">${byLate ? oneIn(r.cancelled, r.scheduled) : `<b>${oneIn(r.cancelled, r.scheduled)}</b>`}</td><td class="r">${byLate ? `<b>${pc(r.late_pct)}</b>` : pc(r.late_pct)}</td></tr>${LG_OPEN.has(r.route) ? `<tr class="lgx${ix >= 5 ? " past" : ""}"><td colspan="4">${route7(r.route)}</td></tr>` : ""}`).join("") : `<tr><td class="empty">Not enough data yet</td></tr>`;
+  $("league").querySelectorAll("tr.lgb").forEach(tr => tr.onclick = e => { if (e.target.closest("a")) return; const r = tr.dataset.route; LG_OPEN.has(r) ? LG_OPEN.delete(r) : LG_OPEN.add(r); render(); });
 
   // Overnight and early morning, "Today" has hardly any trips run, so ranking on it misleads (14 Dec 2026).
   // Until a quarter of today's Keolis trips are due, the first tab shows yesterday's final figures instead.
@@ -1363,7 +1416,8 @@ function cdcSection() {
     ["Buses on time", pc(t.ontime_pct), t.observed ? `${pc(t.late_pct)} left 6+ min late` : "No departures tracked yet"],
     ["Cancelled last 7 days", T7 ? nf(T7.cancelled) : "–", T7 ? `out of ${nf(T7.scheduled)} trips (${pcOf(T7.cancelled, T7.scheduled)})` : ""],
     ["Longest wait caused", t.longest_gap_min ? t.longest_gap_min + " min" : "–", (t.gaps || []).find(g => g.gap_min) ? `Route ${esc(t.gaps.find(g => g.gap_min).route)}` : "No gaps yet today"],
-  ].map(([l, n, x]) => `<div class="tile"><div class="l">${l}</div><div class="n">${n}</div><div class="s">${x}</div></div>`).join("");
+  ].map(([l, n, x], i) => tileHtml(l, n, x, null, ["cx", "ot", "d7", "gap"][i])).join("");
+  tileWire("cdcTiles", "cdcPanel", "c");
   $("cdcTop").innerHTML = topRoutes(tr);
   $("cdcSum").textContent = t.ahead && tr.length > (t.cancelled || 0) ? `Show all ${tr.length} cancelled CDC trips: ${nf(t.cancelled || 0)} so far + ${nf(tr.length - (t.cancelled || 0))} for later today` : `Show all ${tr.length} cancelled CDC trips`;
   $("cdcToday").innerHTML = cancelRows(tr);
@@ -1995,6 +2049,161 @@ function tileCmp(i, YD, g0) {
     return x >= 2 ? ["bad", `! ${x >= 2.95 ? Math.round(x) + " times" : "Twice"} the usual wait`] : ["same", "● Longer than usual, under double"];
   }
   return null;
+}
+// ---- Tappable headline boxes (25 Dec 2026). Each opens a panel under the boxes with what's behind the figure.
+// Everything is grouped by route, hour or day: never a single trip's lateness, a driver or a bus.
+const PEAKM = m => (m >= 360 && m < 540) || (m >= 960 && m < 1140);   // trips starting 6-9am or 4-7pm
+function tileHtml(l, n, s, c, kind) {
+  return `<div class="tile${c ? " cmp " + c[0] : ""}${kind ? " tap" : ""}"${kind ? ` data-kind="${kind}"` : ""}><div class="l">${l}</div><div class="n">${n}</div><div class="s">${s}</div>${c ? `<div class="vs">${c[1]}</div>` : ""}${kind ? `<div class="more">Details <span class="chev" aria-hidden="true">▾</span></div>` : ""}</div>`;
+}
+function tileWire(id, pid, op) {
+  const box = $(id), pan = $(pid); if (!box || !pan) return;
+  box.querySelectorAll(".tile.tap").forEach(t => {
+    const k = t.dataset.kind, open = TILE[op] === k;
+    t.setAttribute("role", "button"); t.tabIndex = 0; t.setAttribute("aria-expanded", String(open)); t.setAttribute("aria-controls", pid);
+    t.classList.toggle("open", open);
+    t.onclick = e => { if (e.target.closest("a")) return; TILE[op] = TILE[op] === k ? null : k; render(); if (TILE[op]) setTimeout(() => pan.scrollIntoView({block: "nearest", behavior: "smooth"}), 30); };
+    t.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t.onclick(e); } };
+  });
+  const k = TILE[op];
+  if (k && !box.querySelector(`.tile.tap[data-kind="${k}"]`)) TILE[op] = null;
+  pan.hidden = !TILE[op];
+  if (!TILE[op]) { pan.innerHTML = ""; return; }
+  let body = ""; try { body = tilePanel(op, TILE[op]); } catch (e) { console.error(e); body = `<p class="sub">Couldn't show these details just now.</p>`; }
+  pan.innerHTML = `<div class="tph"><b>${esc(box.querySelector(`.tile.tap[data-kind="${TILE[op]}"] .l`).textContent)}</b><button type="button" class="linkbtn tpx">Close</button></div>${body}`;
+  pan.querySelector(".tpx").onclick = () => { TILE[op] = null; render(); };
+}
+// Horizontal bars (routes) and columns (hours, days). Orange = worse, always with the number beside it.
+function hbars(rows) {
+  const mx = Math.max(1e-9, ...rows.map(r => r.v));
+  return `<div class="hb">${rows.map(r => `<div class="hbr"><span class="hbk">${r.k}</span><span class="hbt"><i class="${r.hi ? "hi" : ""}" style="width:${Math.max(3, Math.round(100 * r.v / mx))}%"></i></span><span class="hbv">${r.lab}</span>${r.note ? `<span class="hbn">${r.note}</span>` : ""}</div>`).join("")}</div>`;
+}
+function vbars(cols) {
+  const mx = Math.max(1e-9, ...cols.map(c => c.v || 0));
+  return `<div class="vb">${cols.map(c => `<div class="vbc" title="${esc(c.title || "")}"><span class="vbv">${c.lab}</span><span class="vbt"><i class="${c.hi ? "hi" : ""}${c.part ? " part" : ""}" style="height:${c.v ? Math.max(4, Math.round(100 * c.v / mx)) : 0}%"></i></span><span class="vbl">${c.x}</span></div>`).join("")}</div>`;
+}
+const keyLine = t => `<p class="sub tpk">${t}</p>`;
+function tileSrc(op) {
+  if (op === "c") { const t = (CD && CD.today) || {}; return {trips: t.trips || [], ahead: t.ahead || 0, gaps: t.gaps || [], groups: null, daily: (CD && CD.daily) || [], who: "CDC"}; }
+  return {trips: L.trips || [], ahead: L.count_ahead || 0, gaps: L.gaps || [], groups: L.late_groups || [], daily: S.daily || [], who: "Keolis"};
+}
+function byRouteRows(trips, max) {
+  const c = {}; trips.forEach(t => c[t.route] = (c[t.route] || 0) + 1);
+  return Object.entries(c).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "en", {numeric: true})).slice(0, max)
+    .map(([r, n]) => ({k: `<b>${rl(r)}</b>`, v: n, lab: `${n} cancelled`, hi: n >= 3}));
+}
+function tilePanel(op, kind) {
+  const src = tileSrc(op), nowM = nowMin() % 1440, due = src.trips.filter(t => hm(t.start_time) != null && hm(t.start_time) <= nowM);
+  if (kind === "cx") {
+    if (!due.length) return `<p class="sub">No ${src.who} trips cancelled so far today.${src.ahead ? ` ${nf(src.ahead)} are already cancelled for later today.` : ""}</p>`;
+    const hrs = {}; due.forEach(t => { const hh = Math.floor(hm(t.start_time) / 60) % 24; hrs[hh] = (hrs[hh] || 0) + 1; });
+    const hk = Object.keys(hrs).map(Number), lo = Math.min(...hk), hiH = Math.max(...hk), top = Math.max(...Object.values(hrs));
+    const cols = []; for (let x = lo; x <= hiH; x++) cols.push({x: h12(x), v: hrs[x] || 0, lab: hrs[x] ? String(hrs[x]) : "", hi: (hrs[x] || 0) >= Math.max(2, top * 0.6), title: `${h12(x)} to ${h12(x + 1)}: ${hrs[x] || 0} cancelled`});
+    return `<h3>Which routes</h3>${hbars(byRouteRows(due, 8))}${keyLine("Orange = 3 or more trips cancelled on that route so far today.")}
+      <h3>What hours</h3>${vbars(cols)}${keyLine("By the hour each trip was due to start. Orange = the busiest hours for cancellations today.")}
+      ${src.ahead ? `<p class="sub">Another ${nf(src.ahead)} trips are already cancelled for later today.</p>` : ""}`;
+  }
+  if (kind === "ot") {
+    if (!src.groups) return `<p class="sub">Lateness by route isn't worked out for the CDC routes yet.</p>`;
+    const g = {}; src.groups.forEach(x => { const a = g[x.route] || (g[x.route] = {late: 0, tracked: 0, mins: 0, bands: []}); a.late += x.late; a.tracked += x.tracked; a.mins += x.late * x.avg_late_min; a.bands.push(x.band); });
+    const rows = Object.entries(g).sort((a, b) => b[1].late / b[1].tracked - a[1].late / a[1].tracked || b[1].late - a[1].late).slice(0, 5);
+    if (!rows.length) return `<p class="sub">No route has had 2 or more trips running 6+ minutes behind in the same part of the day so far today.</p>`;
+    return hbars(rows.map(([r, a]) => ({k: `<b>${rl(r)}</b>`, v: a.late / a.tracked, lab: `${a.late} of ${a.tracked} late`, hi: a.late / a.tracked >= 0.5, note: `${esc(a.bands.join(", "))} · about ${Math.round(a.mins / a.late)} min behind on average`})))
+      + keyLine("The 5 routes with the biggest share of trips running 6+ minutes behind today, grouped by route and part of the day. Orange = half or more of those trips ran late.");
+  }
+  if (kind === "d7") {
+    const d = src.daily.filter(x => x.scheduled), last = d.slice(-7), ref = d.slice(-21, -7).filter(x => !PART_DAYS[x.date]);
+    if (!last.length) return `<p class="sub">Not enough days tracked yet.</p>`;
+    const u = ref.length ? ref.reduce((a, x) => a + x.cancelled, 0) / Math.max(1, ref.reduce((a, x) => a + x.scheduled, 0)) : null, today = L && L.date;
+    return vbars(last.map(x => ({x: dfmt(x.date, {weekday: "short"}) + " " + new Date(x.date + "T12:00:00").getDate(), v: x.cancelled, lab: nf(x.cancelled), part: x.date === today,
+        hi: u != null && x.date !== today && x.cancelled / x.scheduled > u, title: `${dfmt(x.date)}: ${nf(x.cancelled)} of ${nf(x.scheduled)} trips cancelled (${pc(pct(x.cancelled, x.scheduled))})`})))
+      + keyLine((u != null ? `Orange = a bigger share of that day's trips cancelled than the 2 weeks before (${pc(100 * u)}). ` : "") + "The last day is today so far. Weekends run fewer buses.");
+  }
+  if (kind === "gap") {
+    const best = {}; src.gaps.filter(g => g.gap_min).forEach(g => { if (!best[g.route] || g.gap_min > best[g.route].gap_min) best[g.route] = g; });
+    const rows = Object.values(best).sort((a, b) => b.gap_min - a.gap_min).slice(0, 5);
+    if (!rows.length) return `<p class="sub">No waits caused by cancellations so far today.</p>`;
+    return hbars(rows.map(g => ({k: `<b>${rl(g.route)}</b>`, v: g.gap_min, lab: `${g.gap_min} min`, hi: g.normal_min && g.gap_min >= 2 * g.normal_min,
+        note: `towards ${esc(g.headsign || "")}, ${fmtT(g.from)}–${esc(fmtT(g.to))}${g.normal_min ? ` · usually ${Math.round(g.normal_min)} min` : ""}`})))
+      + keyLine("The longest wait on each route today, from the bus before a cancelled trip to the next one that ran, at the first stop. Orange = at least twice the usual wait.");
+  }
+  if (kind === "peak") {
+    const pk = due.filter(t => PEAKM(hm(t.start_time)));
+    const am = L.am || {}, pm = L.pm || {};
+    return `<p class="sub">Morning peak, 6–9am: <b>${nf(am.cancelled || 0)}</b> of ${nf(am.scheduled || 0)} trips cancelled (${pcOf(am.cancelled || 0, am.scheduled)}).<br>${pm.scheduled ? `Evening peak, 4–7pm: <b>${nf(pm.cancelled || 0)}</b> of ${nf(pm.scheduled)} trips cancelled (${pcOf(pm.cancelled || 0, pm.scheduled)}).` : "Evening peak, 4–7pm: no trips due yet."}</p>`
+      + (pk.length ? `<h3>Which routes</h3>${hbars(byRouteRows(pk, 8))}${keyLine("Peak-hour cancellations so far today, by route. Orange = 3 or more.")}` : `<p class="sub">No peak-hour trips cancelled so far today.</p>`);
+  }
+  if (kind === "worst") {
+    const w = worstWeek();
+    if (!w.length) return `<p class="sub">Route figures are still loading.</p>`;
+    return hbars(w.slice(0, 5).map((x, i) => ({k: `<b>${rl(x.route)}</b>`, v: x.c / x.s, lab: oneIn(x.c, x.s), hi: i === 0, note: `${nf(x.c)} of ${nf(x.s)} trips cancelled (${pc(pct(x.c, x.s))})`})))
+      + keyLine("The last 7 full days, routes with 50+ trips. Tap a route number for its own page.")
+      + `<p><a href="route/${rslug(w[0].route)}/">Open the ${esc(w[0].route)} page →</a></p>`;
+  }
+  if (kind === "month") {
+    const m = monthRows();
+    if (!m.length) return `<p class="sub">Not enough days tracked yet.</p>`;
+    return `<table class="tpt"><thead><tr><th>Month</th><th class="r">Days</th><th class="r">Cancelled</th><th class="r">On time</th></tr></thead><tbody>${m.slice().reverse().map(x =>
+      `<tr><td>${esc(x.name)}</td><td class="r">${x.days}</td><td class="r"><b>${pc(pct(x.c, x.s))}</b><span class="w2">${nf(x.c)} of ${nf(x.s)}</span></td><td class="r">${x.o ? pc(pct(x.on, x.o)) : "–"}</td></tr>`).join("")}</tbody></table>`
+      + keyLine("Share of Keolis trips cancelled, and share that left their first stop on time, for each month tracked. Days = days tracked that month.");
+  }
+  return "";
+}
+function worstWeek() {
+  if (!R || !L) return [];
+  const today = L.date, out = [];
+  Object.entries(R).forEach(([r, x]) => {
+    const d = (x && x.daily || []).filter(z => z[0] !== today).slice(-7);
+    const s = d.reduce((a, z) => a + (z[1] || 0), 0), c = d.reduce((a, z) => a + (z[2] || 0), 0);
+    if (s >= 50 && /^[A-Z]*\d/.test(r)) out.push({route: r, s, c});
+  });
+  return out.sort((a, b) => b.c / b.s - a.c / a.s || b.c - a.c);
+}
+function monthRows() {
+  const g = {};
+  (S.daily || []).filter(d => d.scheduled && !PART_DAYS[d.date]).forEach(d => {
+    const k = d.date.slice(0, 7), a = g[k] || (g[k] = {k, days: 0, s: 0, c: 0, o: 0, on: 0});
+    a.days++; a.s += d.scheduled; a.c += d.cancelled; if (d.observed) { a.o += d.observed; a.on += d.ontime || 0; }
+  });
+  return Object.values(g).sort((a, b) => a.k.localeCompare(b.k)).map(a => ({...a, name: new Date(a.k + "-15T12:00:00").toLocaleDateString("en-AU", {month: "long", year: "numeric"})}));
+}
+function extraTiles() {
+  const out = [], am = L.am || {}, pm = L.pm || {}, pc0 = (am.cancelled || 0) + (pm.cancelled || 0), ps = (am.scheduled || 0) + (pm.scheduled || 0);
+  out.push(tileHtml("Cancelled in peak hours today", nf(pc0), ps ? `out of ${nf(ps)} peak trips (${pcOf(pc0, ps)}) · 6–9am and 4–7pm` : "No peak trips due yet", null, "peak"));
+  const w = worstWeek();
+  out.push(tileHtml("Worst route this week", w.length ? rl(w[0].route) : "–", w.length ? `${oneIn(w[0].c, w[0].s)} trips cancelled (${pc(pct(w[0].c, w[0].s))}) over the last 7 days` : "Loading route figures…", w.length ? ["bad", "! Most cancellations"] : null, w.length ? "worst" : null));
+  const m = monthRows(), a = m[m.length - 1], b = m[m.length - 2];
+  if (a && b) {
+    const ra = 100 * a.c / a.s, rb = 100 * b.c / b.s, d = ra - rb, k = d > 0.2 ? "bad" : d < -0.2 ? "good" : "same";
+    const short = n => n.split(" ")[0].slice(0, 3);
+    out.push(tileHtml("This month vs last", k === "same" ? "About the same" : `${d > 0 ? "▲" : "▼"} ${Math.abs(d).toFixed(1)} pts`,
+      `${short(a.name)} so far ${pc(ra)} cancelled vs ${short(b.name)} ${pc(rb)}${b.days < 14 ? ` · ${short(b.name)} only ${b.days} days tracked` : ""}`,
+      [k, k === "bad" ? "! More trips cancelled" : k === "good" ? "✓ Fewer trips cancelled" : "● About the same"], "month"));
+  } else if (a) out.push(tileHtml("This month vs last", pc(100 * a.c / a.s), `cancelled so far this month · last month not tracked`, null, "month"));
+  return out;
+}
+// Today's Transport for NSW service alerts for these routes, tap to see which routes (25 Dec 2026)
+function svcAlerts() {
+  const el = $("svcAlerts"); if (!el) return;
+  const now = Date.now() / 1000, end = now + (1440 - nowMin() % 1440) * 60;
+  const pub = r => /^[A-Z]*\d+X?$/i.test(r) && !/n$/i.test(r);   // public routes only: school service codes are left out
+  const list = ((AL && AL.alerts) || []).map(a => ({...a, routes: (a.routes || []).filter(pub)})).filter(a => (a.periods || []).some(([s, e]) => s <= end && (!e || e >= now)) && a.routes.length);
+  el.hidden = !list.length; if (!list.length) { el.innerHTML = ""; return; }
+  const rs = [...new Set(list.flatMap(a => a.routes))].sort((x, y) => x.localeCompare(y, "en", {numeric: true}));
+  const t = s => new Date(s * 1000).toLocaleString("en-AU", {weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Australia/Sydney"});
+  el.innerHTML = `<details class="svca"${AL_OPEN ? " open" : ""}><summary><span class="svci" aria-hidden="true">!</span><span><b>${list.length} Transport for NSW service alert${list.length === 1 ? "" : "s"} today</b><br><span class="sub">${rs.length} route${rs.length === 1 ? "" : "s"} affected. Tap to see which.</span></span></summary>
+    <ul>${list.map(a => { const p = (a.periods || []).find(([s, e]) => s <= end && (!e || e >= now)) || []; return `<li><b>${esc(a.header || a.reason || "Service change")}</b><div class="sub">Routes ${a.routes.map(rl).join(", ")}${p[0] ? ` · ${p[1] ? `${t(p[0])} to ${t(p[1])}` : `from ${t(p[0])}`}` : ""}</div></li>`; }).join("")}</ul>
+    <p class="sub">From Transport for NSW's own service alerts. Trips taken off for a planned event or road closure aren't counted as cancellations.</p></details>`;
+  el.querySelector("details").ontoggle = e => { AL_OPEN = e.target.open; };
+}
+// Worst routes list: tap a route for its last 7 days, right there (25 Dec 2026)
+function route7(r) {
+  const x = R && R[r]; if (!x || !x.daily) return `<p class="sub">Loading this route's days…</p>`;
+  const d = x.daily.slice(-7), u = x.d30 && x.d30.scheduled ? x.d30.cancelled / x.d30.scheduled : null, today = L && L.date;
+  return vbars(d.map(z => ({x: dfmt(z[0], {weekday: "short"}) + " " + new Date(z[0] + "T12:00:00").getDate(), v: z[2], lab: nf(z[2]), part: z[0] === today,
+      hi: u != null && z[0] !== today && z[1] && z[2] / z[1] > u, title: `${dfmt(z[0])}: ${nf(z[2])} of ${nf(z[1])} trips cancelled`})))
+    + keyLine(`Trips cancelled each day.${u != null ? ` Orange = worse than this route's 30-day rate (${pc(100 * u)}).` : ""} The last day is today so far.`)
+    + `<p class="sub"><a href="route/${rslug(r)}/">Full page for ${esc(r)} →</a></p>`;
 }
 // The FAQ's figure line: baked into the HTML hourly by tools/build_route_pages.py for search engines, refreshed live here (24 Dec 2026)
 function seoLine() {

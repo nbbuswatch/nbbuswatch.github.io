@@ -8,6 +8,15 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.25-3: Tap for details
+
+- Tap any headline box on Home to open a panel with what's behind the figure: which routes and hours for today's cancellations, the routes running latest (grouped by route and time of day), the last 7 days as a small chart, and the longest wait on each route. The CDC boxes work the same way where the data exists.
+- Three new boxes: cancellations in today's peak hours (6–9am and 4–7pm), the worst route over the last 7 days, and this month against last month.
+- Tap "What the ratings mean" under the live rating to see what Good to Extremely bad stand for.
+- A banner on Home shows today's Transport for NSW service alerts for these routes. Tap it to see which routes are affected.
+- Worst routes: tap a route to see its last 7 days right there.
+- A "How we count" section at the bottom of Home explains the figures in plain words.
+- Display only. No figures change.
 ## v2026.12.25-2: Saturday post rotation
 
 - The Saturday 10am Reel on Facebook and Instagram now rotates instead of always being the time-lapse. From Sat 26 Dec: Suburb showdown (Manly, Mosman, Dee Why, Narrabeen to Pittwater and North Sydney ranked by share of trips cancelled), then Route of the week (the route with the highest share cancelled, at least 100 trips, with cancellations by the hour each trip was due), then Keolis vs CDC (Keolis Region 8 beside CDC Region 14 and CDC's routes through the Beaches, same counting). Each covers the 7 days to Friday, compared with the 7 days before.
