@@ -1,17 +1,17 @@
 {
- "updated": "2026-12-25T04:06:54+11:00",
+ "updated": "2026-12-25T04:11:36+11:00",
  "status": "ok",
  "date": "2026-12-25",
  "count_due": 0,
  "count_ahead": 0,
- "scheduled": 1,
+ "scheduled": 2,
  "count": 0,
  "cancel_pct": 0.0,
- "observed": 1,
+ "observed": 2,
  "late": 0,
  "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 1,
+ "ontime": 2,
  "ontime_pct": 100.0,
  "anywhere_late_pct": 0.0,
  "am": {
@@ -25,10 +25,10 @@
  "gaps": [],
  "late_groups": [],
  "last_hour": {
-  "scheduled": 1,
+  "scheduled": 2,
   "cancelled": 0,
-  "observed": 1,
-  "ontime": 1,
+  "observed": 2,
+  "ontime": 2,
   "late": 0
  },
  "trips": [],
@@ -39,6 +39,11 @@
    null
   ],
   "2087725": [
+   0,
+   0,
+   null
+  ],
+  "2087838": [
    0,
    0,
    null
@@ -68,12 +73,22 @@
    0,
    null
   ],
+  "2088359": [
+   0,
+   0,
+   null
+  ],
   "2088433": [
    0,
    0,
    null
   ],
   "2373735": [
+   0,
+   0,
+   null
+  ],
+  "2374461": [
    0,
    0,
    null
@@ -95,7 +110,7 @@
   ],
   "2375925": [
    0,
-   0,
+   1,
    1
   ],
   "2376084": [
@@ -148,9 +163,5 @@
  "planned_due": 0,
  "planned_reasons": [],
  "ghosts": [],
- "ghost_count": 0,
- "ghost_due": 0,
- "ghost_routes": [],
- "ghost_since": "00:00",
- "cdc_ghost_count": 0
+ "ghost_status": "paused: vehicle feed not available"
 }
