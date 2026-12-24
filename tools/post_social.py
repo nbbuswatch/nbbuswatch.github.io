@@ -2049,6 +2049,16 @@ def paused_until(today):
     return f"until {v}" if v >= today else ""
 
 
+def skip_timelapse(today):
+    """Skip just the Saturday time-lapse on the dates listed in data/social/skip_timelapse.txt (one YYYY-MM-DD
+    a line). Other posts still go. Added 25 Dec 2026: owner asked to drop the 26 Dec time-lapse."""
+    try:
+        with open(os.path.join(OUT_DIR, "skip_timelapse.txt")) as fh:
+            return today in fh.read().split()
+    except OSError:
+        return False
+
+
 GROUPS_AT, GROUPS_UNTIL = (9, 0), 12
 TIMELAPSE_DAY, TIMELAPSE_AT, TIMELAPSE_UNTIL = 5, (10, 0), 14   # Saturday 10am: last week's worst day as a 24h time-lapse
 
@@ -2162,7 +2172,7 @@ def auto():
         changed = True
     if configured() and (now.weekday() == TIMELAPSE_DAY and TIMELAPSE_AT <= (now.hour, now.minute) and now.hour < TIMELAPSE_UNTIL
                          or "timelapse" in forced) and (fb.get("timelapse") != today or "timelapse" in forced) \
-            and fb.get("timelapse_tries", {}).get(today, 0) < MAX_TRIES and not (paused_until(today) and "timelapse" not in forced):
+            and fb.get("timelapse_tries", {}).get(today, 0) < MAX_TRIES and not ((paused_until(today) or skip_timelapse(today)) and "timelapse" not in forced):
         err = ""
         try:
             ok = post_timelapse(now)
