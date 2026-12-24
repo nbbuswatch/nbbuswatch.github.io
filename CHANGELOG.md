@@ -8,6 +8,14 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.25-2: Saturday post rotation
+
+- The Saturday 10am Reel on Facebook and Instagram now rotates instead of always being the time-lapse. From Sat 26 Dec: Suburb showdown (Manly, Mosman, Dee Why, Narrabeen to Pittwater and North Sydney ranked by share of trips cancelled), then Route of the week (the route with the highest share cancelled, at least 100 trips, with cancellations by the hour each trip was due), then Keolis vs CDC (Keolis Region 8 beside CDC Region 14 and CDC's routes through the Beaches, same counting). Each covers the 7 days to Friday, compared with the 7 days before.
+- From January the 24h time-lapse goes out on the last Saturday of each month, and the rotation carries on the Saturday after.
+- Each post is a ticket card that builds up row by row as a 14-second Reel with one of our own soft tracks, with a receipt ref like the other posts.
+- Post copies (data/social/copies/log.json) are saved again for automatic posts. Some hand-made card entries had no posting time, which stopped copies saving from 12 Dec.
+- Display and posting only. No figures change.
+
 ## v2026.12.25: More colour
 
 - Colours use blue for better and orange for worse, so colour-blind readers can tell them apart. Each colour also comes with a word, an arrow or a number.

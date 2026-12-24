@@ -1289,6 +1289,7 @@ HASHTAGS = {
     "summary": "#NorthernBeachesBusWatch #NorthernBeaches #NorthernBeachesBuses #BLine #SydneyBuses",
     "bad":     "#NorthernBeachesBusWatch #NorthernBeaches #BusCancellations #SydneyCommute #BLine",
     "weekly":  "#NorthernBeachesBusWatch #NorthernBeaches #SydneyCommute #PublicTransport #TransportNSW",
+    "saturday": "#NorthernBeachesBusWatch #NorthernBeaches #SydneyBuses",
 }
 
 
@@ -1489,7 +1490,7 @@ def post_instagram_reel(W, caption, make=None, label="weekly"):
 COPIES = os.path.join(OUT_DIR, "copies")
 COPIES_KEEP_DAYS = 30     # images and post text
 RECEIPTS_KEEP_DAYS = 400  # the receipt record (ref, figures, data snapshot) stays longer, for queries
-REF_LETTER = {"summary": "D", "story": "S", "weekly": "W", "timelapse": "T"}
+REF_LETTER = {"summary": "D", "story": "S", "weekly": "W", "timelapse": "T", "showdown": "A", "route": "R", "cdc": "C"}
 
 
 def _copies_log():
@@ -1551,9 +1552,12 @@ def save_copy(kind, fb_text, fb_has_image, ig_caption_text, image_path, ref="", 
         rec_cut = (now - dt.timedelta(days=RECEIPTS_KEEP_DAYS)).isoformat()
         keep = []
         for e in log:
-            if e.get("posted_at", "") < rec_cut:
+            # 25 Dec 2026: some hand-made card entries have posted_at null, which broke every auto copy since 12 Dec
+            # (None < str). Entries with no date are kept as they are.
+            pa = e.get("posted_at") or ""
+            if pa and pa < rec_cut:
                 continue
-            if e.get("posted_at", "") < img_cut and e.get("image"):   # older than 30 days: keep the receipt, drop image + text
+            if pa and pa < img_cut and e.get("image"):   # older than 30 days: keep the receipt, drop image + text
                 e = {**e, "image": "", "facebook_text": "", "instagram_caption": ""}
             keep.append(e)
         wanted = {e.get("image") for e in keep}
@@ -2114,6 +2118,45 @@ def post_timelapse(now):
     return ok
 
 
+SAT_ROTATION = ("showdown", "route", "cdc")
+
+
+def saturday_kind(day):
+    """What the Saturday 10am slot posts on `day` (tools/saturday_posts.py, from 26 Dec 2026): the time-lapse on
+    the last Saturday of the month (from Jan 2027), otherwise Suburb showdown -> Route of the week -> Keolis vs CDC
+    in turn. Falls back to the time-lapse if the rotation code can't be loaded."""
+    try:
+        import saturday_posts
+        return saturday_posts.kind_for(day)
+    except Exception as exc:
+        print("Saturday rotation not loaded:", type(exc).__name__, str(exc)[:150])
+        return "timelapse"
+
+
+def post_saturday(now, kind):
+    """Saturday rotation post (owner's OK 25 Dec 2026): ticket card as a 14 s Reel with our own soft music on
+    Facebook + Instagram, the card as a photo if the Facebook Reel clearly fails. True if posted."""
+    global LAST_ERROR, IG_RESULT, LAST_PHOTO
+    IG_RESULT, LAST_PHOTO = "", None
+    import saturday_posts
+    ref = new_ref(kind, now)
+    P = saturday_posts.build(kind, now.date(), ref, os.path.join(tempfile.gettempdir(), "bw_saturday"))
+    text = with_hashtags(P["text"], "saturday", 0, ref)
+    ok = post_facebook_reel(P["mp4"], text, P["cover"]) if P["mp4"] else False
+    if ok is None:   # may already be live: never post twice
+        ok = True
+    if ok:
+        post_instagram_reel(None, text, lambda _o: P["mp4"], kind)
+    else:
+        print("Saturday Reel didn't go up, posting the card as a photo")
+        ok = post_facebook(text, P["png"])
+        if ok:
+            post_instagram(kind, text)
+    if ok:
+        save_copy(kind, text, True, text, P["png"], ref, {"post": saturday_posts.NAMES[kind], **P["figures"]})
+    return ok
+
+
 def auto():
     """Called every few minutes. Daily summary after POST_AT; week in review on Mondays after WEEKLY_AT.
     Each posts once, retrying a failed post up to MAX_TRIES times."""
@@ -2144,7 +2187,7 @@ def auto():
     if os.path.exists(run_now):
         try:
             with open(run_now) as fh:
-                forced = {k for k in fh.read().split() if k in ("summary", "weekly", "story", "timelapse")}
+                forced = {k for k in fh.read().split() if k in ("summary", "weekly", "story", "timelapse") + SAT_ROTATION}
             os.remove(run_now)
         except OSError:
             pass
@@ -2170,23 +2213,30 @@ def auto():
             print("Daily email failed:", type(exc).__name__, str(exc)[:200])
             fb["report_tries"] = {today: fb.get("report_tries", {}).get(today, 0) + 1}
         changed = True
-    if configured() and (now.weekday() == TIMELAPSE_DAY and TIMELAPSE_AT <= (now.hour, now.minute) and now.hour < TIMELAPSE_UNTIL
-                         or "timelapse" in forced) and (fb.get("timelapse") != today or "timelapse" in forced) \
-            and fb.get("timelapse_tries", {}).get(today, 0) < MAX_TRIES and not ((paused_until(today) or skip_timelapse(today)) and "timelapse" not in forced):
+    # Saturday 10am slot (state key "timelapse" = the slot): from 26 Dec 2026 a rotation, see saturday_kind()
+    sat_forced = [k for k in ("timelapse",) + SAT_ROTATION if k in forced]
+    sat_kind = sat_forced[0] if sat_forced else (saturday_kind(now.date()) if now.weekday() == TIMELAPSE_DAY else None)
+    if configured() and sat_kind and (sat_forced or TIMELAPSE_AT <= (now.hour, now.minute) and now.hour < TIMELAPSE_UNTIL) \
+            and (fb.get("timelapse") != today or sat_forced) \
+            and fb.get("timelapse_tries", {}).get(today, 0) < MAX_TRIES \
+            and not ((paused_until(today) or (sat_kind == "timelapse" and skip_timelapse(today))) and not sat_forced):
         err = ""
         try:
-            ok = post_timelapse(now)
-        except Exception as exc:
+            ok = post_timelapse(now) if sat_kind == "timelapse" else post_saturday(now, sat_kind)
+        except BaseException as exc:   # SystemExit = no figures yet: count it as a failed try
+            if isinstance(exc, KeyboardInterrupt):
+                raise
             ok, err = False, f"{type(exc).__name__}: {str(exc)[:150]}"
         if ok:
             fb["timelapse"] = today
+            fb["saturday_post"] = f"{now.isoformat(timespec='minutes')} {sat_kind}"
             if IG_RESULT:
                 state.setdefault("instagram", {})["timelapse"] = f"{now.isoformat(timespec='minutes')} {IG_RESULT}"
         else:
             fb["timelapse_tries"] = {today: fb.get("timelapse_tries", {}).get(today, 0) + 1}
-            fb["last_error"] = f"{now.isoformat(timespec='minutes')} timelapse: {err or LAST_ERROR}"
+            fb["last_error"] = f"{now.isoformat(timespec='minutes')} saturday {sat_kind}: {err or LAST_ERROR}"
         changed = True
-        due = [k for k in due if k != "timelapse"]
+        due = [k for k in due if k not in ("timelapse",) + SAT_ROTATION]
     if fb.get("records_checked") != today and now.hour >= 1:   # log yesterday's record, if it was one
         try:
             log_records(now)

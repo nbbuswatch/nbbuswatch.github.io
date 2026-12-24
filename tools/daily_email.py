@@ -37,7 +37,7 @@ def post_health(now):
         bad.append("🔴 Facebook token dead: replace FB_PAGE_TOKEN in GitHub secrets")
     want = [("summary", "yesterday's Reel", y)]
     if y.weekday() == 5:
-        want.append(("timelapse", "Saturday time-lapse", y))
+        want.append(("timelapse", "Saturday 10am post", y))   # slot key; from 26 Dec 2026 a rotation (saturday_posts.py)
     if y.weekday() == 0:
         want.append(("weekly", "Monday weekly", y))
     want.append(("story", "7am story", today))
@@ -64,7 +64,7 @@ def post_health(now):
 
 def posts_since(since_iso):
     log = R.load(os.path.join(R.COPIES, "log.json"), []) or []
-    return [e for e in log if e.get("kind") in ("story", "summary", "weekly", "timelapse")
+    return [e for e in log if e.get("kind") in ("story", "summary", "weekly", "timelapse", "showdown", "route", "cdc")
             and (e.get("posted_at") or "") > since_iso]
 
 
