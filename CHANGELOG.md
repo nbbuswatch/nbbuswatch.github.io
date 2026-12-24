@@ -8,6 +8,16 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.25: More colour
+
+- Colours use blue for better and orange for worse, so colour-blind readers can tell them apart. Each colour also comes with a word, an arrow or a number.
+- Headline boxes on Home have a coloured strip and a line saying how the figure compares with the last 14 days, for example "Worse than usual".
+- The 14-day charts on Home and on each route page show days above the average in orange.
+- Worst routes: a shaded bar behind each route's rate, darker for worse.
+- Route buttons on Next bus and the routes page show how many of that route's trips were cancelled so far today.
+- Cancellations by start hour: the busiest hours for cancellations are in orange.
+- Display only. No figures change.
+
 ## v2026.12.24-2: Easier to find your next bus
 
 - Next bus: the next buses now show straight under the route and direction, so you don't have to scroll on a phone. The questions for saving a bus come after them.

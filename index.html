@@ -56,6 +56,8 @@ h2{font-size:16px;margin:0 0 4px}
 .tile .n{font-size:28px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.15}
 .tile .l{font-size:13px;color:var(--text-secondary)}
 .tile .s{font-size:12px;color:var(--text-secondary);margin-top:2px}
+.tile.cmp{border-top:4px solid var(--muted)}.tile.cmp.bad{border-top-color:var(--warn)}.tile.cmp.good{border-top-color:var(--series-1)}
+.tile .vs{font-size:12px;font-weight:700;margin-top:6px;color:var(--text-secondary)}.tile.bad .vs{color:var(--warn)}.tile.good .vs{color:var(--accent)}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none;vertical-align:middle}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--border)}
 .wx{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:14px;background:var(--surface-1);border:1px solid var(--border)}
@@ -83,7 +85,7 @@ select{border-radius:8px;padding:6px 10px;min-width:140px}
 .bwc{display:block;touch-action:pan-y;outline:none;-webkit-tap-highlight-color:transparent;cursor:crosshair;font-family:inherit}
 .bwc:focus-visible{outline:2px solid var(--series-1);outline-offset:2px;border-radius:6px}
 .bwax{font-size:12px;fill:var(--text-secondary);font-variant-numeric:tabular-nums}
-.bwb{fill:var(--series-1);transition:opacity .15s}.bwb.part{fill-opacity:.4;stroke:var(--series-1);stroke-width:1.2;stroke-dasharray:3 2}
+.bwb{fill:var(--series-1);transition:opacity .15s}.bwb.hi{fill:var(--warn)}.bwb.part{fill-opacity:.4;stroke:var(--series-1);stroke-width:1.2;stroke-dasharray:3 2}
 .hov .bwb:not(.on){opacity:.32}.bwcol{fill:var(--text-primary);opacity:.05}
 .bwshade{fill:var(--text-secondary);opacity:.08}.bwmark{fill:var(--event);opacity:.2}.bwnull{fill:var(--muted)}
 .bwavg{stroke:var(--text-secondary);stroke-dasharray:4 4;stroke-width:1.2}
@@ -117,6 +119,9 @@ textarea{width:100%;font:inherit;font-size:13px;border-radius:8px;border:1px sol
 details summary{cursor:pointer;font-weight:600}
 a{color:var(--series-1)}
 .warn{color:var(--critical);font-weight:600}
+tr.lgb td:nth-child(3),tr.lgb td:nth-child(4){background-repeat:no-repeat;background-position:right center}
+#league tr.lgb td:nth-child(3){background-image:linear-gradient(to left,color-mix(in srgb,var(--warn) calc(var(--a) * 100%),transparent) var(--f),transparent var(--f))}
+#league.late tr.lgb td:nth-child(3){background-image:none}#league.late tr.lgb td:nth-child(4){background-image:linear-gradient(to left,color-mix(in srgb,var(--warn) calc(var(--a) * 100%),transparent) var(--f),transparent var(--f))}
 .form{display:grid;gap:10px;margin-top:10px}
 @media(min-width:680px){.form{grid-template-columns:1fr 1fr}}
 .form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--text-secondary)}
@@ -194,6 +199,9 @@ body[data-tab]:not([data-tab=stats]) .faq{display:none}
 .hmchips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .hmchips button,.hmchips select{font:inherit;font-size:15px;font-weight:700;min-height:44px;min-width:56px;padding:0 14px;border-radius:12px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);cursor:pointer}
 .hmchips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.cxd{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;font-size:11px;font-weight:800;margin-left:6px;padding:0 5px;vertical-align:2px;text-align:center}
+.cxd.c0{background:color-mix(in srgb,var(--series-1) 18%,transparent);color:var(--accent)}.cxd.c1{background:color-mix(in srgb,var(--warn) 25%,transparent);color:var(--warn)}.cxd.c2{background:var(--warn);color:#fff}
+.hmchips button[aria-pressed=true] .cxd{box-shadow:0 0 0 1.5px #fff}.hmcxkey{margin:-6px 0 12px;font-size:12px}
 .hmchips select{font-weight:600;color:var(--text-secondary);border-style:dashed}
 .hmdirs{display:flex;gap:8px;margin:0 0 6px}
 .hmdirs button{font:inherit;flex:1;font-size:14px;font-weight:600;min-height:44px;border-radius:99px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);cursor:pointer;padding:0 8px}
@@ -637,7 +645,7 @@ window.EARLY = {};
       <h2>Cancellations by start hour</h2>
       <p class="lede">Every cancelled trip since tracking began, by the hour it was due to start.</p>
       <div class="chart" id="hours"><div class="tip" id="tip2"></div></div>
-      <div class="chartkey"><span><span class="sw" style="background:var(--text-secondary);opacity:.2"></span>Peak hours, 6–9am and 4–7pm</span></div>
+      <div class="chartkey" id="hoursKey"></div>
     </div>
     <div class="card opk" style="margin-top:14px">
       <h2>Average cancellations by weekday</h2>
@@ -800,7 +808,7 @@ window.EARLY = {};
   <p class="sub" id="visits" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> <b id="visitCount"></b> visits to this site</p>
 </div>
 <!-- PREDICTIONS OFF (16 Dec 2026): <script src="assets/tip.js?v=20261214a"></script> -->
-<script src="assets/bwchart.js?v=20261224a"></script>
+<script src="assets/bwchart.js?v=20261225a"></script>
 <script src="assets/alerts.js?v=20261218e"></script>
 <script>
 let S, L, R, G, O, TT, TS, CD = null, E = [], BOT = null, F = null, DEP = null, VEH = null;
@@ -1054,7 +1062,7 @@ function render() {
     ["On time today", pc(L.ontime_pct), L.observed ? `${pc(L.late_pct)} left 6+ min late${officialOtr() ? ` · TfNSW's official 12-month figure: ${officialOtr()}%` : ""}` : L.part_tracked ? "Left blank: some of today's buses weren't tracked" : "No departures tracked yet"],
     ["Cancelled last 7 days", S.totals["7"] ? nf(S.totals["7"].cancelled) : "–", S.totals["7"] ? `out of ${nf(S.totals["7"].scheduled)} trips (${pcOf(S.totals["7"].cancelled, S.totals["7"].scheduled)}), incl. today so far` : ""],
     ["Longest wait today", g0 ? g0.gap_min + " min" : "–", g0 ? `Route ${rl(g0.route)}, ${fmtT(g0.from)}–${fmtT(g0.to)}${g0.normal_min ? ` · usually ${Math.round(g0.normal_min)} min` : ""}` : "No gaps yet today"],
-  ]).map(([l, n, s]) => `<div class="tile"><div class="l">${l}</div><div class="n">${n}</div><div class="s">${s}</div></div>`).join("");
+  ]).map(([l, n, s], i) => { const c = tileCmp(i, YD, g0); return `<div class="tile${c ? " cmp " + c[0] : ""}"><div class="l">${l}</div><div class="n">${n}</div><div class="s">${s}</div>${c ? `<div class="vs">${c[1]}</div>` : ""}</div>`; }).join("");
 
   try { seoLine(); } catch (e) {}
   // gaps
@@ -1097,9 +1105,12 @@ function render() {
 
   seg($("leagueSeg"), [["cxl", "By cancellations"], ["late", "By lateness"]], state.league, v => { state.league = v; render(); });
   const byLate = state.league === "late", LG = (byLate ? S.league_late : S.league) || [];
+  $("league").classList.toggle("late", byLate);
   $("leagueHead").textContent = `Worst routes (${l30()})`;
   $("leagueLede").textContent = (byLate ? "Routes with 30+ tracked trips, worst first by share leaving 6+ min late." : "Routes with 50+ trips, worst first. Late = left the first stop 6+ min late.") + (PART_DAYS[S.first_date] && S.days_tracked <= 30 ? ` Leaves out ${dfmt(S.first_date, {day: "numeric", month: "short"})} (part-tracked).` : "");
-  $("league").innerHTML = LG.length ? LG.slice(0, 10).map(r => `<tr><td><b>${rl(r.route)}</b></td><td class="sub">${byLate ? `${nf(r.late)} of ${nf(r.observed)} late` : `${nf(r.cancelled)} of ${nf(r.scheduled)} cancelled`}</td><td class="r">${byLate ? oneIn(r.cancelled, r.scheduled) : `<b>${oneIn(r.cancelled, r.scheduled)}</b>`}</td><td class="r">${byLate ? `<b>${pc(r.late_pct)}</b>` : pc(r.late_pct)}</td></tr>`).join("") : `<tr><td class="empty">Not enough data yet</td></tr>`;
+  const lgMax = Math.max(1e-9, ...LG.slice(0, 10).map(r => byLate ? (r.late_pct || 0) : (r.scheduled ? r.cancelled / r.scheduled : 0)));
+  const lgBar = r => { const f = (byLate ? (r.late_pct || 0) : (r.scheduled ? r.cancelled / r.scheduled : 0)) / lgMax; return ` style="--f:${Math.round(100 * f)}%;--a:${(0.12 + 0.3 * f).toFixed(2)}"`; };   // shaded bar behind the rate, darker = worse (24 Dec 2026)
+  $("league").innerHTML = LG.length ? LG.slice(0, 10).map(r => `<tr class="lgb"${lgBar(r)}><td><b>${rl(r.route)}</b></td><td class="sub">${byLate ? `${nf(r.late)} of ${nf(r.observed)} late` : `${nf(r.cancelled)} of ${nf(r.scheduled)} cancelled`}</td><td class="r">${byLate ? oneIn(r.cancelled, r.scheduled) : `<b>${oneIn(r.cancelled, r.scheduled)}</b>`}</td><td class="r">${byLate ? `<b>${pc(r.late_pct)}</b>` : pc(r.late_pct)}</td></tr>`).join("") : `<tr><td class="empty">Not enough data yet</td></tr>`;
 
   // Overnight and early morning, "Today" has hardly any trips run, so ranking on it misleads (14 Dec 2026).
   // Until a quarter of today's Keolis trips are due, the first tab shows yesterday's final figures instead.
@@ -1142,6 +1153,7 @@ const mean = a => { const k = a.filter(v => v != null); return k.length ? k.redu
 const roll7 = v => v.map((_, i) => { const w = v.slice(Math.max(0, i - 6), i + 1).filter(x => x != null); return i >= 6 && w.length >= 5 ? w.reduce((s, x) => s + x, 0) / w.length : null; });
 const keyRow = (el, items) => { el.innerHTML = items.filter(Boolean).map(([k, t]) => `<span>${k}${t}</span>`).join(""); };
 const swBar = `<span class="sw" style="background:var(--series-1)"></span>`, swPart = `<span class="sw" style="background:var(--series-1);opacity:.4"></span>`;
+const swHi = `<span class="sw" style="background:var(--warn)"></span>`;
 const swWk = `<span class="sw" style="background:var(--text-secondary);opacity:.2"></span>`, swEv = `<span class="sw" style="background:var(--event);opacity:.45"></span>`;
 const lnAvg = `<svg width="16" height="4" aria-hidden="true"><line x1="0" x2="16" y1="2" y2="2" stroke="var(--text-secondary)" stroke-dasharray="3 3" stroke-width="1.5"/></svg>`;
 const lnTrend = `<span class="lk" style="background:var(--text-primary);margin:0"></span>`;
@@ -1183,17 +1195,20 @@ function homeChart() {
       return d && d.scheduled ? tt(dfmt(ds[i], {weekday: "long", day: "numeric", month: "short"}) + (i === ti ? " · so far" : ""), `${nf(d.cancelled)} cancelled`, `of ${nf(d.scheduled)} trips due (${pc(pct(d.cancelled, d.scheduled))}), about ${oneIn(d.cancelled, d.scheduled)}`, PART_DAYS[ds[i]] && `<i>${PART_DAYS[ds[i]]}</i>`)
         : tt(dfmt(ds[i]), "Not tracked"); },
     1, {minMax: share ? 2 : 10, unit: share ? "%" : "", shade: ds.map(isWknd), partial: ti >= 0 ? ti : null,
+      hi: avg != null ? vals.map((v, i) => i !== ti && v != null && v > avg) : null,   // above-average days in orange (24 Dec 2026)
       avg: avg != null ? {v: avg, label: share ? `Avg ${avg.toFixed(1)}%` : `Avg ${nf(Math.round(avg))} a day`} : null, label: "Keolis trips cancelled each day, last 14 days"});
   $("homeChartSub").textContent = (known.length ? `Keolis trips cancelled each day. The dashed line is the average over the last ${known.length} full days.` : "Keolis trips cancelled each day.") + " Tap or hover a bar for that day.";
-  keyRow($("homeKey"), [[swBar, "Cancelled"], ti >= 0 && [swPart, "Today so far"], [swWk, "Weekend, fewer buses run"]]);
+  keyRow($("homeKey"), [[swBar, "Average or below"], avg != null && [swHi, "Above average"], ti >= 0 && [swPart, "Today so far"], [swWk, "Weekend, fewer buses run"]]);
 }
 
 const h12 = i => `${(i % 12) || 12}${i % 24 < 12 ? "am" : "pm"}`;
 function hourChart() {
   const tot = S.by_hour.reduce((a, v) => a + (v || 0), 0), peak = i => (i >= 6 && i < 9) || (i >= 16 && i < 19);
+  const nz = S.by_hour.filter(v => v > 0), busy = nz.length ? 1.3 * nz.reduce((a, v) => a + v, 0) / nz.length : Infinity;   // 30% over the average active hour (24 Dec 2026)
   bars($("hours"), $("tip2"), [...Array(24)].map((_, i) => h12(i)), S.by_hour,
     i => tt(`Trips starting ${h12(i)} to ${h12(i + 1)}${peak(i) ? " · peak" : ""}`, `${nf(S.by_hour[i])} cancelled`, tot && `${pc(pct(S.by_hour[i], tot))} of all cancellations`),
-    3, {shade: [...Array(24)].map((_, i) => peak(i)), label: "Cancelled trips by start hour, since tracking began"});
+    3, {shade: [...Array(24)].map((_, i) => peak(i)), hi: S.by_hour.map(v => v >= busy), label: "Cancelled trips by start hour, since tracking began"});
+  keyRow($("hoursKey"), [[swBar, "Fewer cancellations"], [swHi, "Busiest hours for cancellations"], [swWk, "Peak hours, 6–9am and 4–7pm"]]);
 }
 
 const WD = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -1885,6 +1900,13 @@ function abOff(t, stop) {
   const f = D.pats[p][1]; for (let i = 0; i < f.length - 2; i += 2) if (f[i] === stop) return f[i + 1];
   return null;
 }
+// Small badge on a route button: how many of its trips were cancelled so far today (24 Dec 2026).
+// Blue 0, light orange 1-2, dark orange 3+, always with the number.
+function cxDot(r) {
+  if (!L || !L.trips || /CDC/.test(r)) return null;
+  const nowM = nowMin() % 1440, n = L.trips.filter(t => t.route === r && hm(t.start_time) != null && hm(t.start_time) <= nowM).length;
+  return [n, `<span class="cxd ${n === 0 ? "c0" : n < 3 ? "c1" : "c2"}" aria-hidden="true">${n}</span>`];
+}
 function homePick(list) {
   const all = Object.keys(TT.routes).sort((a, b) => a.localeCompare(b, "en", {numeric: true}));
   if (!hmS || !hmS.route) hmS = {route: all.includes("B1") ? "B1" : all[0], dir: "", time: "", picking: !!list.length};
@@ -1911,8 +1933,8 @@ function homePick(list) {
   const dayUI = !runs ? "" : `<div class="hmlab" style="margin:12px 0 6px">WHICH DAYS? <span class="hmdp">${[["Weekdays", "01234"], ["Weekends", "56"], ["Every day", "0123456"]].map(([l, k]) => `<button type="button" class="linkbtn" data-dp="${k}" aria-pressed="${dk === k}">${l}</button>`).join(" · ")}</span></div>
     <div class="hmdays">${DAYN.map((n, d) => `<button type="button" data-day="${d}" aria-pressed="${hmS.days.includes(d)}">${n}</button>`).join("")}</div>`;
   $("hmPick").innerHTML = `<div class="hmlab" style="margin-bottom:6px">ROUTE</div>
-    <div class="hmchips">${chips.map(r => `<button type="button" data-r="${esc(r)}" aria-pressed="${r === hmS.route}">${esc(r)}</button>`).join("")}
-    <select id="hmMore" aria-label="More routes"><option value="">More…</option>${all.map(r => `<option>${esc(r)}</option>`).join("")}</select></div>${dirUI}`;
+    <div class="hmchips">${chips.map(r => `<button type="button" data-r="${esc(r)}" aria-pressed="${r === hmS.route}"${cxDot(r) ? ` aria-label="${esc(r)}, ${cxDot(r)[0]} cancelled so far today"` : ""}>${esc(r)}${cxDot(r) ? cxDot(r)[1] : ""}</button>`).join("")}
+    <select id="hmMore" aria-label="More routes"><option value="">More…</option>${all.map(r => `<option>${esc(r)}</option>`).join("")}</select></div>${L && L.trips ? `<p class="sub hmcxkey">The number on each route is how many of its trips were cancelled so far today.</p>` : ""}${dirUI}`;
   // Next buses show straight under route and direction; the "save this bus" questions come after them (24 Dec 2026)
   $("hmSetup").innerHTML = runs ? `<div class="hmsetup"><div class="hmlab">SAVE THIS BUS FOR NEXT TIME</div>${timeUI}${dayUI}</div>` : "";
   $("hmPick").querySelectorAll("[data-r]").forEach(b => b.onclick = () => { hmS.route = b.dataset.r; hmS.dir = ""; hmS.time = ""; homeView(); });
@@ -1945,6 +1967,34 @@ function homePick(list) {
   if (!rows.length) { $("hmBody").innerHTML = `<p class="empty">No more ${esc(hmS.route)} buses to ${esc(hmS.dir)} today. You can still add it for tomorrow.</p>`; return; }
   const minsTo = x => { if (x.k === "bad" || x.k === "planned" || x.k === "ghost" || x.exp == null) return ""; const d = x.exp - now; return d < -1 ? "" : d <= 0 ? "Due" : d < 90 ? `${d} min` : ""; };
   $("hmBody").innerHTML = `<div class="hmlab" style="margin:14px 0 0">${hmS.time ? "TODAY" : "NEXT BUSES"}</div>` + rows.map(x => `<div class="hmrow"><div class="tm ${x.k === "bad" || x.k === "planned" ? "x" : ""}">${fmtT(x.t[1])}</div><div class="mid"><span class="pb ${x.k}">${x.txt}</span>${x.note ? `<div class="hmn">${esc(x.note)}</div>` : ""}</div><div class="mins">${minsTo(x)}</div></div>`).join("");
+}
+// Colour on the headline tiles (24 Dec 2026): each figure against the last 14 full days. Orange = worse, blue = better,
+// grey = about usual. Always with a word and an arrow, so the colour is never the only cue.
+function tileCmp(i, YD, g0) {
+  const ref = (S.daily || []).filter(d => d.scheduled && d.date !== (L && L.date) && !PART_DAYS[d.date] && (!YD || d.date !== YD.date)).slice(-14);
+  if (ref.length < 5) return null;
+  const sum = k => ref.reduce((a, d) => a + (d[k] || 0), 0);
+  const lab = (k, what) => k === "bad" ? `▲ ${what} worse than usual` : k === "good" ? `▼ ${what} better than usual` : `● About usual`;
+  if (i === 0) {   // share cancelled
+    const c = YD ? YD.cancelled : L.count, s = YD ? YD.scheduled : L.scheduled; if (!s || s < 100) return null;
+    const r = c / s, u = sum("cancelled") / sum("scheduled"); if (!u) return null;
+    const k = r > u * 1.25 ? "bad" : r < u * 0.8 ? "good" : "same"; return [k, lab(k, "")];
+  }
+  if (i === 1) {   // on time
+    const o = YD ? (YD.observed ? 100 * YD.ontime / YD.observed : null) : (L.observed ? L.ontime_pct : null); if (o == null || (!YD && L.observed < 100)) return null;
+    const tr = ref.filter(d => d.observed), uo = tr.length ? 100 * tr.reduce((a, d) => a + d.ontime, 0) / tr.reduce((a, d) => a + d.observed, 0) : null; if (uo == null) return null;
+    const k = o < uo - 2 ? "bad" : o > uo + 2 ? "good" : "same"; return [k, lab(k, "")];
+  }
+  if (i === 2) {   // last 7 days against the last 30
+    const a = S.totals && S.totals["7"], b = S.totals && S.totals["30"]; if (!a || !b || !a.scheduled || !b.scheduled || (S.days_tracked || 0) < 14) return null;
+    const r = a.cancelled / a.scheduled, u = b.cancelled / b.scheduled;
+    const k = r > u * 1.15 ? "bad" : r < u * 0.85 ? "good" : "same"; return [k, k === "same" ? "● About the same as the last 30 days" : `${k === "bad" ? "▲ Worse" : "▼ Better"} than the last 30 days`];
+  }
+  if (i === 3 && !YD && g0 && g0.normal_min) {   // longest wait against its usual gap
+    const x = g0.gap_min / g0.normal_min;
+    return x >= 2 ? ["bad", `▲ ${x >= 2.95 ? Math.round(x) + " times" : "Twice"} the usual wait`] : ["same", "● Longer than usual, under double"];
+  }
+  return null;
 }
 // The FAQ's figure line: baked into the HTML hourly by tools/build_route_pages.py for search engines, refreshed live here (24 Dec 2026)
 function seoLine() {

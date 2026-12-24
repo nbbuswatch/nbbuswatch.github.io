@@ -179,8 +179,11 @@ def wait_cell(w):
     return html.escape(w)
 
 
-CSS = """:root{color-scheme:light dark;--bg:#f6f6f4;--card:#fff;--t:#191919;--t2:#666;--b:#e2e2e2;--a:#1a5fb4}
-@media (prefers-color-scheme:dark){:root{--bg:#111;--card:#191919;--t:#efefef;--t2:#9c9c9c;--b:#2e2e2e;--a:#78aeed}}
+CSS = """:root{color-scheme:light dark;--bg:#f6f6f4;--card:#fff;--t:#191919;--t2:#666;--b:#e2e2e2;--a:#1a5fb4;--o:#b86e00}
+@media (prefers-color-scheme:dark){:root{--bg:#111;--card:#191919;--t:#efefef;--t2:#9c9c9c;--b:#2e2e2e;--a:#78aeed;--o:#e0a030}}
+.bwb.hi{fill:var(--o)}.ck .sw.hi{background:var(--o)}
+.cxd{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;font-size:11px;font-weight:800;margin-left:6px;padding:0 5px;text-align:center;vertical-align:1px}
+.cxd.c0{background:color-mix(in srgb,var(--a) 16%,transparent);color:var(--a)}.cxd.c1{background:color-mix(in srgb,var(--o) 25%,transparent);color:var(--o)}.cxd.c2{background:var(--o);color:#fff}
 @font-face{font-family:Inter;src:url(/fonts/inter-var-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
 body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 main{max-width:1080px;margin:0 auto;padding:16px}a{color:inherit;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}h1{font-size:24px;line-height:1.2;margin:8px 0}
@@ -249,7 +252,7 @@ def day_chart(daily, today):
         pc = f" ({100 * c / sch:.1f}%)" if sch else ""
         tip = f"{lbl}|{c} cancelled|of {sch} trips due{pc}" + (f"|{PART_DAYS[d]}" if d in PART_DAYS else "")
         title = f"{lbl}: {c} of {sch} trips cancelled"
-        part = " part" if d == today else ""
+        part = " part" if d == today else (" hi" if avg is not None and c > avg else "")   # above-average days in orange (24 Dec 2026)
         gg = [f'<g class="d" data-tip="{html.escape(tip)}"><title>{html.escape(title)}</title>'
               f'<rect class="hit" x="{L + i * bw:.1f}" y="0" width="{bw:.1f}" height="{H}" fill="transparent"/>']
         if c:
@@ -269,7 +272,7 @@ def day_chart(daily, today):
         g.append(f'<line class="bwavg" x1="{L}" x2="{W - 4}" y1="{ay:.1f}" y2="{ay:.1f}"/>'
                  f'<line class="bwavg" x1="{lx - 16:.1f}" x2="{lx - 2:.1f}" y1="10" y2="10"/>'
                  f'<text class="bwavgt" x="{W - 4}" y="14" text-anchor="end">{a_lbl}</text>')
-    key = ('<p class="ck"><span><i class="sw"></i>Cancelled</span>'
+    key = ('<p class="ck"><span><i class="sw"></i>' + ("Average or below</span><span><i class=\"sw hi\"></i>Above average" if avg is not None else "Cancelled") + '</span>'
            + ('<span><i class="sw p"></i>Today so far</span>' if rows[-1][0] == today else "")
            + '<span><i class="sw w"></i>Weekend</span><span>Tap or hover a bar for that day</span></p>')
     return (f'<div class="chart" data-bw><svg class="bwc" viewBox="0 0 {W} {H}" role="img" aria-label="Trips cancelled each day, last {len(rows)} days">'
@@ -398,7 +401,7 @@ def route_page(rid, r, since, updated, now, today, t_sched, t_cx):
 Figures are calculated from Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>); our figures <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>, checked about every 5 minutes. Cancellations and lateness are worked out from the live feed, which can contain errors
 (<a href="/#about">how this is measured</a>). Independent, not affiliated with or endorsed by Keolis Downer or Transport for NSW. Page updated {now.strftime('%-d %b %Y, %-I:%M%p').replace('AM', 'am').replace('PM', 'pm')}.</p>
 <p class="sub" style="font-size:11px">© 2026 <a href="/">Northern Beaches Bus Watch</a></p>
-</main><script type="application/ld+json">{ld}</script><script src="/assets/bwchart.js?v=20261224a" defer></script>{GC}</body></html>"""
+</main><script type="application/ld+json">{ld}</script><script src="/assets/bwchart.js?v=20261225a" defer></script>{GC}</body></html>"""
 
 
 def main():
@@ -426,7 +429,15 @@ def main():
             f.write(page)
         urls.append(f"{SITE}/route/{slug(rid)}/")
     worst = sorted(ids, key=lambda k: -(adj[k]["cancelled"] / adj[k]["scheduled"] if adj[k]["scheduled"] else 0))
-    chips = "".join(f'<a href="/route/{slug(k)}/">{html.escape(k)}</a>' for k in ids)
+    # Badge with how many of each route's trips were cancelled so far today (24 Dec 2026): blue 0, light orange 1-2, dark orange 3+
+    tcx = {}
+    for c in t_cx:
+        if c["service_date"] == today and trip_dt(today, c["start_time"]) <= now:
+            tcx[c["route"]] = tcx.get(c["route"], 0) + 1
+    def badge(k):
+        n = tcx.get(k, 0)
+        return f'<span class="cxd {"c0" if n == 0 else "c1" if n < 3 else "c2"}" aria-label="{n} cancelled so far today">{n}</span>'
+    chips = "".join(f'<a href="/route/{slug(k)}/">{html.escape(k)}{badge(k)}</a>' for k in ids)
     rows = "".join(f'<tr><td><a href="/route/{slug(k)}/">{html.escape(k)}</a></td><td>{adj[k]["cancelled"]:,} of {adj[k]["scheduled"]:,}</td>'
                    f'<td>{one_in_short(adj[k]["scheduled"], adj[k]["cancelled"])}</td></tr>' for k in worst if adj[k]["scheduled"] >= MIN_TRIPS)
     idx = head("Northern Beaches bus routes: cancellations by route | Bus Watch",
@@ -434,7 +445,7 @@ def main():
                f"{SITE}/route/") + f"""
 <p class="sub"><a href="/">Northern Beaches Bus Watch</a> › Routes</p><h1>Cancellations by route</h1>
 <p class="sub">Keolis Northern Beaches (Region 8), trips due to have left since {since}. School services and charters aren't counted.</p>
-<div class="chips">{chips}</div><h2>Most cancelled routes</h2>
+<div class="chips">{chips}</div><p class="sub">The number on each route is how many of its trips were cancelled so far today.</p><h2>Most cancelled routes</h2>
 <table><tr><th>Route</th><th>Cancelled</th><th>Rate</th></tr>{rows}</table>
 <p class="sub">Routes with at least {MIN_TRIPS} trips so far. Today only counts buses due to have left. Figures calculated from Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>); our figures <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Worked out from the live feed, which can contain errors (<a href="/#about">how this is measured</a>). Independent; not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p><p class="sub" style="font-size:11px">© 2026 <a href="/">Northern Beaches Bus Watch</a></p></main>{GC}</body></html>"""
     with open(os.path.join(OUT, "index.html"), "w") as f:

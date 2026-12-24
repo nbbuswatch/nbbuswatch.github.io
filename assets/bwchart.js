@@ -84,7 +84,7 @@
     g += `<rect class="bwcol" y="${p.t - 6}" height="${ph + 6}" width="${f1(bw)}" x="-999" rx="6"/>`;
     g += `<g class="bwbars">`;
     vals.forEach((v, i) => {
-      const x0 = f1(p.l + i * bw + (bw - bwid) / 2), part = opts.partial === i ? " part" : "";
+      const x0 = f1(p.l + i * bw + (bw - bwid) / 2), part = (opts.partial === i ? " part" : "") + (opts.hi && opts.hi[i] ? " hi" : "");
       if (v == null) { g += `<rect class="bwnull" x="${x0}" y="${base - 2}" width="${f1(bwid)}" height="2" data-i="${i}"/>`; return; }
       const hh = Math.max(v > 0 ? 2 : 0, ph * v / top), y0 = base - hh, rr = Math.min(r, hh);
       if (hh > 0) g += `<path class="bwb${part}" data-i="${i}" style="${anim ? `animation-delay:${Math.round(i * stag)}ms` : ""}" d="M${x0},${base}V${f1(y0 + rr)}Q${x0},${f1(y0)} ${f1(+x0 + rr)},${f1(y0)}H${f1(+x0 + bwid - rr)}Q${f1(+x0 + bwid)},${f1(y0)} ${f1(+x0 + bwid)},${f1(y0 + rr)}V${base}Z"/>`;
