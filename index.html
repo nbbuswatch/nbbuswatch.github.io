@@ -1974,25 +1974,25 @@ function tileCmp(i, YD, g0) {
   const ref = (S.daily || []).filter(d => d.scheduled && d.date !== (L && L.date) && !PART_DAYS[d.date] && (!YD || d.date !== YD.date)).slice(-14);
   if (ref.length < 5) return null;
   const sum = k => ref.reduce((a, d) => a + (d[k] || 0), 0);
-  const lab = (k, what) => k === "bad" ? `▲ ${what} worse than usual` : k === "good" ? `▼ ${what} better than usual` : `● About usual`;
+  const lab = k => k === "bad" ? "! Worse than usual" : k === "good" ? "✓ Better than usual" : "● About usual";
   if (i === 0) {   // share cancelled
     const c = YD ? YD.cancelled : L.count, s = YD ? YD.scheduled : L.scheduled; if (!s || s < 100) return null;
     const r = c / s, u = sum("cancelled") / sum("scheduled"); if (!u) return null;
-    const k = r > u * 1.25 ? "bad" : r < u * 0.8 ? "good" : "same"; return [k, lab(k, "")];
+    const k = r > u * 1.25 ? "bad" : r < u * 0.8 ? "good" : "same"; return [k, lab(k)];
   }
   if (i === 1) {   // on time
     const o = YD ? (YD.observed ? 100 * YD.ontime / YD.observed : null) : (L.observed ? L.ontime_pct : null); if (o == null || (!YD && L.observed < 100)) return null;
     const tr = ref.filter(d => d.observed), uo = tr.length ? 100 * tr.reduce((a, d) => a + d.ontime, 0) / tr.reduce((a, d) => a + d.observed, 0) : null; if (uo == null) return null;
-    const k = o < uo - 2 ? "bad" : o > uo + 2 ? "good" : "same"; return [k, lab(k, "")];
+    const k = o < uo - 2 ? "bad" : o > uo + 2 ? "good" : "same"; return [k, lab(k)];
   }
   if (i === 2) {   // last 7 days against the last 30
     const a = S.totals && S.totals["7"], b = S.totals && S.totals["30"]; if (!a || !b || !a.scheduled || !b.scheduled || (S.days_tracked || 0) < 14) return null;
     const r = a.cancelled / a.scheduled, u = b.cancelled / b.scheduled;
-    const k = r > u * 1.15 ? "bad" : r < u * 0.85 ? "good" : "same"; return [k, k === "same" ? "● About the same as the last 30 days" : `${k === "bad" ? "▲ Worse" : "▼ Better"} than the last 30 days`];
+    const k = r > u * 1.15 ? "bad" : r < u * 0.85 ? "good" : "same"; return [k, k === "same" ? "● About the same as the last 30 days" : `${k === "bad" ? "! Worse" : "✓ Better"} than the last 30 days`];
   }
   if (i === 3 && !YD && g0 && g0.normal_min) {   // longest wait against its usual gap
     const x = g0.gap_min / g0.normal_min;
-    return x >= 2 ? ["bad", `▲ ${x >= 2.95 ? Math.round(x) + " times" : "Twice"} the usual wait`] : ["same", "● Longer than usual, under double"];
+    return x >= 2 ? ["bad", `! ${x >= 2.95 ? Math.round(x) + " times" : "Twice"} the usual wait`] : ["same", "● Longer than usual, under double"];
   }
   return null;
 }
