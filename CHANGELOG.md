@@ -8,6 +8,16 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.25-4: Fixes to the new boxes
+
+- "Worst route this week" now uses the same 7 days for every route. Before, routes that don't run every day (like the X expresses) were judged on their last 7 days of running, which could stretch back more than a week. Its label now says "Highest share cancelled", since it ranks by share, not by number.
+- Worst routes: the last 7 days panel shows the last 7 calendar days, and only the days that route ran.
+- The "On time today" panel now says plainly that it counts trips that got 6+ minutes behind anywhere along the route, which is a bigger share than those that left the first stop late.
+- On public holidays (like Christmas Day) the boxes no longer say how today compares with usual, since fewer buses run and roads are quieter.
+- "How we count" adds how trips with no GPS seen are handled, and the public holiday note.
+- Saturday posts: a week with a public holiday now says so under the title (for example "includes Christmas Day").
+- Display only. No figures change.
+
 ## v2026.12.25-3: Tap for details
 
 - Tap any headline box on Home to open a panel with what's behind the figure: which routes and hours for today's cancellations, the routes running latest (grouped by route and time of day), the last 7 days as a small chart, and the longest wait on each route. The CDC boxes work the same way where the data exists.

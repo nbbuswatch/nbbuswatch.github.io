@@ -845,6 +845,8 @@ window.EARLY = {};
       <li><b>On time:</b> the bus left its first stop no more than 5 minutes 59 seconds late. Late means 6 or more minutes behind.</li>
       <li><b>Not counted:</b> school services and charters.</li>
       <li><b>Grouped figures:</b> lateness is only shown grouped by route and time of day, never for a single trip.</li>
+      <li><b>No GPS seen:</b> a trip with no bus seen on the road isn't counted as cancelled, and isn't counted as on time or late either. If a replacement bus on the same route and direction turns up around the same time, that clears it.</li>
+      <li><b>Public holidays:</b> fewer buses run and roads are quieter, so on those days the boxes don't say how today compares with usual.</li>
       <li><b>Updates:</b> about every 5 minutes, worked out from Transport for NSW open data. The live feed can contain errors.</li>
     </ul>
     <p class="sub"><a href="#about">Full details of how this is measured →</a></p>
@@ -862,6 +864,8 @@ window.EARLY = {};
 let S, L, R, G, O, TT, TS, CD = null, E = [], BOT = null, F = null, DEP = null, VEH = null;
 let AL = null, AL_OPEN = false; const TILE = {k: null, c: null}, LG_OPEN = new Set();   // alerts banner, open headline box, open worst-route rows (25 Dec 2026)
 let rangeInit = false;
+// NSW public holidays: Sunday-style timetables and lighter traffic, so "vs usual" lines are left off (25 Dec 2026). Keep in step with NSW_HOLIDAYS in tools/card_styles.py.
+const NSW_PH = new Set(["2026-12-25", "2026-12-26", "2026-12-28", "2027-01-01", "2027-01-26", "2027-03-26", "2027-03-27", "2027-03-28", "2027-03-29", "2027-04-25", "2027-04-26", "2027-06-14", "2027-10-04", "2027-12-25", "2027-12-26", "2027-12-27", "2027-12-28"]);
 const PART_DAYS = {"2026-11-26": "Part day: tracking started part-way through, so not comparable with full days"};
 // Main area each Sydney bus contract region covers, shown under the operator's name in the regions table.
 const REG_AREA = {GSBC001: "Penrith and Blacktown", GSBC002: "Campbelltown, Camden and Liverpool", GSBC003: "Fairfield, Liverpool and Bankstown",
@@ -2029,6 +2033,7 @@ function tileCmp(i, YD, g0) {
   if (ref.length < 5) return null;
   const sum = k => ref.reduce((a, d) => a + (d[k] || 0), 0);
   const lab = k => k === "bad" ? "! Worse than usual" : k === "good" ? "✓ Better than usual" : "● About usual";
+  if ((i === 0 || i === 1) && NSW_PH.has(YD ? YD.date : L && L.date)) return ["same", "● Public holiday: not compared with usual days"];
   if (i === 0) {   // share cancelled
     const c = YD ? YD.cancelled : L.count, s = YD ? YD.scheduled : L.scheduled; if (!s || s < 100) return null;
     const r = c / s, u = sum("cancelled") / sum("scheduled"); if (!u) return null;
@@ -2109,7 +2114,7 @@ function tilePanel(op, kind) {
     const rows = Object.entries(g).sort((a, b) => b[1].late / b[1].tracked - a[1].late / a[1].tracked || b[1].late - a[1].late).slice(0, 5);
     if (!rows.length) return `<p class="sub">No route has had 2 or more trips running 6+ minutes behind in the same part of the day so far today.</p>`;
     return hbars(rows.map(([r, a]) => ({k: `<b>${rl(r)}</b>`, v: a.late / a.tracked, lab: `${a.late} of ${a.tracked} late`, hi: a.late / a.tracked >= 0.5, note: `${esc(a.bands.join(", "))} · about ${Math.round(a.mins / a.late)} min behind on average`})))
-      + keyLine("The 5 routes with the biggest share of trips running 6+ minutes behind today, grouped by route and part of the day. Orange = half or more of those trips ran late.");
+      + keyLine("Trips that got 6+ minutes behind at any point along the route, which is more than the share that left the first stop late. Grouped by route and part of the day, and shown only where 3+ trips were tracked and 2+ ran late. Orange = half or more of those trips ran late.");
   }
   if (kind === "d7") {
     const d = src.daily.filter(x => x.scheduled), last = d.slice(-7), ref = d.slice(-21, -7).filter(x => !PART_DAYS[x.date]);
@@ -2117,7 +2122,7 @@ function tilePanel(op, kind) {
     const u = ref.length ? ref.reduce((a, x) => a + x.cancelled, 0) / Math.max(1, ref.reduce((a, x) => a + x.scheduled, 0)) : null, today = L && L.date;
     return vbars(last.map(x => ({x: dfmt(x.date, {weekday: "short"}) + " " + new Date(x.date + "T12:00:00").getDate(), v: x.cancelled, lab: nf(x.cancelled), part: x.date === today,
         hi: u != null && x.date !== today && x.cancelled / x.scheduled > u, title: `${dfmt(x.date)}: ${nf(x.cancelled)} of ${nf(x.scheduled)} trips cancelled (${pc(pct(x.cancelled, x.scheduled))})`})))
-      + keyLine((u != null ? `Orange = a bigger share of that day's trips cancelled than the 2 weeks before (${pc(100 * u)}). ` : "") + "The last day is today so far. Weekends run fewer buses.");
+      + keyLine((u != null ? `Orange = a bigger share of that day's trips cancelled than the 2 weeks before (${pc(100 * u)}). ` : "") + "The last day is today so far. Weekends and public holidays run fewer buses.");
   }
   if (kind === "gap") {
     const best = {}; src.gaps.filter(g => g.gap_min).forEach(g => { if (!best[g.route] || g.gap_min > best[g.route].gap_min) best[g.route] = g; });
@@ -2151,9 +2156,9 @@ function tilePanel(op, kind) {
 }
 function worstWeek() {
   if (!R || !L) return [];
-  const today = L.date, out = [];
+  const today = L.date, out = [], from = new Date(Date.parse(today + "T00:00:00Z") - 7 * 864e5).toISOString().slice(0, 10);
   Object.entries(R).forEach(([r, x]) => {
-    const d = (x && x.daily || []).filter(z => z[0] !== today).slice(-7);
+    const d = (x && x.daily || []).filter(z => z[0] >= from && z[0] < today);   // the same 7 calendar days for every route, not each route's last 7 running days
     const s = d.reduce((a, z) => a + (z[1] || 0), 0), c = d.reduce((a, z) => a + (z[2] || 0), 0);
     if (s >= 50 && /^[A-Z]*\d/.test(r)) out.push({route: r, s, c});
   });
@@ -2171,7 +2176,7 @@ function extraTiles() {
   const out = [], am = L.am || {}, pm = L.pm || {}, pc0 = (am.cancelled || 0) + (pm.cancelled || 0), ps = (am.scheduled || 0) + (pm.scheduled || 0);
   out.push(tileHtml("Cancelled in peak hours today", nf(pc0), ps ? `out of ${nf(ps)} peak trips (${pcOf(pc0, ps)}) · 6–9am and 4–7pm` : "No peak trips due yet", null, "peak"));
   const w = worstWeek();
-  out.push(tileHtml("Worst route this week", w.length ? rl(w[0].route) : "–", w.length ? `${oneIn(w[0].c, w[0].s)} trips cancelled (${pc(pct(w[0].c, w[0].s))}) over the last 7 days` : "Loading route figures…", w.length ? ["bad", "! Most cancellations"] : null, w.length ? "worst" : null));
+  out.push(tileHtml("Worst route this week", w.length ? rl(w[0].route) : "–", w.length ? `${oneIn(w[0].c, w[0].s)} trips cancelled (${pc(pct(w[0].c, w[0].s))}) over the last 7 days` : "Loading route figures…", w.length ? ["bad", "! Highest share cancelled"] : null, w.length ? "worst" : null));
   const m = monthRows(), a = m[m.length - 1], b = m[m.length - 2];
   if (a && b) {
     const ra = 100 * a.c / a.s, rb = 100 * b.c / b.s, d = ra - rb, k = d > 0.2 ? "bad" : d < -0.2 ? "good" : "same";
@@ -2199,10 +2204,12 @@ function svcAlerts() {
 // Worst routes list: tap a route for its last 7 days, right there (25 Dec 2026)
 function route7(r) {
   const x = R && R[r]; if (!x || !x.daily) return `<p class="sub">Loading this route's days…</p>`;
-  const d = x.daily.slice(-7), u = x.d30 && x.d30.scheduled ? x.d30.cancelled / x.d30.scheduled : null, today = L && L.date;
+  const from = L && L.date ? new Date(Date.parse(L.date + "T00:00:00Z") - 6 * 864e5).toISOString().slice(0, 10) : "";
+  const d = x.daily.filter(z => z[0] >= from).slice(-7), u = x.d30 && x.d30.scheduled ? x.d30.cancelled / x.d30.scheduled : null, today = L && L.date;
+  if (!d.length) return `<p class="sub">This route didn't run in the last 7 days.</p><p class="sub"><a href="route/${rslug(r)}/">Full page for ${esc(r)} →</a></p>`;
   return vbars(d.map(z => ({x: dfmt(z[0], {weekday: "short"}) + " " + new Date(z[0] + "T12:00:00").getDate(), v: z[2], lab: nf(z[2]), part: z[0] === today,
       hi: u != null && z[0] !== today && z[1] && z[2] / z[1] > u, title: `${dfmt(z[0])}: ${nf(z[2])} of ${nf(z[1])} trips cancelled`})))
-    + keyLine(`Trips cancelled each day.${u != null ? ` Orange = worse than this route's 30-day rate (${pc(100 * u)}).` : ""} The last day is today so far.`)
+    + keyLine(`Trips cancelled each day.${u != null ? ` Orange = worse than this route's 30-day rate (${pc(100 * u)}).` : ""}${d.length && d[d.length - 1][0] === today ? " The last day is today so far." : ""} Only days this route ran are shown.`)
     + `<p class="sub"><a href="route/${rslug(r)}/">Full page for ${esc(r)} →</a></p>`;
 }
 // The FAQ's figure line: baked into the HTML hourly by tools/build_route_pages.py for search engines, refreshed live here (24 Dec 2026)

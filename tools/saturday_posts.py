@@ -103,6 +103,19 @@ def span(a, b):
     return f"{a.strftime('%a')} {a.day} {a.strftime('%b')} – {b.strftime('%a')} {b.day} {b.strftime('%b')}"
 
 
+def hol_note(a, b):
+    """' · includes Christmas Day' when the week has a NSW public holiday (fewer buses, quieter roads), so readers
+    don't compare it straight with an ordinary week (25 Dec 2026)."""
+    days = [a + dt.timedelta(days=i) for i in range((b - a).days + 1)]
+    names = [card_styles.NSW_HOLIDAYS[x.isoformat()] for x in days if x.isoformat() in card_styles.NSW_HOLIDAYS]
+    if not names:
+        return ""
+    if len(names) == 1 and names[0] != "PUBLIC HOLIDAY":
+        nm = names[0].title().replace("'S", "'s")
+        return f" · includes {nm}"
+    return " · includes public holidays" if len(names) > 1 else " · includes a public holiday"
+
+
 def tot(rs):
     rs = list(rs)
     return sum(n(r["scheduled"]) for r in rs), sum(n(r["cancelled"]) for r in rs)
@@ -295,7 +308,7 @@ def _ref_row(c, ref):
 
 def card_showdown(f, ref):
     a, b = dt.date.fromisoformat(f["from"]), dt.date.fromisoformat(f["to"])
-    c = Card("Suburb showdown", f"Bus cancellations, worst to best · {span(a, b)}")
+    c = Card("Suburb showdown", f"Bus cancellations, worst to best · {span(a, b)}{hol_note(a, b)}")
     for i, x in enumerate(f["areas"], 1):
         note = f"cancelled · about {one_in(x['cancelled'], x['scheduled'])}"
         if x["prev_scheduled"]:
@@ -319,7 +332,7 @@ def _hour_label(k):
 def card_route(f, ref):
     a, b = dt.date.fromisoformat(f["from"]), dt.date.fromisoformat(f["to"])
     ends = " and ".join(sorted(f["ends"][:2]))
-    c = Card(f"Route of the week: {f['route']}", f"{ends} · {span(a, b)}" if ends else span(a, b))
+    c = Card(f"Route of the week: {f['route']}", (f"{ends} · {span(a, b)}" if ends else span(a, b)) + hol_note(a, b))
     c.row("CANCELLED", f"{f['cancelled']:,} of {f['scheduled']:,} trips", cxl_colour(f["cancelled"], f["scheduled"]), 44,
           f"about {one_in(f['cancelled'], f['scheduled'])} trips")
     if f["prev_scheduled"]:
@@ -358,7 +371,7 @@ def card_route(f, ref):
 
 def card_cdc(f, ref):
     a, b = dt.date.fromisoformat(f["from"]), dt.date.fromisoformat(f["to"])
-    c = Card("Keolis vs CDC", f"Same week, same counting · {span(a, b)}")
+    c = Card("Keolis vs CDC", f"Same week, same counting · {span(a, b)}{hol_note(a, b)}")
     c.foot = "Keolis Region 8 & CDC NSW Region 14 · School & charter excluded · Data: TfNSW"
     k, d = f["keolis"], f["cdc"]
     x0, x1, t = c.x0, c.x1, c.t
