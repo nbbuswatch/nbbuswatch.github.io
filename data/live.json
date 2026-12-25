@@ -1,17 +1,17 @@
 {
- "updated": "2026-12-26T04:40:48+11:00",
+ "updated": "2026-12-26T04:45:25+11:00",
  "status": "ok",
  "date": "2026-12-26",
  "count_due": 1,
  "count_ahead": 0,
- "scheduled": 9,
+ "scheduled": 11,
  "count": 1,
- "cancel_pct": 11.1,
- "observed": 8,
+ "cancel_pct": 9.1,
+ "observed": 9,
  "late": 0,
  "late_pct": 0.0,
  "avg_late_min": null,
- "ontime": 8,
+ "ontime": 9,
  "ontime_pct": 100.0,
  "anywhere_late_pct": 0.0,
  "am": {
@@ -25,10 +25,10 @@
  "gaps": [],
  "late_groups": [],
  "last_hour": {
-  "scheduled": 9,
+  "scheduled": 11,
   "cancelled": 1,
-  "observed": 8,
-  "ontime": 8,
+  "observed": 9,
+  "ontime": 9,
   "late": 0
  },
  "trips": [
@@ -69,11 +69,11 @@
   "2087946": [
    0,
    0,
-   null
+   1
   ],
   "2087950": [
    0,
-   1,
+   2,
    1
   ],
   "2087963": [
@@ -117,6 +117,11 @@
    null
   ],
   "2088433": [
+   0,
+   0,
+   null
+  ],
+  "2088513": [
    0,
    0,
    null
@@ -184,7 +189,7 @@
   "2376457": [
    0,
    0,
-   null
+   1
   ],
   "2376542": [
    0,
@@ -221,6 +226,11 @@
    0,
    null
   ],
+  "2415519": [
+   0,
+   0,
+   null
+  ],
   "2415584": [
    0,
    0,
@@ -234,12 +244,12 @@
   "2420803": [
    0,
    1,
-   1
+   null
   ],
   "2420888": [
    0,
    0,
-   null
+   1
   ],
   "2421001": [
    0,
@@ -297,7 +307,7 @@
  "planned_reasons": [],
  "ghosts": [],
  "ghost_count": 0,
- "ghost_due": 7,
+ "ghost_due": 8,
  "ghost_routes": [],
  "ghost_since": "00:02",
  "cdc_ghost_count": 0
