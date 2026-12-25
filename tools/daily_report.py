@@ -85,7 +85,9 @@ def post_health(now):
             items.append(f"{names[k]} ❌")
             err = fb.get("last_error", "")
             bad.append(f"🔴 {names[k]} didn't go up today ({tries} tries)" + (f". Last error: {err[17:170]}" if err.startswith(today) else ""))
-    if fb.get("groups") == today:
+    if now.weekday() not in (0, 2, 4):   # group posts are Mon, Wed, Fri only (25 Dec 2026)
+        pass
+    elif fb.get("groups") == today:
         items.append("group posts emailed ✅")
     else:
         bad.append("⚠️ 9am group posts weren't emailed today")

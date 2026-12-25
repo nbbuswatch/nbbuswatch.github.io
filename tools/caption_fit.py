@@ -31,8 +31,9 @@ def _join(lines):
     return "\n".join(_squash(lines))
 
 
-def fit(text, cap=CAP, mood=()):
-    """Trim text to cap characters. mood: lines that are flavour only (dropped early)."""
+def fit(text, cap=CAP, mood=(), short_follow="👍 Follow for tomorrow's numbers 🚌"):
+    """Trim text to cap characters. mood: lines that are flavour only (dropped early).
+    short_follow: what a long 👍 follow line shrinks to (group posts name their next day, 25 Dec 2026)."""
     if clen(text) <= cap:
         return text
     lines = text.split("\n")
@@ -51,7 +52,7 @@ def fit(text, cap=CAP, mood=()):
             if ln.startswith("👉") and "http" in ln:
                 lines[i] = "👉 " + ln[ln.index("http"):].rstrip("/")
             elif ln.startswith("👍"):
-                lines[i] = "👍 Follow for tomorrow's numbers 🚌"
+                lines[i] = short_follow
 
     def drop(test):
         for i in range(len(lines) - 1, -1, -1):

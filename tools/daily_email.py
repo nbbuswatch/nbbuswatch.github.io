@@ -121,7 +121,7 @@ def build(now, since_iso, queued, groups):
     mail = None if mail == "other" else mail
     issues = bad1 + bad2 + bad3 + bad4 + ([f"⚠️ {fb_problem}"] if fb_problem else [])
     if groups is None:
-        issues.append("⚠️ Today's group posts couldn't be made. They'll be tried again in the next email.")
+        issues.append("⚠️ Today's group posts couldn't be made. Run tools/group_posts.py by hand if you want them today.")
     rec = R.record(now, y, "yesterday")
     subject = (f"Bus Watch daily – {now:%a %-d %b}: " + ("🔥 RECORD BAD DAY · " if rec else "")
                + ("All OK" if not issues else f"{len(issues)} thing{'s need' if len(issues) > 1 else ' needs'} you"))
@@ -134,6 +134,9 @@ def build(now, since_iso, queued, groups):
                               for k in mail_outbox.TOPICS]) if on]
     if have:
         M.lines(["In this email: " + ", ".join(["yesterday's report"] + have) + "."])
+    if groups == [] and now.weekday() not in (0, 2, 4):   # group posts are Mon, Wed, Fri only (25 Dec 2026)
+        nxt = {1: "Wednesday", 3: "Friday", 5: "Monday", 6: "Monday"}[now.weekday()]
+        M.lines([f"No group posts today. They come Mon, Wed and Fri, next on {nxt}."])
 
     M.heading(f"Needs you ({len(issues)})" if issues else "Needs you: nothing today")
     if issues:
@@ -151,7 +154,8 @@ def build(now, since_iso, queued, groups):
         M.lines(mail)
 
     if groups:
-        M.heading("Weekly roundup posts to paste" if groups[0].get("weekly") else "Group posts to paste")
+        M.heading("Weekly roundup posts to paste" if groups[0].get("weekly")
+                  else f"Group posts to paste ({groups[0]['span']})" if groups[0].get("span") else "Group posts to paste")
         import group_posts
         gp_plain, gp_html, inline, attach = group_posts.render(groups)
         M.raw(gp_plain, gp_html)

@@ -8,6 +8,14 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.25-5: Group posts on Mon, Wed and Fri
+
+- The Facebook group posts in the 9am email now come on Mondays, Wednesdays and Fridays only, instead of every day. Monday is still last week's roundup (Mon to Sun). Wednesday covers Monday and Tuesday, and Friday covers Wednesday and Thursday, as one combined set of figures.
+- Group posts only ever count whole days that have finished, never part of today, and say which days they cover (for example "Wed and Thu: 61 of 2,689 trips cancelled").
+- The follow line now names the next set (Wednesday's, Friday's or Monday's numbers). The weather line shows the worst day of the two.
+- On other days the email says there are no group posts today and when the next set comes, and the posts check no longer flags them as missing.
+- The rest of the 9am email stays daily. Display and email only. No figures change.
+
 ## v2026.12.25-4: Fixes to the new boxes
 
 - "Worst route this week" now uses the same 7 days for every route. Before, routes that don't run every day (like the X expresses) were judged on their last 7 days of running, which could stretch back more than a week. Its label now says "Highest share cancelled", since it ranks by share, not by number.

@@ -4,10 +4,13 @@ Every morning (9am, called from post_social.py auto) this makes one card + one p
 group, from YESTERDAY's whole-day figures for that area's Keolis Region 8 routes, then emails them all to the
 Bus Watch inbox so they can be pasted into the groups by hand. Nothing is posted automatically.
 On Mondays the set is LAST WEEK's roundup (Mon to Sun) instead (15 Dec 2026). North Sydney added 15 Dec 2026.
+From 25 Dec 2026 (owner's request) group posts are made on Mon, Wed and Fri only: Monday is the weekly roundup,
+Wednesday covers Mon and Tue, Friday covers Wed and Thu. Other days make none (the email skips the section).
 
 Standard hand-made card layout (tools/manual/card_template.py), receipt refs BW-<ddmmyy>-<HHMM>-H..H6,
 logged in data/social/copies/log.json (kind "manual", status "made").
-  python tools/group_posts.py            -> make today's set, no email (prints the texts)
+  python tools/group_posts.py            -> make today's set, no email (prints the texts; none on Tue/Thu/Sat/Sun)
+  python tools/group_posts.py --daily    -> yesterday's single-day set on any day (by hand)
   python tools/group_posts.py --email    -> make and email
 """
 import csv
@@ -33,7 +36,17 @@ DATA = os.path.join(ROOT, "data")
 COPIES = os.path.join(DATA, "social", "copies")
 SITE = "nbbuswatch.github.io"
 DATA_START = dt.date(2026, 11, 27)
-FOLLOW = "👍 Follow Northern Beaches Bus Watch so you don't miss tomorrow's numbers 🚌"
+POST_DAYS = (0, 2, 4)   # Mon, Wed, Fri (25 Dec 2026)
+NEXT = {0: "Wednesday's", 2: "Friday's", 4: "Monday's"}
+
+
+def follow(now):
+    return f"👍 Follow Northern Beaches Bus Watch so you don't miss {NEXT.get(now.weekday(), 'the next')} numbers 🚌"
+
+
+# two-day sets (Wed and Fri): openings rotate so the groups don't all read the same
+SPAN_HOOKS = ["🚌 How did {g}'s buses go on {span}?", "🚍 {g} bus check for {span}", "📊 {g} buses, {span}: the numbers",
+              "🔎 {g} buses over {span}", "🚌 {g}'s buses on {span}, by the numbers", "🚍 Here's how {g}'s buses went on {span}"]
 
 # Keolis Region 8 routes that serve each group's area (CDC routes aren't in these figures)
 GROUPS = [
@@ -83,9 +96,12 @@ def agg(rs):
     return t
 
 
-def area_figures(g, routes_rows, day):
+def area_figures(g, routes_rows, days):
     keep = (lambda r: True) if g["routes"] is None else (lambda r: r["route"] in g["routes"])
-    d = [r for r in routes_rows if r["date"] == day.isoformat() and keep(r)]
+    days = days if isinstance(days, (list, tuple)) else [days]
+    want = {x.isoformat() for x in days}
+    day = days[-1]
+    d = [r for r in routes_rows if r["date"] in want and keep(r)]
     wk = {(day - dt.timedelta(days=i)).isoformat() for i in range(7)}
     w = [r for r in routes_rows if r["date"] in wk and r["date"] >= DATA_START.isoformat() and keep(r)]
     by = {}
@@ -93,7 +109,7 @@ def area_figures(g, routes_rows, day):
         by.setdefault(r["route"], []).append(r)
     per = {rt: agg(v) for rt, v in by.items()}
     worst_c = max(((rt, t) for rt, t in per.items() if t["c"]), key=lambda x: (x[1]["c"], x[1]["c"] / max(1, x[1]["s"])), default=None)
-    late_c = [(rt, t) for rt, t in per.items() if t["o"] >= 15]
+    late_c = [(rt, t) for rt, t in per.items() if t["o"] >= 15 * len(days)]
     worst_l = min(late_c, key=lambda x: (x[1]["on"] / x[1]["o"], -x[1]["o"]), default=None)
     return {"day": agg(d), "week": agg(w), "worst_c": worst_c, "worst_l": worst_l,
             "routes": sorted(per, key=lambda x: (len(x), x)) if g["routes"] is None else g["routes"]}
@@ -128,7 +144,7 @@ def score(A):
     return s_, name, col
 
 
-def question(g, A, i):
+def question(g, A, i, when="yesterday"):
     d = A["day"]
     cx = 100 * d["c"] / d["s"] if d["s"] else 0
     ot = 100 * d["on"] / d["o"] if d["o"] else 100
@@ -137,14 +153,14 @@ def question(g, A, i):
     big_cxl = wc and wc[1]["c"] >= 3 and wc[1]["c"] / max(1, wc[1]["s"]) >= 0.05   # one route clearly hit hard
     if lb >= 1 and lb >= cb and A["worst_l"] and not big_cxl:
         r = A["worst_l"][0]
-        opts = [f"💬 Was your {r} running late yesterday? How late? Tell us below 👇",
-                f"💬 {r} riders, how late was your bus yesterday? 👇",
-                f"💬 Did a late {r} make you late yesterday? Drop it in the comments 👇"]
+        opts = [f"💬 Was your {r} running late {when}? How late? Tell us below 👇",
+                f"💬 {r} riders, how late was your bus {when}? 👇",
+                f"💬 Did a late {r} make you late {when}? Drop it in the comments 👇"]
     elif (cb >= 1 or big_cxl) and A["worst_c"]:
         r = A["worst_c"][0]
-        opts = [f"💬 Did a cancelled {r} leave you stranded yesterday? What time? 👇",
-                f"💬 Was your {r} cancelled yesterday? Tell us when 👇",
-                f"💬 {r} riders, did a cancellation catch you out yesterday? 👇"]
+        opts = [f"💬 Did a cancelled {r} leave you stranded {when}? What time? 👇",
+                f"💬 Was your {r} cancelled {when}? Tell us when 👇",
+                f"💬 {r} riders, did a cancellation catch you out {when}? 👇"]
     else:
         opts = [f"💬 How's your bus been this week, {g['area']}? Tell us below 👇",
                 "💬 Which route do you catch, and is it usually on time? 👇",
@@ -152,7 +168,8 @@ def question(g, A, i):
     return opts[i % len(opts)]
 
 
-def draw(g, A, day, ref, path, wx=None):
+def draw(g, A, day, ref, path, wx=None, days=None):
+    days = days or [day]
     t = TICKET[0]
     W, H = 1080, 1350
     im = Image.new("RGBA", (W, H), t["bg"])
@@ -166,7 +183,7 @@ def draw(g, A, day, ref, path, wx=None):
     dr.rectangle((x0, y0 + 60, x1, y0 + 110), fill=t["acc"])
     bus(dr, x0 + 45, y0 + 33, 30, "white", t["acc"], "white", None)
     dr.text((x0 + 130, y0 + 55), "NORTHERN BEACHES BUSES", font=F(38, "Black"), fill="white", anchor="lm")
-    title = f"{g['area']} buses yesterday"
+    title = f"{g['area']} buses yesterday" if len(days) == 1 else f"{g['area']} buses, {days[0]:%a} & {days[-1]:%a}"
     dr.text((540, y0 + 185), title, font=fit(dr, title, "Black", 60, 880), fill=NAVY, anchor="mm")
     sub = "All Keolis routes on the Beaches" if g["routes"] is None else "Routes " + ", ".join(A["routes"])
     dr.text((540, y0 + 250), sub, font=fit(dr, sub, "SemiBold", 32, 880), fill=GREY, anchor="mm")
@@ -188,7 +205,10 @@ def draw(g, A, day, ref, path, wx=None):
 
     d, w = A["day"], A["week"]
     cols = [c for _, c in RATINGS]
-    row("DAY & TIME", f"{day.strftime('%a %-d %b %Y')} · whole day", NAVY, 40)
+    if len(days) == 1:
+        row("DAY & TIME", f"{day.strftime('%a %-d %b %Y')} · whole day", NAVY, 40)
+    else:
+        row("DAYS", f"{days[0]:%a %-d} & {days[-1]:%a %-d %b %Y} · whole days", NAVY, 40)
     line()
     sc, nm, col = score(A)   # big service rating with the Bus Watch surfer face, like the daily Reel
     yb = st["y"] + 40
@@ -216,7 +236,7 @@ def draw(g, A, day, ref, path, wx=None):
         ot = 100 * x["on"] / x["o"]
         if ot < 95:
             row("MOST OFTEN LATE", f"Route {rt} · {ot:.0f}% on time", NAVY, 40)
-    if wx:   # yesterday's weather, context only (11 Dec 2026)
+    if wx:   # the day's weather (worst of the two days on Wed/Fri), context only (11 Dec 2026)
         row("WEATHER", f"{wx['label']}", NAVY, 40)
     line()
     row("LAST 7 DAYS", f"{w['c']:,} cancelled · {one_in(w['c'], w['s'])}", GREY, 40)
@@ -227,16 +247,24 @@ def draw(g, A, day, ref, path, wx=None):
     im.convert("RGB").save(path)
 
 
-def text_for(g, A, day, ref, i, wx=None):
+def text_for(g, A, day, ref, i, wx=None, days=None, now=None):
+    days = days or [day]
     d, w = A["day"], A["week"]
     dd = day.strftime("%a %-d %b")
     where = "on the Beaches" if g["routes"] is None else f"on {g['area']} routes"
     _, nm, _c = score(A)
-    lines = [g["open"].format(day=dd), "", f"{'✅' if nm == 'Good' else '🟡' if nm == 'Fair' else '🟠' if nm == 'Poor' else '🔴'} Service: {nm}", ""]
-    if d["c"]:
-        lines.append(f"{d['c']:,} of {d['s']:,} trips {where} were cancelled, about {one_in(d['c'], d['s'])}.")
+    if len(days) == 1:
+        hook, when, wxwhen = g["open"].format(day=dd), "yesterday", "yesterday"
     else:
-        lines.append(f"Not one trip cancelled {where} 🙌 ({d['s']:,} trips due).")
+        span = f"{days[0]:%a %-d} and {days[-1]:%a %-d %b}"
+        hook = SPAN_HOOKS[i % len(SPAN_HOOKS)].format(g=g["group"], span=span)
+        when, wxwhen = f"on {days[0]:%A} or {days[-1]:%A}", ""   # the label already names the day
+    lines = [hook, "", f"{'✅' if nm == 'Good' else '🟡' if nm == 'Fair' else '🟠' if nm == 'Poor' else '🔴'} Service: {nm}", ""]
+    lead = "" if len(days) == 1 else f"{days[0]:%a} and {days[-1]:%a}: "   # whole days only, named (25 Dec 2026)
+    if d["c"]:
+        lines.append(f"{lead}{d['c']:,} of {d['s']:,} trips {where} {'cancelled' if lead else 'were cancelled'}, about {one_in(d['c'], d['s'])}.")
+    else:
+        lines.append(f"{lead}Not one trip cancelled {where} 🙌 ({d['s']:,} trips due).")
     if A["worst_c"] and A["worst_c"][1]["c"] >= 2:
         rt, x = A["worst_c"]
         lines.append(f"🚩 Most cancelled: the {rt}, {x['c']} of {x['s']} trips (about {one_in(x['c'], x['s'])}).")
@@ -247,19 +275,39 @@ def text_for(g, A, day, ref, i, wx=None):
         lines.append(f"🐢 Most often late: the {rt}, {100 * x['on'] / x['o']:.0f}% on time.")
     lines.append(f"📅 Last 7 days: {w['c']:,} cancelled {where} (about {one_in(w['c'], w['s'])} trips).")
     if wx and wx["kind"] != "fine":
-        lines.append(f"{wx['emoji']} Weather yesterday: {wx['label']}")
+        lines.append(f"{wx['emoji']} Weather{' ' + wxwhen if wxwhen else ''}: {wx['label']}")
     if g["routes"] is not None:
         lines += ["", "Routes counted: " + ", ".join(A["routes"])]
-    lines += ["", question(g, A, i), "",
-              "Worked out from Keolis's own live data, published by TfNSW as open data. School & charter excluded.", FOLLOW, "", f"🧾 Ref {ref}"]
-    return caption_fit.fit("\n".join(lines))
+    lines += ["", question(g, A, i, when), "",
+              "Worked out from Keolis's own live data, published by TfNSW as open data. School & charter excluded.",
+              follow(now or dt.datetime.now(SYD)), "", f"🧾 Ref {ref}"]
+    nxt = NEXT.get((now or dt.datetime.now(SYD)).weekday(), "the next")
+    return caption_fit.fit("\n".join(lines), short_follow=f"👍 Follow for {nxt} numbers 🚌")
+
+
+def span_weather(days):
+    """The worst weather over the days (storm > rain > hot > fine), with the day it fell on."""
+    order = {"storm": 3, "rain": 2, "hot": 1, "fine": 0}
+    best = None
+    for x in days:
+        w = weather.day(x)
+        if w and (best is None or order.get(w["kind"], 0) > order.get(best["kind"], 0)):
+            best = dict(w, when=x)
+    if best and len(days) > 1 and best["kind"] != "fine":
+        best["label"] = f"{best['when']:%a} {best['label']}"
+    return best
 
 
 def make_all(now=None):
     now = now or dt.datetime.now(SYD)
-    if now.weekday() == 0 and "--daily" not in sys.argv:   # Mondays: last week's roundup instead (15 Dec 2026)
+    by_hand = "--daily" in sys.argv
+    if now.weekday() == 0 and not by_hand:   # Mondays: last week's roundup instead (15 Dec 2026)
         return make_week(now)
+    if now.weekday() not in POST_DAYS and not by_hand:   # Mon, Wed, Fri only (25 Dec 2026)
+        return []
     day = now.date() - dt.timedelta(days=1)
+    # Wed covers Mon and Tue, Fri covers Wed and Thu (the days since the last group post)
+    days = [day] if by_hand else [day - dt.timedelta(days=1), day]
     routes_rows = rows("history/r8_routes_daily.csv")
     try:
         upd = json.load(open(os.path.join(DATA, "summary.json")))["updated"]
@@ -269,18 +317,19 @@ def make_all(now=None):
     base = f"BW-{now:%d%m%y}-{hhmm}-H"
     os.makedirs(COPIES, exist_ok=True)
     out = []
-    wx = weather.day(day)
+    wx = span_weather(days)
     for k, g in enumerate(GROUPS):
         ref = base if k == 0 else f"{base}{k + 1}"
-        A = area_figures(g, routes_rows, day)
+        A = area_figures(g, routes_rows, days)
         if not A["day"]["s"]:
             continue
         img = os.path.join(COPIES, f"{ref}.png")
-        draw(g, A, day, ref, img, wx)
-        txt = text_for(g, A, day, ref, day.toordinal() + k, wx)
+        draw(g, A, day, ref, img, wx, days)
+        txt = text_for(g, A, day, ref, day.toordinal() + k, wx, days, now)
         out.append({"group": g["group"], "ref": ref, "image": img, "text": txt,
                     "comment": f"Live times and every route 👉 {SITE}",
-                    "figures": {"day": day.isoformat(), **{f"day_{a}": b for a, b in A["day"].items()},
+                    "span": f"{days[0]:%a} and {days[-1]:%a}" if len(days) > 1 else "",
+                    "figures": {"day": day.isoformat(), "days": [x.isoformat() for x in days], **{f"day_{a}": b for a, b in A["day"].items()},
                                 **{f"week_{a}": b for a, b in A["week"].items()},
                                 "worst_cancelled": A["worst_c"][0] if A["worst_c"] else "",
                                 "worst_late": A["worst_l"][0] if A["worst_l"] else ""}})
@@ -291,7 +340,7 @@ def make_all(now=None):
 # ---------------------------------------------------------------------------------------------------------
 # WEEKLY ROUNDUP (15 Dec 2026, owner's request): on Mondays the 9am set is last week's roundup (Mon to Sun)
 # instead of yesterday's figures. Same groups, same card layout, same refs and email.
-WEEK_FOLLOW = "👍 Follow Northern Beaches Bus Watch so you don't miss next week's numbers 🚌"
+WEEK_FOLLOW = "👍 Follow Northern Beaches Bus Watch so you don't miss Wednesday's numbers 🚌"
 SRC = "Worked out from Keolis's own live data, published by TfNSW."
 WEEK_HOOKS = ["📊 {area} buses, {span}", "🗓 {area}'s bus week in review, {span}", "🚌 How did {area}'s buses do last week?",
               "🚍 {area} buses, last week", "📋 Last week on {area}'s buses ({span})", "🔎 {area} buses: the week that was, {span}"]
@@ -539,7 +588,7 @@ def email(posts, now):
         print("No GMAIL_USER / GMAIL_APP_PASSWORD: not emailed")
         return False
     m = EmailMessage()
-    m["Subject"] = "Weekly roundup group posts" if posts and posts[0].get("weekly") else "Daily group posts"
+    m["Subject"] = "Weekly roundup group posts" if posts and posts[0].get("weekly") else "Group posts"
     m["From"] = f"Bus Watch <{user}>"
     m["To"] = os.environ.get("REPORT_TO") or "nbbuswatch@gmail.com"   # Bus Watch inbox, not the sending account
     plain, body, inline, attach = render(posts)
