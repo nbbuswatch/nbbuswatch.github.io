@@ -1090,17 +1090,20 @@ function blankPartial(L) {
 }
 const overnight = () => !!(L && !L.scheduled && yesterdayRow());
 function renderDial() {
-  const h = L.last_hour, el = $("dial"), Y = overnight() ? yesterdayRow() : null;
+  // Too few trips to rate today fairly (1 of 9 cancelled read as Extremely bad): until 50 trips have been due,
+  // the dial shows yesterday's final rating (Trappy asked 26 Dec 2026).
+  const h = L.last_hour, el = $("dial"), early = !overnight() && L.scheduled > 0 && L.scheduled < 50 && !(h && h.scheduled >= 30);
+  const Y = overnight() || early ? yesterdayRow() : null;
   let cxl, otr, why, grey = false, basis = "Last hour";
   $("dialLab").textContent = Y ? "Keolis buses yesterday" : "Keolis buses right now";
   if (Y) {
     cxl = 100 * Y.cancelled / Y.scheduled; otr = Y.observed >= 20 ? 100 * Y.ontime / Y.observed : null; basis = "Yesterday";
-    why = `Yesterday: ${nf(Y.cancelled)} of ${nf(Y.scheduled)} trips cancelled` + (otr != null ? ` · ${pc(otr)} on time` : "") + ". Today's buses haven't started yet.";
+    why = `Yesterday: ${nf(Y.cancelled)} of ${nf(Y.scheduled)} trips cancelled` + (otr != null ? ` · ${pc(otr)} on time` : "") + (early ? `. Today gets a rating once 50 trips have been due (${nf(L.scheduled)} so far).` : ". Today's buses haven't started yet.");
   } else if (h && h.scheduled >= 30) {
     cxl = 100 * h.cancelled / h.scheduled;
     otr = h.observed >= 20 ? 100 * h.ontime / h.observed : null;
     why = `Last hour: ${nf(h.cancelled)} of ${nf(h.scheduled)} trips cancelled` + (otr != null ? ` · ${pc(otr)} on time` : "");
-  } else if (L.scheduled) {
+  } else if (L.scheduled >= 50) {
     cxl = L.cancel_pct || 0; otr = L.observed >= 20 ? L.ontime_pct : null; basis = "Today so far";
     why = `Today so far: ${oneIn(L.count, L.scheduled)} trips cancelled` + (otr != null ? ` · ${pc(otr)} on time` : "");
   } else { grey = true; why = "Not enough buses running right now to rate the service."; }
