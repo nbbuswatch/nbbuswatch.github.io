@@ -8,6 +8,13 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.26-2: Route previews, common questions and a how-we-count page
+
+- When a route page is shared on Facebook, Messenger and similar apps, the preview now shows that route's own figures (last 7 days, since tracking began, and on time over 30 days), for whole finished days only. The picture is remade once a day after 4am.
+- Each route page now ends with a few common questions ("Is the 144 bus cancelled today?", "How often is it cancelled?", "Is it usually on time?"), answered from the same figures shown on the page, so search engines can show them too.
+- New page: nbbuswatch.github.io/how-we-count/, with the full "How this is measured" notes on a page of its own. It's built from the same notes on the Home page, so the two always match. Route pages now link to it.
+- No change to how anything is counted.
+
 ## v2026.12.26: Route report card and complaints guide
 
 - New on Home: a weekly route report card. Every route gets a grade from A to F for each finished week (Monday to Sunday), using the same bands as the rating dial, and shows whether it did better or worse than the week before. Weeks with a public holiday, and the week school holidays start or end, aren't compared. No change to how anything is counted.

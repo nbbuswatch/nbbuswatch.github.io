@@ -212,7 +212,8 @@ td,th{padding:8px 10px;border-bottom:1px solid var(--b);text-align:left}th{font-
 .tabs .ti{line-height:1;display:flex}.tabs .ti .ic{width:22px;height:22px;vertical-align:0}.tabs .tl{font-size:13px;font-weight:700;letter-spacing:-.01em}.tabs a:hover{background:var(--b)}
 @media (max-width:370px){.tabs .tl{font-size:11.5px}.tabs .ti .ic{width:20px;height:20px}}
 @media (min-width:900px){.tabs{justify-content:center;gap:8px}.tabs a{flex:0 1 150px}}
-.w2{display:block;font-size:12px;color:var(--t2);white-space:nowrap}"""
+.w2{display:block;font-size:12px;color:var(--t2);white-space:nowrap}
+.faq h3{font-size:15px;margin:14px 0 4px}.faq p{margin:0 0 4px;color:var(--t2);font-size:14px;line-height:1.45}"""
 
 GC = ('<script data-goatcounter="https://nbbuswatch.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>')
 
@@ -279,14 +280,15 @@ def day_chart(daily, today):
             + "".join(g) + "</svg>" + key + "</div>")
 
 
-def head(title, desc, url):
+def head(title, desc, url, image=None):
     t, d = html.escape(title), html.escape(desc)
+    img = image or f"{SITE}/icons/facebook-cover.png"
     return f"""<!doctype html><html lang="en-AU"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{t}</title><meta name="description" content="{d}"><link rel="canonical" href="{url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Northern Beaches Bus Watch">
 <meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:url" content="{url}">
-<meta property="og:image" content="{SITE}/icons/facebook-cover.png"><link rel="icon" href="/icons/icon-192.png">
+<meta property="og:image" content="{html.escape(img)}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/icons/icon-192.png">
 <style>{CSS}</style></head><body><main>
 <a class="site" href="/" style="text-decoration:none"><img src="/icons/icon-192.png" alt="">Northern Beaches Bus Watch</a>
 <p class="tag"><span class="l">Independent tracking of cancelled and late buses on the Northern Beaches and Lower North Shore, worked out from Keolis's own live data, published by Transport for NSW.</span><span class="s">Independent tracking of cancelled and late local buses.</span></p>
@@ -375,9 +377,18 @@ def route_page(rid, r, since, updated, now, today, t_sched, t_cx):
     early = (f'<div class="note"><b>Early days:</b> only {a["scheduled"]} {html.escape(rid)} trips tracked so far, '
              f'so one cancellation moves these figures a lot. They\'ll settle as more days come in.</div>'
              if a["scheduled"] < MIN_TRIPS else "")
-    ld = json.dumps({"@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc, "url": url,
-                     "dateModified": updated})
-    return head(title, desc, url) + f"""
+    faq = route_faq(rid, a, daily, upcoming, d30, since, today, now)
+    faq_html = "".join(f"<h3>{html.escape(q)}</h3><p>{html.escape(ans)}</p>" for q, ans in faq)
+    ld = json.dumps({"@context": "https://schema.org", "@graph": [
+        {"@type": "WebPage", "name": title, "description": desc, "url": url, "dateModified": updated},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Northern Beaches Bus Watch", "item": f"{SITE}/"},
+            {"@type": "ListItem", "position": 2, "name": "Routes", "item": f"{SITE}/route/"},
+            {"@type": "ListItem", "position": 3, "name": f"Route {rid}", "item": url}]},
+        {"@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": ans}} for q, ans in faq]}]})
+    share = share_url(rid)
+    return head(title, desc, url, share) + f"""
 <p class="sub"><a href="/">Northern Beaches Bus Watch</a> › <a href="/route/">Routes</a> › {html.escape(rid)}</p>
 <h1>Route {html.escape(rid)} cancellations and delays</h1>
 <p class="sub">Keolis Northern Beaches (Region 8), trips due to have left since {since}. School services and charters aren't counted.</p>
@@ -396,10 +407,12 @@ def route_page(rid, r, since, updated, now, today, t_sched, t_cx):
 <p class="sub">Trips cancelled each day.</p>
 {day_chart(daily, today)}
 <table><tr><th>Date</th><th>Due</th><th>Cancelled</th><th>Rate</th></tr>{days}</table>
+<h2>Common questions</h2>
+<div class="faq">{faq_html}</div>
 <p class="sub">Today only counts buses that were due to have left by the time the page was updated.
 *On time = left its first stop no more than 59 seconds early or 5 minutes 59 seconds late (TfNSW definition), out of trips with live tracking.
 Figures are calculated from Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>); our figures <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>, checked about every 5 minutes. Cancellations and lateness are worked out from the live feed, which can contain errors
-(<a href="/#about">how this is measured</a>). Independent, not affiliated with or endorsed by Keolis Downer or Transport for NSW. Page updated {now.strftime('%-d %b %Y, %-I:%M%p').replace('AM', 'am').replace('PM', 'pm')}.</p>
+(<a href="/how-we-count/">how this is measured</a>). Independent, not affiliated with or endorsed by Keolis Downer or Transport for NSW. Page updated {now.strftime('%-d %b %Y, %-I:%M%p').replace('AM', 'am').replace('PM', 'pm')}.</p>
 <p class="sub" style="font-size:11px">© 2026 <a href="/">Northern Beaches Bus Watch</a></p>
 </main><script type="application/ld+json">{ld}</script><script src="/assets/bwchart.js?v=20261225a" defer></script>{GC}</body></html>"""
 
@@ -417,8 +430,12 @@ def main():
     except ValueError:
         now = datetime.now()
     today, t_sched, t_cx = load_today(now)
+    try:
+        share_images(routes, now, today)
+    except Exception as e:   # never stop the route pages over this
+        print("share images skipped:", e)
     ids = sorted((k for k in routes if re.match(r"^[A-Z]*\d", k)), key=sort_key)
-    urls = [f"{SITE}/", f"{SITE}/route/"]
+    urls = [f"{SITE}/", f"{SITE}/route/", f"{SITE}/how-we-count/"]
     adj = {}
     for rid in ids:
         p = os.path.join(OUT, slug(rid))
@@ -447,7 +464,7 @@ def main():
 <p class="sub">Keolis Northern Beaches (Region 8), trips due to have left since {since}. School services and charters aren't counted.</p>
 <div class="chips">{chips}</div><p class="sub">The number on each route is how many of its trips were cancelled so far today.</p><h2>Most cancelled routes</h2>
 <table><tr><th>Route</th><th>Cancelled</th><th>Rate</th></tr>{rows}</table>
-<p class="sub">Routes with at least {MIN_TRIPS} trips so far. Today only counts buses due to have left. Figures calculated from Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>); our figures <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Worked out from the live feed, which can contain errors (<a href="/#about">how this is measured</a>). Independent; not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p><p class="sub" style="font-size:11px">© 2026 <a href="/">Northern Beaches Bus Watch</a></p></main>{GC}</body></html>"""
+<p class="sub">Routes with at least {MIN_TRIPS} trips so far. Today only counts buses due to have left. Figures calculated from Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>); our figures <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Worked out from the live feed, which can contain errors (<a href="/how-we-count/">how this is measured</a>). Independent; not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p><p class="sub" style="font-size:11px">© 2026 <a href="/">Northern Beaches Bus Watch</a></p></main>{GC}</body></html>"""
     with open(os.path.join(OUT, "index.html"), "w") as f:
         f.write(idx)
     lastmod = updated[:10] or date.today().isoformat()
@@ -458,11 +475,162 @@ def main():
     with open(os.path.join(ROOT, "robots.txt"), "w") as f:
         f.write(f"User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: {SITE}/sitemap.xml\n")
     try:
+        how_we_count(since)
+    except Exception as e:
+        print("how-we-count page skipped:", e)
+    try:
         home_seo_line(summ, now)
     except Exception as e:   # never stop the route pages over this
         print("home figure line skipped:", e)
     print(f"built {len(ids)} route pages")
     indexnow(urls)
+
+
+def finished_days(r, today):
+    """Whole days only (not today, not part-tracked days), oldest first."""
+    return [x for x in r.get("daily", []) if x[0] < today and x[0] not in PART_DAYS]
+
+
+def route_faq(rid, a, daily, upcoming, d30, since, today, now):
+    """Plain questions and answers for a route page (25 Dec 2026). Shown on the page and given to search
+    engines as FAQ data, so both always say the same thing. Grouped figures only."""
+    at = now.strftime('%-I:%M%p').replace('AM', 'am').replace('PM', 'pm')
+    t = next((x for x in daily if x[0] == today), None)
+    ahead = sum(1 for d, *_ in upcoming if d == today)
+    if t and t[1]:
+        q1 = (f"At {at} on {nice_date(today)}, {t[2]} of the {t[1]} route {rid} trips due so far today had been cancelled."
+              + (f" {ahead} more {'trip is' if ahead == 1 else 'trips are'} already cancelled for later today." if ahead else ""))
+    else:
+        q1 = f"No route {rid} trips were due yet at {at} on {nice_date(today)}."
+    q1 += f" Live times on Bus Watch show each {rid} trip today, with cancelled trips in red."
+    fd = finished_days({"daily": daily}, today)[-7:]
+    s7, c7 = sum(x[1] for x in fd), sum(x[2] for x in fd)
+    q2 = f"Since {since}, {a['cancelled']:,} of {a['scheduled']:,} route {rid} trips due were cancelled ({one_in(a['scheduled'], a['cancelled'])})."
+    if s7:
+        q2 += f" In the last {len(fd)} full days, {c7:,} of {s7:,} were cancelled ({one_in(s7, c7)})."
+    out = [(f"Is the {rid} bus cancelled today?", q1), (f"How often is the {rid} bus cancelled?", q2)]
+    if d30.get("observed"):
+        out.append((f"Is the {rid} bus usually on time?",
+                    f"Over the last 30 days, {d30['ontime_pct']}% of route {rid} trips with live tracking left their first stop on time, "
+                    "meaning no more than 5 minutes 59 seconds late (the Transport for NSW definition)."))
+    out.append(("Where do these figures come from?",
+                "They're worked out by Northern Beaches Bus Watch from Keolis's own live data, published by Transport for NSW, "
+                "checked about every 5 minutes. School services and charters aren't counted. Bus Watch is independent and not "
+                "linked to Keolis Downer or Transport for NSW."))
+    return out
+
+
+SHARE_MARK = os.path.join(ROOT, "data", "social", "share_day.txt")
+
+
+def share_day():
+    try:
+        return open(SHARE_MARK).read().strip()
+    except OSError:
+        return ""
+
+
+def share_url(rid):
+    """Facebook keeps a picture by its address, so the address changes with each day's picture."""
+    d = share_day()
+    if d and os.path.exists(os.path.join(OUT, slug(rid), "share.png")):
+        return f"{SITE}/route/{slug(rid)}/share.png?d={d}"
+    return None
+
+
+def share_images(routes, now, today, force=False):
+    """One preview picture per route (25 Dec 2026), shown when a route page is shared on Facebook,
+    Messenger and the like. Whole days only, made once a day after 4am when the day before is locked."""
+    if not force and (share_day() == today or now.hour < 4):
+        return
+    from PIL import Image, ImageDraw, ImageFont
+    fdir = os.path.join(ROOT, "fonts")
+    def F(n, w):
+        return ImageFont.truetype(os.path.join(fdir, f"Inter-{w}.otf"), n)
+    NAVY, GREY, BLUE = "#0f2747", "#4a5a6e", "#1a5fb4"
+    first = None
+    made = 0
+    for rid, r in routes.items():
+        if not re.match(r"^[A-Z]*\d", rid):
+            continue
+        fd = finished_days(r, today)
+        if not fd:
+            continue
+        first = first or fd[0][0]
+        last = fd[-1][0]
+        s_all, c_all = sum(x[1] for x in fd), sum(x[2] for x in fd)
+        w7 = fd[-7:]
+        s7, c7 = sum(x[1] for x in w7), sum(x[2] for x in w7)
+        w30 = [x for x in fd if (datetime.fromisoformat(last) - datetime.fromisoformat(x[0])).days < 30 and len(x) >= 5]
+        obs, late = sum(x[3] for x in w30), sum(x[4] for x in w30)
+        im = Image.new("RGB", (1200, 630), "#ffffff")
+        dr = ImageDraw.Draw(im)
+        dr.rectangle([0, 0, 1200, 92], fill=NAVY)
+        dr.text((60, 46), "Northern Beaches Bus Watch", font=F(38, "Bold"), fill="#ffffff", anchor="lm")
+        dr.text((60, 160), f"Route {rid}", font=F(92, "Black"), fill=NAVY, anchor="lm")
+        dr.text((60, 238), "Cancellations and delays", font=F(40, "SemiBold"), fill=GREY, anchor="lm")
+        y = 318
+        lines = [(f"Last {len(w7)} days:", f"{c7:,} of {s7:,} trips cancelled ({one_in(s7, c7)})"),
+                 (f"Since {nice_date(fd[0][0])[:-5]}:", f"{c_all:,} of {s_all:,} cancelled ({one_in(s_all, c_all)})")]
+        if obs:
+            lines.append(("On time:", f"{round(100 * (obs - late) / obs, 1)}% left on time, last 30 days"))
+        for k, v in lines:
+            dr.text((60, y), k, font=F(36, "Bold"), fill=BLUE, anchor="lm")
+            kw = dr.textlength(k, font=F(36, "Bold"))
+            dr.text((60 + kw + 14, y), v, font=F(36, "Medium"), fill=NAVY, anchor="lm")
+            y += 66
+        dr.line([60, 548, 1140, 548], fill="#e2e2e2", width=2)
+        dr.text((60, 586), f"Figures to {nice_date(last)} · From Transport for NSW open data", font=F(26, "Regular"), fill=GREY, anchor="lm")
+        dr.text((1140, 586), "nbbuswatch.github.io", font=F(26, "Bold"), fill=NAVY, anchor="rm")
+        p = os.path.join(OUT, slug(rid))
+        os.makedirs(p, exist_ok=True)
+        im.quantize(colors=64).save(os.path.join(p, "share.png"), optimize=True)
+        made += 1
+    os.makedirs(os.path.dirname(SHARE_MARK), exist_ok=True)
+    with open(SHARE_MARK, "w") as f:
+        f.write(today + "\n")
+    print(f"share images: {made}")
+
+
+HWC_CSS = "h2{margin-top:22px}li{margin:6px 0}"
+
+
+def how_we_count(since):
+    """A page of its own on how every figure is worked out (25 Dec 2026), built from the home page's
+    'How this is measured' section so the two never drift apart. Only written when the words change."""
+    src = open(os.path.join(ROOT, "index.html")).read()
+    m = re.search(r"<summary>How this is measured</summary>(.*?)</details>", src, re.S)
+    if not m:
+        print("how-we-count: section not found")
+        return
+    body = m.group(1).replace('<span id="mStart"></span>', since)
+    url = f"{SITE}/how-we-count/"
+    title = "How Northern Beaches bus cancellations are counted | Bus Watch"
+    desc = ("How Northern Beaches Bus Watch works out cancelled and late Keolis buses from Transport for NSW open data: "
+            "what counts as cancelled, on time and late, what's left out, and every change to the method.")
+    ld = json.dumps({"@context": "https://schema.org", "@graph": [
+        {"@type": "WebPage", "name": title, "description": desc, "url": url},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Northern Beaches Bus Watch", "item": f"{SITE}/"},
+            {"@type": "ListItem", "position": 2, "name": "How we count", "item": url}]}]})
+    page = head(title, desc, url).replace("</style>", HWC_CSS + "</style>", 1) + f"""
+<p class="sub"><a href="/">Northern Beaches Bus Watch</a> › How we count</p>
+<h1>How the figures are counted</h1>
+<p class="sub">Every figure on Bus Watch is worked out from Keolis's own live data, published by Transport for NSW, checked about every 5 minutes. This page explains what each one means.</p>
+{body}
+<p class="sub"><a href="/route/">Cancellations by route</a> · <a href="/">Live times and today's figures</a></p>
+<p class="sub" style="font-size:11px">© 2026 <a href="/">Northern Beaches Bus Watch</a></p>
+</main><script type="application/ld+json">{ld}</script>{GC}</body></html>"""
+    p = os.path.join(ROOT, "how-we-count")
+    os.makedirs(p, exist_ok=True)
+    f = os.path.join(p, "index.html")
+    try:
+        if open(f).read() == page:
+            return
+    except OSError:
+        pass
+    with open(f, "w") as fh:
+        fh.write(page)
 
 
 def home_seo_line(summ, now):
