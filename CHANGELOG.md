@@ -8,6 +8,14 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.25-6: New morning story at 6:45am
+
+- The morning Facebook and Instagram story now goes up at 6:45am instead of 7am, so it reaches people before they leave home.
+- It now leads with the trips already cancelled for the rest of the morning (until midday), grouped by route: the worst routes with how many trips each, then the other routes by number. It never shows a trip time.
+- Under that: how many trips ran in the last hour and how many of them were on time, then how many are already cancelled after midday.
+- Yesterday's total is a small line at the bottom. If nothing is cancelled ahead, the story says so in green as good news.
+- The longest wait and the "so far today" count are off the morning story; both are still on the site and the 5:30pm Reel. Display only. No figures change.
+
 ## v2026.12.25-5: Group posts on Mon, Wed and Fri
 
 - The Facebook group posts in the 9am email now come on Mondays, Wednesdays and Fridays only, instead of every day. Monday is still last week's roundup (Mon to Sun). Wednesday covers Monday and Tuesday, and Friday covers Wednesday and Thursday, as one combined set of figures.

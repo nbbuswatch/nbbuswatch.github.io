@@ -68,8 +68,8 @@ def post_health(now):
     if tok.get("state") == "dead":
         bad.append("🔴 Facebook token dead: replace FB_PAGE_TOKEN in GitHub secrets")
     want = ["story", "summary"] + (["weekly"] if now.weekday() == 0 else []) + (["timelapse"] if now.weekday() == 5 else [])
-    names = {"story": "7am story", "summary": "daily Reel", "weekly": "weekly", "timelapse": "Saturday 10am post"}
-    due_at = {"story": (7, 0), "summary": (18, 0) if now.weekday() == 6 else (17, 30), "weekly": (9, 0), "timelapse": (10, 0)}
+    names = {"story": "6:45am story", "summary": "daily Reel", "weekly": "weekly", "timelapse": "Saturday 10am post"}
+    due_at = {"story": (6, 45), "summary": (18, 0) if now.weekday() == 6 else (17, 30), "weekly": (9, 0), "timelapse": (10, 0)}
     for k in want:
         if fb.get(k) != today and (now.hour, now.minute) < due_at[k]:
             items.append(f"{names[k]} not due yet")

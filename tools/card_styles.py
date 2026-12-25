@@ -1411,37 +1411,41 @@ def draw_morning_story_old(D, path):
 
 
 def draw_morning_story(D, path, mp4=None):
-    """7am story, 1080x1920, in the same standard layout as the daily/weekly Reels (6 Dec 2026): big
-    "N of M" cancelled so far with the surfer face, % line, then the facts. The colour and face follow the
-    SERVICE RIGHT NOW rating (last 60 min), as the daily follows SERVICE TODAY."""
+    """6:45am story, 1080x1920, standard Reel layout, violet MORNING UPDATE look. Reworked 25 Dec 2026 (owner's
+    ask): leads with trips already cancelled for the rest of the morning, grouped by route (numbers and counts
+    only, never a trip time, bus or driver), then the last hour's buses and share on time, then a small line on
+    yesterday. Nothing cancelled ahead is said plainly as good news."""
     upto = D["at"]
-    rows = [("SERVICE RIGHT NOW · last 60 min", D["rating"].upper(), D["rcol"])]
-    if D.get("on_pct") is not None:
-        rows.append(("ON TIME SO FAR", f"{D['on_pct']:.0f}% of buses", NAVY))
-    if D.get("gap"):
-        rows.append(("LONGEST WAIT", D["gap"], NAVY))
-    if D.get("ghosts"):
-        rows.append(("SUSPECTED GHOST BUSES*", f"{D['ghosts']} due, but no bus showed up", NAVY))
-    if D.get("ahead"):
-        later = f"{D['ahead']:,} still to come"
-        if D.get("am_ahead_open") and D.get("am_ahead"):
-            later += f" · {D['am_ahead']:,} in 6–9am peak"
-        rows.append((f"CANCELLED FOR LATER · {upto} to last bus", later, "#d62d20"))
+    total, routes = D.get("am_total", 0), D.get("am_routes") or []
+    # colour + face: none ahead = green, then yellow / orange / red as the count grows
+    band = 0 if not total else 1 if total <= 5 else 2 if total <= 15 else 3
+    col = RATINGS[band][1]
+    rows = []
+    if routes:
+        top = " · ".join(f"{r} ({k})" for r, k in routes[:4])
+        rows.append(("WORST HIT", top, RATINGS[3][1]))
+        rest = sorted(routes[4:], key=lambda rk: (not rk[0][:1].isdigit(), int("".join(c for c in rk[0] if c.isdigit()) or 0), rk[0]))
+        if rest:
+            more = ", ".join(r for r, _ in rest[:7]) + (f" +{len(rest) - 7} more" if len(rest) > 7 else "")
+            rows.append(("ALSO ON", more, NAVY))
     else:
-        rows.append((f"CANCELLED FOR LATER · {upto} to last bus", "None cancelled yet", "#2e9e3e"))
-    Y = D.get("yesterday") or {}
-    if Y.get("sched"):
-        rows.append(("YESTERDAY · all day", f"{Y['cxl']:,} cancelled ({100 * Y['cxl'] / Y['sched']:.1f}%) · {Y['rating']}", NAVY))
-    if D.get("weather"):
-        rows.append(("WEATHER", D['weather']['label'], NAVY))
-    S = {"title": "How are the buses going this morning?", "weather": (D.get("weather") or {}).get("kind"), "sub": "Northern Beaches buses so far today",
+        rows.append((f"CANCELLATIONS AHEAD · {upto} to midday", "None so far. Good news!", RATINGS[0][1]))
+    if D.get("lh_ran"):
+        run = f"{D['lh_ran']:,} trips ran"
+        if D.get("lh_on_pct") is not None:
+            run += f" · {D['lh_on_pct']:.0f}% on time"
+        rows.append(("RUNNING NOW · last 60 min", run, NAVY))
+    if D.get("pm_ahead"):
+        rows.append(("AFTER MIDDAY", f"{D['pm_ahead']:,} more already cancelled", NAVY))
+    S = {"title": "Is my bus cancelled this morning?", "weather": (D.get("weather") or {}).get("kind"),
+         "sub": f"Northern Beaches buses · as at {upto}",
          "head_rows": [("DAY & TIME", f"{D['day']} · {upto}")],
          "pill": day_pill(D.get("day")),
-         "count_label": "TRIPS CANCELLED SO FAR", "count": D["cxl_due"], "count_col": D["rcol"], "face": True,
-         "count_of": D.get("due"),
-         "count_sub": (f"{100 * D['cxl_due'] / D['due']:.1f}% of trips cancelled" if D.get("due") else ""),
-         "rows": rows, "ref": D.get("ref"), "still_only": not mp4,   # 11 Dec 2026: mp4 given = 8 s video story with music
-         "note": "*No bus seen on tracking. Some may be faulty trackers." if D.get("ghosts") else "",
+         "count_label": "CANCELLED AHEAD THIS MORNING", "count": total, "count_col": col, "face": True,
+         "count_sub": (f"trips on {len(routes)} route{'s' if len(routes) != 1 else ''}, {upto} to midday" if total
+                       else "Nothing cancelled ahead this morning"),
+         "rows": rows, "ref": D.get("ref"), "still_only": not mp4,   # mp4 given = 8 s video story with music
+         "note": D.get("ysmall", ""),   # yesterday, small line at the bottom of the ticket
          "follow": "Follow for the 5:30pm daily numbers", "banner": "MORNING UPDATE"}
     import tempfile
     return _standard_reel(S, mp4 or os.path.join(tempfile.gettempdir(), "bw_story_unused.mp4"), 8 if mp4 else 10, 24, path, MORNING_TICKET)

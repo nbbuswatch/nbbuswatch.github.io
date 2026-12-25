@@ -3,7 +3,7 @@
   python tools/post_social.py auto       -> run by the collector every 5 min; posts the afternoon summary once a day
   python tools/post_social.py summary    -> post the summary now
   python tools/post_social.py weekly     -> post last week's review now (Mondays 8am automatically)
-  python tools/post_social.py story      -> post the morning story now (right now + cancelled ahead + yesterday line; 7am automatically)
+  python tools/post_social.py story      -> post the morning story now (cancellations ahead this morning by route + last hour + yesterday line; 6:45am automatically)
   add --dry-run to only build the image and text (saved in data/social/)
 
 One post a day at POST_AT (Sydney time): today so far, the last 7 days and the last 30 days, with a link to the site.
@@ -40,7 +40,7 @@ PAGE_ID = "1455302057670675"   # Northern Beaches Bus Watch (public)
 POST_AT = (17, 30)       # 5:30 pm, mid evening peak while commuters are on the bus home
 SUNDAY_POST_AT = (18, 0)  # Sundays 6:00 pm (Sunday FB evening peak 6-7 pm)
 WEEKLY_AT = (9, 0)       # Mondays 9:00 am (Monday FB peak 9-10 am): week in review (Monday to Sunday just gone)
-STORY_AT, STORY_UNTIL = (7, 0), 10   # morning story: network right now + already cancelled later today, 7-10 am
+STORY_AT, STORY_UNTIL = (6, 45), 10   # morning story: cancellations ahead this morning by route, last hour, yesterday; 6:45-10 am (25 Dec 2026)
 POST_UNTIL, WEEKLY_UNTIL = 21, 12   # if the tracker was down, skip the post rather than send it late at night
 MAX_TRIES = 3
 DATA_START = dt.date(2026, 11, 27)   # first full day of tracking (26 Nov was only part-tracked); weekly review ignores earlier days
@@ -676,12 +676,17 @@ def story_figures():
     return D
 
 
-def morning_figures():
-    """Morning story (7am): how the network is going right now, what's already been cancelled for later today,
-    and one line on yesterday. Every figure carries its time window. Returns None if live data isn't today's."""
-    now = dt.datetime.now(SYD)
+MORNING_END = "12:00"   # 25 Dec 2026: "this morning" on the story = now until midday
+
+
+def morning_figures(now=None, live_path=None):
+    """Morning story (6:45am, reworked 25 Dec 2026 at the owner's ask): leads with the routes that already have
+    trips cancelled for the rest of the morning (route numbers and counts only, never a trip time), then the
+    buses that ran in the last hour and the share on time, then one small line on yesterday.
+    Returns None if live data isn't today's. now / live_path are only for test renders."""
+    now = now or dt.datetime.now(SYD)
     try:
-        L = load_json(os.path.join(DATA, "live.json"))
+        L = load_json(live_path or os.path.join(DATA, "live.json"))
         upd = dt.datetime.fromisoformat(L["updated"]).astimezone(SYD)
     except (OSError, ValueError, KeyError, TypeError):
         return None
@@ -722,8 +727,17 @@ def morning_figures():
     if Y["sched"]:
         yline = (f"Yesterday ({yday.strftime('%a %-d %b')}, all day): {Y['cxl']:,} cancelled "
                  f"({Y['cxl_pct']} trips) · {Y['rating']}")
-    first = min((t for t in lst(L.get("trips"))), key=lambda t: t.get("start_time", "99"), default=None)
-    return {"mode": "morning", "at": upd.strftime("%-I:%M%p").lower(), "day": now.strftime("%A %-d %b %Y"),
+    # 25 Dec 2026: cancellations ahead this morning, grouped by route (most first), plus a count for after midday
+    am = [t for t in ahead if t["start_time"] < MORNING_END]
+    am_routes = sorted(Counter(t.get("route", "?") for t in am).items(), key=lambda kv: (-kv[1], route_key(kv[0])))
+    lh_ran = max(0, p["sched"] - p["cxl"])
+    lh_on = n(lh.get("ontime")) * 100 / n(lh.get("observed")) if lh_ok and n(lh.get("observed")) >= 20 else None
+    ysmall = ""
+    if Y["sched"]:
+        ysmall = (f"Yesterday ({yday.strftime('%a %-d %b')}): {Y['cxl']:,} cancelled"
+                  + (f", about {one_in(Y['cxl'], Y['sched'])} trips" if Y["cxl"] else ", none all day"))
+    return {"mode": "morning", "am_total": len(am), "am_routes": am_routes, "pm_ahead": len(ahead) - len(am),
+            "lh_ran": lh_ran, "lh_on_pct": lh_on, "ysmall": ysmall, "hm": hm, "at": upd.strftime("%-I:%M%p").lower(), "day": now.strftime("%A %-d %b %Y"),
             "ticket_no": ticket_no(now.date()), "due": due, "cxl_due": cxl_due,
             "on_pct": n(L.get("ontime")) * 100 / n(L.get("observed")) if day_ok and n(L.get("observed")) >= 30 else None,
             "obs": n(L.get("observed")), "gap": gap, "ghosts": n(L.get("ghost_count")) if DAILY_GHOSTS else 0,
@@ -731,6 +745,12 @@ def morning_figures():
             "ahead": len(ahead), "am_ahead": am_ahead, "am_ahead_open": hm < "09:00", "ahead_lines": ahead_lines,
             "lh_sched": p["sched"], "lh_cxl": p["cxl"], "score": score, "rating": name, "rcol": col,
             "yline": yline, "yesterday": {k: Y[k] for k in ("cxl", "sched", "cxl_pct", "rating")}}
+
+
+def route_key(r):
+    """Sort route names as numbers first (100 before 1000), letters after: 100, 144, 160X, B1, E65."""
+    m = re.match(r"(\d+)", r)
+    return (0, int(m.group(1)), r) if m else (1, 0, r)
 
 
 def fmt_time(hhmm):
@@ -1761,7 +1781,7 @@ def load_pending(kind):
     return Q
 
 
-KIND_NAME = {"summary": "5:30pm daily Reel", "weekly": "Monday weekly Reel", "story": "7am story"}
+KIND_NAME = {"summary": "5:30pm daily Reel", "weekly": "Monday weekly Reel", "story": "6:45am story"}
 
 
 def ask_approval(P, aid, deadline):

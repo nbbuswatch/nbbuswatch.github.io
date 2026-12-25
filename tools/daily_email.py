@@ -27,7 +27,7 @@ LIMIT = 23_000_000   # bytes of email after base64; Gmail refuses over 25 MB
 
 
 def post_health(now):
-    """Yesterday's Reel (and Saturday time-lapse / Monday weekly) plus this morning's 7am story."""
+    """Yesterday's Reel (and Saturday time-lapse / Monday weekly) plus this morning's 6:45am story."""
     st = R.load(os.path.join(R.SOC, "posted.json"), {})
     fb, ig = st.get("facebook", {}), st.get("instagram", {})
     today = now.date()
@@ -40,7 +40,7 @@ def post_health(now):
         want.append(("timelapse", "Saturday 10am post", y))   # slot key; from 26 Dec 2026 a rotation (saturday_posts.py)
     if y.weekday() == 0:
         want.append(("weekly", "Monday weekly", y))
-    want.append(("story", "7am story", today))
+    want.append(("story", "6:45am story", today))
     for k, name, d in want:
         ds = d.isoformat()
         if fb.get(k) == ds or (fb.get(k) or "") > ds:
@@ -49,7 +49,7 @@ def post_health(now):
             items.append(f"{name} ✅" + ("" if ok_ig else " (Instagram not confirmed)"))
             if not ok_ig:
                 bad.append(f"⚠️ {name} went up on Facebook but Instagram didn't confirm: {igr[17:120] or 'no record'}")
-        elif k == "story" and (now.hour, now.minute) < (7, 30):
+        elif k == "story" and (now.hour, now.minute) < (7, 15):
             items.append(f"{name} not out yet")
         else:
             tries = fb.get(f"{k}_tries", {}).get(ds, 0)
