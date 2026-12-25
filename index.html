@@ -2187,17 +2187,22 @@ function extraTiles() {
   } else if (a) out.push(tileHtml("This month vs last", pc(100 * a.c / a.s), `cancelled so far this month · last month not tracked`, null, "month"));
   return out;
 }
-// Today's Transport for NSW service alerts for these routes, tap to see which routes (25 Dec 2026)
+// Transport for NSW service alerts for these routes in force now or later today, tap to see which routes (25 Dec 2026)
+// 26 Dec 2026 (owner asked): stop moves and permanent changes left out, and each alert shows for 2 days at most from
+// when it started, then drops out (sooner if Transport for NSW ends it), so a long-running notice doesn't sit there.
 function svcAlerts() {
   const el = $("svcAlerts"); if (!el) return;
-  const now = Date.now() / 1000, end = now + (1440 - nowMin() % 1440) * 60;
+  const now = Date.now() / 1000, end = now + (1440 - nowMin() % 1440) * 60, old = now - 2 * 86400;
   const pub = r => /^[A-Z]*\d+X?$/i.test(r) && !/n$/i.test(r);   // public routes only: school service codes are left out
-  const list = ((AL && AL.alerts) || []).map(a => ({...a, routes: (a.routes || []).filter(pub)})).filter(a => (a.periods || []).some(([s, e]) => s <= end && (!e || e >= now)) && a.routes.length);
+  const stopMove = a => /\bpermanent\b|bus stop (relocation|closure|move)|stop (relocat|moved|closed)/i.test(a.header || "");
+  const live = a => (a.periods || []).find(([s, e]) => s <= end && (!e || e >= now) && s >= old);
+  const list = ((AL && AL.alerts) || []).map(a => ({...a, routes: (a.routes || []).filter(pub)})).filter(a => !stopMove(a) && live(a) && a.routes.length);
   el.hidden = !list.length; if (!list.length) { el.innerHTML = ""; return; }
   const rs = [...new Set(list.flatMap(a => a.routes))].sort((x, y) => x.localeCompare(y, "en", {numeric: true}));
   const t = s => new Date(s * 1000).toLocaleString("en-AU", {weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Australia/Sydney"});
-  el.innerHTML = `<details class="svca"${AL_OPEN ? " open" : ""}><summary><span class="svci" aria-hidden="true">!</span><span><b>${list.length} Transport for NSW service alert${list.length === 1 ? "" : "s"} today</b><br><span class="sub">${rs.length} route${rs.length === 1 ? "" : "s"} affected. Tap to see which.</span></span></summary>
-    <ul>${list.map(a => { const p = (a.periods || []).find(([s, e]) => s <= end && (!e || e >= now)) || []; return `<li><b>${esc(a.header || a.reason || "Service change")}</b><div class="sub">Routes ${a.routes.map(rl).join(", ")}${p[0] ? ` · ${p[1] ? `${t(p[0])} to ${t(p[1])}` : `from ${t(p[0])}`}` : ""}</div></li>`; }).join("")}</ul>
+  const when = list.some(a => (live(a)[0] || 0) > now) ? "in force now or later today" : "in force now";
+  el.innerHTML = `<details class="svca"${AL_OPEN ? " open" : ""}><summary><span class="svci" aria-hidden="true">!</span><span><b>${list.length} Transport for NSW service alert${list.length === 1 ? "" : "s"} ${when}</b><br><span class="sub">${rs.length} route${rs.length === 1 ? "" : "s"} affected. Tap to see which.</span></span></summary>
+    <ul>${list.map(a => { const p = live(a) || []; return `<li><b>${esc(a.header || a.reason || "Service change")}</b><div class="sub">Routes ${a.routes.map(rl).join(", ")}${p[0] ? ` · ${p[1] ? `${t(p[0])} to ${t(p[1])}` : `since ${t(p[0])}, no end date given`}` : ""}</div></li>`; }).join("")}</ul>
     <p class="sub">From Transport for NSW's own service alerts. Trips taken off for a planned event or road closure aren't counted as cancellations.</p></details>`;
   el.querySelector("details").ontoggle = e => { AL_OPEN = e.target.open; };
 }
