@@ -159,6 +159,12 @@ section[hidden]{display:none}
 .rc .rcf{font-size:12px;color:var(--text-secondary);line-height:1.35;white-space:nowrap}
 .rc .rcc{font-size:13px;font-weight:600;white-space:nowrap}.rc .rcc.up{color:var(--good)}.rc .rcc.dn{color:var(--critical)}.rc .rcc.eq,.rc .rcc.na{color:var(--text-secondary);font-weight:400}
 #rcWeek{margin:2px 0 8px;max-width:100%}
+.rcdet>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px}.rcdet>summary::-webkit-details-marker{display:none}
+.rcdet .rch{display:flex;flex-direction:column;gap:2px}.rcdet .rct{font-size:18px;font-weight:700}.rcdet .rcs{font-size:13px;font-weight:400;color:var(--text-secondary)}
+.rcdet .rcarr{flex:none;width:34px;height:34px;border-radius:99px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:16px;transition:transform .2s}
+.rcdet[open] .rcarr{transform:rotate(180deg)}
+.rcdet .rcmini{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;color:#fff;font-weight:800;font-size:12px;margin:0 2px;vertical-align:-4px}.rcdet .rcmini.gB{color:#3a2e00}
+.rcdet .rcclose{margin-top:10px}
 .cpguide{margin:2px 0 12px;border:1px solid var(--border);border-radius:10px;padding:8px 12px}.cpguide summary{cursor:pointer;font-weight:600}
 .cpguide .cplist{margin:6px 0 4px;padding-left:20px}.cpguide .cplist li{margin:4px 0;font-size:14px;line-height:1.4}.cpguide .cph{margin:10px 0 0;font-weight:600}
 .badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid var(--border);margin-right:6px}
@@ -597,23 +603,9 @@ window.EARLY = {};
     <div class="tpanel" id="cdcPanel" role="region" aria-live="polite" hidden></div>
   </div>
   <p class="sub" style="margin:8px 2px 0">School services and charters aren't counted.</p>
-  <div class="card opk" id="homeChartCard">
-    <h2>Last 14 days</h2>
-    <p class="lede" id="homeChartSub">Keolis trips cancelled each day.</p>
-    <div class="seg" id="homeSeg" style="margin-top:0"></div>
-    <div class="chart" id="homeChart"><div class="tip" id="tipH"></div></div>
-    <div class="chartkey" id="homeKey"></div>
-  </div>
-  <div class="card opk">
-    <h2 id="leagueHead">Worst routes (last 30 days)</h2>
-    <div class="seg" id="leagueSeg"></div>
-    <p class="lede" id="leagueLede"></p>
-    <table><thead><tr><th>Route</th><th>Trips</th><th class="r">Cancelled</th><th class="r">Late</th></tr></thead><tbody id="league"></tbody></table>
-    <p class="sub" style="margin:8px 0 0">Tap a route number for its own page. <a href="route/">See every route, including ones with fewer trips →</a></p>
-  </div>
-  <div class="card opk" id="rcCard" hidden>
-    <h2>Route report card</h2>
-    <p class="lede">Every route's grade for one week, worst first, and how it went compared with the week before.</p>
+  <details class="card opk rcdet" id="rcCard" hidden>
+    <summary><span class="rch"><span class="rct">Route report card</span><span class="rcs" id="rcSum">Weekly grades for every route</span></span><span class="rcarr" aria-hidden="true">▾</span></summary>
+    <p class="lede" style="margin-top:8px">Every route's grade for one week, worst first, and how it went compared with the week before.</p>
     <select id="rcWeek" aria-label="Choose a week"></select>
     <div id="rcNote" class="note" hidden></div>
     <table class="rc"><thead><tr><th>Route</th><th>Grade</th><th>The week</th><th class="r">vs week before</th></tr></thead><tbody id="rcBody"></tbody></table>
@@ -629,6 +621,21 @@ window.EARLY = {};
       </tbody></table>
       <p class="sub" style="margin:6px 0 0">Weeks run Monday to Sunday and only finished weeks are graded. On time means the trip left its first stop less than 6 minutes late. A route needs 20 timetabled trips in the week to get a grade. Better or worse compares the two weeks' figures, and a week with a public holiday, or the week school holidays start or end, isn't compared, because fewer buses run and the roads are different. School services and charters aren't counted.</p>
     </details>
+    <button type="button" class="btn rcclose" id="rcClose">Close report card ▴</button>
+  </details>
+  <div class="card opk" id="homeChartCard">
+    <h2>Last 14 days</h2>
+    <p class="lede" id="homeChartSub">Keolis trips cancelled each day.</p>
+    <div class="seg" id="homeSeg" style="margin-top:0"></div>
+    <div class="chart" id="homeChart"><div class="tip" id="tipH"></div></div>
+    <div class="chartkey" id="homeKey"></div>
+  </div>
+  <div class="card opk">
+    <h2 id="leagueHead">Worst routes (last 30 days)</h2>
+    <div class="seg" id="leagueSeg"></div>
+    <p class="lede" id="leagueLede"></p>
+    <table><thead><tr><th>Route</th><th>Trips</th><th class="r">Cancelled</th><th class="r">Late</th></tr></thead><tbody id="league"></tbody></table>
+    <p class="sub" style="margin:8px 0 0">Tap a route number for its own page. <a href="route/">See every route, including ones with fewer trips →</a></p>
   </div>
   <div class="card opc" id="cdcCard" hidden>
     <h2>CDC NSW (Region 14) routes through the Northern Beaches</h2>
@@ -1167,6 +1174,14 @@ function rcRender() {
   cutRows("rcBody");
   $("rcFew").textContent = w.too_few_trips && w.too_few_trips.length ? `Too few trips that week to grade: ${w.too_few_trips.join(", ")}.` : "";
   $("rcFew").hidden = !(w.too_few_trips && w.too_few_trips.length);
+  const lw = ws[0], worst = lw.routes[0], nb = lw.routes.filter(r => r.change === "better").length, nw = lw.routes.filter(r => r.change === "worse").length;
+  $("rcSum").innerHTML = worst ? `Week of ${rcRange(lw)} · worst: ${esc(worst.route)} <span class="rcmini g${worst.grade}" style="background:${RC_COL[worst.grade]}">${worst.grade}</span>${nb + nw ? ` · ${nw} worse, ${nb} better` : ""}` : "Weekly grades for every route";
+  if (!card.dataset.init) {
+    card.dataset.init = "1";
+    try { card.open = localStorage.getItem("nbbus.rcOpen") === "1"; } catch (e) {}
+    card.addEventListener("toggle", () => { try { localStorage.setItem("nbbus.rcOpen", card.open ? "1" : "0"); } catch (e) {} });
+    $("rcClose").onclick = () => { card.open = false; card.scrollIntoView({block: "nearest"}); };
+  }
   card.hidden = false;
 }
 function render() {
