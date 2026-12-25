@@ -1,5 +1,90 @@
 [
  {
+  "id": "BW-261226-A",
+  "ref": "BW-261226-A",
+  "kind": "showdown",
+  "posted_at": "2026-12-26T10:05+11:00",
+  "facebook_text": "🥊 Manly vs Pittwater and the rest: whose buses let them down?\n\nManly came last: 128 of 5,433 trips cancelled (1 in 42). Pittwater did best (1 in 119).\n\n💬 Does that match your week? Tag a local 👇\n\n👉 Live times, every route: https://nbbuswatch.github.io/\n👍 Follow for next Saturday's bus check 🚌\n🧾 Ref BW-261226-A\n\n#NorthernBeachesBusWatch #NorthernBeaches #SydneyBuses",
+  "facebook_has_image": true,
+  "instagram_caption": "🥊 Manly vs Pittwater and the rest: whose buses let them down?\n\nManly came last: 128 of 5,433 trips cancelled (1 in 42). Pittwater did best (1 in 119).\n\n💬 Does that match your week? Tag a local 👇\n\n👉 Link in bio\n👍 Follow for next Saturday's bus check 🚌\n🧾 Ref BW-261226-A\n\n#NorthernBeachesBusWatch #NorthernBeaches #SydneyBuses",
+  "instagram": "ok (reel, music: own track soft02.m4a)",
+  "image": "BW-261226-A.png",
+  "figures": {
+   "post": "Suburb showdown",
+   "kind": "showdown",
+   "from": "2026-12-19",
+   "to": "2026-12-25",
+   "areas": [
+    {
+     "area": "Manly",
+     "long": "Manly",
+     "scheduled": 5433,
+     "cancelled": 128,
+     "prev_scheduled": 5704,
+     "prev_cancelled": 220
+    },
+    {
+     "area": "North Sydney",
+     "long": "North Sydney",
+     "scheduled": 6036,
+     "cancelled": 140,
+     "prev_scheduled": 6419,
+     "prev_cancelled": 260
+    },
+    {
+     "area": "Dee Why",
+     "long": "Dee Why",
+     "scheduled": 8650,
+     "cancelled": 153,
+     "prev_scheduled": 9097,
+     "prev_cancelled": 298
+    },
+    {
+     "area": "Mosman",
+     "long": "Mosman",
+     "scheduled": 6486,
+     "cancelled": 96,
+     "prev_scheduled": 6884,
+     "prev_cancelled": 195
+    },
+    {
+     "area": "Pittwater",
+     "long": "Narrabeen, Mona Vale & Pittwater",
+     "scheduled": 6044,
+     "cancelled": 51,
+     "prev_scheduled": 6385,
+     "prev_cancelled": 122
+    }
+   ],
+   "network": {
+    "scheduled": 21115,
+    "cancelled": 390
+   }
+  },
+  "data_updated": "2026-12-26T10:04:20+11:00",
+  "daily_row": {
+   "date": "2026-12-26",
+   "scheduled": "544",
+   "cancelled": "3",
+   "observed": "539",
+   "late": "8",
+   "am_scheduled": "311",
+   "am_cancelled": "1",
+   "pm_scheduled": "0",
+   "pm_cancelled": "0",
+   "longest_gap_min": "25",
+   "longest_gap_route": "199 to Manly",
+   "am_observed": "309",
+   "am_late": "3",
+   "pm_observed": "0",
+   "pm_late": "0",
+   "late_minutes": "186",
+   "ontime": "531",
+   "anywhere_observed": "539",
+   "anywhere_late": "45"
+  }
+ },
+ {
   "id": "BW-261226-S",
   "ref": "BW-261226-S",
   "kind": "story",
