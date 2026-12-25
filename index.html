@@ -161,7 +161,7 @@ section[hidden]{display:none}
 #rcWeek{margin:2px 0 8px;max-width:100%}
 .rcdet>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px}.rcdet>summary::-webkit-details-marker{display:none}
 .rcdet .rch{display:flex;flex-direction:column;gap:2px}.rcdet .rct{font-size:18px;font-weight:700}.rcdet .rcs{font-size:13px;font-weight:400;color:var(--text-secondary)}
-.rcdet .rctog{margin-top:6px;font-size:14px;font-weight:700;color:var(--accent)}.rcdet .rcx,.rcdet[open] .rco{display:none}.rcdet[open] .rcx{display:inline}
+.rcdet .rctog{flex:none;align-self:center;font-size:14px;font-weight:700;color:var(--accent);border:1px solid var(--border);border-radius:99px;padding:6px 12px;white-space:nowrap}.rcdet .rcx,.rcdet[open] .rco{display:none}.rcdet[open] .rcx{display:inline}
 .rcdet .rcmini{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;color:#fff;font-weight:800;font-size:12px;margin:0 2px;vertical-align:-4px}.rcdet .rcmini.gB{color:#3a2e00}
 .rcdet .rcclose{margin-top:10px}
 .cpguide{margin:2px 0 12px;border:1px solid var(--border);border-radius:10px;padding:8px 12px}.cpguide summary{cursor:pointer;font-weight:600}
@@ -603,7 +603,7 @@ window.EARLY = {};
   </div>
   <p class="sub" style="margin:8px 2px 0">School services and charters aren't counted.</p>
   <details class="card opk rcdet" id="rcCard" hidden>
-    <summary><span class="rch"><span class="rct">Route report card</span><span class="rcs" id="rcSum">Weekly grades for every route</span><span class="rctog"><span class="rco">Open ▾</span><span class="rcx">Close ▴</span></span></span></summary>
+    <summary><span class="rch"><span class="rct">Route report card</span><span class="rcs" id="rcSum">Weekly grades for every route</span></span><span class="rctog"><span class="rco">Open ▾</span><span class="rcx">Close ▴</span></span></summary>
     <p class="lede" style="margin-top:8px">Every route's grade for one week, worst first, and how it went compared with the week before.</p>
     <select id="rcWeek" aria-label="Choose a week"></select>
     <div id="rcNote" class="note" hidden></div>
