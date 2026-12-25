@@ -210,7 +210,7 @@ body[data-tab]:not([data-tab=stats]) .faq,body[data-tab]:not([data-tab=stats]) .
 .svca{background:color-mix(in srgb,var(--warn) 10%,var(--surface-1));border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);border-radius:12px;padding:10px 12px;margin:0 0 12px}
 .svca summary{display:flex;gap:10px;align-items:flex-start;color:var(--text-primary);font-weight:400;list-style:none}.svca summary::-webkit-details-marker{display:none}
 .svci{flex:none;width:22px;height:22px;border-radius:50%;background:var(--warn);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
-.svca ul{margin:10px 0 6px;padding-left:18px}.svca li{margin:0 0 8px}
+.svca summary>span:last-child{min-width:0;flex:1}.svca .svct{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.svca ul{margin:10px 0 6px;padding-left:18px}.svca li{margin:0 0 8px}
 .hwc summary{list-style:none}.hwc summary h2{display:inline;font-size:inherit;color:inherit;margin:0}.hwc summary::after{content:" ▾"}.hwc[open] summary::after{content:" ▴"}.hwc ul{padding-left:18px}.hwc li{margin:0 0 6px}
 .lgt{font:inherit;border:0;background:none;color:var(--accent);cursor:pointer;padding:0 6px 0 0;font-size:13px;transition:transform .15s;display:inline-block}
 tr.lgb{cursor:pointer}tr.lgb[aria-expanded=true] .lgt{transform:rotate(90deg)}tr.lgx td{background:var(--surface-2,transparent);padding:8px 6px 12px}
@@ -2201,8 +2201,10 @@ function svcAlerts() {
   el.hidden = !list.length; if (!list.length) { el.innerHTML = ""; return; }
   const rs = [...new Set(list.flatMap(a => a.routes))].sort((x, y) => x.localeCompare(y, "en", {numeric: true}));
   const t = s => new Date(s * 1000).toLocaleString("en-AU", {weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Australia/Sydney"});
-  const when = list.some(a => (live(a)[0] || 0) > now) ? "in force now or later today" : "in force now";
-  el.innerHTML = `<details class="svca"${AL_OPEN ? " open" : ""}><summary><span class="svci" aria-hidden="true">!</span><span><b>${list.length} Transport for NSW service alert${list.length === 1 ? "" : "s"} ${when}</b><br><span class="sub">${rs.length} route${rs.length === 1 ? "" : "s"} affected. Tap to see which.</span></span></summary>
+  const when = list.some(a => (live(a)[0] || 0) > now) ? "now or later today" : "in force now";
+  // 26 Dec 2026 (owner asked): route numbers in the heading, same two lines (first 3 routes, then "+N more")
+  const rshow = rs.slice(0, 3).join(", ") + (rs.length > 3 ? ` +${rs.length - 3} more` : "");
+  el.innerHTML = `<details class="svca"${AL_OPEN ? " open" : ""}><summary><span class="svci" aria-hidden="true">!</span><span><b class="svct">${list.length} alert${list.length === 1 ? "" : "s"}: route${rs.length === 1 ? "" : "s"} ${esc(rshow)}</b><span class="sub svct">Transport for NSW, ${when}. Tap to see.</span></span></summary>
     <ul>${list.map(a => { const p = live(a) || []; return `<li><b>${esc(a.header || a.reason || "Service change")}</b><div class="sub">Routes ${a.routes.map(rl).join(", ")}${p[0] ? ` · ${p[1] ? `${t(p[0])} to ${t(p[1])}` : `since ${t(p[0])}, no end date given`}` : ""}</div></li>`; }).join("")}</ul>
     <p class="sub">From Transport for NSW's own service alerts. Trips taken off for a planned event or road closure aren't counted as cancellations.</p></details>`;
   el.querySelector("details").ontoggle = e => { AL_OPEN = e.target.open; };
