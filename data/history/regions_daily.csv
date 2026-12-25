@@ -888,7 +888,7 @@ date,code,name,scheduled,cancelled,observed,late,ontime
 2026-12-26,GSBC002,Transit Systems NSW SW,1113,0,0,0,0
 2026-12-26,GSBC003,Transit Systems NSW,1486,0,21,1,20
 2026-12-26,GSBC004,CDC NSW R4,1810,0,45,1,44
-2026-12-26,GSBC007,Busways North West,1622,0,39,1,38
+2026-12-26,GSBC007,Busways North West,1622,0,40,1,39
 2026-12-26,GSBC008,Keolis Downer Northern Beaches,2477,0,0,0,0
 2026-12-26,GSBC009,Transdev John Holland Buses,3885,0,128,2,126
 2026-12-26,GSBC010,U-Go Mobility,1339,0,17,0,17
