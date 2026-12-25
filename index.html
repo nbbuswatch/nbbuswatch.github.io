@@ -153,6 +153,14 @@ section[hidden]{display:none}
 .trip{display:grid;grid-template-columns:78px 1fr;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--grid)}
 .trip .t{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}
 .trip .past{opacity:.55}
+.rc td{vertical-align:middle}.rc .rcg{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px}
+.rc .rcl{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;color:#fff;font-weight:800;font-size:15px}
+.rc .rcl.gB{color:#3a2e00}.rc .rcw{font-size:11px;color:var(--text-secondary);white-space:nowrap}
+.rc .rcf{font-size:12px;color:var(--text-secondary);line-height:1.35;white-space:nowrap}
+.rc .rcc{font-size:13px;font-weight:600;white-space:nowrap}.rc .rcc.up{color:var(--good)}.rc .rcc.dn{color:var(--critical)}.rc .rcc.eq,.rc .rcc.na{color:var(--text-secondary);font-weight:400}
+#rcWeek{margin:2px 0 8px;max-width:100%}
+.cpguide{margin:2px 0 12px;border:1px solid var(--border);border-radius:10px;padding:8px 12px}.cpguide summary{cursor:pointer;font-weight:600}
+.cpguide .cplist{margin:6px 0 4px;padding-left:20px}.cpguide .cplist li{margin:4px 0;font-size:14px;line-height:1.4}.cpguide .cph{margin:10px 0 0;font-weight:600}
 .badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid var(--border);margin-right:6px}
 .badge.bad{color:var(--critical);border-color:var(--critical)}
 .badge.ok{color:var(--good);border-color:var(--good)}
@@ -602,6 +610,25 @@ window.EARLY = {};
     <table><thead><tr><th>Route</th><th>Trips</th><th class="r">Cancelled</th><th class="r">Late</th></tr></thead><tbody id="league"></tbody></table>
     <p class="sub" style="margin:8px 0 0">Tap a route number for its own page. <a href="route/">See every route, including ones with fewer trips →</a></p>
   </div>
+  <div class="card opk" id="rcCard" hidden>
+    <h2>Route report card</h2>
+    <p class="lede">Every route's grade for one week, worst first, and how it went compared with the week before.</p>
+    <select id="rcWeek" aria-label="Choose a week"></select>
+    <div id="rcNote" class="note" hidden></div>
+    <table class="rc"><thead><tr><th>Route</th><th>Grade</th><th>The week</th><th class="r">vs week before</th></tr></thead><tbody id="rcBody"></tbody></table>
+    <p class="sub" id="rcFew" style="margin:8px 0 0" hidden></p>
+    <details style="margin-top:8px"><summary>How the grades work</summary>
+      <p class="sub" style="margin:6px 0 0">Each route gets the worse of two marks, using the same bands as the dial at the top of the page.</p>
+      <table class="dxt"><thead><tr><th>Grade</th><th class="r">Cancelled</th><th class="r">On time</th></tr></thead><tbody>
+        <tr><td><span class="lvd" style="background:#2e9e3e"></span>A · Good</td><td class="r">up to 1%</td><td class="r">95% or more</td></tr>
+        <tr><td><span class="lvd" style="background:#f2c200"></span>B · Fair</td><td class="r">up to 3%</td><td class="r">90% or more</td></tr>
+        <tr><td><span class="lvd" style="background:#f08a00"></span>C · Poor</td><td class="r">up to 6%</td><td class="r">85% or more</td></tr>
+        <tr><td><span class="lvd" style="background:#d62d20"></span>D · Bad</td><td class="r">up to 10%</td><td class="r">75% or more</td></tr>
+        <tr><td><span class="lvd" style="background:#8e0e0e"></span>F · Extremely bad</td><td class="r">over 10%</td><td class="r">under 75%</td></tr>
+      </tbody></table>
+      <p class="sub" style="margin:6px 0 0">Weeks run Monday to Sunday and only finished weeks are graded. On time means the trip left its first stop less than 6 minutes late. A route needs 20 timetabled trips in the week to get a grade. Better or worse compares the two weeks' figures, and a week with a public holiday, or the week school holidays start or end, isn't compared, because fewer buses run and the roads are different. School services and charters aren't counted.</p>
+    </details>
+  </div>
   <div class="card opc" id="cdcCard" hidden>
     <h2>CDC NSW (Region 14) routes through the Northern Beaches</h2>
     <p class="lede">Counted separately from Keolis. Routes: <span id="cdcRoutes"></span>.</p>
@@ -723,6 +750,26 @@ window.EARLY = {};
   <div class="card" id="report">
     <h2>Report a problem or compliment a driver</h2>
     <p class="lede">Fill this in and it writes the message for you. Messages to Transport for NSW count in the official figures.</p>
+    <details class="cpguide" id="cpGuide"><summary>Who runs your bus and where complaints go</summary>
+      <ul class="cplist">
+        <li><b>Keolis Downer Northern Beaches</b> runs the buses: the drivers, the buses and the depots.</li>
+        <li><b>Transport for NSW</b> owns the contract. It decides the routes and timetables, pays Keolis to run them and checks how well it does.</li>
+      </ul>
+      <p class="sub cph">Where to send a complaint</p>
+      <ol class="cplist">
+        <li><b>Transport for NSW first.</b> Use the <a href="https://transportnsw.info/contact-us/feedback" target="_blank" rel="noopener">online form</a> or ring <a href="tel:131500">131 500</a>. This is the one that's counted, and Keolis's own website sends feedback here too.</li>
+        <li><b>A copy to Keolis</b> by email if you like. The form below can add it.</li>
+        <li><b>Your state MP</b> can take it up with the Minister for Transport. The form below lists the MP for each route.</li>
+        <li><b>The NSW Ombudsman</b> if you've complained to Transport for NSW and aren't happy with how it was handled. <a href="https://www.ombo.nsw.gov.au/welcome-to-the-complaints-portal" target="_blank" rel="noopener">Online form</a> or <a href="tel:1800451524">1800 451 524</a>.</li>
+      </ol>
+      <p class="sub cph">Tips</p>
+      <ul class="cplist">
+        <li>Give the route, the direction, the stop, the date and the timetabled time. That's what lets them find the trip.</li>
+        <li>Keep the reference number. Transport for NSW says it answers written feedback within 21 days.</li>
+        <li>Drivers don't set the timetable, so a cancelled or late bus is a complaint about the service.</li>
+        <li>If someone is in danger, call 000.</li>
+      </ul>
+    </details>
     <div class="seg" id="repType"></div>
     <div class="form">
       <label id="issueWrap">What happened
@@ -1086,6 +1133,38 @@ function renderDial() {
   renderDial.net = lvl ? {name: lvl[0], col: lvl[1], reason} : null;
 }
 
+// Weekly route report card (owner asked 26 Dec 2026). Built by tools/report_card.py into data/report_card.json.
+const RC_COL = {A: "#2e9e3e", B: "#f2c200", C: "#f08a00", D: "#d62d20", F: "#8e0e0e"};
+let RC = null, RCat = 0, RCweek = 0;
+function rcLoad() {
+  if (RC && Date.now() - RCat < 600000) return rcRender();
+  RCat = Date.now();
+  fetch("data/report_card.json?t=" + Math.floor(Date.now() / 600000)).then(r => r.ok ? r.json() : null).then(d => { if (d && d.weeks && d.weeks.length) { RC = d; rcRender(); } }).catch(() => {});
+}
+function rcRange(w) {
+  const f = new Date(w.from + "T12:00:00"), t = new Date(w.to + "T12:00:00"), o = {day: "numeric", month: "short"};
+  return f.getMonth() === t.getMonth() ? `${f.getDate()}–${t.toLocaleDateString("en-AU", o)}` : `${f.toLocaleDateString("en-AU", o)} – ${t.toLocaleDateString("en-AU", o)}`;
+}
+function rcRender() {
+  if (!RC) return;
+  const card = $("rcCard"), ws = RC.weeks;
+  if (RCweek >= ws.length) RCweek = 0;
+  const w = ws[RCweek];
+  $("rcWeek").innerHTML = ws.map((x, i) => `<option value="${i}"${i === RCweek ? " selected" : ""}>Week of ${rcRange(x)}${i === 0 ? " (last week)" : ""}</option>`).join("");
+  $("rcWeek").onchange = e => { RCweek = +e.target.value; CUT_OPEN.rcBody = false; rcRender(); };
+  const notes = [];
+  if (w.school_holidays) notes.push("School holidays week.");
+  if (w.compare_note && RCweek < ws.length - 1) notes.push(w.compare_note);
+  $("rcNote").textContent = notes.join(" ");
+  $("rcNote").hidden = !notes.length;
+  const ch = r => r.change === "better" ? `<span class="rcc up">▲ Better</span>` : r.change === "worse" ? `<span class="rcc dn">▼ Worse</span>` : r.change === "same" ? `<span class="rcc eq">Same</span>` : `<span class="rcc na">–</span>`;
+  const was = r => r.prev ? `was ${r.prev.grade}` : "";
+  $("rcBody").innerHTML = w.routes.length ? w.routes.map(r => `<tr><td><b>${rl(r.route)}</b></td><td><span class="rcg"><span class="rcl g${r.grade}" style="background:${RC_COL[r.grade]}">${r.grade}</span><span class="rcw">${esc(r.band)}</span></span></td><td class="rcf">${r.cancel_pct}% cancelled${r.ontime_pct == null ? "" : `<br>${Math.round(r.ontime_pct)}% on time`}</td><td class="r">${ch(r)}<div class="rcf">${was(r)}</div></td></tr>`).join("") : `<tr><td class="empty" colspan="4">Not enough data for this week</td></tr>`;
+  cutRows("rcBody");
+  $("rcFew").textContent = w.too_few_trips && w.too_few_trips.length ? `Too few trips that week to grade: ${w.too_few_trips.join(", ")}.` : "";
+  $("rcFew").hidden = !(w.too_few_trips && w.too_few_trips.length);
+  card.hidden = false;
+}
 function render() {
   const upd = new Date(L.updated), mins = Math.round((Date.now() - upd) / 60000), fresh = mins <= 30 && L.status === "ok";
   $("live").innerHTML = `<span class="dot" style="background:var(${fresh ? "--good" : "--critical"})"></span>${fresh ? "Live" : "Delayed"}`;
@@ -1168,6 +1247,7 @@ function render() {
   const lgBar = r => { const f = (byLate ? (r.late_pct || 0) : (r.scheduled ? r.cancelled / r.scheduled : 0)) / lgMax; return ` style="--f:${Math.round(100 * f)}%;--a:${(0.12 + 0.3 * f).toFixed(2)}"`; };   // shaded bar behind the rate, darker = worse (24 Dec 2026)
   $("league").innerHTML = LG.length ? LG.slice(0, 10).map((r, ix) => `<tr class="lgb" data-route="${esc(r.route)}" aria-expanded="${LG_OPEN.has(r.route)}"${lgBar(r)}><td><button type="button" class="lgt" aria-label="Last 7 days for route ${esc(r.route)}" aria-expanded="${LG_OPEN.has(r.route)}">▸</button><b>${rl(r.route)}</b></td><td class="sub">${byLate ? `${nf(r.late)} of ${nf(r.observed)} late` : `${nf(r.cancelled)} of ${nf(r.scheduled)} cancelled`}</td><td class="r">${byLate ? oneIn(r.cancelled, r.scheduled) : `<b>${oneIn(r.cancelled, r.scheduled)}</b>`}</td><td class="r">${byLate ? `<b>${pc(r.late_pct)}</b>` : pc(r.late_pct)}</td></tr>${LG_OPEN.has(r.route) ? `<tr class="lgx${ix >= 5 ? " past" : ""}"><td colspan="4">${route7(r.route)}</td></tr>` : ""}`).join("") : `<tr><td class="empty">Not enough data yet</td></tr>`;
   $("league").querySelectorAll("tr.lgb").forEach(tr => tr.onclick = e => { if (e.target.closest("a")) return; const r = tr.dataset.route; LG_OPEN.has(r) ? LG_OPEN.delete(r) : LG_OPEN.add(r); render(); });
+  rcLoad();
 
   // Overnight and early morning, "Today" has hardly any trips run, so ranking on it misleads (14 Dec 2026).
   // Until a quarter of today's Keolis trips are due, the first tab shows yesterday's final figures instead.

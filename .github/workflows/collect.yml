@@ -92,6 +92,7 @@ jobs:
             echo "::warning::private history push failed; will retry next update"
           }
           publish() {
+            python tools/report_card.py || echo "route report card reported a problem"
             python tools/build_route_pages.py || echo "route pages reported a problem"
             push_private
             git add -A data route sitemap.xml robots.txt index.html

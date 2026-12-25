@@ -8,6 +8,11 @@ after that date may not be directly comparable. Those are also noted on the site
 "How this is measured".
 
 
+## v2026.12.26: Route report card and complaints guide
+
+- New on Home: a weekly route report card. Every route gets a grade from A to F for each finished week (Monday to Sunday), using the same bands as the rating dial, and shows whether it did better or worse than the week before. Weeks with a public holiday, and the week school holidays start or end, aren't compared. No change to how anything is counted.
+- New on the Report tab: a tucked-away guide to who runs the buses (Keolis Downer Northern Beaches), who owns the contract (Transport for NSW) and where complaints go.
+
 ## v2026.12.25-6: New morning story at 6:45am
 
 - The morning Facebook and Instagram story now goes up at 6:45am instead of 7am, so it reaches people before they leave home.
