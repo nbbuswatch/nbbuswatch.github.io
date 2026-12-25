@@ -12,6 +12,7 @@ after that date may not be directly comparable. Those are also noted on the site
 
 - New on Home: a weekly route report card. Every route gets a grade from A to F for each finished week (Monday to Sunday), using the same bands as the rating dial, and shows whether it did better or worse than the week before. Weeks with a public holiday, and the week school holidays start or end, aren't compared. No change to how anything is counted.
 - New on the Report tab: a tucked-away guide to who runs the buses (Keolis Downer Northern Beaches), who owns the contract (Transport for NSW) and where complaints go.
+- Report form: the "Email Keolis" step is gone. Keolis's own website sends all feedback and compliments to the Transport for NSW form, so that's now the one place messages go, with an optional email copy to your local MP for complaints.
 
 ## v2026.12.25-6: New morning story at 6:45am
 

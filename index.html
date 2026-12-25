@@ -757,8 +757,7 @@ window.EARLY = {};
       </ul>
       <p class="sub cph">Where to send a complaint</p>
       <ol class="cplist">
-        <li><b>Transport for NSW first.</b> Use the <a href="https://transportnsw.info/contact-us/feedback" target="_blank" rel="noopener">online form</a> or ring <a href="tel:131500">131 500</a>. This is the one that's counted, and Keolis's own website sends feedback here too.</li>
-        <li><b>A copy to Keolis</b> by email if you like. The form below can add it.</li>
+        <li><b>Transport for NSW.</b> Use the <a href="https://transportnsw.info/contact-us/feedback" target="_blank" rel="noopener">online form</a> or ring <a href="tel:131500">131 500</a>. This is the one that's counted. Keolis's own website sends all feedback and compliments here too, so there's no need to email Keolis.</li>
         <li><b>Your state MP</b> can take it up with the Minister for Transport. The form below lists the MP for each route.</li>
         <li><b>The NSW Ombudsman</b> if you've complained to Transport for NSW and aren't happy with how it was handled. <a href="https://www.ombo.nsw.gov.au/welcome-to-the-complaints-portal" target="_blank" rel="noopener">Online form</a> or <a href="tel:1800451524">1800 451 524</a>.</li>
       </ol>
@@ -766,6 +765,7 @@ window.EARLY = {};
       <ul class="cplist">
         <li>Give the route, the direction, the stop, the date and the timetabled time. That's what lets them find the trip.</li>
         <li>Keep the reference number. Transport for NSW says it answers written feedback within 21 days.</li>
+        <li data-until="2027-01-11">Transport for NSW's offices are closed over the holidays. It says non-urgent feedback will be looked at from 11 January 2027, so send it now and expect a slower reply.</li>
         <li>Drivers don't set the timetable, so a cancelled or late bus is a complaint about the service.</li>
         <li>If someone is in danger, call 000.</li>
       </ul>
@@ -797,8 +797,8 @@ window.EARLY = {};
       <div class="full sendto">
         <div class="sendto-h">Where it goes</div>
         <label class="tick"><input type="checkbox" checked disabled>Transport for NSW online form (the one counted in official figures)</label>
-        <div class="sendto-h" style="margin-top:8px">Email a copy to</div>
-        <div id="sendList"></div>
+        <div id="mpCopy"><div class="sendto-h" style="margin-top:8px">Email a copy to your MP (optional)</div>
+        <div id="sendList"></div></div>
         <span class="sub" id="sendNote"></span>
       </div>
     </div>
@@ -807,9 +807,9 @@ window.EARLY = {};
       <textarea id="repText" rows="9" style="margin-top:10px"></textarea>
       <div class="steps">
         <a class="btn primary" id="repTf" href="https://transportnsw.info/contact-us/feedback" target="_blank" rel="noopener">1. Copy &amp; open Transport for NSW form</a>
-        <a class="btn" id="repMail" href="#">2. Email Keolis</a>
+        <a class="btn" id="repMail" href="#">2. Email a copy to your MP (optional)</a>
       </div>
-      <p class="sub" style="margin-top:8px">Step 1 copies your message and opens the Transport for NSW form. Choose Buses, then paste it in. This is the one that gets counted in the official figures. Prefer to call? Ring 131 500. "Email" opens your own email app with the message ready, addressed to everyone you ticked. Add your own address to keep a copy. This site doesn't store or send anything.</p>
+      <p class="sub" style="margin-top:8px">Step 1 copies your message and opens the Transport for NSW form. Choose Buses, then paste it in. This is the one that gets counted in the official figures. Prefer to call? Ring 131 500. Step 2 is optional: it opens your own email app with the message ready for the MPs you ticked. Add your own address to keep a copy. This site doesn't store or send anything.</p>
     </div>
   </div>
   </section>
@@ -2570,7 +2570,6 @@ async function nearRender() {
 }
 
 // ---------- report / compliment
-const KEOLIS = ["communications@keolis.com.au", "Keolis Northern Beaches"];
 const MPS = {M: ["manly@parliament.nsw.gov.au", "Member for Manly"], W: ["wakehurst@parliament.nsw.gov.au", "Member for Wakehurst"],
   P: ["pittwater@parliament.nsw.gov.au", "Member for Pittwater"], D: ["davidson@parliament.nsw.gov.au", "Member for Davidson"],
   N: ["northshore@parliament.nsw.gov.au", "Member for North Shore"], L: ["willoughby@parliament.nsw.gov.au", "Member for Willoughby"]};
@@ -2582,28 +2581,29 @@ const ROUTE_MP = {"100":"N","111":"N","114":"N","144":"MNL","150X":"MN","154X":"
 let sendTicked = null, sendRoute = null;
 function renderSendTo() {
   const r = $("fRoute").value.trim().toUpperCase(), codes = ROUTE_MP[r];
-  if (r !== sendRoute) { sendRoute = r; sendTicked = new Set([KEOLIS[0], ...(codes ? [MPS[codes[0]][0]] : [])]); }
+  if (r !== sendRoute) { sendRoute = r; sendTicked = new Set(codes ? [MPS[codes[0]][0]] : []); }
   const mps = (codes ? [...codes] : Object.keys(MPS)).map(c => MPS[c]), comp = repType === "compliment";
-  // Compliments go to Keolis only: MPs are shown greyed out, and their ticks come back when switching to a complaint.
-  $("sendList").innerHTML = [KEOLIS, ...mps].map(([em, name]) => {
-    const k = em === KEOLIS[0], off = comp && !k, on = comp ? k : sendTicked.has(em);
-    return `<label class="tick${off ? " off" : ""}"><input type="checkbox" value="${em}"${on ? " checked" : ""}${off ? " disabled" : ""}${comp && k ? ' data-lock="1"' : ""}>${name}</label>`;
-  }).join("");
-  $("sendList").querySelectorAll("input[data-lock]").forEach(cb => cb.onclick = e => e.preventDefault()); // Keolis stays ticked for compliments
-  $("sendList").querySelectorAll("input:not([data-lock])").forEach(cb => cb.onchange = () => { cb.checked ? sendTicked.add(cb.value) : sendTicked.delete(cb.value); updateMail(); });
-  $("sendNote").textContent = comp ? "Compliments go to Keolis, who pass them on to the driver and their depot."
+  // 26 Dec 2026 (owner asked): no Keolis email any more. Keolis's own site sends all feedback to the Transport for NSW
+  // form, and the old address couldn't be confirmed. The email step is now an optional copy to local MPs, complaints only.
+  $("mpCopy").hidden = comp;
+  $("sendList").innerHTML = comp ? "" : mps.map(([em, name]) => `<label class="tick"><input type="checkbox" value="${em}"${sendTicked.has(em) ? " checked" : ""}>${name}</label>`).join("");
+  $("sendList").querySelectorAll("input").forEach(cb => cb.onchange = () => { cb.checked ? sendTicked.add(cb.value) : sendTicked.delete(cb.value); updateMail(); });
+  $("sendNote").textContent = comp ? "Compliments go through the same Transport for NSW form. Keolis's own website sends compliments and feedback there too."
     : codes ? `Local MPs picked from route ${r}. The first is where the route mostly runs.`
     : "Pick the route and your local MP will be ticked for you.";
   updateMail();
 }
 let mailSubj = "", mailBody = "";
 function updateMail() {
-  const to = repType === "compliment" ? [KEOLIS[0]] : [...sendTicked];
+  const comp = repType === "compliment", to = comp ? [] : [...sendTicked];
+  $("repMail").hidden = comp;
   $("repMail").href = to.length ? `mailto:${to.join(",")}?subject=${encodeURIComponent(mailSubj)}&body=${encodeURIComponent(mailBody)}` : "#";
-  $("repMail").textContent = to.length ? `2. Email ${to.length === 1 ? (to[0] === KEOLIS[0] ? "Keolis" : "your MP") : to.length + " recipients"}` : "2. Tick someone to email";
+  $("repMail").textContent = to.length ? `2. Email a copy to ${to.length === 1 ? "your MP" : to.length + " MPs"} (optional)` : "2. Tick an MP to email a copy";
 }
 let repType = "complaint";
 function reportInit() {
+  const today = new Date().toLocaleDateString("en-CA", {timeZone: "Australia/Sydney"});
+  document.querySelectorAll("#cpGuide [data-until]").forEach(li => { if (today >= li.dataset.until) li.remove(); });   // dated notes drop off by themselves
   const t = new Date(); $("fDate").value = t.toLocaleDateString("en-CA", {timeZone: "Australia/Sydney"});
   renderRepType();
   $("repMake").onclick = makeReport;
