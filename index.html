@@ -2188,15 +2188,16 @@ function extraTiles() {
   return out;
 }
 // Transport for NSW service alerts for these routes in force now or later today, tap to see which routes (25 Dec 2026)
-// 26 Dec 2026 (owner asked): stop moves and permanent changes left out, and each alert shows for 2 days at most from
-// when it started, then drops out (sooner if Transport for NSW ends it), so a long-running notice doesn't sit there.
+// 26 Dec 2026 (owner asked): diversions, closures and other temporary service changes stay until Transport for NSW
+// ends them. Stop moves, permanent changes and other notices show for 2 days from when they started, then drop out.
 function svcAlerts() {
   const el = $("svcAlerts"); if (!el) return;
   const now = Date.now() / 1000, end = now + (1440 - nowMin() % 1440) * 60, old = now - 2 * 86400;
   const pub = r => /^[A-Z]*\d+X?$/i.test(r) && !/n$/i.test(r);   // public routes only: school service codes are left out
-  const stopMove = a => /\bpermanent\b|bus stop (relocation|closure|move)|stop (relocat|moved|closed)/i.test(a.header || "");
-  const live = a => (a.periods || []).find(([s, e]) => s <= end && (!e || e >= now) && s >= old);
-  const list = ((AL && AL.alerts) || []).map(a => ({...a, routes: (a.routes || []).filter(pub)})).filter(a => !stopMove(a) && live(a) && a.routes.length);
+  const notice = a => /\bpermanent\b|bus stop (relocation|closure|move)|stop (relocat|moved|closed|change)/i.test(a.header || "")
+    || !(["DETOUR", "NO_SERVICE", "REDUCED_SERVICE", "MODIFIED_SERVICE", "SIGNIFICANT_DELAYS"].includes(a.effect) || /divert|diversion|detour|closure|closed|replace|cancel/i.test(a.header || ""));
+  const live = a => (a.periods || []).find(([s, e]) => s <= end && (!e || e >= now) && (!notice(a) || s >= old));
+  const list = ((AL && AL.alerts) || []).map(a => ({...a, routes: (a.routes || []).filter(pub)})).filter(a => live(a) && a.routes.length);
   el.hidden = !list.length; if (!list.length) { el.innerHTML = ""; return; }
   const rs = [...new Set(list.flatMap(a => a.routes))].sort((x, y) => x.localeCompare(y, "en", {numeric: true}));
   const t = s => new Date(s * 1000).toLocaleString("en-AU", {weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Australia/Sydney"});
