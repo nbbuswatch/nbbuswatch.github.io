@@ -592,6 +592,7 @@ window.EARLY = {};
   <div class="tpanel opk" id="tilesPanel" role="region" aria-live="polite" hidden></div>
   <div id="cdcRow" class="opc" hidden>
     <h2 class="rowh">CDC · Region 14 routes through the Northern Beaches</h2>
+    <div class="note" id="cdcMsg" style="margin-top:6px" hidden></div>
     <div class="tiles" id="cdcTiles" style="margin-top:6px"></div>
     <div class="tpanel" id="cdcPanel" role="region" aria-live="polite" hidden></div>
   </div>
@@ -908,7 +909,7 @@ window.EARLY = {};
 <script src="assets/bwchart.js?v=20261225a"></script>
 <script src="assets/alerts.js?v=20261218e"></script>
 <script>
-let S, L, R, G, O, TT, TS, CD = null, E = [], BOT = null, F = null, DEP = null, VEH = null;
+let cdcTried = false, S, L, R, G, O, TT, TS, CD = null, E = [], BOT = null, F = null, DEP = null, VEH = null;
 let AL = null, AL_OPEN = false; const TILE = {k: null, c: null}, LG_OPEN = new Set();   // alerts banner, open headline box, open worst-route rows (25 Dec 2026)
 let rangeInit = false;
 // NSW public holidays: Sunday-style timetables and lighter traffic, so "vs usual" lines are left off (25 Dec 2026). Keep in step with NSW_HOLIDAYS in tools/card_styles.py.
@@ -990,7 +991,7 @@ async function load() {
     if (!R) R = {}; if (!G) G = {};
     render();
     const v = {}; await Promise.all(Object.entries(ex).filter(([, p]) => p).map(async ([k, p]) => { v[k] = await p; }));
-    if ("CD" in v) CD = v.CD; if ("AL" in v) AL = v.AL; if ("O" in v) O = v.O; if ("R" in v) R = v.R || {}; if ("G" in v) G = v.G || {};
+    if ("CD" in v) { CD = v.CD; cdcTried = true; } if ("AL" in v) AL = v.AL; if ("O" in v) O = v.O; if ("R" in v) R = v.R || {}; if ("G" in v) G = v.G || {};
     if ("E" in v) E = (v.E && v.E.events) || []; if ("F" in v) F = v.F; if ("DEP" in v) DEP = v.DEP;
     if ("VEH" in v) VEH = v.VEH; if ("TS" in v) TS = v.TS; if ("DONE" in v) DONE = v.DONE; if ("BOT" in v) BOT = (v.BOT || {}).bot || "";
     if (tt) TT = await tt;
@@ -1170,12 +1171,12 @@ function render() {
   $("live").innerHTML = `<span class="dot" style="background:var(${fresh ? "--good" : "--critical"})"></span>${fresh ? "Live" : "Delayed"}`;
   $("upd").textContent = `${upd.toLocaleTimeString("en-AU", {hour: "numeric", minute: "2-digit", timeZone: "Australia/Sydney"})} · ${mins} min ago${L.status !== "ok" ? " · " + L.status : ""}`;
   try { renderDial(); } catch (e) { $("dial").hidden = true; }
-  const hasCdc = !!(CD && CD.today && CD.today.scheduled);
-  if (!hasCdc) state.op = "k";
-  $("opSeg").hidden = !hasCdc;
-  if (hasCdc) seg($("opSeg"), [["k", "Keolis · Region 8"], ["c", "CDC · Region 14"]], state.op, v => { state.op = v; render(); });
+  // The CDC switch always shows now (26 Dec 2026). It used to hide whenever no CDC trip had been due yet today,
+  // so it vanished overnight and early morning. The CDC view says why when there's nothing to show.
+  seg($("opSeg"), [["k", "Keolis · Region 8"], ["c", "CDC · Region 14"]], state.op, v => { state.op = v; render(); });
+  $("opSeg").hidden = false;
   document.body.dataset.op = state.op;
-  $("opNote").textContent = state.op === "c" ? "CDC NSW – the Forest district routes that also run through the Beaches." : "Keolis Downer Northern Beaches – the main Beaches operator. Most routes on this site." + (hasCdc ? " Switch to CDC for the Forest routes." : "");
+  $("opNote").textContent = state.op === "c" ? "CDC NSW – the Forest district routes that also run through the Beaches." : "Keolis Downer Northern Beaches – the main Beaches operator. Most routes on this site. Switch to CDC for the Forest routes.";
   const days = S.days_tracked || 1;
   $("history-note").hidden = days >= 7;
   $("history-note").textContent = `Building history: ${days} day${days === 1 ? "" : "s"} tracked so far. Weekly and monthly figures become meaningful after the first week.${days <= 1 ? " Today's figures started part-way through the first day." : ""}`;
@@ -1487,9 +1488,21 @@ function topRoutes(trips) {
   return Object.entries(byR).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([r, n]) => `<b>${esc(r)}</b> (${n})`).join(", ") || "none yet";
 }
 function cdcSection() {
-  $("cdcCard").hidden = !CD || !CD.today || !CD.today.scheduled;
-  $("cdcRow").hidden = $("cdcCard").hidden;
-  if ($("cdcCard").hidden) return;
+  // Always show the CDC row; say plainly when there's nothing to count yet or the data didn't load (26 Dec 2026).
+  $("cdcRow").hidden = false;
+  const msg = $("cdcMsg"), ok = !!(CD && CD.today);
+  if (!ok) {
+    msg.hidden = false;
+    msg.textContent = cdcTried ? "CDC data isn't available right now. It should be back within a few minutes." : "Loading CDC figures…";
+    $("cdcTiles").innerHTML = ""; $("cdcPanel").hidden = true; $("cdcCard").hidden = true;
+    return;
+  }
+  const cdcAge = CD.updated ? Math.round((Date.now() - new Date(CD.updated)) / 60000) : null;
+  const notToday = L && L.date && CD.today.date && CD.today.date !== L.date;
+  msg.hidden = !(notToday || !CD.today.scheduled || (cdcAge != null && cdcAge > 30));
+  msg.textContent = notToday || (cdcAge != null && cdcAge > 30) ? `CDC figures are running behind (last updated ${cdcAge != null ? cdcAge + " min ago" : "a while ago"}). They'll catch up shortly.`
+    : "No CDC trips have been due yet today. Today's figures fill in once the first CDC buses run. The 7-day figures below are still current.";
+  $("cdcCard").hidden = false;
   const t = CD.today, tr = t.trips || [], T7 = CD.totals && CD.totals["7"];
   $("cdcRoutes").textContent = (CD.routes || []).join(", ");
   const since = CD.since ? new Date(CD.since) : null, days = CD.days_tracked || 1;
