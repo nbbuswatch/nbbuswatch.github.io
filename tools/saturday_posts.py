@@ -6,7 +6,9 @@
                    and the rotation carries on from where it left off the Saturday after.
 
 Each post is a ticket card (1080x1350, same look as the hand-made cards) turned into a 14 s Reel with one of
-our own soft tracks: the rows fade in one by one, then the finished card holds. Figures cover the 7 days to
+our own soft tracks: the rows fade in one by one, then the finished card holds. Since 26 Dec 2026 (Meta's
+creator tool said the first second was nearly blank) frame 0 already shows the answer: a big headline above
+the ticket, and the rows that carry it (worst in red, best in green) are on screen from the start. Figures cover the 7 days to
 yesterday (Sat to Fri), compared with the 7 days before that. Only grouped figures: never a driver, a bus or a
 single run, no school runs, no early running.
 
@@ -30,6 +32,10 @@ from card_styles import cxl_colour as _band  # noqa: E402
 
 # same bands as the rating dial, with the yellow and green darkened so they read on the cream ticket
 _DARK = {"#2e9e3e": "#1e8e3e", "#f2c200": "#b07d00", "#f08a00": "#d96a00"}
+
+
+RED = card_styles.RATINGS[3][1]   # worst on the Saturday videos (26 Dec 2026)
+GREEN = _DARK["#2e9e3e"]          # best
 
 
 def cxl_colour(c, s):
@@ -234,6 +240,8 @@ class Card:
         self.t = t or TICKET[0]
         self.x0, self.y0, self.x1, self.y1 = 60, 50, 1020, 1205
         self.blocks = []   # (y_top, y_bottom, draw(dr, im))
+        self.instant = set()   # blocks shown from frame 0 of the Reel (the answer), the rest fade in
+        self.headline = None   # (big line, colour, second line) above the ticket on the Reel
         self.title, self.sub = title, sub
         self.y = self.y0 + 345
 
@@ -263,20 +271,25 @@ class Card:
         self.blocks.append((top, top + height, fn, self.y))
         self.y += height
 
-    def row(self, label, value, colour=NAVY, size=44, note=None, line_after=False):
+    def row(self, label, value, colour=NAVY, size=44, note=None, line_after=False, label_size=30, label_col=None,
+            note_size=28, instant=False):
         x0, x1, t = self.x0, self.x1, self.t
+        big = max(0, size - 44)   # extra room for the bigger worst / best rows
 
         def fn(dr, im, y):
-            vf = fit(dr, value, "Black", size, 520)
+            vf = fit(dr, value, "Black", size, 560)
             room = (x1 - x0 - 100) - dr.textlength(value, font=vf) - 30
-            dr.text((x0 + 50, y), label, font=fit(dr, label, "Bold", 30, min(430, room)), fill=t["muted"], anchor="lm")
+            dr.text((x0 + 50, y), label, font=fit(dr, label, "Bold", label_size, min(430, room)), fill=label_col or t["muted"],
+                    anchor="lm")
             dr.text((x1 - 50, y), value, font=vf, fill=colour, anchor="rm")
             if note:
-                dr.text((x1 - 50, y + 38), note, font=fit(dr, note, "SemiBold", 28, 560), fill=GREY, anchor="rm")
+                dr.text((x1 - 50, y + 38 + big // 2), note, font=fit(dr, note, "SemiBold", note_size, 560), fill=GREY, anchor="rm")
             if line_after:
-                yy = y + (76 if note else 50)
+                yy = y + (76 if note else 50) + big
                 dr.line((x0 + 50, yy, x1 - 50, yy), fill=mix(t["paper"], NAVY, .15), width=3)
-        self.add((90 if note else 76) + (14 if line_after else 0), fn)
+        if instant:
+            self.instant.add(len(self.blocks))
+        self.add((90 if note else 76) + (14 if line_after else 0) + big, fn)
 
     def draw(self, upto=None, progress=None):
         """upto: draw every block (None) or the first `upto`. progress: list of 0..1 per block (fade + slide)."""
@@ -285,7 +298,7 @@ class Card:
         gap = max(0, min(36, free / max(1, len(self.blocks))))   # spread the rows over any empty space
         for i, (top, bot, fn, y) in enumerate(self.blocks):
             y = int(y + gap * i)
-            p = 1.0 if progress is None else progress[i]
+            p = 1.0 if progress is None or i in self.instant else progress[i]
             if upto is not None and i >= upto or p <= 0:
                 continue
             if p >= 1:
@@ -309,12 +322,20 @@ def _ref_row(c, ref):
 def card_showdown(f, ref):
     a, b = dt.date.fromisoformat(f["from"]), dt.date.fromisoformat(f["to"])
     c = Card("Suburb showdown", f"Bus cancellations, worst to best · {span(a, b)}{hol_note(a, b)}")
-    for i, x in enumerate(f["areas"], 1):
+    A = f["areas"]
+    for i, x in enumerate(A, 1):
         note = f"cancelled · about {one_in(x['cancelled'], x['scheduled'])}"
         if x["prev_scheduled"]:
             note += f" · week before {one_in(x['prev_cancelled'], x['prev_scheduled'])}"
-        c.row(f"{i}. {x['long'].upper()}", f"{x['cancelled']:,} of {x['scheduled']:,}",
-              cxl_colour(x["cancelled"], x["scheduled"]), 42, note)
+        lab, val = f"{i}. {x['long'].upper()}", f"{x['cancelled']:,} of {x['scheduled']:,}"
+        if i in (1, len(A)):   # 26 Dec 2026: worst in red, best in green, both big and on screen from frame 0
+            col = RED if i == 1 else GREEN
+            c.row(lab, val, col, 56, note, label_size=34, label_col=col, note_size=30, instant=True)
+        else:                  # the middle rows go smaller and fade in
+            c.row(lab, val, cxl_colour(x["cancelled"], x["scheduled"]), 34, note, label_size=26, note_size=24)
+    w = A[0]
+    c.headline = (f"{w['area']} came last", RED,
+                  f"{w['cancelled']:,} cancelled (about {one_in(w['cancelled'], w['scheduled'])} trips)")
     c.y += 4
     nw = f["network"]
     c.row("WHOLE NETWORK", f"{nw['cancelled']:,} of {nw['scheduled']:,} · {one_in(nw['cancelled'], nw['scheduled'])}", GREY, 36)
@@ -333,8 +354,10 @@ def card_route(f, ref):
     a, b = dt.date.fromisoformat(f["from"]), dt.date.fromisoformat(f["to"])
     ends = " and ".join(sorted(f["ends"][:2]))
     c = Card(f"Route of the week: {f['route']}", (f"{ends} · {span(a, b)}" if ends else span(a, b)) + hol_note(a, b))
-    c.row("CANCELLED", f"{f['cancelled']:,} of {f['scheduled']:,} trips", cxl_colour(f["cancelled"], f["scheduled"]), 44,
-          f"about {one_in(f['cancelled'], f['scheduled'])} trips")
+    c.row("CANCELLED", f"{f['cancelled']:,} of {f['scheduled']:,} trips", cxl_colour(f["cancelled"], f["scheduled"]), 52,
+          f"about {one_in(f['cancelled'], f['scheduled'])} trips", instant=True)
+    c.headline = (f"Worst route: {f['route']}", RED,
+                  f"{f['cancelled']:,} cancelled (about {one_in(f['cancelled'], f['scheduled'])} trips)")
     if f["prev_scheduled"]:
         c.row("WEEK BEFORE", f"{f['prev_cancelled']:,} of {f['prev_scheduled']:,} · {one_in(f['prev_cancelled'], f['prev_scheduled'])}",
               cxl_colour(f["prev_cancelled"], f["prev_scheduled"]), 38)
@@ -384,17 +407,24 @@ def card_cdc(f, ref):
         dr.line((x0 + 50, y + 78, x1 - 50, y + 78), fill=mix(t["paper"], NAVY, .15), width=3)
     c.add(110, heads)
 
-    def pair(label, vk, vc, ck=NAVY, cc=NAVY, size=40):
+    c.instant.add(0)   # the two company names are there from frame 0
+
+    def pair(label, vk, vc, ck=NAVY, cc=NAVY, size=40, instant=False):
         def fn(dr, im, y):
             dr.text((x0 + 50, y), label, font=fit(dr, label, "Bold", 28, 300), fill=t["muted"], anchor="lm")
             dr.text((cx[0], y), vk, font=fit(dr, vk, "Black", size, 300), fill=ck, anchor="mm")
             dr.text((cx[1], y), vc, font=fit(dr, vc, "Black", size, 300), fill=cc, anchor="mm")
-        c.add(84, fn)
+        if instant:
+            c.instant.add(len(c.blocks))
+        c.add(84 + max(0, size - 40), fn)
     pair("TRIPS", f"{k['scheduled']:,}", f"{d['scheduled']:,}")
-    pair("CANCELLED", f"{k['cancelled']:,}", f"{d['cancelled']:,}",
-         cxl_colour(k["cancelled"], k["scheduled"]), cxl_colour(d["cancelled"], d["scheduled"]))
-    pair("SHARE", one_in(k["cancelled"], k["scheduled"]), one_in(d["cancelled"], d["scheduled"]),
-         cxl_colour(k["cancelled"], k["scheduled"]), cxl_colour(d["cancelled"], d["scheduled"]), 38)
+    # 26 Dec 2026: the answer (cancelled, share) is big and on screen from frame 0; worse company red, better green
+    rk, rc = k["cancelled"] / max(1, k["scheduled"]), d["cancelled"] / max(1, d["scheduled"])
+    ck, cc = (RED, GREEN) if rk > rc else (GREEN, RED) if rc > rk else (NAVY, NAVY)
+    pair("CANCELLED", f"{k['cancelled']:,}", f"{d['cancelled']:,}", ck, cc, 50, instant=True)
+    pair("SHARE", one_in(k["cancelled"], k["scheduled"]), one_in(d["cancelled"], d["scheduled"]), ck, cc, 46, instant=True)
+    c.headline = (f"Keolis {one_in(k['cancelled'], k['scheduled'])}, CDC {one_in(d['cancelled'], d['scheduled'])}", NAVY,
+                  "trips cancelled last week, same counting")
     pk = round(100 * k["ontime"] / k["observed"]) if k["observed"] else 0
     pc = round(100 * d["ontime"] / d["observed"]) if d["observed"] else 0
     pair("ON TIME", f"{pk}%", f"{pc}%")
@@ -461,11 +491,17 @@ def make_reel(c, out_mp4, seconds=14, fps=24, banner=""):
     d = ImageDraw.Draw(bg)
     for y in range(0, RW + RH, 60):
         d.line((0, y, y, 0), fill=mix(t["bg"], "#ffffff", .35), width=14)
-    if banner:
+    if c.headline:   # 26 Dec 2026: the answer in big type from frame 0, no blank opening
+        big, col, small = c.headline
+        lab = f"{banner} · Saturday bus check".upper() if banner else "SATURDAY BUS CHECK"
+        d.text((540, 62), lab, font=fit(d, lab, "Bold", 30, 980), fill=t["foot"], anchor="mm")
+        d.text((540, 150), big, font=fit(d, big, "Black", 96, 1000), fill=col, anchor="mm")
+        d.text((540, 243), small, font=fit(d, small, "ExtraBold", 50, 1000), fill=NAVY, anchor="mm")
+    elif banner:
         d.text((540, 185), banner.upper(), font=fit(d, banner.upper(), "Black", 64, 980), fill=NAVY, anchor="mm")
         d.text((540, 250), "Saturday bus check", font=F(36, "Bold"), fill=t["foot"], anchor="mm")
     nb = len(c.blocks)
-    start, step, fade = 0.7, 0.32, 0.45
+    start, step, fade = 0.4, 0.32, 0.45   # the answer is already up, so the rest can start sooner
     exe = card_styles._ffmpeg() or "ffmpeg"
     cmd = [exe, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{RW}x{RH}", "-r", str(fps),
            "-i", "-", *card_styles._music_input(), "-map", "0:v", "-map", "1:a", "-t", str(seconds),
