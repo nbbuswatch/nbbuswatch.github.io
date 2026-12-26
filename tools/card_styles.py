@@ -979,7 +979,7 @@ def _standard_reel(S, out_mp4, seconds, fps, still, t):
         total_anim = max(total_anim, int(seconds * fps) - fps)
     hook_img, hook_f, hook_fade = None, int(fps * 2.6), int(fps * 0.4)
     if S.get("hook"):   # 7 Dec 2026: the day's hook in big type for the first ~2.5s (Reels are silent)
-        hook_img = _hook_banner(S["hook"], S["count_col"], (x0, y0 + 130, x1, y0 + 300), Wd, Hd)
+        hook_img = _hook_banner(S["hook"], S["count_col"], (x0, y0 + 130 + top, x1, y0 + 300 + top), Wd, Hd)
     last = None
     with tempfile.TemporaryDirectory() as tmp:
         for i in ([total_anim - 1] if S.get("still_only") else range(total_anim)):
@@ -1241,7 +1241,10 @@ def weekly_reel(W, out_mp4, seconds=12, fps=24, still=None):
          "count_label": "TRIPS CANCELLED LAST WEEK", "count": t["cxl"], "count_col": nc, "face": True,
          "record": W.get("record", False), "count_of": t.get("sched"),
          "count_sub": (f"{100 * t['cxl'] / t['sched']:.1f}% of trips cancelled" if t.get("sched") else f"about {W['pct']} trips"), "rows": rows, "ref": W.get("ref"),
-         "follow": "Follow for the 5:30pm daily numbers"}
+         "follow": "Follow for the 5:30pm daily numbers",
+         # 26 Dec 2026: open on the answer, not the question (Meta's creator tool flagged slow openings)
+         "hook": (f"{t['cxl']:,} cancelled last week (about 1 in {round(t['sched'] / t['cxl']):,} trips)"
+                  if t.get("sched") and t["cxl"] else "No buses cancelled last week")}
     return _standard_reel(S, out_mp4, seconds, fps, still, TEAL_TICKET)
 
 
@@ -1446,7 +1449,10 @@ def draw_morning_story(D, path, mp4=None):
                        else "Nothing cancelled ahead this morning"),
          "rows": rows, "ref": D.get("ref"), "still_only": not mp4,   # mp4 given = 8 s video story with music
          "note": D.get("ysmall", ""),   # yesterday, small line at the bottom of the ticket
-         "follow": "Follow for the 5:30pm daily numbers", "banner": "MORNING UPDATE"}
+         "follow": "Follow for the 5:30pm daily numbers", "banner": "MORNING UPDATE",
+         # 26 Dec 2026: open on the answer over the question for the first ~2.5 s, as the daily Reel does
+         "hook": (f"{total:,} trip{'s' if total != 1 else ''} already cancelled before midday" if total
+                  else "Nothing cancelled ahead this morning")}
     import tempfile
     return _standard_reel(S, mp4 or os.path.join(tempfile.gettempdir(), "bw_story_unused.mp4"), 8 if mp4 else 10, 24, path, MORNING_TICKET)
 
