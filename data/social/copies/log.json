@@ -1,5 +1,88 @@
 [
  {
+  "id": "BW-261226-D",
+  "ref": "BW-261226-D",
+  "kind": "summary",
+  "posted_at": "2026-12-26T17:34+11:00",
+  "facebook_text": "✅ A quiet one on the Beaches buses today (Sat 26 Dec, as at 5:33 pm): 8 cancelled so far (about 1 in 218 trips).\n\n🌧️ Weather: Rain · 4 mm today\n\n💬 Any bus dramas today, or a smooth run? Let us know 👇\n\n👉 Live times: https://nbbuswatch.github.io/\n👍 Follow so you don't miss tomorrow's bus numbers 🚌\n🧾 Ref BW-261226-D\n\n#NorthernBeachesBusWatch #NorthernBeaches #NorthernBeachesBuses",
+  "facebook_has_image": true,
+  "instagram_caption": "🚨 Half the usual cancellations today 👏\n\n🚍 Northern Beaches buses – Saturday 26 December, as at 5:33 pm 🌊\n\n🚌 Today: 8 cancelled (about 1 in 218 trips), 97.4% on time\n🚩 Most cancelled route, last 7 days: 144 (43 cancelled)\n\n💬 Any bus dramas today, or a smooth run? Let us know 👇\n\n👉 Link in bio\n👍 Follow for tomorrow's numbers 🚌\n🧾 Ref BW-261226-D\n\n#NorthernBeachesBusWatch",
+  "instagram": "ok (reel, music: own track soft01.m4a)",
+  "image": "BW-261226-D.png",
+  "figures": {
+   "when": "Saturday 26 December 2026",
+   "at": "5:33 pm",
+   "ticket_no": "030",
+   "wk_label": "Last 7 days (20 Dec – 26 Dec)",
+   "cxl": 8,
+   "sched": 1746,
+   "cxl_pct": "1 in 218",
+   "cxl_f": 0.004581901489117984,
+   "on_pct": 97.40718915733648,
+   "obs": 1697,
+   "am": [
+    "1 in 311",
+    1
+   ],
+   "pm": [
+    "1 in 122",
+    2
+   ],
+   "worst": [
+    "B1",
+    4
+   ],
+   "wk_cxl": 384,
+   "wk_pct": "1 in 53",
+   "wk_f": 0.018948926720947445,
+   "wk_on": "95.3%",
+   "wk_on_f": 0.9532086965654868,
+   "score": 0.8,
+   "rating": "Good",
+   "rcol": "#2e9e3e",
+   "vs": [
+    "VS OTHER SATURDAYS",
+    "Better ▼ (usually 1 in 82)",
+    "#2e9e3e"
+   ],
+   "ghosts": 0,
+   "record": false,
+   "ref": "BW-261226-D",
+   "hook": "Half the usual cancellations today 👏",
+   "weather": {
+    "kind": "rain",
+    "label": "Rain · 4 mm today",
+    "emoji": "🌧️",
+    "temp": 22.6,
+    "mm": 4.5
+   },
+   "gap": "",
+   "facebook_format": "reel"
+  },
+  "data_updated": "2026-12-26T17:33:46+11:00",
+  "daily_row": {
+   "date": "2026-12-26",
+   "scheduled": "1746",
+   "cancelled": "8",
+   "observed": "1697",
+   "late": "44",
+   "am_scheduled": "311",
+   "am_cancelled": "1",
+   "pm_scheduled": "245",
+   "pm_cancelled": "2",
+   "longest_gap_min": "25",
+   "longest_gap_route": "199 to Manly",
+   "am_observed": "309",
+   "am_late": "3",
+   "pm_observed": "237",
+   "pm_late": "4",
+   "late_minutes": "771",
+   "ontime": "1653",
+   "anywhere_observed": "1697",
+   "anywhere_late": "231"
+  }
+ },
+ {
   "id": "BW-261226-A",
   "ref": "BW-261226-A",
   "kind": "showdown",
