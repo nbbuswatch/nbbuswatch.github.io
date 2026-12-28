@@ -1,0 +1,48 @@
+c1620: 28816059 bytes
+c1620: header row 0, shape (110031, 50)
+COLUMNS c1620: ['Crash ID', 'Degree of crash', 'Degree of crash - detailed', 'Reporting year', 'Year of crash', 'Month of crash', 'Day of week of crash', 'Time of crash - Two-hour intervals', 'Street of crash', 'Street type', 'Distance (from identifying feature)', 'Direction (from identifying feature)', 'Identifying feature', 'Identifying feature type', 'Town', 'Route no.', 'School zone location', 'School zone active', 'Type of location', 'Latitude', 'Longitude', 'LGA', 'Urbanisation', 'Conurbation 1', 'Alignment', 'Primary permanent feature', 'Primary temporary feature', 'Primary hazardous feature', 'Street lighting', 'Road surface', 'Surface condition', 'Weather', 'Natural lighting', 'Signals operation', 'Other traffic control', 'Speed limit', 'Road classification (admin)', 'RUM - code', 'RUM - description', 'DCA - code', 'DCA - description', 'DCA supplement', 'First impact type', 'Key TU type', 'Other TU type', 'No. of traffic units involved', 'No. killed', 'No. seriously injured', 'No. moderately injured', 'No. minor-other injured']
+Crash ID,Degree of crash,Degree of crash - detailed,Reporting year,Year of crash,Month of crash,Day of week of crash,Time of crash - Two-hour intervals,Street of crash,Street type,Distance (from identifying feature),Direction (from identifying feature),Identifying feature,Identifying feature type,Town,Route no.,School zone location,School zone active,Type of location,Latitude,Longitude,LGA,Urbanisation,Conurbation 1,Alignment,Primary permanent feature,Primary temporary feature,Primary hazardous feature,Street lighting,Road surface,Surface condition,Weather,Natural lighting,Signals operation,Other traffic control,Speed limit,Road classification (admin),RUM - code,RUM - description,DCA - code,DCA - description,DCA supplement,First impact type,Key TU type,Other TU type,No. of traffic units involved,No. killed,No. seriously injured,No. moderately injured,No. minor-other injured
+1088679,Fatal,Fatal,2016,2016,January,Saturday,00:01 - 01:59,BALDRY-PEAK HILL,RD,660,East,KADINA,RD,PEAK HILL,,No,Not a school zone,2-way undivided,-32.830075,148.293512,Parkes,Country non-urban,Rest of NSW - Rural,Straight,,,,Nil,Unsealed,Dry,Fine,Darkness,Nil,No traffic controls,100 km/h,Local,71,Off rd left => obj,703,Left off cway into object,,Vehicle - Object,Light truck,,1,1,2,1,0
+1088682,Fatal,Fatal,2016,2016,January,Monday,20:00 - 21:59,PRINCES,HWY,25,South,JEREMADRA CREEK,BDGE,JEREMADRA,1,No,Not a school zone,2-way undivided,-35.800954,150.132066,Eurobodalla,Country non-urban,Rest of NSW - Rural,Curved,Embankment/cutting,,,Nil,Sealed,Wet,Raining,Darkness,Nil,No traffic controls,100 km/h,State,81,Off left/rt bnd=>obj,803,Off right bend into obj,Left,Vehicle - Object,Light truck,,1,1,0,0,0
+1088829,Non-casualty (towaway),Non-casualty (towaway),2016,2016,January,Friday,12:00 - 13:59,PRINCES,HWY,0,Right on the spot,OLD PRINCES,HWY,KIRRAWEE,1,No,Not a school zone,T-junction,-34.031609,151.067157,Sutherland,Sydney metro. area,Syd-Newc-Woll Gtr conurbation,Straight,,,,Unknown / not stated,Sealed,Dry,Fine,Daylight,On,No traffic controls,70 km/h,State,39,Other same direction,300,Same - other,,Other angle,Light truck,Car (sedan/hatch),2,0,0,0,0
+
+t1620: 8643983 bytes
+t1620: header row 0, shape (207601, 10)
+COLUMNS t1620: ['Crash ID', 'Traffic unit ID', 'TU controlled flag', 'TU role in first impact', 'TU type group', 'Street of travel', 'Direction of travel', 'Manoeuvre', 'Object hit 1', 'Object hit 2']
+Crash ID,Traffic unit ID,TU controlled flag,TU role in first impact,TU type group,Street of travel,Direction of travel,Manoeuvre,Object hit 1,Object hit 2
+1088679,1,Y,Key traffic unit,Light truck,Street of crash,West,Proceeding in lane,Embankment,Fence
+1088682,1,Y,Key traffic unit,Light truck,Street of crash,South,Proceeding in lane,Signpost,Tree/bush
+1088829,1,Y,Other traffic unit,Car/car derivative,In ID feature,East,Proceeding in lane,,
+
+c2125: 23087631 bytes
+c2125: header row 0, shape (93042, 50)
+COLUMNS c2125: ['Crash ID', 'Degree of crash', 'Degree of crash - detailed', 'Reporting year', 'Year of crash', 'Month of crash', 'Day of week of crash', 'Two-hour intervals', 'Street of crash', 'Street type', 'Distance', 'Direction', 'Identifying feature', 'Identifying feature type', 'Town', 'Route no.', 'School zone location', 'School zone active', 'Type of location', 'Latitude', 'Longitude', 'LGA', 'Urbanisation', 'Conurbation 1', 'Alignment', 'Primary permanent feature', 'Primary temporary feature', 'Primary hazardous feature', 'Street lighting', 'Road surface', 'Surface condition', 'Weather', 'Natural lighting', 'Signals operation', 'Other traffic control', 'Speed limit', 'Road classification (admin)', 'RUM - code', 'RUM - description', 'DCA - code', 'DCA - description', 'DCA supplement', 'First impact type', 'Key TU type', 'Other TU type', 'No. of traffic units involved', 'No. killed', 'No. seriously injured', 'No. moderately injured', 'No. minor-other injured']
+Crash ID,Degree of crash,Degree of crash - detailed,Reporting year,Year of crash,Month of crash,Day of week of crash,Two-hour intervals,Street of crash,Street type,Distance,Direction,Identifying feature,Identifying feature type,Town,Route no.,School zone location,School zone active,Type of location,Latitude,Longitude,LGA,Urbanisation,Conurbation 1,Alignment,Primary permanent feature,Primary temporary feature,Primary hazardous feature,Street lighting,Road surface,Surface condition,Weather,Natural lighting,Signals operation,Other traffic control,Speed limit,Road classification (admin),RUM - code,RUM - description,DCA - code,DCA - description,DCA supplement,First impact type,Key TU type,Other TU type,No. of traffic units involved,No. killed,No. seriously injured,No. moderately injured,No. minor-other injured
+1244876,Injury,Serious Injury,2021,2020,October,Friday,12:00 - 13:59,GREGORY HILLS,DR,0,Right on the spot,CAMDEN VALLEY WAY,TO,GREGORY HILLS,,No,Not a school zone,Divided road,-34.020436,150.76167,Camden,Sydney metro. area,Syd-Newc-Woll Gtr conurbation,Straight,,,,Off,Sealed,Dry,Fine,Daylight,Nil,Ped crossing,60 km/h,Local,34,Lane change right,306,Same - Lane change right,,Other angle,Pedal cycle,Station wagon,2,0,1,0,0
+1245590,Non-casualty (towaway),Non-casualty (towaway),2021,2020,October,Saturday,16:00 - 17:59,BRUXNER,HWY,300,East,RICHMOND RANGE,RD,MUMMULGUM,16,No,Not a school zone,2-way undivided,-28.896113,152.742234,Kyogle,Country non-urban,Rest of NSW - Rural,Curved,,,,Unknown / not stated,Sealed,Wet,Raining,Daylight,Nil,No traffic controls,100 km/h,State,87,Off lft/lft bnd=>obj,804,Off left bend into obj,Left,Vehicle - Object,Car (sedan/hatch),,1,0,0,0,0
+1245897,Injury,Minor/Other Injury,2021,2020,October,Wednesday,16:00 - 17:59,WILFRED,ST,10,East,METCALFE,LANE,LIDCOMBE,,No,Not a school zone,T-junction,-33.863174,151.036938,Cumberland,Sydney metro. area,Syd-Newc-Woll Gtr conurbation,Straight,,,,Unknown / not stated,Sealed,Dry,Fine,Daylight,Nil,No traffic controls,50 km/h,Local,42,Leaving parking,401,Manov - Leaving parking,,Other angle,4 wheel drive / SUV,Car (sedan/hatch),2,0,0,0,1
+
+t2125: 6590424 bytes
+t2125: header row 0, shape (173190, 10)
+COLUMNS t2125: ['Crash ID', 'Traffic unit ID', 'TU controlled flag', 'TU role in first impact', 'TU type group', 'Street of travel', 'Direction of travel', 'Manoeuvre', 'Object hit 1', 'Object hit 2']
+Crash ID,Traffic unit ID,TU controlled flag,TU role in first impact,TU type group,Street of travel,Direction of travel,Manoeuvre,Object hit 1,Object hit 2
+1244876,1,Y,Key traffic unit,Pedal cycle,Street of crash,West,Veering right,,
+1244876,2,Y,Other traffic unit,Car/car derivative,Street of crash,West,Proceeding in lane,,
+1245590,1,Y,Key traffic unit,Car/car derivative,Street of crash,East,Proceeding in lane,S/Barrier - Guardrail,
+
+TU type cols ['TU type group']
+bus crashes: 2313; bus TU rows 2346; all TU rows in bus crashes 5025
+
+values TU type group:
+TU type group
+Car/car derivative       261599
+Light truck               52595
+Motorcycle                22942
+Pedestrian                11578
+Pedal cycle                7924
+Heavy rigid truck          7775
+Other motor vehicle        6597
+Articulated truck          5995
+Bus                        2346
+Non-motorised vehicle       745
+Other or unknown            695
