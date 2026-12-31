@@ -1,5 +1,185 @@
 [
  {
+  "id": "BW-010127-0901-H6",
+  "ref": "BW-010127-0901-H6",
+  "kind": "manual",
+  "status": "made for groups, paste by hand",
+  "group": "North Sydney",
+  "posted_at": "2027-01-01T09:01+11:00",
+  "facebook_text": "🚌 How did North Sydney's buses go on Wed 30 and Thu 31 Dec?\n\n🟡 Service: Fair\n\nWed and Thu: 9 of 1,598 trips on North Sydney routes cancelled, about 1 in 178.\n🚩 Most cancelled: the 144, 4 of 539 trips (about 1 in 135).\n🕒 On time: 94%.\n\n💬 Was your 100 running late on Wednesday or Thursday? How late? Tell us below 👇\n\n👍 Follow for Monday's numbers 🚌\n\n🧾 Ref BW-010127-0901-H6",
+  "facebook_has_image": true,
+  "image": "BW-010127-0901-H6.png",
+  "figures": {
+   "day": "2026-12-31",
+   "days": [
+    "2026-12-30",
+    "2026-12-31"
+   ],
+   "day_s": 1598,
+   "day_c": 9,
+   "day_o": 1540,
+   "day_l": 86,
+   "day_on": 1454,
+   "week_s": 5047,
+   "week_c": 33,
+   "week_o": 4837,
+   "week_l": 213,
+   "week_on": 4624,
+   "worst_cancelled": "144",
+   "worst_late": "100"
+  }
+ },
+ {
+  "id": "BW-010127-0901-H5",
+  "ref": "BW-010127-0901-H5",
+  "kind": "manual",
+  "status": "made for groups, paste by hand",
+  "group": "Narrabeen, Mona Vale & Pittwater",
+  "posted_at": "2027-01-01T09:01+11:00",
+  "facebook_text": "🚍 Here's how Narrabeen, Mona Vale & Pittwater's buses went on Wed 30 and Thu 31 Dec\n\n✅ Service: Good\n\nWed and Thu: 12 of 1,747 trips on Narrabeen–Palm Beach routes cancelled, about 1 in 146.\n🚩 Most cancelled: the B1, 6 of 692 trips (about 1 in 115).\n🕒 On time: 96%.\n\n💬 Any bus dramas lately, or smooth sailing? Let us know 👇\n\n👍 Follow for Monday's numbers 🚌\n\n🧾 Ref BW-010127-0901-H5",
+  "facebook_has_image": true,
+  "image": "BW-010127-0901-H5.png",
+  "figures": {
+   "day": "2026-12-31",
+   "days": [
+    "2026-12-30",
+    "2026-12-31"
+   ],
+   "day_s": 1747,
+   "day_c": 12,
+   "day_o": 1689,
+   "day_l": 71,
+   "day_on": 1618,
+   "week_s": 5397,
+   "week_c": 36,
+   "week_o": 5222,
+   "week_l": 170,
+   "week_on": 5052,
+   "worst_cancelled": "B1",
+   "worst_late": "BN1"
+  }
+ },
+ {
+  "id": "BW-010127-0901-H4",
+  "ref": "BW-010127-0901-H4",
+  "kind": "manual",
+  "status": "made for groups, paste by hand",
+  "group": "Northern Beaches",
+  "posted_at": "2027-01-01T09:01+11:00",
+  "facebook_text": "🚌 Northern Beaches's buses on Wed 30 and Thu 31 Dec, by the numbers\n\n✅ Service: Good\n\nWed and Thu: 45 of 5,856 trips on the Beaches cancelled, about 1 in 130.\n🚩 Most cancelled: the 160X, 7 of 428 trips (about 1 in 61).\n🕒 On time: 95%.\n🐢 Most often late: the BN1, 76% on time.\n\n💬 Which route do you catch, and is it usually on time? 👇\n\n👍 Follow for Monday's numbers 🚌\n\n🧾 Ref BW-010127-0901-H4",
+  "facebook_has_image": true,
+  "image": "BW-010127-0901-H4.png",
+  "figures": {
+   "day": "2026-12-31",
+   "days": [
+    "2026-12-30",
+    "2026-12-31"
+   ],
+   "day_s": 5856,
+   "day_c": 45,
+   "day_o": 5592,
+   "day_l": 282,
+   "day_on": 5310,
+   "week_s": 18448,
+   "week_c": 134,
+   "week_o": 17638,
+   "week_l": 789,
+   "week_on": 16849,
+   "worst_cancelled": "160X",
+   "worst_late": "BN1"
+  }
+ },
+ {
+  "id": "BW-010127-0901-H3",
+  "ref": "BW-010127-0901-H3",
+  "kind": "manual",
+  "status": "made for groups, paste by hand",
+  "group": "Dee Why",
+  "posted_at": "2027-01-01T09:01+11:00",
+  "facebook_text": "🔎 Dee Why buses over Wed 30 and Thu 31 Dec\n\n✅ Service: Good\n\nWed and Thu: 21 of 2,504 trips on Dee Why routes cancelled, about 1 in 119.\n🚩 Most cancelled: the 160X, 7 of 428 trips (about 1 in 61).\n🕒 On time: 95%.\n🐢 Most often late: the 166, 89% on time.\n\n💬 How's your bus been this week, Dee Why? Tell us below 👇\n\n👍 Follow for Monday's numbers 🚌\n\n🧾 Ref BW-010127-0901-H3",
+  "facebook_has_image": true,
+  "image": "BW-010127-0901-H3.png",
+  "figures": {
+   "day": "2026-12-31",
+   "days": [
+    "2026-12-30",
+    "2026-12-31"
+   ],
+   "day_s": 2504,
+   "day_c": 21,
+   "day_o": 2377,
+   "day_l": 113,
+   "day_on": 2264,
+   "week_s": 7947,
+   "week_c": 57,
+   "week_o": 7601,
+   "week_l": 274,
+   "week_on": 7327,
+   "worst_cancelled": "160X",
+   "worst_late": "166"
+  }
+ },
+ {
+  "id": "BW-010127-0901-H2",
+  "ref": "BW-010127-0901-H2",
+  "kind": "manual",
+  "status": "made for groups, paste by hand",
+  "group": "Mosman",
+  "posted_at": "2027-01-01T09:01+11:00",
+  "facebook_text": "📊 Mosman buses, Wed 30 and Thu 31 Dec: the numbers\n\n🟡 Service: Fair\n\nWed and Thu: 14 of 1,724 trips on Mosman routes cancelled, about 1 in 123.\n🚩 Most cancelled: the B1, 6 of 692 trips (about 1 in 115).\n🕒 On time: 95%.\n\n💬 Did a late 100 make you late on Wednesday or Thursday? Drop it in the comments 👇\n\n👍 Follow for Monday's numbers 🚌\n\n🧾 Ref BW-010127-0901-H2",
+  "facebook_has_image": true,
+  "image": "BW-010127-0901-H2.png",
+  "figures": {
+   "day": "2026-12-31",
+   "days": [
+    "2026-12-30",
+    "2026-12-31"
+   ],
+   "day_s": 1724,
+   "day_c": 14,
+   "day_o": 1651,
+   "day_l": 87,
+   "day_on": 1564,
+   "week_s": 5594,
+   "week_c": 53,
+   "week_o": 5340,
+   "week_l": 256,
+   "week_on": 5084,
+   "worst_cancelled": "B1",
+   "worst_late": "100"
+  }
+ },
+ {
+  "id": "BW-010127-0901-H",
+  "ref": "BW-010127-0901-H",
+  "kind": "manual",
+  "status": "made for groups, paste by hand",
+  "group": "Manly",
+  "posted_at": "2027-01-01T09:01+11:00",
+  "facebook_text": "🚍 Manly bus check for Wed 30 and Thu 31 Dec\n\n🟡 Service: Fair\n\nWed and Thu: 12 of 1,660 trips on Manly routes cancelled, about 1 in 138.\n🚩 Most cancelled: the 144, 4 of 539 trips (about 1 in 135).\n🕒 On time: 93%.\n🐢 Most often late: the 166, 89% on time.\n\n💬 166 riders, how late was your bus on Wednesday or Thursday? 👇\n\n👍 Follow for Monday's numbers 🚌\n\n🧾 Ref BW-010127-0901-H",
+  "facebook_has_image": true,
+  "image": "BW-010127-0901-H.png",
+  "figures": {
+   "day": "2026-12-31",
+   "days": [
+    "2026-12-30",
+    "2026-12-31"
+   ],
+   "day_s": 1660,
+   "day_c": 12,
+   "day_o": 1580,
+   "day_l": 104,
+   "day_on": 1476,
+   "week_s": 5169,
+   "week_c": 42,
+   "week_o": 4920,
+   "week_l": 320,
+   "week_on": 4600,
+   "worst_cancelled": "144",
+   "worst_late": "166"
+  }
+ },
+ {
   "id": "BW-301226-0903-H6",
   "ref": "BW-301226-0903-H6",
   "kind": "manual",
