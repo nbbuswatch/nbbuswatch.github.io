@@ -1,0 +1,16 @@
+name: study-cleanup
+# Run by hand only. Deletes the temporary tmp-study-* branches left by the manual study workflows.
+on:
+  workflow_dispatch:
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for b in $(gh api "repos/${{ github.repository }}/branches?per_page=100" --jq '.[].name' | grep '^tmp-study-' || true); do
+            gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/$b" && echo "deleted $b"
+          done

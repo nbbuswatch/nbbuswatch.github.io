@@ -1,0 +1,122 @@
+name: tips-server
+# Puts the Tip game server (worker/) on Cloudflare's free plan: a Worker plus a D1 database for nicknames,
+# tips and leaderboards. Needs two repo secrets, CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID; without them it
+# does nothing. Runs when worker/ changes, or by hand from the Actions tab.
+# First run sets up the workers.dev address and the database, then saves the server's address to
+# assets/tip_api.json so the site can find it.
+on:
+  push:
+    branches: [main]
+    paths: ["worker/**", ".github/workflows/tips-server.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tips-server
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - name: Check the Cloudflare secrets
+        id: chk
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID isn't set, so the Tip game server wasn't deployed."
+            echo "go=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=1" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.chk.outputs.go == '1'
+      - uses: actions/setup-node@v4
+        if: steps.chk.outputs.go == '1'
+        with:
+          node-version: "22"
+      - name: Install wrangler
+        if: steps.chk.outputs.go == '1'
+        run: npm install -g wrangler@4
+      - name: workers.dev address
+        id: sub
+        if: steps.chk.outputs.go == '1'
+        run: |
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain"
+          auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          sub=$(curl -sS -H "$auth" "$api" | jq -r '.result.subdomain // empty')
+          if [ -z "$sub" ]; then
+            # A new account has no workers.dev address yet: pick one.
+            for name in nbbuswatch nbbuswatch-tips "nbbuswatch-$RANDOM"; do
+              res=$(curl -sS -X PUT -H "$auth" -H "Content-Type: application/json" -d "{\"subdomain\":\"$name\"}" "$api")
+              if [ "$(echo "$res" | jq -r '.success')" = "true" ]; then sub=$name; break; fi
+              echo "$res" | jq -c '.errors' || true
+            done
+          fi
+          [ -n "$sub" ] || { echo "::error::Couldn't set up a workers.dev address. Check the API token's permissions."; exit 1; }
+          echo "sub=$sub" >> "$GITHUB_OUTPUT"
+      - name: Database
+        if: steps.chk.outputs.go == '1'
+        working-directory: worker
+        run: |
+          # Kept in Oceania (Sydney players). An earlier empty one in North America, "nbbuswatch-tips", isn't used.
+          find_db() { wrangler d1 list --json | jq -r '.[] | select(.name == "nbbuswatch-tips-oc") | (.uuid // .id)' | head -1; }
+          id=$(find_db)
+          if [ -z "$id" ]; then wrangler d1 create nbbuswatch-tips-oc --location oc; id=$(find_db); fi
+          [ -n "$id" ] || { echo "::error::Couldn't find or make the D1 database. Check the API token has D1 Edit."; exit 1; }
+          sed -i "s/00000000-0000-0000-0000-000000000000/$id/" wrangler.toml
+          wrangler d1 migrations apply nbbuswatch-tips-oc --remote
+      - name: Deploy
+        if: steps.chk.outputs.go == '1'
+        working-directory: worker
+        run: wrangler deploy
+      - name: Tell the site where the server is
+        if: steps.chk.outputs.go == '1'
+        run: |
+          git checkout -- worker/wrangler.toml   # drop the filled-in database id so the pull below works
+          url="https://nbbuswatch-tips.${{ steps.sub.outputs.sub }}.workers.dev"
+          ok=""
+          for try in $(seq 1 30); do   # a brand-new workers.dev address can take a few minutes to come up
+            if curl -fsS "$url/health"; then ok=1; echo; break; fi
+            echo " (waiting for the new address to come up)"; sleep 20
+          done
+          [ -n "$ok" ] || echo "::warning::$url didn't answer yet; saving the address anyway."
+          echo "URL=$url" >> "$GITHUB_ENV"; echo "UP=$ok" >> "$GITHUB_ENV"
+          printf '{"url": "%s"}\n' "$url" > assets/tip_api.json
+          git config user.name "Northern Beaches Bus Watch"
+          git config user.email "nbbuswatch@users.noreply.github.com"
+          git add assets/tip_api.json
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Tip game: server address"
+          for try in 1 2 3 4; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            sleep $((try * 15))
+          done
+          exit 1
+      - name: Check the live server works
+        # Makes a throwaway player, places one tip, reads it back and the leaderboard, then deletes the player.
+        if: steps.chk.outputs.go == '1' && env.UP == '1'
+        run: |
+          set -e
+          if grep -q '^PAUSED = "1"' worker/wrangler.toml; then echo "Game is paused, so the live check is skipped."; curl -sS "$URL/health"; exit 0; fi
+          u="$URL"
+          j=$(curl -fsS "$u/health"); echo "health: $j"
+          nick="zzcheck$((RANDOM % 9000 + 1000))"
+          r=$(curl -sS -X POST "$u/join" -H 'Content-Type: application/json' -d "{\"nick\":\"$nick\"}")
+          tok=$(echo "$r" | jq -r '.token // empty'); [ -n "$tok" ] || { echo "join failed: $r"; exit 1; }
+          echo "join: $(echo "$r" | jq -c '{nick,bal}')"
+          odds=$(curl -fsS "https://nbbuswatch.github.io/data/tip_odds.json")
+          for i in 1 2 3 4; do   # first open whole-day slot (tips close 15 h ahead)
+            d=$(TZ=Australia/Sydney date -d "+$i day" +%F)
+            r=$(curl -sS -X POST "$u/tip" -H "Authorization: Bearer $tok" -H 'Content-Type: application/json' -d "{\"day\":\"$d\",\"w\":\"day\",\"kind\":\"net\",\"side\":\"over\",\"stake\":10}")
+            echo "tip $d: $(echo "$r" | jq -c '{error, bal, open: (.open // [] | length)}')"
+            [ "$(echo "$r" | jq -r '.open // [] | length')" = "1" ] && break
+          done
+          echo "me: $(curl -fsS "$u/me" -H "Authorization: Bearer $tok" | jq -c '{nick,bal,open:(.open|length)}')"
+          echo "board: $(curl -fsS "$u/board?p=week" -H "Authorization: Bearer $tok" | jq -c '{from,to,players,open,me}')"
+          echo "players: $(curl -fsS "$u/players" | jq -c '{players, shown: (.nicks | length)}')"
+          echo "bad nick: $(curl -sS -X POST "$u/join" -H 'Content-Type: application/json' -d '{"nick":"admin"}' | jq -c .)"
+          echo "cors: $(curl -sSI "$u/health" -H 'Origin: https://nbbuswatch.github.io' | grep -i '^access-control-allow-origin' | tr -d '\r')"
+          echo "delete: $(curl -fsS -X DELETE "$u/me" -H "Authorization: Bearer $tok" | jq -c .)"

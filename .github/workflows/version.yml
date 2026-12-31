@@ -1,0 +1,38 @@
+name: version
+# Version number (29 Dec 2026, owner asked). Whenever CHANGELOG.md is pushed, tools/version.py numbers any
+# new release heading (launch was v1.0, each release adds one) and puts the newest version in the small line
+# at the bottom of index.html. Pushes made by this job don't start it again.
+on:
+  push:
+    branches: [main]
+    paths: [CHANGELOG.md]
+  workflow_dispatch:
+concurrency:
+  group: version
+  cancel-in-progress: false
+jobs:
+  number:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Number releases
+        id: v
+        run: |
+          OUT=$(python tools/version.py)
+          echo "$OUT"
+          echo "out=$OUT" >> "$GITHUB_OUTPUT"
+      - name: Commit
+        if: contains(steps.v.outputs.out, ' changed')
+        run: |
+          git config user.name "Northern Beaches Bus Watch"
+          git config user.email "nbbuswatch@users.noreply.github.com"
+          git add CHANGELOG.md index.html
+          git commit -m "Version ${{ steps.v.outputs.out }}"
+          for i in 1 2 3 4 5; do
+            git pull --rebase -q origin main && git push -q origin HEAD:main && exit 0
+            sleep $((i * 10))
+          done
+          exit 1

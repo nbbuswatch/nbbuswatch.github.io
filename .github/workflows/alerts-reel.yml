@@ -1,0 +1,46 @@
+name: alerts-reel
+# Makes the Bus Watch cancellation alerts Reel with the ElevenLabs Australian voice (owner chose it 18 Dec 2026).
+# Runs when tools/manual/alerts_reel_go.txt changes, or by hand. Posts nothing: the video, its cover and status.txt
+# land on the alerts-reel branch for the owner to download and post himself. Without the ELEVENLABS_API_KEY secret
+# it only writes status.txt saying so. Uses about 520 ElevenLabs characters a run.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["tools/manual/alerts_reel_go.txt"]
+permissions:
+  contents: write
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests pillow numpy imageio-ffmpeg
+      - name: Voice and video
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+        run: |
+          mkdir -p out vo
+          REF=$(head -1 tools/manual/alerts_reel_go.txt | tr -cd 'A-Za-z0-9-')
+          WHEN=$(TZ=Australia/Sydney date '+%a %-d %b %Y')
+          if [ -z "$ELEVENLABS_API_KEY" ]; then
+            echo "no key: add the ELEVENLABS_API_KEY secret, then change tools/manual/alerts_reel_go.txt" > out/status.txt
+          elif python tools/manual/alerts_vo.py vo eleven; then
+            python tools/manual/alerts_intro_video.py out/alerts-intro-aussie.mp4 out/alerts-intro-aussie-cover.png "$REF" "$WHEN" vo | tee out/status.txt
+            echo "made $(date -u +%FT%TZ) ref $REF" >> out/status.txt
+          else
+            echo "voice failed $(date -u +%FT%TZ): ElevenLabs refused or no credits left (see the run log)" > out/status.txt
+          fi
+          cat out/status.txt
+      - name: Put the result on the alerts-reel branch
+        run: |
+          cd out
+          git init -q -b alerts-reel
+          git config user.name "Northern Beaches Bus Watch"
+          git config user.email "nbbuswatch@users.noreply.github.com"
+          git add -A && git commit -q -m "alerts reel $(date -u +%FT%TZ)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" alerts-reel

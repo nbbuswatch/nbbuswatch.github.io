@@ -1,0 +1,34 @@
+name: manual-caption
+# Changes the caption of a Reel already posted by manual-reel.yml (owner's ask 29 Dec 2026: take the ElevenLabs
+# credit line off the safest seat Reel). Runs when data/social/manual/caption_edit.txt changes. Video ids below.
+on:
+  push:
+    branches: [main]
+    paths: ["data/social/manual/caption_edit.txt"]
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: |
+          python - <<'PY'
+          import os, requests
+          API = "https://graph.facebook.com/v26.0"
+          tok = os.environ["FB_PAGE_TOKEN"].strip()
+          text = open("data/social/manual/caption_edit.txt", encoding="utf-8").read().strip()
+          FB_VIDEO, IG_MEDIA = "1689477835988853", "18378175258242258"
+          r = requests.post(f"{API}/{FB_VIDEO}", data={"description": text, "access_token": tok}, timeout=60)
+          print("FACEBOOK EDIT:", r.status_code, r.text[:300])
+          g = requests.get(f"{API}/{FB_VIDEO}", params={"fields": "description", "access_token": tok}, timeout=30).json()
+          print("FACEBOOK NOW:", repr(g.get("description", g)))
+          r = requests.post(f"{API}/{IG_MEDIA}", data={"caption": text, "access_token": tok}, timeout=60)
+          print("INSTAGRAM EDIT:", r.status_code, r.text[:300])
+          g = requests.get(f"{API}/{IG_MEDIA}", params={"fields": "caption", "access_token": tok}, timeout=30).json()
+          print("INSTAGRAM NOW:", repr(g.get("caption", g)))
+          PY
+        env:
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}

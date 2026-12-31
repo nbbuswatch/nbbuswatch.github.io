@@ -1,0 +1,82 @@
+name: manual-reel
+# Posts a finished one-off Reel (made by hand, e.g. the safest seat Reel, 29 Dec 2026) to the Facebook Page and
+# Instagram when data/social/manual/post.txt changes. Files: reel.mp4, cover.png (Facebook cover),
+# thumb_ms.txt (Instagram cover frame, ms), post.txt (caption, max 400). Only push post.txt once the owner has
+# said yes to that exact video and text. Facebook first; if it clearly fails nothing goes to Instagram.
+# If only Instagram failed, write the caption's length into retry_instagram.txt to retry Instagram alone.
+on:
+  push:
+    branches: [main]
+    paths: ["data/social/manual/post.txt", "data/social/manual/retry_instagram.txt"]
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests pillow numpy imageio-ffmpeg
+      - run: |
+          python - <<'PY'
+          import os, sys, requests
+          sys.path.insert(0, "tools")
+          import post_social as p
+          M = "data/social/manual/"
+          text = open(M + "post.txt", encoding="utf-8").read().strip()
+          thumb = int(open(M + "thumb_ms.txt").read().strip() or 11000)
+          page, token = (os.environ.get("FB_PAGE_ID", "").strip() or p.PAGE_ID), os.environ["FB_PAGE_TOKEN"].strip()
+          # retry_instagram.txt holds the post.txt it retries: Facebook already has it, so only Instagram goes
+          only_ig = os.path.exists(M + "retry_instagram.txt") and open(M + "retry_instagram.txt").read().split()[0] == str(len(text))
+          fb = True if only_ig else p.post_facebook_reel(M + "reel.mp4", text, M + "cover.png")
+          print("FACEBOOK RESULT:", "skipped (already posted)" if only_ig else fb, p.LAST_ERROR if not fb else "")
+          if fb is False:
+              sys.exit(1)
+          ig = p.post_instagram_reel(None, text, lambda _o: M + "reel.mp4", "manual", thumb_ms=thumb)
+          print("INSTAGRAM RESULT:", ig, p.IG_RESULT)
+          if not ig and "upload failed" in (p.IG_RESULT or ""):
+              # direct upload refused: let Instagram fetch the same file from the site instead
+              import time
+              a = requests.get(f"{p.FB_API}/{page}", params={"fields": "instagram_business_account", "access_token": token}, timeout=30).json()
+              igid = (a.get("instagram_business_account") or {}).get("id")
+              url = "https://nbbuswatch.github.io/" + M + "reel.mp4"
+              for _ in range(20):   # wait for GitHub Pages to serve this commit's file
+                  h = requests.head(url, timeout=30)
+                  if h.status_code == 200 and int(h.headers.get("content-length", 0)) == os.path.getsize(M + "reel.mp4"):
+                      break
+                  time.sleep(15)
+              r = requests.post(f"{p.FB_API}/{igid}/media", data={"media_type": "REELS", "video_url": url, "share_to_feed": "true",
+                                "caption": p.ig_caption(text), "thumb_offset": str(thumb), "access_token": token}, timeout=60)
+              print("IG url container:", r.status_code, r.text[:200])
+              cid = r.json().get("id") if r.status_code < 400 else None
+              st = {}
+              for _ in range(40):
+                  if not cid:
+                      break
+                  st = requests.get(f"{p.FB_API}/{cid}", params={"fields": "status_code,status", "access_token": token}, timeout=30).json()
+                  if st.get("status_code") in ("FINISHED", "ERROR", "EXPIRED"):
+                      break
+                  time.sleep(6)
+              print("IG url status:", st)
+              if st.get("status_code") == "FINISHED":
+                  r = requests.post(f"{p.FB_API}/{igid}/media_publish", data={"creation_id": cid, "access_token": token}, timeout=60)
+                  ig = r.status_code < 400
+                  print("INSTAGRAM RESULT (url):", ig, r.text[:200])
+          try:
+              r = requests.get(f"{p.FB_API}/{page}/video_reels", params={"fields": "permalink_url,description", "limit": 1,
+                               "access_token": token}, timeout=30).json()
+              for v in r.get("data", []):
+                  print("FACEBOOK LINK: https://www.facebook.com" + v.get("permalink_url", ""))
+              a = requests.get(f"{p.FB_API}/{page}", params={"fields": "instagram_business_account", "access_token": token}, timeout=30).json()
+              ig_id = (a.get("instagram_business_account") or {}).get("id")
+              if ig_id:
+                  m = requests.get(f"{p.FB_API}/{ig_id}/media", params={"fields": "permalink", "limit": 1, "access_token": token}, timeout=30).json()
+                  for v in m.get("data", []):
+                      print("INSTAGRAM LINK:", v.get("permalink"))
+          except Exception as exc:
+              print("links not read:", type(exc).__name__)
+          sys.exit(0 if ig else 2)
+          PY
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}

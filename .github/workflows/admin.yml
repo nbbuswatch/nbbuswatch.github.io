@@ -1,0 +1,57 @@
+name: admin
+# Started only by the owner's admin page (nbbuswatch.github.io/admin/). It can only do the fixed list of
+# actions below, and tools/admin_action.py only writes control files (posting switches, marked days).
+# It never changes any figures: those are written only by collector.py.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "What to do"
+        type: choice
+        options: [post_now_daily, post_now_story, post_now_weekly, skip_fb_story_today,
+                  pause_posts_today, pause_posts, resume_posts, mark_day, unmark_day]
+      date:
+        description: "Day to mark/unmark (YYYY-MM-DD)"
+        required: false
+        default: ""
+      note:
+        description: "Note for a marked day (max 80 characters)"
+        required: false
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: admin
+  cancel-in-progress: false
+jobs:
+  act:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Do it
+        env:   # passed as variables, never pasted into the script, so text typed in can't run as code
+          ADMIN_ACTION: ${{ inputs.action }}
+          ADMIN_DATE: ${{ inputs.date }}
+          ADMIN_NOTE: ${{ inputs.note }}
+        run: python tools/admin_action.py
+      - name: Save
+        env:
+          ADMIN_ACTION: ${{ inputs.action }}
+        run: |
+          git config user.name tracker-bot
+          git config user.email actions@users.noreply.github.com
+          git add data/social/run_now.txt data/social/ig_only.txt data/social/paused.txt events.json data/admin_log.csv 2>/dev/null || true
+          # Only these files may change; stop if anything else did.
+          if git diff --cached --name-only | grep -vE '^(data/social/(run_now|ig_only|paused)\.txt|events\.json|data/admin_log\.csv)$'; then
+            echo "Refusing: an unexpected file changed"; exit 1
+          fi
+          git commit -q -m "admin: $ADMIN_ACTION"
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase && git push -q && exit 0
+            sleep 10
+          done
+          echo "Couldn't save after 5 tries"; exit 1

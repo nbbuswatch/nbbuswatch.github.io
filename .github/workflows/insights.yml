@@ -1,0 +1,40 @@
+name: page-insights
+# Run by hand only. Pulls Facebook Page + Instagram stats for an analysis.
+# The result is encrypted with the public key given when it's started, and kept as a 1-day
+# Actions artifact. Nothing is committed (the repo is public; these numbers are private).
+on:
+  workflow_dispatch:
+    inputs:
+      pubkey:
+        description: "Base64 of a PEM RSA public key to encrypt the result with"
+        required: true
+jobs:
+  insights:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python tools/fb_insights.py "$RUNNER_TEMP/insights.json"
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+      - name: Encrypt
+        env:
+          PUBKEY: ${{ inputs.pubkey }}
+        run: |
+          cd "$RUNNER_TEMP"
+          echo "$PUBKEY" | base64 -d > pub.pem
+          openssl rand -out k.bin 32
+          gzip -9 insights.json
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in insights.json.gz -out insights.enc -pass file:k.bin
+          openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in k.bin -out k.enc
+          mkdir out && mv insights.enc k.enc out/
+          rm -f k.bin insights.json.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: insights-encrypted
+          path: ${{ runner.temp }}/out/
+          retention-days: 1

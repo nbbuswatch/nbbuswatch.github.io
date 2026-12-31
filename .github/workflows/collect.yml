@@ -1,0 +1,204 @@
+name: collect
+# Each run keeps checking the live feed every 5 minutes for about 5 hours,
+# then starts the next run itself. The hourly schedule is only a backup.
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+  issues: read
+  pull-requests: read
+concurrency:
+  group: collect
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Restore working cache
+        uses: actions/cache/restore@v4
+        with:
+          path: cache
+          key: tfnsw-${{ github.run_id }}
+          restore-keys: tfnsw-
+      - name: Private history (detailed history kept out of the public repo)
+        # If the DATA_REPO_TOKEN secret is set, the detailed history (per-trip files, untracked-bus log,
+        # site snapshots) lives in the private repo nbbuswatch/nbbuswatch-data instead of this public one.
+        # Those folders are linked into data/history/ so the collector and route pages work as before.
+        # First run: anything still in the public repo is copied across, then removed from it.
+        # Without the secret nothing changes.
+        env:
+          DATA_REPO_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+        run: |
+          [ -z "$DATA_REPO_TOKEN" ] && { echo "No DATA_REPO_TOKEN; history stays in this repo"; exit 0; }
+          url="https://x-access-token:${DATA_REPO_TOKEN}@github.com/nbbuswatch/nbbuswatch-data.git"
+          ok=""
+          for try in 1 2 3; do
+            rm -rf .private
+            if git clone -q --depth 1 "$url" .private 2>/dev/null; then ok=1; break; fi
+            sleep $((try * 15))
+          done
+          if [ -z "$ok" ]; then
+            echo "::warning::private history repo unreachable; this run keeps history in the public repo"
+            rm -rf .private; exit 0
+          fi
+          git -C .private config user.name tracker-bot
+          git -C .private config user.email actions@users.noreply.github.com
+          printf '.private\n' >> .git/info/exclude
+          for d in trips untracked snapshots positions; do
+            mkdir -p ".private/$d"
+            if [ -d "data/history/$d" ] && [ ! -L "data/history/$d" ]; then
+              cp -a --update=none "data/history/$d/." ".private/$d/"   # copy across without overwriting the private copy
+              git rm -r -q --cached "data/history/$d" 2>/dev/null || true
+              rm -rf "data/history/$d"
+            fi
+            ln -sfn "../../.private/$d" "data/history/$d"
+            printf 'data/history/%s\n' "$d" >> .git/info/exclude
+          done
+          echo "PRIVATE_HISTORY=1" >> "$GITHUB_ENV"
+      - run: pip install requests gtfs-realtime-bindings pillow cryptography cairocffi numpy opencv-python-headless
+      - name: Collect every 5 minutes
+        env:
+          TFNSW_API_KEY: ${{ secrets.TFNSW_API_KEY }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
+          PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
+          OWNER_LOGINS: ${{ secrets.OWNER_LOGINS }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+        run: |
+          echo "STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
+          git config user.name tracker-bot
+          git config user.email actions@users.noreply.github.com
+          push_private() {
+            [ -n "${PRIVATE_HISTORY:-}" ] || return 0
+            git -C .private add -A
+            git -C .private diff --cached --quiet && return 0
+            git -C .private commit -q -m "update history"
+            for try in 1 2 3; do
+              git -C .private pull -q --rebase -X theirs origin HEAD >/dev/null 2>&1 || git -C .private rebase --abort >/dev/null 2>&1 || true
+              git -C .private push -q origin HEAD && return 0
+              sleep $((try * 10))
+            done
+            echo "::warning::private history push failed; will retry next update"
+          }
+          publish() {
+            python tools/report_card.py || echo "route report card reported a problem"
+            python tools/build_route_pages.py || echo "route pages reported a problem"
+            push_private
+            git add -A data route how-we-count sitemap.xml robots.txt index.html
+            if ! git diff --cached --quiet; then
+              git commit -q -m "update data"
+              # Monthly squash (squash.yml) replaces main's history. If main no longer shares any history
+              # with this run, move onto the new main and re-add our latest data, rather than replaying
+              # thousands of old commits.
+              git fetch -q origin main || true
+              if git rev-parse -q --verify origin/main >/dev/null && ! git merge-base HEAD origin/main >/dev/null 2>&1; then
+                echo "main's history was squashed; moving onto it and keeping the latest data"
+                keep=$(mktemp -d)
+                cp -a data route sitemap.xml robots.txt "$keep"/
+                git reset -q --hard origin/main
+                rm -rf data route
+                cp -a "$keep"/. ./
+                rm -rf "$keep"
+                git add -A data route how-we-count sitemap.xml robots.txt index.html
+                git commit -q -m "update data" || true
+              fi
+              push_data
+            fi
+          }
+          # Push this run's data. A failed push used to be skipped quietly, and anything not pushed was lost
+          # when the run ended (e.g. 4-5 Dec, 11:32pm-2am). Now: rebase and retry; if the rebase hits a
+          # conflict it can't settle (e.g. we changed a file that was deleted on main), abort it, start from
+          # main, and put back every file this run changed. Failures are logged to data/publish_log.csv.
+          push_data() {
+            for try in 1 2 3 4; do
+              git fetch -q origin main || { sleep 15; continue; }
+              if ! git rebase -q -X theirs origin/main >/dev/null 2>&1; then
+                git rebase --abort >/dev/null 2>&1 || true
+                echo "rebase failed; rebuilding our data commit on top of main"
+                keep=$(mktemp -d)
+                git diff --name-only --diff-filter=AM origin/main...HEAD -- data route sitemap.xml robots.txt > "$keep/list"
+                [ -s "$keep/list" ] && tar -cf "$keep/ours.tar" -T "$keep/list"
+                git reset -q --hard origin/main
+                [ -f "$keep/ours.tar" ] && tar -xf "$keep/ours.tar"
+                rm -rf "$keep"
+                git add -A data route how-we-count sitemap.xml robots.txt index.html
+                git commit -q -m "update data" || true
+              fi
+              if git push -q origin HEAD:main; then
+                if [ -n "${PUSH_FAILS:-}" ]; then
+                  echo "$(date -u +%FT%TZ),recovered,$PUSH_FAILS" >> data/publish_log.csv
+                  PUSH_FAILS=""
+                fi
+                return 0
+              fi
+              echo "push attempt $try failed"
+              sleep $((try * 10))
+            done
+            PUSH_FAILS="${PUSH_FAILS:+$PUSH_FAILS;}$(date -u +%FT%TZ)"
+            echo "::warning::data push failed 4 times; will retry next update"
+            return 1
+          }
+          end=$(( $(date +%s) + 310*60 ))
+          # Start every update from the latest data on main (21 Dec 2026). On 18 and 21 Dec a run that had been stuck for
+          # hours saved an older copy of the files over newer ones (its rebase keeps "our" side), and the day then locked.
+          # Only when everything of ours is pushed, so nothing unsaved is thrown away.
+          sync_main() {
+            git fetch -q origin main || return 0
+            git rev-parse -q --verify origin/main >/dev/null || return 0
+            if [ -z "$(git log origin/main..HEAD --oneline 2>/dev/null)" ] && git diff --quiet -- data route sitemap.xml robots.txt \
+               && [ -z "$(git status --porcelain -- data route sitemap.xml robots.txt)" ]; then
+              git reset -q --hard origin/main
+            else
+              echo "::warning::unpushed data in this run; not syncing with main before this update"
+            fi
+          }
+          while [ "$(date +%s)" -lt "$end" ]; do
+            sync_main
+            # A stuck step can't hold up the run for hours any more (18 Dec: about 3 h 40 min).
+            timeout 1500 python collector.py || echo "collector reported a problem (or took over 25 min)"
+            timeout 120 python tools/snapshot.py || echo "snapshot reported a problem"
+            timeout 2700 python tools/post_social.py auto || echo "social posting reported a problem (or took over 45 min)"
+            timeout 120 python tools/telegram_bot.py alerts || echo "telegram alerts reported a problem"
+            publish
+            # Answer Telegram messages every 30 seconds until the next data update.
+            for i in 1 2 3 4 5 6 7 8 9; do
+              sleep 30
+              python tools/telegram_bot.py replies || true
+            done
+            publish
+          done
+          # Last chance for anything a failed push left behind, before this run's machine goes away.
+          if [ -n "${PUSH_FAILS:-}" ] || [ -n "$(git log origin/main..HEAD --oneline 2>/dev/null)" ]; then
+            push_data || echo "::error::unpushed data lost at end of run"
+          fi
+          push_private
+      - name: Save working cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: cache
+          key: tfnsw-${{ github.run_id }}
+      - name: Start the next run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Only chain if this run lasted a while, so a broken run can't loop rapidly.
+          if [ $(( $(date +%s) - ${STARTED_AT:-0} )) -gt 1800 ]; then
+            gh workflow run collect.yml --ref main -R "${{ github.repository }}"
+          else
+            echo "Run ended early; not starting another automatically."
+          fi

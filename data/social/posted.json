@@ -1,0 +1,55 @@
+{
+ "facebook": {
+  "summary": "2026-12-29",
+  "summary_tries": {
+   "2026-11-28": 3
+  },
+  "story_tries": {
+   "2026-11-29": 3
+  },
+  "last_error": "2026-11-29T07:13+11:00 story: TOKEN DEAD: replace the FB_PAGE_TOKEN secret. {\"error\":{\"message\":\"Cannot call API for app 1170406702250502 on behalf of user 122106529485554685\",\"type\":\"OAuthException\",\"code\":200,\"fbtrace_id\":\"AmM3szgtQbtqHXOemT2hRkG\"}}",
+  "token": {
+   "since": "2026-11-29T10:27+11:00",
+   "state": "ok",
+   "checked": "2027-01-01T08:57+11:00",
+   "reason": "OK: Page token for Northern Beaches Bus Watch",
+   "expires": "never",
+   "instagram": "linked: @nbbuswatch"
+  },
+  "story": "2026-12-30",
+  "story_test": "2026-11-29T11:46+11:00 posted on request",
+  "weekly": "2026-12-28",
+  "doubles": {
+   "checked": "2027-01-01T08:57+11:00",
+   "date": "2027-01-01",
+   "today": "Facebook today: 0 stories, 0 posts, 0 reels",
+   "issues": []
+  },
+  "summary_format": "2026-12-29T08:03+11:00 reel",
+  "weekly_format": "2026-12-28T09:02+11:00 photo (reel failed: video not made)",
+  "approval": {},
+  "records_checked": "2027-01-01",
+  "groups": "2026-12-30",
+  "groups_refs": [
+   "BW-301226-0903-H",
+   "BW-301226-0903-H2",
+   "BW-301226-0903-H3",
+   "BW-301226-0903-H4",
+   "BW-301226-0903-H5",
+   "BW-301226-0903-H6"
+  ],
+  "report": "2026-12-31",
+  "timelapse": "2026-12-26",
+  "report_tries": {
+   "2026-12-13": 3
+  },
+  "email_last": "2026-12-31T09:02+11:00",
+  "saturday_post": "2026-12-26T10:04+11:00 showdown"
+ },
+ "instagram": {
+  "story": "2026-12-30T06:46+11:00 skipped: Facebook only (owner's call 29 Dec 2026)",
+  "summary": "2026-12-29T08:03+11:00 ok (reel, music: own track soft02.m4a)",
+  "weekly": "2026-12-28T09:02+11:00 ok",
+  "timelapse": "2026-12-26T10:04+11:00 ok (reel, music: own track soft02.m4a)"
+ }
+}

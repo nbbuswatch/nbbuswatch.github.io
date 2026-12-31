@@ -1,0 +1,27 @@
+name: rt-setup
+# Run by hand once. Makes the key pair for the private run-time study and keeps the private half, encrypted, on the
+# study-store branch. The public half is printed so study files can be encrypted before they come into this repo.
+on:
+  workflow_dispatch:
+jobs:
+  key:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/study
+      - env:
+          STUDY_SECRET: ${{ secrets.TFNSW_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          source tools/study/store.sh
+          store_open
+          if [ ! -f "$S/key.pem.enc" ]; then
+            openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out "$RUNNER_TEMP/priv.pem" 2>/dev/null
+            senc "$RUNNER_TEMP/priv.pem" "$S/key.pem.enc"
+            printf 'Encrypted files for the private run-time study. Not published.\n' > "$S/README.txt"
+            store_push "study key"; echo "new key made"
+          else key_pem "$RUNNER_TEMP/priv.pem"; echo "key already there"; fi
+          echo "PUBLIC KEY (base64):"; openssl pkey -in "$RUNNER_TEMP/priv.pem" -pubout | base64 -w0; echo; rm -f "$RUNNER_TEMP/priv.pem"

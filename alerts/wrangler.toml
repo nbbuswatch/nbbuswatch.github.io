@@ -1,0 +1,26 @@
+# Cancellation alerts server for Northern Beaches Bus Watch (17 Dec 2026).
+# Keeps riders' alert sign-ups and sends a phone notification when one of their buses is cancelled.
+# Deployed by .github/workflows/alerts-server.yml, which fills in database_id and sets up the database.
+name = "nbbuswatch-alerts"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+SITE = "https://nbbuswatch.github.io"
+ORIGINS = "https://nbbuswatch.github.io"
+# "1" stops all alerts going out (sign-ups still work). Push this file to change it.
+PAUSED = "0"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nbbuswatch-alerts"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# Look for new cancellations every 3 minutes (the site's data updates about every 5).
+[triggers]
+crons = ["*/3 * * * *"]
+
+[observability]
+enabled = true
