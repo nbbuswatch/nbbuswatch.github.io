@@ -1101,26 +1101,27 @@ date,code,name,scheduled,cancelled,observed,late,ontime
 2027-01-01,agency:2607,Operator 2607,0,0,229,1,228
 2027-01-01,agency:3000,Operator 3000,0,0,646,6,640
 2027-01-01,agency:700077,Operator 700077,0,0,0,0,0
-2027-01-02,GSBC001,Busways R1,2519,0,13,0,13
+2027-01-02,GSBC001,Busways R1,2519,0,15,0,15
 2027-01-02,GSBC002,Transit Systems NSW SW,1434,0,9,0,9
-2027-01-02,GSBC003,Transit Systems NSW,1735,0,45,3,42
+2027-01-02,GSBC003,Transit Systems NSW,1735,0,51,4,47
 2027-01-02,GSBC004,CDC NSW R4,2064,0,103,1,102
-2027-01-02,GSBC007,Busways North West,1847,0,72,2,70
-2027-01-02,GSBC008,Keolis Downer Northern Beaches,2594,0,25,0,25
-2027-01-02,GSBC009,Transdev John Holland Buses,3887,0,216,1,215
+2027-01-02,GSBC007,Busways North West,1847,0,74,2,72
+2027-01-02,GSBC008,Keolis Downer Northern Beaches,2594,0,29,0,29
+2027-01-02,GSBC009,Transdev John Holland Buses,3887,0,221,1,220
 2027-01-02,GSBC010,U-Go Mobility,1801,0,33,0,33
 2027-01-02,GSBC014,CDC NSW R14,787,0,0,0,0
-2027-01-02,SBSC006,Transit Systems,3977,0,72,6,66
+2027-01-02,SBSC006,Transit Systems,3977,0,75,6,69
 2027-01-02,agency:2454,Operator 2454,0,0,4,0,4
 2027-01-02,agency:2606,Operator 2606,0,0,4,0,4
-2027-01-02,agency:3000,Operator 3000,0,0,6,0,6
-2027-01-02,agency:700002,Operator 700002,0,0,4,0,4
-2027-01-02,agency:700003,Operator 700003,0,0,19,0,19
-2027-01-02,agency:700005,Operator 700005,0,0,1,0,1
-2027-01-02,agency:700011,Operator 700011,0,0,13,0,13
-2027-01-02,agency:700015,Operator 700015,0,0,7,0,7
+2027-01-02,agency:2607,Operator 2607,0,0,1,0,1
+2027-01-02,agency:3000,Operator 3000,0,0,7,0,7
+2027-01-02,agency:700002,Operator 700002,0,0,5,0,5
+2027-01-02,agency:700003,Operator 700003,0,0,22,0,22
+2027-01-02,agency:700005,Operator 700005,0,0,2,0,2
+2027-01-02,agency:700011,Operator 700011,0,0,14,0,14
+2027-01-02,agency:700015,Operator 700015,0,0,8,0,8
 2027-01-02,agency:7016,Operator 7016,0,0,8,0,8
 2027-01-02,agency:7030,Operator 7030,0,0,5,0,5
 2027-01-02,agency:7054,Operator 7054,0,0,1,0,1
-2027-01-02,agency:7057,Operator 7057,0,3,3,0,3
-2027-01-02,agency:7066,Operator 7066,0,0,12,0,12
+2027-01-02,agency:7057,Operator 7057,0,3,5,0,5
+2027-01-02,agency:7066,Operator 7066,0,0,13,0,13
