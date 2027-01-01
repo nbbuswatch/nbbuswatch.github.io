@@ -997,7 +997,7 @@ window.EARLY = {};
   <p class="sub"><a href="route/"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#list"/></svg> Cancellations for every route (B1, 199, 100 and more)</a></p>
   <p class="sub">Updated about every 5 minutes. Source: Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Our figures: <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>. Cancellations and lateness are worked out from the live feed, which can contain errors (<a href="#about">how this is measured</a>). Independent; not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p>
   <p class="sub"><a href="#about" style="font-weight:600">About Bus Watch</a> · <a href="mailto:nbbuswatch@gmail.com?subject=Bus%20Watch" style="font-weight:600"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#mail"/></svg> Contact: nbbuswatch@gmail.com</a></p>
-  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.76<!--/ver--></a></p>
+  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.77<!--/ver--></a></p>
   <p class="sub" id="visits" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> <b id="visitCount"></b> visits to this site</p>
 </div>
 <!-- PREDICTIONS OFF (16 Dec 2026): <script src="assets/tip.js?v=20261214a"></script> -->
@@ -3679,6 +3679,163 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
   }).catch(() => {});
   show(); setInterval(show, 15 * 60 * 1000);
 }
+</script>
+<!-- Zippy bus (trial, 2 Jan 2027, owner asked). A little bus zips across the screen at random every 30 to 120 seconds,
+     sometimes turning one corner. It never takes taps (pointer-events none), stops when the tab is hidden, and never runs
+     when the phone asks for reduced motion. ?preview=bus runs it every few seconds for checking. -->
+<style>
+.zb-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:45;contain:strict}
+.zb-bus{position:absolute;left:0;top:0;will-change:transform;filter:drop-shadow(0 1px 1px rgba(15,23,42,.3))}
+.zb-bus svg{display:block;overflow:visible}
+.zb-puff{position:absolute;left:0;top:0;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#aab4c4;opacity:.55;animation:zbPuff .7s ease-out forwards}
+@keyframes zbPuff{to{transform:translate(var(--dx),var(--dy)) scale(2.6);opacity:0}}
+@media (prefers-color-scheme:dark){.zb-puff{background:#64748b}}
+@media (prefers-reduced-motion:reduce){.zb-layer{display:none}}
+</style>
+<script>
+(function () {
+  var Q = /[?&]preview=bus\b/.test(location.search);
+  var RM = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+  var NS = "http://www.w3.org/2000/svg", run = null, timer = 0;
+
+  // Side-on bus facing right, 88 x 36 units. Wheels are groups so they can spin.
+  var BUS = '<svg viewBox="-34 -2 124 40" xmlns="' + NS + '">' +
+    '<g class="zb-lines" stroke="#9aa6b8" stroke-width="1.6" stroke-linecap="round" opacity="0">' +
+      '<line x1="-6" y1="10" x2="-26" y2="10"/><line x1="-3" y1="17" x2="-32" y2="17"/><line x1="-6" y1="24" x2="-22" y2="24"/></g>' +
+    '<path class="zb-beam" d="M86 21 L112 14 L112 30 Z" fill="#ffe27a" opacity="0"/>' +
+    '<g class="zb-body">' +
+      '<path d="M6 3H73Q81 3 83.5 10L86.5 23.5Q87 28 82.5 28H6Q2 28 2 24V7Q2 3 6 3Z" fill="#f5f7fb" stroke="#1e3a8a" stroke-width=".8"/>' +
+      '<path d="M2 17H85.2L86.5 23.5Q87 28 82.5 28H6Q2 28 2 24Z" fill="#2f63e0"/>' +
+      '<rect x="2" y="16.2" width="83" height="1.7" fill="#f5b82e"/>' +
+      '<rect x="3" y="25.4" width="83.5" height="1.5" fill="#dc2626"/>' +
+      '<rect x="7" y="6.5" width="12" height="8" rx="1.5" fill="#15244d"/>' +
+      '<rect x="21" y="6.5" width="12" height="8" rx="1.5" fill="#15244d"/>' +
+      '<rect x="35" y="6.5" width="12" height="8" rx="1.5" fill="#15244d"/>' +
+      '<rect x="49" y="6.5" width="8" height="8" rx="1.5" fill="#15244d"/>' +
+      '<path d="M60 6.5H73.5Q78.5 6.5 80 11L81.2 14.5H60Z" fill="#15244d"/>' +
+      '<path d="M62 8L66 8L63 13.5L60.5 13.5Z" fill="#fff" opacity=".28"/><path d="M9 7.5L12 7.5L9.5 13.5L8 13.5Z" fill="#fff" opacity=".25"/>' +
+      '<rect x="61.5" y="3.6" width="11" height="2.5" rx=".6" fill="#111827"/>' +
+      '<text x="67" y="5.65" font-size="2.3" font-weight="700" fill="#fbbf24" text-anchor="middle" font-family="system-ui,sans-serif">199</text>' +
+      '<rect x="51" y="17.9" width="8" height="7.4" rx=".8" fill="none" stroke="#c7d6fb" stroke-width=".6"/>' +
+      '<text x="27" y="23.2" font-size="4" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif" letter-spacing=".3">BUS WATCH</text>' +
+      '<circle cx="85" cy="20.5" r="1.5" fill="#ffd34d"/><rect x="1.6" y="18.8" width="1.6" height="3.4" rx=".6" fill="#ef4444"/>' +
+    '</g>' +
+    '<g class="zb-w" transform="translate(20 28)"><circle r="5.3" fill="#1b1f2a"/><circle r="2.5" fill="#cbd5e1"/><rect x="-.5" y="-4.6" width="1" height="3" fill="#cbd5e1"/></g>' +
+    '<g class="zb-w" transform="translate(70 28)"><circle r="5.3" fill="#1b1f2a"/><circle r="2.5" fill="#cbd5e1"/><rect x="-.5" y="-4.6" width="1" height="3" fill="#cbd5e1"/></g>' +
+    '</svg>';
+
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function ok() { return !RM.matches && !document.hidden; }
+
+  function schedule(first) {
+    clearTimeout(timer);
+    var ms = Q ? (first ? 800 : rnd(2500, 4500)) : rnd(30000, 120000);
+    timer = setTimeout(function () { if (ok() && !run) start(); else schedule(); }, ms);
+  }
+
+  // Build a path: straight across, or straight, one rounded corner, then straight.
+  function plan(W, H, L) {
+    var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]], d1 = pick(dirs), M = L * 0.75 + 20;
+    var horiz1 = d1[0] !== 0, s = horiz1 ? d1[0] : pick([1, -1]);   // s = -1 mirrors so the roof stays up
+    var turn = Math.random() < 0.5, d2 = null, C, p0, K, end;
+    var along = horiz1 ? W : H, cross = horiz1 ? H : W;
+    if (turn) {
+      // From a vertical leg the turn must end with the roof up: s = 1 turns to the right, s = -1 to the left.
+      d2 = horiz1 ? [0, pick([1, -1])] : [s, 0];
+      var pos = (horiz1 ? d2[1] : d2[0]) > 0;
+      C = cross * (pos ? rnd(0.1, 0.5) : rnd(0.5, 0.9));             // leaves at least half the screen for leg two
+      var T = along * rnd(0.25, 0.75);
+      if (horiz1) { p0 = [d1[0] > 0 ? -M : W + M, C]; K = [T, C]; end = [T, d2[1] > 0 ? H + M : -M]; }
+      else { p0 = [C, d1[1] > 0 ? -M : H + M]; K = [C, T]; end = [d2[0] > 0 ? W + M : -M, T]; }
+    } else {
+      C = cross * rnd(0.12, 0.88);
+      if (horiz1) { p0 = [d1[0] > 0 ? -M : W + M, C]; end = [d1[0] > 0 ? W + M : -M, C]; }
+      else { p0 = [C, d1[1] > 0 ? -M : H + M]; end = [C, d1[1] > 0 ? H + M : -M]; }
+    }
+    var r = Math.min(34, Math.max(20, Math.min(W, H) * 0.06));
+    var dist = function (a, b) { return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]); };
+    var P = { d1: d1, d2: d2, s: s, p0: p0, r: r, th1: Math.atan2(d1[1], d1[0]) };
+    if (turn) {
+      P.L1 = dist(p0, K) - r; P.A = Math.PI * r / 2; P.L2 = dist(K, end) - r; P.K = K;
+      P.cw = d1[0] * d2[1] - d1[1] * d2[0];
+    } else { P.L1 = dist(p0, end); P.A = 0; P.L2 = 0; }
+    P.total = P.L1 + P.A + P.L2;
+    return P;
+  }
+
+  function at(P, t) {   // position and heading after t px of travel
+    var d1 = P.d1, d2 = P.d2, r = P.r;
+    if (t <= P.L1 || !d2) return [P.p0[0] + d1[0] * t, P.p0[1] + d1[1] * t, P.th1];
+    if (t <= P.L1 + P.A) {
+      var f = (t - P.L1) / r, cx = P.K[0] - d1[0] * r + d2[0] * r, cy = P.K[1] - d1[1] * r + d2[1] * r;
+      return [cx - d2[0] * r * Math.cos(f) + d1[0] * r * Math.sin(f), cy - d2[1] * r * Math.cos(f) + d1[1] * r * Math.sin(f), P.th1 + P.cw * f];
+    }
+    var u = t - P.L1 - P.A;
+    return [P.K[0] + d2[0] * (r + u), P.K[1] + d2[1] * (r + u), P.th1 + P.cw * Math.PI / 2];
+  }
+
+  function puff(layer, x, y, th, n) {
+    if (layer.childElementCount > 14) return;
+    for (var i = 0; i < n; i++) {
+      var p = document.createElement("i"); p.className = "zb-puff";
+      p.style.left = x + "px"; p.style.top = y + "px";
+      p.style.setProperty("--dx", (-Math.cos(th) * rnd(6, 14) + rnd(-4, 4)) + "px");
+      p.style.setProperty("--dy", (-Math.sin(th) * rnd(6, 14) + rnd(-4, 4)) + "px");
+      p.addEventListener("animationend", function () { this.remove(); });
+      layer.appendChild(p);
+    }
+  }
+
+  function start() {
+    var W = document.documentElement.clientWidth || innerWidth, H = innerHeight;
+    var L = W < 520 ? 41 : 50, BH = L * 40 / 124;         // body about 28 px long on a phone (owner: half a small app icon)
+    var layer = document.createElement("div"); layer.className = "zb-layer"; layer.setAttribute("aria-hidden", "true");
+    var el = document.createElement("div"); el.className = "zb-bus";
+    el.style.width = L + "px"; el.style.height = BH + "px";
+    el.innerHTML = BUS; el.firstChild.setAttribute("width", L); el.firstChild.setAttribute("height", BH);
+    layer.appendChild(el); document.body.appendChild(layer);
+    var body = el.querySelector(".zb-body"), lines = el.querySelector(".zb-lines"), beam = el.querySelector(".zb-beam"),
+        wheels = el.querySelectorAll(".zb-w"), k = L / 124;                  // px per svg unit
+    var P = plan(W, H, L), vMax = Math.max(340, Math.min(760, Math.max(W, H) * 0.65));
+    var t = 0, v = rnd(180, 360), vt = rnd(0.6, 1) * vMax, nextPick = rnd(0.25, 0.6), aS = 0, time = 0, last = 0, spin = 0, cornered = false;
+    puff(layer, P.p0[0], P.p0[1], P.th1, 0);
+    run = { stop: function () { cancelAnimationFrame(raf); layer.remove(); run = null; } };
+    var raf = requestAnimationFrame(function step(now) {
+      if (!ok()) { run.stop(); schedule(); return; }
+      var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now; time += dt;
+      nextPick -= dt;
+      if (nextPick <= 0) {   // zippy: a new speed every fraction of a second, sometimes a burst, sometimes a lift off
+        vt = Math.random() < 0.3 ? vMax : rnd(0.25, 1) * vMax; nextPick = rnd(0.25, 0.7);
+      }
+      var goal = vt;
+      if (P.d2 && t < P.L1) goal = Math.min(goal, Math.sqrt(170 * 170 + 2 * 2600 * Math.max(0, P.L1 - t)));   // brake for the corner
+      if (P.d2 && t >= P.L1 && t < P.L1 + P.A) goal = Math.min(goal, 210);
+      var a = Math.max(-2600, Math.min(1900, (goal - v) * 7));
+      v = Math.max(120, v + a * dt); t += v * dt;
+      aS += (a - aS) * Math.min(1, dt * 10);
+      if (P.d2 && !cornered && t >= P.L1) { cornered = true; var q = at(P, P.L1); puff(layer, q[0], q[1], q[2] + Math.PI / 2 * P.cw, 3); }
+      if (a > 1500 && v < vMax * 0.6 && Math.random() < 0.25) { var b = at(P, t); puff(layer, b[0] - Math.cos(b[2]) * 44 * k, b[1] - Math.sin(b[2]) * 44 * k, b[2], 1); }
+      if (t >= P.total) { run.stop(); schedule(); return; }
+      var p = at(P, t), tilt = Math.max(-7, Math.min(7, -aS / 2600 * 7)), bob = Math.sin(time * (8 + v / 40)) * 0.6;
+      // Centre the bus body (x 2 to 87 of the -34..90 box) on the path point
+      el.style.transform = "translate3d(" + (p[0] - (44.5 + 34) * k) + "px," + (p[1] - 17 * k) + "px,0) rotate(" + p[2] + "rad) scale(1," + P.s + ")";
+      el.style.transformOrigin = (44.5 + 34) * k + "px " + 17 * k + "px";
+      body.setAttribute("transform", "translate(0 " + bob.toFixed(2) + ") rotate(" + tilt.toFixed(2) + " 44 28)");
+      spin = (spin + v * dt / (5.3 * k) * 57.3) % 360;
+      for (var i = 0; i < wheels.length; i++) wheels[i].setAttribute("transform", "translate(" + (i ? 70 : 20) + " 28) rotate(" + spin.toFixed(1) + ")");
+      var fast = Math.max(0, Math.min(1, (v - vMax * 0.45) / (vMax * 0.45)));
+      lines.setAttribute("opacity", (fast * 0.9).toFixed(2));
+      beam.setAttribute("opacity", (0.12 + fast * 0.22).toFixed(2));
+      raf = requestAnimationFrame(step);
+    });
+  }
+
+  document.addEventListener("visibilitychange", function () { if (document.hidden && run) run.stop(); });
+  if (RM.addEventListener) RM.addEventListener("change", function () { if (RM.matches && run) run.stop(); });
+  if (document.readyState === "complete") schedule(true);
+  else addEventListener("load", function () { schedule(true); });
+})();
 </script>
 </body>
 </html>

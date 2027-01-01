@@ -9,6 +9,12 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.77 (2 Jan 2027): A little bus now and then (trial)
+
+- Every 30 seconds to 2 minutes a tiny Bus Watch bus zips across the screen, speeding up and slowing down, and now and then it turns a corner. It's a trial.
+- Taps go straight through it, so it never gets in the way, and it stays off if your phone is set to reduce motion.
+- No figures change.
+
 ## v1.76 (1 Jan 2027): "Perfect so far" on the dial
 
 - When today has no cancelled trips and every checked bus left on time, with at least 200 trips due, the Home dial gets a soft green glow and a small "Perfect so far" badge. It fades away as soon as either figure slips. Works on the Keolis and CDC switches.
