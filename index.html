@@ -997,7 +997,7 @@ window.EARLY = {};
   <p class="sub"><a href="route/"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#list"/></svg> Cancellations for every route (B1, 199, 100 and more)</a></p>
   <p class="sub">Updated about every 5 minutes. Source: Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Our figures: <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>. Cancellations and lateness are worked out from the live feed, which can contain errors (<a href="#about">how this is measured</a>). Independent; not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p>
   <p class="sub"><a href="#about" style="font-weight:600">About Bus Watch</a> · <a href="mailto:nbbuswatch@gmail.com?subject=Bus%20Watch" style="font-weight:600"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#mail"/></svg> Contact: nbbuswatch@gmail.com</a></p>
-  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.77<!--/ver--></a></p>
+  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.78<!--/ver--></a></p>
   <p class="sub" id="visits" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> <b id="visitCount"></b> visits to this site</p>
 </div>
 <!-- PREDICTIONS OFF (16 Dec 2026): <script src="assets/tip.js?v=20261214a"></script> -->
@@ -3680,29 +3680,61 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
   show(); setInterval(show, 15 * 60 * 1000);
 }
 </script>
-<!-- Zippy bus (trial, 2 Jan 2027, owner asked). A little bus zips across the screen at random every 30 to 120 seconds,
-     sometimes turning one corner. It never takes taps (pointer-events none), stops when the tab is hidden, and never runs
-     when the phone asks for reduced motion. ?preview=bus runs it every few seconds for checking. -->
+<!-- Little bus (trial, 2 Jan 2027, owner asked). Every 30 to 120 seconds a small see-through bus drives around the page
+     for about 20 to 30 seconds along the edges of the tiles and cards, stops at little red flashing stops to pick people
+     up, then drives off. It never takes taps (pointer-events none), stops when the tab is hidden, and never runs when the
+     phone asks for reduced motion. Switching the site's tabs doesn't restart the countdown.
+     ?preview=bus runs it straight away and again a few seconds after each run.
+     ?bus=settings opens a settings panel. Changes there are saved on that phone only; "Copy my settings" gives a line to
+     paste back so the defaults below can be changed for everyone. -->
 <style>
-.zb-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:45;contain:strict}
-.zb-bus{position:absolute;left:0;top:0;will-change:transform;filter:drop-shadow(0 1px 1px rgba(15,23,42,.3))}
+.zb-layer{position:absolute;left:0;top:0;overflow:hidden;pointer-events:none;z-index:45}
+.zb-bus{position:absolute;left:0;top:0;will-change:transform}
 .zb-bus svg{display:block;overflow:visible}
-.zb-puff{position:absolute;left:0;top:0;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#aab4c4;opacity:.55;animation:zbPuff .7s ease-out forwards}
-@keyframes zbPuff{to{transform:translate(var(--dx),var(--dy)) scale(2.6);opacity:0}}
+.zb-puff{position:absolute;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#aab4c4;opacity:.5;animation:zbPuff .7s ease-out forwards}
+@keyframes zbPuff{to{transform:translate(var(--dx),var(--dy)) scale(2.4);opacity:0}}
+.zb-stop{position:absolute;width:0;height:0;transition:opacity .35s}
+.zb-stop b{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#dc2626;box-shadow:0 0 0 0 rgba(220,38,38,.6);animation:zbFlash .9s ease-out infinite}
+@keyframes zbFlash{0%{box-shadow:0 0 0 0 rgba(220,38,38,.65);opacity:1}60%{box-shadow:0 0 0 7px rgba(220,38,38,0);opacity:.55}100%{box-shadow:0 0 0 0 rgba(220,38,38,0);opacity:1}}
+.zb-man{position:absolute;width:5px;height:9px;margin:-9px 0 0 -2.5px;transition:transform .28s ease-in,opacity .28s ease-in}
+.zb-man::before{content:"";position:absolute;left:1px;top:0;width:3px;height:3px;border-radius:50%;background:var(--c)}
+.zb-man::after{content:"";position:absolute;left:.5px;top:3.5px;width:4px;height:5.5px;border-radius:2px 2px 1px 1px;background:var(--c)}
 @media (prefers-color-scheme:dark){.zb-puff{background:#64748b}}
 @media (prefers-reduced-motion:reduce){.zb-layer{display:none}}
+.zb-set{position:fixed;left:8px;right:8px;bottom:8px;z-index:60;max-width:460px;margin:0 auto;background:var(--surface-1,#fff);color:var(--text-primary,#191919);border:1px solid var(--border,#e2e2e2);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.22);padding:12px 14px;font-size:14px;max-height:70vh;overflow:auto}
+.zb-set h3{margin:0 0 6px;font-size:16px}.zb-set p{margin:0 0 8px;color:var(--text-secondary,#666);font-size:12.5px}
+.zb-set label{display:block;margin:8px 0 0}.zb-set label span{float:right;font-weight:650}
+.zb-set input[type=range]{width:100%;margin:2px 0 0}
+.zb-set .zb-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.zb-set button{flex:1 1 auto;padding:9px 10px;border-radius:10px;border:1px solid var(--border,#ccc);background:transparent;color:inherit;font:inherit;font-weight:600}
+.zb-set button.zb-go{background:#2f63e0;border-color:#2f63e0;color:#fff}
 </style>
 <script>
 (function () {
-  var Q = /[?&]preview=bus\b/.test(location.search);
-  var RM = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
-  var NS = "http://www.w3.org/2000/svg", run = null, timer = 0, due = false;
+  // ===== Little bus settings (the defaults for everyone) =====
+  var DEFAULTS = {
+    on: 1,          // 1 = on, 0 = off
+    speed: 100,     // % of normal speed (normal = half the first trial's speed)
+    size: 28,       // bus length in px on a phone (a bit bigger on a computer)
+    opacity: 70,    // % solid; lower lets more text show through
+    run: 25,        // about how many seconds each drive lasts
+    gapMin: 30,     // shortest wait between drives, seconds
+    gapMax: 120,    // longest wait between drives, seconds
+    stops: 4,       // bus stops per drive (give or take one)
+    people: 3,      // most people waiting at a stop
+    zip: 60         // how zippy: 0 = smooth and steady, 100 = lots of speed changes
+  };
+  // ===========================================================
+  var KEY = "bwBusCfg", CFG = {}, saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
+  for (var k0 in DEFAULTS) CFG[k0] = typeof saved[k0] === "number" ? saved[k0] : DEFAULTS[k0];
 
-  // Side-on bus facing right, 88 x 36 units. Wheels are groups so they can spin.
+  var Q = /[?&]preview=bus\b/.test(location.search), SET = /[?&]bus=settings\b/.test(location.search);
+  var RM = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+  var NS = "http://www.w3.org/2000/svg", run = null, timer = 0, due = false, force = false;
+
   var BUS = '<svg viewBox="-34 -2 124 40" xmlns="' + NS + '" aria-hidden="true" focusable="false">' +
     '<g class="zb-lines" stroke="#9aa6b8" stroke-width="1.6" stroke-linecap="round" opacity="0">' +
       '<line x1="-6" y1="10" x2="-26" y2="10"/><line x1="-3" y1="17" x2="-32" y2="17"/><line x1="-6" y1="24" x2="-22" y2="24"/></g>' +
-    '<path class="zb-beam" d="M86 21 L112 14 L112 30 Z" fill="#ffe27a" opacity="0"/>' +
     '<g class="zb-body">' +
       '<path d="M6 3H73Q81 3 83.5 10L86.5 23.5Q87 28 82.5 28H6Q2 28 2 24V7Q2 3 6 3Z" fill="#f5f7fb" stroke="#1e3a8a" stroke-width=".8"/>' +
       '<path d="M2 17H85.2L86.5 23.5Q87 28 82.5 28H6Q2 28 2 24Z" fill="#2f63e0"/>' +
@@ -3713,7 +3745,6 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       '<rect x="35" y="6.5" width="12" height="8" rx="1.5" fill="#15244d"/>' +
       '<rect x="49" y="6.5" width="8" height="8" rx="1.5" fill="#15244d"/>' +
       '<path d="M60 6.5H73.5Q78.5 6.5 80 11L81.2 14.5H60Z" fill="#15244d"/>' +
-      '<path d="M62 8L66 8L63 13.5L60.5 13.5Z" fill="#fff" opacity=".28"/><path d="M9 7.5L12 7.5L9.5 13.5L8 13.5Z" fill="#fff" opacity=".25"/>' +
       '<rect x="61.5" y="3.6" width="11" height="2.5" rx=".6" fill="#111827"/>' +
       '<text x="67" y="5.65" font-size="2.3" font-weight="700" fill="#fbbf24" text-anchor="middle" font-family="system-ui,sans-serif">199</text>' +
       '<rect x="51" y="17.9" width="8" height="7.4" rx=".8" fill="none" stroke="#c7d6fb" stroke-width=".6"/>' +
@@ -3726,111 +3757,283 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
-  function ok() { return !RM.matches && !document.hidden; }
+  function ok() { return !RM.matches && !document.hidden && (CFG.on || force); }
 
   function schedule(first) {
     clearTimeout(timer);
-    var ms = Q ? (first ? 800 : rnd(2500, 4500)) : rnd(30000, 120000);
-    // Switching the site's tabs doesn't touch this timer. If it runs out while the browser tab is hidden,
-    // the bus waits and goes a moment after you come back, so the count never starts over.
-    timer = setTimeout(function () { if (RM.matches || run) schedule(); else if (document.hidden) due = true; else start(); }, ms);
+    var lo = Math.min(CFG.gapMin, CFG.gapMax), hi = Math.max(CFG.gapMin, CFG.gapMax);
+    var ms = Q ? (first ? 800 : rnd(2500, 4000)) : rnd(lo, hi) * 1000;
+    timer = setTimeout(function () { if (RM.matches || run || !CFG.on) schedule(); else if (document.hidden) due = true; else start(); }, ms);
   }
 
-  // Build a path: straight across, or straight, one rounded corner, then straight.
-  function plan(W, H, L) {
-    var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]], d1 = pick(dirs), M = L * 0.75 + 20;
-    var horiz1 = d1[0] !== 0, s = horiz1 ? d1[0] : pick([1, -1]);   // s = -1 mirrors so the roof stays up
-    var turn = Math.random() < 0.5, d2 = null, C, p0, K, end;
-    var along = horiz1 ? W : H, cross = horiz1 ? H : W;
-    if (turn) {
-      // From a vertical leg the turn must end with the roof up: s = 1 turns to the right, s = -1 to the left.
-      d2 = horiz1 ? [0, pick([1, -1])] : [s, 0];
-      var pos = (horiz1 ? d2[1] : d2[0]) > 0;
-      C = cross * (pos ? rnd(0.1, 0.5) : rnd(0.5, 0.9));             // leaves at least half the screen for leg two
-      var T = along * rnd(0.25, 0.75);
-      if (horiz1) { p0 = [d1[0] > 0 ? -M : W + M, C]; K = [T, C]; end = [T, d2[1] > 0 ? H + M : -M]; }
-      else { p0 = [C, d1[1] > 0 ? -M : H + M]; K = [C, T]; end = [d2[0] > 0 ? W + M : -M, T]; }
-    } else {
-      C = cross * rnd(0.12, 0.88);
-      if (horiz1) { p0 = [d1[0] > 0 ? -M : W + M, C]; end = [d1[0] > 0 ? W + M : -M, C]; }
-      else { p0 = [C, d1[1] > 0 ? -M : H + M]; end = [C, d1[1] > 0 ? H + M : -M]; }
+  // ---- The route: around the edges of tiles and cards on screen, in page coordinates so it scrolls with the page ----
+  function route(G, target) {
+    var sx = scrollX, sy = scrollY, W = document.documentElement.clientWidth, H = innerHeight, m = 16;
+    var V = { l: sx + m, t: sy + m, r: sx + W - m, b: sy + H - m };
+    var rects = [];
+    var els = document.querySelectorAll(".tile, .card");
+    for (var i = 0; i < els.length; i++) {
+      var b = els[i].getBoundingClientRect();
+      if (b.width < 60 || b.height < 24 || b.bottom < 0 || b.top > H) continue;
+      rects.push({ l: b.left + sx - G, t: b.top + sy - G, r: b.right + sx + G, b: b.bottom + sy + G });
     }
-    var r = Math.min(34, Math.max(20, Math.min(W, H) * 0.06));
-    var dist = function (a, b) { return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]); };
-    var P = { d1: d1, d2: d2, s: s, p0: p0, r: r, th1: Math.atan2(d1[1], d1[0]) };
-    if (turn) {
-      P.L1 = dist(p0, K) - r; P.A = Math.PI * r / 2; P.L2 = dist(K, end) - r; P.K = K;
-      P.cw = d1[0] * d2[1] - d1[1] * d2[0];
-    } else { P.L1 = dist(p0, end); P.A = 0; P.L2 = 0; }
-    P.total = P.L1 + P.A + P.L2;
-    return P;
+    if (!rects.length) return null;
+    function corner(R, c) { return [c === 1 || c === 2 ? R.r : R.l, c >= 2 ? R.b : R.t]; }
+    function inV(p) { return p[0] >= V.l && p[0] <= V.r && p[1] >= V.t && p[1] <= V.b; }
+    function md(a, b) { return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]); }
+    var cands = [];
+    rects.forEach(function (R, ri) { for (var c = 0; c < 4; c++) if (inV(corner(R, c))) cands.push([ri, c]); });
+    if (!cands.length) return null;
+    var st = pick(cands), cur = st[0], ci = st[1], p = corner(rects[cur], ci);
+    // come in from the nearest side of the screen, in a straight line
+    var dl = p[0] - sx, dr = sx + W - p[0], dt = p[1] - sy, db = sy + H - p[1], M = 40, mn = Math.min(dl, dr, dt, db);
+    var pts = [mn === dl ? [sx - M, p[1]] : mn === dr ? [sx + W + M, p[1]] : mn === dt ? [p[0], sy - M] : [p[0], sy + H + M], p];
+    var len = md(pts[0], p), last = -1, guard = 0;
+    while (len < target && guard++ < 60) {
+      var dir = pick([1, -1]), n = 1 + Math.floor(Math.random() * 3);
+      for (var e = 0; e < n; e++) {
+        var nc = (ci + dir + 4) % 4, q = corner(rects[cur], nc);
+        if (!inV(q)) break;
+        len += md(p, q); pts.push(q); p = q; ci = nc;
+      }
+      // hop to a nearby tile's corner
+      var best = [];
+      rects.forEach(function (R, ri) {
+        if (ri === cur || ri === last) return;
+        for (var c = 0; c < 4; c++) { var q2 = corner(R, c); if (inV(q2)) best.push([md(p, q2), ri, c, q2]); }
+      });
+      if (!best.length) break;
+      best.sort(function (a, b) { return a[0] - b[0]; });
+      var h = pick(best.slice(0, 3));
+      if (h[3][0] !== p[0] && h[3][1] !== p[1]) pts.push(Math.random() < 0.5 ? [h[3][0], p[1]] : [p[0], h[3][1]]);
+      pts.push(h[3]); len += h[0]; p = h[3]; last = cur; cur = h[1]; ci = h[2];
+    }
+    dl = p[0] - sx; dr = sx + W - p[0]; dt = p[1] - sy; db = sy + H - p[1]; mn = Math.min(dl, dr, dt, db);
+    pts.push(mn === dl ? [sx - M, p[1]] : mn === dr ? [sx + W + M, p[1]] : mn === dt ? [p[0], sy - M] : [p[0], sy + H + M]);
+    pts.rects = rects;
+    return pts;
   }
 
-  function at(P, t) {   // position and heading after t px of travel
-    var d1 = P.d1, d2 = P.d2, r = P.r;
-    if (t <= P.L1 || !d2) return [P.p0[0] + d1[0] * t, P.p0[1] + d1[1] * t, P.th1];
-    if (t <= P.L1 + P.A) {
-      var f = (t - P.L1) / r, cx = P.K[0] - d1[0] * r + d2[0] * r, cy = P.K[1] - d1[1] * r + d2[1] * r;
-      return [cx - d2[0] * r * Math.cos(f) + d1[0] * r * Math.sin(f), cy - d2[1] * r * Math.cos(f) + d1[1] * r * Math.sin(f), P.th1 + P.cw * f];
+  // Turn corner points into straight bits, rounded corners and on-the-spot turns (for a U-turn)
+  function build(pts) {
+    var P = [pts[0]];
+    for (var i = 1; i < pts.length; i++) {   // drop repeats and points in the middle of a straight line
+      var a = P[P.length - 1], b = pts[i];
+      if (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) < 1) continue;
+      if (P.length > 1) {
+        var z = P[P.length - 2], d1 = [Math.sign(a[0] - z[0]), Math.sign(a[1] - z[1])], d2 = [Math.sign(b[0] - a[0]), Math.sign(b[1] - a[1])];
+        if (d1[0] === d2[0] && d1[1] === d2[1]) { P[P.length - 1] = b; continue; }
+      }
+      P.push(b);
     }
-    var u = t - P.L1 - P.A;
-    return [P.K[0] + d2[0] * (r + u), P.K[1] + d2[1] * (r + u), P.th1 + P.cw * Math.PI / 2];
+    var segs = [], s = 0, th = 0, flip = 1, R = 9;
+    function dirOf(a, b) { return [Math.sign(b[0] - a[0]), Math.sign(b[1] - a[1])]; }
+    function near(t0, t) { while (t - t0 > Math.PI) t -= 2 * Math.PI; while (t - t0 < -Math.PI) t += 2 * Math.PI; return t; }
+    var cut = [];   // how much each corner rounds off
+    for (i = 1; i < P.length - 1; i++) {
+      var u = dirOf(P[i - 1], P[i]), w = dirOf(P[i], P[i + 1]);
+      var rev = u[0] === -w[0] && u[1] === -w[1];
+      var l1 = Math.abs(P[i][0] - P[i - 1][0]) + Math.abs(P[i][1] - P[i - 1][1]), l2 = Math.abs(P[i + 1][0] - P[i][0]) + Math.abs(P[i + 1][1] - P[i][1]);
+      cut[i] = rev ? 0 : Math.min(R, l1 / 2, l2 / 2);
+    }
+    cut[0] = 0; cut[P.length - 1] = 0;
+    th = Math.atan2(P[1][1] - P[0][1], P[1][0] - P[0][0]);
+    flip = Math.cos(th) < -0.5 ? -1 : 1;
+    for (i = 0; i < P.length - 1; i++) {
+      var d = dirOf(P[i], P[i + 1]), L = Math.abs(P[i + 1][0] - P[i][0]) + Math.abs(P[i + 1][1] - P[i][1]);
+      th = near(th, Math.atan2(d[1], d[0]));
+      if (d[1] === 0) flip = d[0];   // roof stays up on level stretches
+      var ll = L - cut[i] - cut[i + 1];
+      segs.push({ k: "L", x: P[i][0] + d[0] * cut[i], y: P[i][1] + d[1] * cut[i], d: d, len: Math.max(0, ll), s0: s, th: th, f: flip });
+      s += Math.max(0, ll);
+      if (i + 1 < P.length - 1) {
+        var d2 = dirOf(P[i + 1], P[i + 2]);
+        if (d2[0] === -d[0] && d2[1] === -d[1]) {   // U-turn: spin on the spot
+          var t2 = th + Math.PI * pick([1, -1]);
+          segs.push({ k: "S", x: P[i + 1][0], y: P[i + 1][1], len: 0, s0: s, th: th, th2: t2, f: d2[1] === 0 ? d2[0] : flip });
+          th = t2;
+        } else {
+          var r = cut[i + 1], cw = d[0] * d2[1] - d[1] * d2[0], K = P[i + 1];
+          var nf = d2[1] === 0 ? d2[0] : flip;
+          segs.push({ k: "A", cx: K[0] - d[0] * r + d2[0] * r, cy: K[1] - d[1] * r + d2[1] * r, r: r, d1: d, d2: d2, len: Math.PI * r / 2, s0: s, th: th, cw: cw, f: nf });
+          s += Math.PI * r / 2; th += cw * Math.PI / 2;
+        }
+      }
+    }
+    return { segs: segs, total: s };
   }
 
-  function puff(layer, x, y, th, n) {
-    if (layer.childElementCount > 14) return;
-    for (var i = 0; i < n; i++) {
-      var p = document.createElement("i"); p.className = "zb-puff";
-      p.style.left = x + "px"; p.style.top = y + "px";
-      p.style.setProperty("--dx", (-Math.cos(th) * rnd(6, 14) + rnd(-4, 4)) + "px");
-      p.style.setProperty("--dy", (-Math.sin(th) * rnd(6, 14) + rnd(-4, 4)) + "px");
-      p.addEventListener("animationend", function () { this.remove(); });
-      layer.appendChild(p);
-    }
+  function at(path, t) {
+    var S = path.segs, g = S[0];
+    for (var i = 0; i < S.length; i++) { if (S[i].s0 <= t) g = S[i]; else break; }
+    if (g.k === "S") return [g.x, g.y, g.th2, g.f, g];
+    var u = t - g.s0;
+    if (g.k === "L") return [g.x + g.d[0] * u, g.y + g.d[1] * u, g.th, g.f, g];
+    var f = u / g.r;
+    return [g.cx - g.d2[0] * g.r * Math.cos(f) + g.d1[0] * g.r * Math.sin(f), g.cy - g.d2[1] * g.r * Math.cos(f) + g.d1[1] * g.r * Math.sin(f), g.th + g.cw * f, g.f, g];
+  }
+
+  function puff(layer, x, y, th) {
+    var p = document.createElement("i"); p.className = "zb-puff";
+    p.style.left = x + "px"; p.style.top = y + "px";
+    p.style.setProperty("--dx", (-Math.cos(th) * rnd(6, 14) + rnd(-4, 4)) + "px");
+    p.style.setProperty("--dy", (-Math.sin(th) * rnd(6, 14) + rnd(-4, 4)) + "px");
+    p.addEventListener("animationend", function () { this.remove(); });
+    layer.appendChild(p);
   }
 
   function start() {
-    var W = document.documentElement.clientWidth || innerWidth, H = innerHeight;
-    var L = W < 520 ? 41 : 50, BH = L * 40 / 124;         // body about 28 px long on a phone (owner: half a small app icon)
+    if (run) run.stop();
+    var W = document.documentElement.clientWidth, phone = W < 520;
+    var body = Math.max(12, CFG.size) * (phone ? 1 : 1.2), k = body / 85, L = 124 * k, BH = 40 * k;
+    var G = 5 + body * 0.06;                                 // how far outside the tile edge the bus drives
+    var spd = Math.max(0.2, CFG.speed / 100), vMax = (phone ? 240 : 300) * spd, zip = CFG.zip / 100;
+    var T = CFG.run * rnd(0.8, 1.2);
+    var pts = route(G, T * vMax * 0.45);
+    if (!pts) { schedule(); return; }
+    var path = build(pts);
+    var doc = document.documentElement;
     var layer = document.createElement("div"); layer.className = "zb-layer"; layer.setAttribute("aria-hidden", "true");
+    layer.style.width = doc.scrollWidth + "px"; layer.style.height = doc.scrollHeight + "px";
     var el = document.createElement("div"); el.className = "zb-bus";
-    el.style.width = L + "px"; el.style.height = BH + "px";
+    el.style.width = L + "px"; el.style.height = BH + "px"; el.style.opacity = Math.max(0.15, Math.min(1, CFG.opacity / 100));
     el.innerHTML = BUS; el.firstChild.setAttribute("width", L); el.firstChild.setAttribute("height", BH);
+    el.style.transformOrigin = (78.5 * k) + "px " + (17 * k) + "px";
     layer.appendChild(el); document.body.appendChild(layer);
-    var body = el.querySelector(".zb-body"), lines = el.querySelector(".zb-lines"), beam = el.querySelector(".zb-beam"),
-        wheels = el.querySelectorAll(".zb-w"), k = L / 124;                  // px per svg unit
-    var P = plan(W, H, L), vMax = Math.max(340, Math.min(760, Math.max(W, H) * 0.65));
-    var t = 0, v = rnd(180, 360), vt = rnd(0.6, 1) * vMax, nextPick = rnd(0.25, 0.6), aS = 0, time = 0, last = 0, spin = 0, cornered = false;
-    puff(layer, P.p0[0], P.p0[1], P.th1, 0);
-    run = { stop: function () { cancelAnimationFrame(raf); layer.remove(); run = null; } };
-    var raf = requestAnimationFrame(function step(now) {
+    var bodyG = el.querySelector(".zb-body"), lines = el.querySelector(".zb-lines"), wheels = el.querySelectorAll(".zb-w");
+
+    // bus stops on longer straight stretches, not on the way in or out
+    var stops = [], longs = path.segs.filter(function (g, i) { return g.k === "L" && g.len > 45 && i > 0 && i < path.segs.length - 1; });
+    var want = Math.max(0, Math.round(CFG.stops + rnd(-1, 1)));
+    longs.sort(function () { return Math.random() - 0.5; });
+    longs.slice(0, want).sort(function (a, b) { return a.s0 - b.s0; }).forEach(function (g) {
+      var s = g.s0 + g.len * rnd(0.35, 0.65);
+      var x = g.x + g.d[0] * (s - g.s0), y = g.y + g.d[1] * (s - g.s0);
+      var free = function (sd) {   // is that side of the road clear of tiles?
+        var px = x - g.d[1] * sd * (G + 6), py = y + g.d[0] * sd * (G + 6);
+        return !pts.rects.some(function (R) { return px > R.l + G && px < R.r - G && py > R.t + G && py < R.b - G; });
+      };
+      var side = free(1) === free(-1) ? pick([1, -1]) : (free(1) ? 1 : -1), nx = -g.d[1] * side, ny = g.d[0] * side;
+      var stop = document.createElement("div"); stop.className = "zb-stop"; stop.style.opacity = "0";
+      var sx0 = x + nx * (BH * 0.45 + 4) + g.d[0] * body * 0.3, sy0 = y + ny * (BH * 0.45 + 4) + g.d[1] * body * 0.3;
+      stop.style.left = sx0 + "px"; stop.style.top = sy0 + "px"; stop.innerHTML = "<b></b>";
+      var men = [], n = 1 + Math.floor(Math.random() * Math.max(1, CFG.people));
+      for (var j = 0; j < n; j++) {
+        var m = document.createElement("i"); m.className = "zb-man";
+        m.style.setProperty("--c", pick(["#334155", "#7c3aed", "#0f766e", "#b45309", "#be185d", "#1d4ed8"]));
+        var off = 7 + j * 6;
+        m.style.left = (sx0 - g.d[0] * off + nx * 1) + "px"; m.style.top = (sy0 - g.d[1] * off + ny * 1 + 4) + "px";
+        men.push(m); layer.appendChild(m); m.style.opacity = "0";
+      }
+      layer.appendChild(stop);
+      stops.push({ s: s, el: stop, men: men, x: x, y: y, shown: false, done: false });
+    });
+
+    var t = 0, v = vMax * 0.6, vt = vMax * 0.8, nextPick = 0.5, aS = 0, time = 0, last = 0, spin = 0, fv = path.segs[0].f;
+    var dwell = 0, stopAt = null, spinAt = null, spinT = 0;
+    var raf;
+    run = { w: W, stop: function () { cancelAnimationFrame(raf); layer.remove(); run = null; force = false; } };
+    raf = requestAnimationFrame(function step(now) {
       if (!ok()) { run.stop(); schedule(); return; }
       var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now; time += dt;
-      nextPick -= dt;
-      if (nextPick <= 0) {   // zippy: a new speed every fraction of a second, sometimes a burst, sometimes a lift off
-        vt = Math.random() < 0.3 ? vMax : rnd(0.25, 1) * vMax; nextPick = rnd(0.25, 0.7);
+      if (time > T + 40) { run.stop(); schedule(); return; }
+      // show stops a little before the bus gets there
+      stops.forEach(function (st) {
+        if (!st.shown && st.s - t < vMax * 2.5) { st.shown = true; st.el.style.opacity = "1"; st.men.forEach(function (m) { m.style.opacity = "1"; }); }
+      });
+      var a = 0;
+      if (dwell > 0) {          // stopped: people hop on, or the bus spins round
+        dwell -= dt; v = 0;
+        if (spinAt) { spinT = Math.min(1, spinT + dt / 0.45); }
+        if (dwell <= 0) {
+          if (stopAt) { stopAt.el.style.opacity = "0"; stopAt.done = true; var p0 = at(path, t); puff(layer, p0[0] - Math.cos(p0[2]) * 44 * k, p0[1] - Math.sin(p0[2]) * 44 * k, p0[2]); }
+          if (spinAt) spinAt.passed = true;
+          stopAt = null; spinAt = null; t += 0.01; v = vMax * 0.15;
+        }
+      } else {
+        nextPick -= dt;
+        if (nextPick <= 0) { vt = (Math.random() < 0.25 * zip + 0.05 ? 1 : rnd(0.35 + 0.4 * (1 - zip), 1)) * vMax; nextPick = rnd(0.35, 0.9) * (1.6 - zip); }
+        var goal = vt, cap = Infinity;
+        path.segs.forEach(function (g) {   // slow for corners, stop for U-turns
+          if (g.s0 < t - 0.001 || g.s0 - t > 400) return;
+          if (g.k === "A") cap = Math.min(cap, Math.sqrt(55 * 55 * spd + 2 * 700 * (g.s0 - t)));
+          if (g.k === "S" && !g.passed) cap = Math.min(cap, Math.sqrt(2 * 700 * Math.max(0, g.s0 - t)));
+        });
+        stops.forEach(function (st) { if (!st.done && st.s >= t - 0.5) cap = Math.min(cap, Math.sqrt(2 * 700 * Math.max(0, st.s - t))); });
+        var cg = at(path, t)[4];
+        if (cg.k === "A") goal = Math.min(goal, 55 * Math.sqrt(spd));
+        var acc = (goal - v) * (3 + 4 * zip);
+        a = Math.max(-900, Math.min(350 + 450 * zip, acc));
+        v = Math.min(Math.max(v + a * dt, 10), Math.max(cap, 10));
+        t += v * dt;
+        // arrived at a stop or a U-turn?
+        for (var i = 0; i < stops.length; i++) {
+          var st = stops[i];
+          if (!st.done && t >= st.s - 0.8 && t < st.s + 2) {
+            t = st.s; stopAt = st; dwell = 0.35 + 0.22 * st.men.length;
+            var bp = at(path, t);
+            st.men.forEach(function (m, j) {
+              setTimeout(function () { m.style.transform = "translate(" + (bp[0] - parseFloat(m.style.left)) + "px," + (bp[1] - parseFloat(m.style.top)) + "px) scale(.3)"; m.style.opacity = "0"; }, 120 + j * 170);
+              setTimeout(function () { m.remove(); }, 600 + j * 170);
+            });
+            break;
+          }
+        }
+        if (!stopAt) path.segs.forEach(function (g) {
+          if (g.k === "S" && !g.passed && t >= g.s0 - 0.8) { t = g.s0; spinAt = g; spinT = 0; dwell = 0.5; }
+        });
       }
-      var goal = vt;
-      if (P.d2 && t < P.L1) goal = Math.min(goal, Math.sqrt(170 * 170 + 2 * 2600 * Math.max(0, P.L1 - t)));   // brake for the corner
-      if (P.d2 && t >= P.L1 && t < P.L1 + P.A) goal = Math.min(goal, 210);
-      var a = Math.max(-2600, Math.min(1900, (goal - v) * 7));
-      v = Math.max(120, v + a * dt); t += v * dt;
       aS += (a - aS) * Math.min(1, dt * 10);
-      if (P.d2 && !cornered && t >= P.L1) { cornered = true; var q = at(P, P.L1); puff(layer, q[0], q[1], q[2] + Math.PI / 2 * P.cw, 3); }
-      if (a > 1500 && v < vMax * 0.6 && Math.random() < 0.25) { var b = at(P, t); puff(layer, b[0] - Math.cos(b[2]) * 44 * k, b[1] - Math.sin(b[2]) * 44 * k, b[2], 1); }
-      if (t >= P.total) { run.stop(); schedule(); return; }
-      var p = at(P, t), tilt = Math.max(-7, Math.min(7, -aS / 2600 * 7)), bob = Math.sin(time * (8 + v / 40)) * 0.6;
-      // Centre the bus body (x 2 to 87 of the -34..90 box) on the path point
-      el.style.transform = "translate3d(" + (p[0] - (44.5 + 34) * k) + "px," + (p[1] - 17 * k) + "px,0) rotate(" + p[2] + "rad) scale(1," + P.s + ")";
-      el.style.transformOrigin = (44.5 + 34) * k + "px " + 17 * k + "px";
-      body.setAttribute("transform", "translate(0 " + bob.toFixed(2) + ") rotate(" + tilt.toFixed(2) + " 44 28)");
+      if (t >= path.total) { run.stop(); schedule(); return; }
+      var p = at(path, t), th = p[2], ft = p[3];
+      if (spinAt) { var e = spinT * spinT * (3 - 2 * spinT); th = spinAt.th + (spinAt.th2 - spinAt.th) * e; }
+      fv += (ft - fv) * Math.min(1, dt * 9);
+      var tilt = Math.max(-6, Math.min(6, -aS / 900 * 6)), bob = v > 1 ? Math.sin(time * (8 + v / 25)) * 0.6 : 0;
+      el.style.transform = "translate3d(" + (p[0] - 78.5 * k) + "px," + (p[1] - 17 * k) + "px,0) rotate(" + th + "rad) scale(1," + fv.toFixed(3) + ")";
+      bodyG.setAttribute("transform", "translate(0 " + bob.toFixed(2) + ") rotate(" + tilt.toFixed(2) + " 44 28)");
       spin = (spin + v * dt / (5.3 * k) * 57.3) % 360;
-      for (var i = 0; i < wheels.length; i++) wheels[i].setAttribute("transform", "translate(" + (i ? 70 : 20) + " 28) rotate(" + spin.toFixed(1) + ")");
-      var fast = Math.max(0, Math.min(1, (v - vMax * 0.45) / (vMax * 0.45)));
-      lines.setAttribute("opacity", (fast * 0.9).toFixed(2));
-      beam.setAttribute("opacity", (0.12 + fast * 0.22).toFixed(2));
+      for (var w = 0; w < wheels.length; w++) wheels[w].setAttribute("transform", "translate(" + (w ? 70 : 20) + " 28) rotate(" + spin.toFixed(1) + ")");
+      lines.setAttribute("opacity", (Math.max(0, Math.min(1, (v - vMax * 0.6) / (vMax * 0.4))) * 0.8).toFixed(2));
       raf = requestAnimationFrame(step);
     });
+  }
+
+  // ---- Settings panel (?bus=settings), saved on this phone only ----
+  function panel() {
+    var F = [
+      ["on", "Bus on (1) or off (0)", 0, 1, 1, ""],
+      ["speed", "Speed", 20, 300, 5, "%"],
+      ["size", "Size (length on a phone)", 12, 60, 1, " px"],
+      ["opacity", "How solid (lower = see-through)", 15, 100, 5, "%"],
+      ["run", "How long each drive lasts", 5, 90, 1, " s"],
+      ["gapMin", "Shortest wait between drives", 5, 600, 5, " s"],
+      ["gapMax", "Longest wait between drives", 5, 600, 5, " s"],
+      ["stops", "Bus stops per drive", 0, 10, 1, ""],
+      ["people", "Most people at a stop", 1, 6, 1, ""],
+      ["zip", "How zippy", 0, 100, 5, ""]
+    ];
+    var box = document.createElement("div"); box.className = "zb-set"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Little bus settings");
+    var h = "<h3>Little bus settings</h3><p>Changes save on this phone only. Tap Copy my settings and paste it to Claude to make them the default for everyone.</p>";
+    F.forEach(function (f) { h += '<label>' + f[1] + '<span id="zbv-' + f[0] + '"></span><input type="range" data-k="' + f[0] + '" min="' + f[2] + '" max="' + f[3] + '" step="' + f[4] + '"></label>'; });
+    h += '<div class="zb-row"><button class="zb-go" data-a="play">Play now</button><button data-a="copy">Copy my settings</button></div>' +
+         '<div class="zb-row"><button data-a="reset">Back to defaults</button><button data-a="close">Close</button></div>';
+    box.innerHTML = h;
+    function show() { F.forEach(function (f) { var i = box.querySelector('[data-k="' + f[0] + '"]'); i.value = CFG[f[0]]; box.querySelector("#zbv-" + f[0]).textContent = (f[0] === "on" ? (CFG.on ? "On" : "Off") : CFG[f[0]] + f[5]); }); }
+    function save() { var o = {}; for (var k in DEFAULTS) if (CFG[k] !== DEFAULTS[k]) o[k] = CFG[k]; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+    box.addEventListener("input", function (e) { var k = e.target.getAttribute("data-k"); if (!k) return; CFG[k] = +e.target.value; save(); show(); });
+    box.addEventListener("click", function (e) {
+      var a = e.target.getAttribute("data-a");
+      if (a === "play") { if (RM.matches) { e.target.textContent = "Your phone is set to reduce motion"; return; } clearTimeout(timer); start(); force = true; }
+      if (a === "reset") { for (var k in DEFAULTS) CFG[k] = DEFAULTS[k]; try { localStorage.removeItem(KEY); } catch (x) {} show(); }
+      if (a === "close") box.remove();
+      if (a === "copy") {
+        var txt = "Little bus settings: " + F.map(function (f) { return f[0] + "=" + CFG[f[0]]; }).join(", ");
+        var done = function () { e.target.textContent = "Copied"; setTimeout(function () { e.target.textContent = "Copy my settings"; }, 1800); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () { prompt("Copy this:", txt); });
+        else prompt("Copy this:", txt);
+      }
+    });
+    show(); document.body.appendChild(box);
   }
 
   document.addEventListener("visibilitychange", function () {
@@ -3838,8 +4041,11 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     else if (due) { due = false; timer = setTimeout(function () { if (ok() && !run) start(); else schedule(); }, rnd(1200, 2500)); }
   });
   if (RM.addEventListener) RM.addEventListener("change", function () { if (RM.matches && run) run.stop(); });
-  if (document.readyState === "complete") schedule(true);
-  else addEventListener("load", function () { schedule(true); });
+  // the tiles move when the site's tab changes or the window is resized, so that drive ends (the countdown carries on)
+  document.addEventListener("click", function (e) { if (run && e.target.closest && e.target.closest('[role="tab"]')) run.stop(); }, true);
+  addEventListener("resize", function () { if (run && document.documentElement.clientWidth !== run.w) run.stop(); });
+  if (SET) panel();
+  schedule(true);
 })();
 </script>
 </body>

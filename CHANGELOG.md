@@ -9,6 +9,14 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.78 (2 Jan 2027): Little bus: slower, drives round the tiles and picks people up (trial)
+
+- The little bus now drives around the page for about 20 to 30 seconds, following the edges of the tiles and cards, at about half its old speed.
+- It stops at small red flashing bus stops along the way and picks people up.
+- It's see-through, so the words underneath still show.
+- Still a trial: taps go straight through it, and it stays off if your phone is set to reduce motion.
+- No figures change.
+
 ## v1.77 (2 Jan 2027): A little bus now and then (trial)
 
 - Every 30 seconds to 2 minutes a tiny Bus Watch bus zips across the screen, speeding up and slowing down, and now and then it turns a corner. It's a trial.
