@@ -717,7 +717,7 @@ def morning_figures(now=None, live_path=None):
         times = ", ".join(fmt_time(x) for x in ts[:4]) + (f" +{len(ts) - 4} more" if len(ts) > 4 else "")
         ahead_lines.append((f"ROUTE {r}", times))
     lh = dic(L.get("last_hour"))
-    # Missing data is left blank, never shown as a partial figure (Trappy, 15 Dec 2026): same tests as the site.
+    # Missing data is left blank, never shown as a partial figure (owner, 15 Dec 2026): same tests as the site.
     lh_ok = n(lh.get("observed")) >= 0.8 * max(1, n(lh.get("scheduled")) - n(lh.get("cancelled")))
     day_ok = n(L.get("observed")) >= 0.9 * max(1, n(L.get("scheduled")) - n(L.get("count")))
     p = {"sched": n(lh.get("scheduled")), "cxl": n(lh.get("cancelled")), "obs": n(lh.get("observed")) if lh_ok else 0,
@@ -1136,7 +1136,7 @@ def _words(k):
 
 
 def pick_hook(today, d, since, gap, worst, daily, routes, quiet=False):
-    """Random hook each day (12 Dec 2026, Trappy): a milestone (worst or best day since tracking began, or a
+    """Random hook each day (12 Dec 2026, owner): a milestone (worst or best day since tracking began, or a
     week+) always leads; otherwise a random pick, never yesterday's kind and avoiding kinds used in the last
     4 days where possible. Seeded by the date so every run that day gets the same hook. Sets HOOK_TYPE."""
     global HOOK_TYPE

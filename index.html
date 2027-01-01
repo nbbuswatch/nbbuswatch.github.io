@@ -221,7 +221,7 @@ details.tripd .nrx{margin:0 0 6px}.nrs .yt.sch{color:var(--series-1);border-colo
 @media (prefers-reduced-motion:reduce){.dial::before{transition:none}}
 .st-head{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;margin-bottom:6px}
 .st-head .dlab{margin:0}
-/* Dial heading stands out and shows which operator at a glance (Trappy asked 29 Dec 2026) */
+/* Dial heading stands out and shows which operator at a glance (owner asked 29 Dec 2026) */
 .st-head #dialLab{font-size:17px;letter-spacing:.03em;color:var(--text-primary);border-left:5px solid var(--op-col);padding-left:9px;line-height:1.25}
 .st-head #dialLab .opn{color:var(--op-col)}
 .viz-root{--op-col:#1f5fbf}
@@ -1175,7 +1175,7 @@ function yesterdayRow() {   // yesterday's final day row, for the overnight view
   if (!y || PART_DAYS[y.date]) return null;
   return tracked(y, 0.9) ? y : {...y, observed: 0, ontime: 0, late: 0, part_tracked: true};
 }
-// Missing data is left blank, never shown as a partial figure (Trappy, 15 Dec 2026). A day counts as missing data
+// Missing data is left blank, never shown as a partial figure (owner, 15 Dec 2026). A day counts as missing data
 // when under 90% of its running trips were tracked (normal is 95-100%), the last hour when under 80%.
 const tracked = (t, min) => t && t.observed >= min * Math.max(1, (t.scheduled || 0) - (t.cancelled ?? t.count ?? 0));
 function blankPartial(L) {
@@ -1184,7 +1184,7 @@ function blankPartial(L) {
   const h = L.last_hour; if (h && h.scheduled && !tracked(h, 0.8)) Object.assign(h, {observed: 0, ontime: 0, late: 0});
 }
 const overnight = () => !!(L && !L.scheduled && yesterdayRow());
-// The dial follows the Keolis / CDC switch below it (Trappy asked 29 Dec 2026). Same bands and the same
+// The dial follows the Keolis / CDC switch below it (owner asked 29 Dec 2026). Same bands and the same
 // 50-trip / 30-in-the-hour / 20-checked minimums for both; CDC runs fewer trips, so off-peak it often rates
 // on today so far rather than the last hour.
 function cdcDialSrc() {
@@ -1205,11 +1205,11 @@ function dialData(op) {
   const T = src.T, h = T.last_hour, night = !T.scheduled && !!src.yRow;
   const early = !night && T.scheduled > 0 && T.scheduled < 50 && !(h && h.scheduled >= 30);
   const Y = night || early ? src.yRow : null;
-  // CDC covers only its routes through the Beaches, not all of Region 14, so the label says so (Trappy asked 29 Dec 2026)
+  // CDC covers only its routes through the Beaches, not all of Region 14, so the label says so (owner asked 29 Dec 2026)
   const o = {lab: `${op === "c" ? "CDC Beaches routes" : "Keolis buses"} right now`, Y, grey: false,
     note: op === "c" ? `${((CD && CD.routes) || []).length || 16} routes, not all of Region 14.` : ""};
   if (Y) {
-    // Waiting for today's 50 trips (or overnight): dial and needle go grey, yesterday shown small and named (Trappy asked 1 Jan 2027)
+    // Waiting for today's 50 trips (or overnight): dial and needle go grey, yesterday shown small and named (owner asked 1 Jan 2027)
     o.wait = true;
     o.cxl = 100 * Y.cancelled / Y.scheduled; o.otr = Y.observed >= 20 ? 100 * Y.ontime / Y.observed : null;
     o.why = early ? `Today's rating starts once 50 trips are due (${nf(T.scheduled)} so far, ${nf(T.count || 0)} cancelled).` : "Today's buses haven't started yet.";
@@ -1223,7 +1223,7 @@ function dialData(op) {
     o.why = `Today so far: ${T.count ? oneIn(T.count, T.scheduled) : "no"} trips cancelled` + (o.otr != null ? ` · ${pc(o.otr)} on time` : "")
       + (op === "c" && h ? ` (under 30 CDC trips in the last hour, so this rates the day so far)` : "");
   } else { o.grey = true; o.why = `Not enough ${src.who} buses running right now to rate the service.`; }
-  // Perfect so far: none cancelled and every checked bus on time today, with at least 200 trips due (Trappy OK'd 1 Jan 2027)
+  // Perfect so far: none cancelled and every checked bus on time today, with at least 200 trips due (owner OK'd 1 Jan 2027)
   o.perfect = !o.wait && !o.grey && T.scheduled >= 200 && !T.count && T.observed >= 20 && Math.round(1000 * T.ontime / T.observed) === 1000;
   return o;
 }

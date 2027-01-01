@@ -212,7 +212,7 @@ def _cdc_route_count():
 
 
 def cdc_figures(d):
-    """Keolis Region 8 against CDC's routes through the Northern Beaches only (Trappy asked 29 Dec 2026), the same
+    """Keolis Region 8 against CDC's routes through the Northern Beaches only (owner asked 29 Dec 2026), the same
     16 or so routes the site counts. Until then the CDC side was all of Region 14."""
     this, prev, a, b = weeks(d)
     reg = rows("history/regions_daily.csv")

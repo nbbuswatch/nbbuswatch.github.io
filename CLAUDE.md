@@ -3,6 +3,11 @@
 Northern Beaches Bus Watch, a public GitHub Pages site. `collector.py` runs from GitHub Actions
 every few minutes and commits "update data" to `main`, so always fetch and rebase before pushing.
 
+**Privacy (2 Jan 2027):** this repo and site are public and anonymous. Never put the owner's name, nickname,
+GitHub handle, email, phone or address in code, comments, commit messages, PR titles or PR bodies; write "owner".
+Commit as `Northern Beaches Bus Watch <nbbuswatch@users.noreply.github.com>` and push straight to a branch here;
+don't open pull requests from a personal GitHub account, because the PR author shows publicly.
+
 ## Versioning (the owner asked for this to be handled automatically)
 
 For every change you make that isn't routine data:
