@@ -9,6 +9,12 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.80 (2 Jan 2027): Little bus: wanders the whole screen (trial)
+
+- The little bus now picks a new random way at every corner, drives through the gaps all over the screen and never turns back on itself.
+- Its bus stops are spread out along the way instead of bunched together.
+- No figures change.
+
 ## v1.79 (2 Jan 2027): Little bus: bigger, easier to see and zippier (trial)
 
 - The little bus is now about 2 cm long on a phone, more solid, with a soft outline so it stands out.

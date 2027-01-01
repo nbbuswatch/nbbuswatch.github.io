@@ -997,7 +997,7 @@ window.EARLY = {};
   <p class="sub"><a href="route/"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#list"/></svg> Cancellations for every route (B1, 199, 100 and more)</a></p>
   <p class="sub">Updated about every 5 minutes. Source: Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Our figures: <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>. Cancellations and lateness are worked out from the live feed, which can contain errors (<a href="#about">how this is measured</a>). Independent; not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p>
   <p class="sub"><a href="#about" style="font-weight:600">About Bus Watch</a> · <a href="mailto:nbbuswatch@gmail.com?subject=Bus%20Watch" style="font-weight:600"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#mail"/></svg> Contact: nbbuswatch@gmail.com</a></p>
-  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.79<!--/ver--></a></p>
+  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.80<!--/ver--></a></p>
   <p class="sub" id="visits" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> <b id="visitCount"></b> visits to this site</p>
 </div>
 <!-- PREDICTIONS OFF (16 Dec 2026): <script src="assets/tip.js?v=20261214a"></script> -->
@@ -3771,59 +3771,102 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
 
   // ---- The route: around the edges of tiles and cards on screen, in page coordinates so it scrolls with the page ----
   function route(G, target) {
-    var sx = scrollX, sy = scrollY, W = document.documentElement.clientWidth, H = innerHeight, m = 16;
+    var sx = scrollX, sy = scrollY, W = document.documentElement.clientWidth, H = innerHeight, m = 10, M = 60;
     var V = { l: sx + m, t: sy + m, r: sx + W - m, b: sy + H - m };
-    var rects = [];
-    var els = document.querySelectorAll(".tile, .card");
+    var rects = [], els = document.querySelectorAll(".tile, .card");
     for (var i = 0; i < els.length; i++) {
       var b = els[i].getBoundingClientRect();
       if (b.width < 60 || b.height < 24 || b.bottom < 0 || b.top > H) continue;
       rects.push({ l: b.left + sx - G, t: b.top + sy - G, r: b.right + sx + G, b: b.bottom + sy + G });
     }
     if (!rects.length) return null;
-    function corner(R, c) { return [c === 1 || c === 2 ? R.r : R.l, c >= 2 ? R.b : R.t]; }
-    function inV(p) { return p[0] >= V.l && p[0] <= V.r && p[1] >= V.t && p[1] <= V.b; }
-    function md(a, b) { return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]); }
-    var cands = [];
-    rects.forEach(function (R, ri) { for (var c = 0; c < 4; c++) if (inV(corner(R, c))) cands.push([ri, c]); });
-    if (!cands.length) return null;
-    var st = pick(cands), cur = st[0], ci = st[1], p = corner(rects[cur], ci);
-    // come in from the nearest side of the screen, in a straight line
-    var dl = p[0] - sx, dr = sx + W - p[0], dt = p[1] - sy, db = sy + H - p[1], M = 40, mn = Math.min(dl, dr, dt, db);
-    var pts = [mn === dl ? [sx - M, p[1]] : mn === dr ? [sx + W + M, p[1]] : mn === dt ? [p[0], sy - M] : [p[0], sy + H + M], p];
-    var len = md(pts[0], p), last = -1, guard = 0, seen = {};
-    function key(q) { return Math.round(q[0] / 40) + "," + Math.round(q[1] / 40); }   // corners close together count as one place
-    function heading() { var a = pts[pts.length - 2], b = pts[pts.length - 1]; return [Math.sign(b[0] - a[0]), Math.sign(b[1] - a[1])]; }
-    function back(q) { var h = heading(), d = [Math.sign(q[0] - p[0]), Math.sign(q[1] - p[1])]; return (h[0] && d[0] === -h[0] && !d[1]) || (h[1] && d[1] === -h[1] && !d[0]); }
-    seen[key(p)] = 1;
-    while (len < target && guard++ < 80) {
-      // go round this tile, starting the way that doesn't turn back on itself
-      var dir = pick([1, -1]), n = 2 + Math.floor(Math.random() * 3);
-      if (back(corner(rects[cur], (ci + dir + 4) % 4))) dir = -dir;
-      for (var e = 0; e < n; e++) {
-        var nc = (ci + dir + 4) % 4, q = corner(rects[cur], nc);
-        if (!inV(q) || (e > 0 && seen[key(q)])) break;
-        len += md(p, q); pts.push(q); p = q; ci = nc; seen[key(q)] = 1;
-      }
-      // hop to a nearby tile's corner
-      var best = [];
-      rects.forEach(function (R, ri) {
-        if (ri === cur || ri === last) return;
-        for (var c = 0; c < 4; c++) { var q2 = corner(R, c); if (inV(q2) && md(p, q2) > 2) best.push([md(p, q2) + (seen[key(q2)] ? 600 : 0) + (back(q2) ? 800 : 0), ri, c, q2]); }
-      });
-      if (!best.length) break;
-      best.sort(function (a, b) { return a[0] - b[0]; });
-      var h = pick(best.slice(0, 3));
-      if (h[3][0] !== p[0] && h[3][1] !== p[1]) {   // an L-shaped hop; take the way round that doesn't turn back
-        var m1 = [h[3][0], p[1]], m2 = [p[0], h[3][1]];
-        pts.push(back(m1) ? m2 : back(m2) ? m1 : pick([m1, m2]));
-      }
-      len += md(p, h[3]); pts.push(h[3]); p = h[3]; last = cur; cur = h[1]; ci = h[2]; seen[key(p)] = 1;
+    // Edges that nearly line up become one street, so the gaps between tiles join up into a road map
+    function lines(v) {
+      v.sort(function (a, b) { return a - b; });
+      var out = [], g = [];
+      v.forEach(function (x) { if (g.length && x - g[g.length - 1] > 14) { out.push(g); g = []; } g.push(x); });
+      out.push(g);
+      return out.map(function (g) { return g.reduce(function (s, x) { return s + x; }, 0) / g.length; });
     }
-    dl = p[0] - sx; dr = sx + W - p[0]; dt = p[1] - sy; db = sy + H - p[1]; mn = Math.min(dl, dr, dt, db);
-    pts.push(mn === dl ? [sx - M, p[1]] : mn === dr ? [sx + W + M, p[1]] : mn === dt ? [p[0], sy - M] : [p[0], sy + H + M]);
-    pts.rects = rects;
-    return pts;
+    var xs = lines([].concat.apply([], rects.map(function (R) { return [R.l, R.r]; })));
+    var ys = lines([].concat.apply([], rects.map(function (R) { return [R.t, R.b]; })));
+    function near(v, L) { var best = L[0]; L.forEach(function (x) { if (Math.abs(x - v) < Math.abs(best - v)) best = x; }); return best; }
+    rects = rects.map(function (R) { return { l: near(R.l, xs), r: near(R.r, xs), t: near(R.t, ys), b: near(R.b, ys) }; });
+    function K(p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }
+    function inV(p) { return p[0] >= V.l && p[0] <= V.r && p[1] >= V.t && p[1] <= V.b; }
+    var nodes = {};
+    rects.forEach(function (R) { [[R.l, R.t], [R.r, R.t], [R.r, R.b], [R.l, R.b]].forEach(function (p) { if (inV(p)) nodes[K(p)] = p; }); });
+    var list = Object.keys(nodes).map(function (k) { return nodes[k]; }), adj = {};
+    function link(a, b) { var ka = K(a), kb = K(b); (adj[ka] = adj[ka] || []).indexOf(kb) < 0 && adj[ka].push(kb); (adj[kb] = adj[kb] || []).indexOf(ka) < 0 && adj[kb].push(ka); }
+    rects.forEach(function (R) {   // each side of each tile is a street, split wherever another corner sits on it
+      [[R.t, R.l, R.r, 0], [R.b, R.l, R.r, 0], [R.l, R.t, R.b, 1], [R.r, R.t, R.b, 1]].forEach(function (s) {
+        var on = list.filter(function (p) { return Math.abs(p[1 - s[3]] - s[0]) < 0.5 && p[s[3]] >= s[1] - 0.5 && p[s[3]] <= s[2] + 0.5; });
+        on.sort(function (a, b) { return a[s[3]] - b[s[3]]; });
+        for (var j = 1; j < on.length; j++) link(on[j - 1], on[j]);
+      });
+    });
+    // join corners that face each other across open space (e.g. a card above a row of tiles)
+    function blocked(a, b) {
+      var x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]), y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1]);
+      return rects.some(function (R) { return x1 > R.l + G + 2 && x0 < R.r - G - 2 && y1 > R.t + G + 2 && y0 < R.b - G - 2; });
+    }
+    list.forEach(function (p) {
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+        var best = null, bd = 1e9;
+        list.forEach(function (q) {
+          if (q === p) return;
+          var along = d[0] ? (q[0] - p[0]) * d[0] : (q[1] - p[1]) * d[1], off = d[0] ? Math.abs(q[1] - p[1]) : Math.abs(q[0] - p[0]);
+          if (off < 0.5 && along > 0 && along < bd) { bd = along; best = q; }
+        });
+        if (best && bd < 160 && !blocked(p, best)) link(p, best);
+      });
+    });
+    // drop dead ends so the bus never has to turn back
+    var changed = true;
+    while (changed) {
+      changed = false;
+      Object.keys(adj).forEach(function (k) {
+        if (adj[k].length < 2) { adj[k].forEach(function (n) { adj[n] = adj[n].filter(function (x) { return x !== k; }); }); delete adj[k]; changed = true; }
+      });
+    }
+    var keys = Object.keys(adj);
+    if (keys.length < 4) return null;
+    // a corner that is the last one on its line can come in from, or leave to, that side of the screen
+    function exits(k) {
+      var p = nodes[k], out = [];
+      var row = keys.filter(function (q) { return Math.abs(nodes[q][1] - p[1]) < 0.5; }).map(function (q) { return nodes[q][0]; });
+      var col = keys.filter(function (q) { return Math.abs(nodes[q][0] - p[0]) < 0.5; }).map(function (q) { return nodes[q][1]; });
+      if (p[0] <= Math.min.apply(null, row)) out.push([sx - M, p[1]]);
+      if (p[0] >= Math.max.apply(null, row)) out.push([sx + W + M, p[1]]);
+      if (p[1] <= Math.min.apply(null, col)) out.push([p[0], sy - M]);
+      if (p[1] >= Math.max.apply(null, col)) out.push([p[0], sy + H + M]);
+      return out.filter(function (e) { return !blocked(p, e); });
+    }
+    function md(a, b) { return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]); }
+    var starts = keys.filter(function (k) { return exits(k).length; });
+    if (!starts.length) return null;
+    var cur = pick(starts), ent = pick(exits(cur)), pts = [ent, nodes[cur]], len = md(ent, nodes[cur]), prev = null, used = {}, guard = 0;
+    // which way the bus came in from, so it doesn't drive straight back out
+    prev = "in";
+    while (guard++ < 300) {
+      if (len >= target) {
+        var ex = exits(cur).filter(function (e) { var p = nodes[cur], h = [Math.sign(p[0] - pts[pts.length - 2][0]), Math.sign(p[1] - pts[pts.length - 2][1])], d = [Math.sign(e[0] - p[0]), Math.sign(e[1] - p[1])]; return !(d[0] === -h[0] && d[1] === -h[1]); });
+        if (ex.length) { pts.push(pick(ex)); pts.rects = rects; return pts; }
+      }
+      var opts = adj[cur].filter(function (n) { return n !== prev; });
+      var w = opts.map(function (n) {
+        var e = cur < n ? cur + "|" + n : n + "|" + cur, v = used[e] ? 0.08 : 1;
+        var fresh = adj[n].filter(function (x) { var e2 = n < x ? n + "|" + x : x + "|" + n; return !used[e2]; }).length;
+        return v * (1 + fresh);
+      });
+      var sum = w.reduce(function (s, x) { return s + x; }, 0), r = Math.random() * sum, c = 0;
+      for (var j = 0; j < opts.length; j++) { r -= w[j]; if (r <= 0) { c = j; break; } }
+      var nx = opts[c];
+      used[cur < nx ? cur + "|" + nx : nx + "|" + cur] = 1;
+      len += md(nodes[cur], nodes[nx]); pts.push(nodes[nx]); prev = cur; cur = nx;
+    }
+    pts.push(pick(exits(cur).length ? exits(cur) : [[sx - M, nodes[cur][1]]]));
+    pts.rects = rects; return pts;
   }
 
   // Turn corner points into straight bits, rounded corners and on-the-spot turns (for a U-turn)
@@ -3915,12 +3958,21 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     layer.appendChild(el); document.body.appendChild(layer);
     var bodyG = el.querySelector(".zb-body"), lines = el.querySelector(".zb-lines"), wheels = el.querySelectorAll(".zb-w");
 
-    // bus stops on longer straight stretches, not on the way in or out
-    var stops = [], longs = path.segs.filter(function (g, i) { return g.k === "L" && g.len > 45 && i > 0 && i < path.segs.length - 1; });
-    var want = Math.max(0, Math.round(CFG.stops + rnd(-1, 1)));
-    longs.sort(function () { return Math.random() - 0.5; });
-    longs.slice(0, want).sort(function (a, b) { return a.s0 - b.s0; }).forEach(function (g) {
-      var s = g.s0 + g.len * rnd(0.35, 0.65);
+    // bus stops on straight stretches, spread out along the route and across the screen
+    var stops = [], want = Math.max(0, Math.round(CFG.stops + rnd(-1, 1))), cand = [];
+    path.segs.forEach(function (g, i) {
+      if (g.k !== "L" || g.len < 50 || i === 0 || i === path.segs.length - 1) return;
+      for (var u = 25; u < g.len - 25; u += 40) cand.push({ g: g, s: g.s0 + u + rnd(-8, 8) });
+    });
+    cand.sort(function () { return Math.random() - 0.5; });
+    var gapS = path.total / (want + 2), picked = [];
+    cand.forEach(function (c) {
+      if (picked.length >= want) return;
+      var x = c.g.x + c.g.d[0] * (c.s - c.g.s0), y = c.g.y + c.g.d[1] * (c.s - c.g.s0);
+      if (picked.every(function (q) { return Math.abs(q.s - c.s) > gapS && Math.hypot(q.x - x, q.y - y) > 110; })) picked.push({ g: c.g, s: c.s, x: x, y: y });
+    });
+    picked.sort(function (a, b) { return a.s - b.s; }).forEach(function (c) {
+      var g = c.g, s = c.s;
       var x = g.x + g.d[0] * (s - g.s0), y = g.y + g.d[1] * (s - g.s0);
       var free = function (sd) {   // is that side of the road clear of tiles?
         var px = x - g.d[1] * sd * (G + 6), py = y + g.d[0] * sd * (G + 6);
