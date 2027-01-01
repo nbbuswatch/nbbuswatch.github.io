@@ -997,7 +997,7 @@ window.EARLY = {};
   <p class="sub"><a href="route/"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#list"/></svg> Cancellations for every route (B1, 199, 100 and more)</a></p>
   <p class="sub">Updated about every 5 minutes. Source: Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Our figures: <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>. Cancellations and lateness are worked out from the live feed, which can contain errors (<a href="#about">how this is measured</a>). Independent; not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p>
   <p class="sub"><a href="#about" style="font-weight:600">About Bus Watch</a> · <a href="mailto:nbbuswatch@gmail.com?subject=Bus%20Watch" style="font-weight:600"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#mail"/></svg> Contact: nbbuswatch@gmail.com</a></p>
-  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.78<!--/ver--></a></p>
+  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.79<!--/ver--></a></p>
   <p class="sub" id="visits" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> <b id="visitCount"></b> visits to this site</p>
 </div>
 <!-- PREDICTIONS OFF (16 Dec 2026): <script src="assets/tip.js?v=20261214a"></script> -->
@@ -3689,18 +3689,19 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
      paste back so the defaults below can be changed for everyone. -->
 <style>
 .zb-layer{position:absolute;left:0;top:0;overflow:hidden;pointer-events:none;z-index:45}
-.zb-bus{position:absolute;left:0;top:0;will-change:transform}
+.zb-bus{position:absolute;left:0;top:0;will-change:transform;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 2px 3px rgba(15,23,42,.4))}
 .zb-bus svg{display:block;overflow:visible}
 .zb-puff{position:absolute;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#aab4c4;opacity:.5;animation:zbPuff .7s ease-out forwards}
 @keyframes zbPuff{to{transform:translate(var(--dx),var(--dy)) scale(2.4);opacity:0}}
 .zb-stop{position:absolute;width:0;height:0;transition:opacity .35s}
-.zb-stop b{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#dc2626;box-shadow:0 0 0 0 rgba(220,38,38,.6);animation:zbFlash .9s ease-out infinite}
+.zb-stop b{position:absolute;left:calc(-3px * var(--zs,1));top:calc(-3px * var(--zs,1));width:calc(6px * var(--zs,1));height:calc(6px * var(--zs,1));border-radius:50%;background:#dc2626;box-shadow:0 0 0 0 rgba(220,38,38,.6);animation:zbFlash .9s ease-out infinite}
 @keyframes zbFlash{0%{box-shadow:0 0 0 0 rgba(220,38,38,.65);opacity:1}60%{box-shadow:0 0 0 7px rgba(220,38,38,0);opacity:.55}100%{box-shadow:0 0 0 0 rgba(220,38,38,0);opacity:1}}
-.zb-man{position:absolute;width:5px;height:9px;margin:-9px 0 0 -2.5px;transition:transform .28s ease-in,opacity .28s ease-in}
-.zb-man::before{content:"";position:absolute;left:1px;top:0;width:3px;height:3px;border-radius:50%;background:var(--c)}
-.zb-man::after{content:"";position:absolute;left:.5px;top:3.5px;width:4px;height:5.5px;border-radius:2px 2px 1px 1px;background:var(--c)}
+.zb-man{position:absolute;width:5px;height:9px;margin:-9px 0 0 -2.5px;transform-origin:50% 100%;scale:var(--zs,1);transition:transform .28s ease-in,opacity .28s ease-in}
+.zb-man::before{content:"";position:absolute;left:1px;top:0;width:3px;height:3px;border-radius:50%;background:var(--c);box-shadow:0 0 0 .5px #fff}
+.zb-man::after{content:"";position:absolute;left:.5px;top:3.5px;width:4px;height:5.5px;border-radius:2px 2px 1px 1px;background:var(--c);box-shadow:0 0 0 .5px #fff}
 @media (prefers-color-scheme:dark){.zb-puff{background:#64748b}}
-@media (prefers-reduced-motion:reduce){.zb-layer{display:none}}
+@media (prefers-reduced-motion:reduce){.zb-layer:not(.zb-rmok){display:none}}
+.zb-note{position:fixed;left:8px;right:8px;top:8px;z-index:61;max-width:460px;margin:0 auto;background:#fff7ed;color:#7c2d12;border:1px solid #fdba74;border-radius:12px;padding:9px 12px;font-size:13px}
 .zb-set{position:fixed;left:8px;right:8px;bottom:8px;z-index:60;max-width:460px;margin:0 auto;background:var(--surface-1,#fff);color:var(--text-primary,#191919);border:1px solid var(--border,#e2e2e2);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.22);padding:10px 12px;font-size:13.5px;max-height:48vh;overflow:auto}
 .zb-set h3{margin:0 0 6px;font-size:16px}.zb-set p{margin:0 0 8px;color:var(--text-secondary,#666);font-size:12.5px}
 .zb-set label{display:block;margin:5px 0 0}.zb-set label span{float:right;font-weight:650}
@@ -3713,15 +3714,16 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
   // ===== Little bus settings (the defaults for everyone) =====
   var DEFAULTS = {
     on: 1,          // 1 = on, 0 = off
-    speed: 100,     // % of normal speed (normal = half the first trial's speed)
-    size: 28,       // bus length in px on a phone (a bit bigger on a computer)
-    opacity: 70,    // % solid; lower lets more text show through
+    speed: 100,     // % of normal speed
+    size: 75,       // bus length in px on a phone, 75 is about 2 cm (a bit bigger on a computer)
+    opacity: 90,    // % solid; lower lets more text show through
     run: 25,        // about how many seconds each drive lasts
     gapMin: 30,     // shortest wait between drives, seconds
     gapMax: 120,    // longest wait between drives, seconds
     stops: 4,       // bus stops per drive (give or take one)
     people: 3,      // most people waiting at a stop
-    zip: 60         // how zippy: 0 = smooth and steady, 100 = lots of speed changes
+    zip: 75,        // how zippy: 0 = smooth and steady, 100 = lots of speed changes
+    rmOk: 0         // 1 = still show on a phone set to reduce motion (only ever set from the settings panel, on that phone)
   };
   // ===========================================================
   var KEY = "bwBusCfg", CFG = {}, saved = {};
@@ -3757,13 +3759,14 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
-  function ok() { return !RM.matches && !document.hidden && (CFG.on || force); }
+  function rm() { return RM.matches && !CFG.rmOk; }
+  function ok() { return !rm() && !document.hidden && (CFG.on || force); }
 
   function schedule(first) {
     clearTimeout(timer);
     var lo = Math.min(CFG.gapMin, CFG.gapMax), hi = Math.max(CFG.gapMin, CFG.gapMax);
     var ms = Q ? (first ? 800 : rnd(2500, 4000)) : rnd(lo, hi) * 1000;
-    timer = setTimeout(function () { if (RM.matches || run || !CFG.on) schedule(); else if (document.hidden) due = true; else start(); }, ms);
+    timer = setTimeout(function () { if (rm() || run || !CFG.on) schedule(); else if (document.hidden) due = true; else start(); }, ms);
   }
 
   // ---- The route: around the edges of tiles and cards on screen, in page coordinates so it scrolls with the page ----
@@ -3824,7 +3827,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
   }
 
   // Turn corner points into straight bits, rounded corners and on-the-spot turns (for a U-turn)
-  function build(pts) {
+  function build(pts, R) {
     var P = [pts[0]];
     for (var i = 1; i < pts.length; i++) {   // drop repeats and points in the middle of a straight line
       var a = P[P.length - 1], b = pts[i];
@@ -3835,7 +3838,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       }
       P.push(b);
     }
-    var segs = [], s = 0, th = 0, flip = 1, R = 9;
+    var segs = [], s = 0, th = 0, flip = 1;
     function dirOf(a, b) { return [Math.sign(b[0] - a[0]), Math.sign(b[1] - a[1])]; }
     function near(t0, t) { while (t - t0 > Math.PI) t -= 2 * Math.PI; while (t - t0 < -Math.PI) t += 2 * Math.PI; return t; }
     var cut = [];   // how much each corner rounds off
@@ -3894,15 +3897,16 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
   function start() {
     if (run) run.stop();
     var W = document.documentElement.clientWidth, phone = W < 520;
-    var body = Math.max(12, CFG.size) * (phone ? 1 : 1.2), k = body / 85, L = 124 * k, BH = 40 * k;
-    var G = 5 + body * 0.06;                                 // how far outside the tile edge the bus drives
-    var spd = Math.max(0.2, CFG.speed / 100), vMax = (phone ? 240 : 300) * spd, zip = CFG.zip / 100;
+    var body = Math.max(20, CFG.size) * (phone ? 1 : 1.15), k = body / 85, L = 124 * k, BH = 40 * k, zs = Math.max(1, body / 40);
+    var G = 5;                                               // drives down the middle of the gap between tiles
+    var spd = Math.max(0.2, CFG.speed / 100), vMax = (phone ? 460 : 560) * spd, zip = CFG.zip / 100, vc = 90 * Math.sqrt(spd);
     var T = CFG.run * rnd(0.8, 1.2);
     var pts = route(G, T * vMax * 0.45);
     if (!pts) { schedule(); return; }
-    var path = build(pts);
+    var path = build(pts, Math.max(9, body * 0.22));
     var doc = document.documentElement;
-    var layer = document.createElement("div"); layer.className = "zb-layer"; layer.setAttribute("aria-hidden", "true");
+    var layer = document.createElement("div"); layer.className = "zb-layer" + (CFG.rmOk ? " zb-rmok" : ""); layer.setAttribute("aria-hidden", "true");
+    layer.style.setProperty("--zs", zs.toFixed(2));
     layer.style.width = doc.scrollWidth + "px"; layer.style.height = doc.scrollHeight + "px";
     var el = document.createElement("div"); el.className = "zb-bus";
     el.style.width = L + "px"; el.style.height = BH + "px"; el.style.opacity = Math.max(0.15, Math.min(1, CFG.opacity / 100));
@@ -3930,7 +3934,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       for (var j = 0; j < n; j++) {
         var m = document.createElement("i"); m.className = "zb-man";
         m.style.setProperty("--c", pick(["#334155", "#7c3aed", "#0f766e", "#b45309", "#be185d", "#1d4ed8"]));
-        var off = 7 + j * (g.d[0] ? 6 : 10);
+        var off = (7 + j * (g.d[0] ? 6 : 10)) * zs;
         m.style.left = (sx0 - g.d[0] * off + nx * 1) + "px"; m.style.top = (sy0 - g.d[1] * off + ny * 1 + 4) + "px";
         men.push(m); layer.appendChild(m); m.style.opacity = "0";
       }
@@ -3965,14 +3969,14 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
         var goal = vt, cap = Infinity;
         path.segs.forEach(function (g) {   // slow for corners, stop for U-turns
           if (g.s0 < t - 0.001 || g.s0 - t > 400) return;
-          if (g.k === "A") cap = Math.min(cap, Math.sqrt(55 * 55 * spd + 2 * 700 * (g.s0 - t)));
-          if (g.k === "S" && !g.passed) cap = Math.min(cap, Math.sqrt(2 * 700 * Math.max(0, g.s0 - t)));
+          if (g.k === "A") cap = Math.min(cap, Math.sqrt(vc * vc + 2 * 1400 * (g.s0 - t)));
+          if (g.k === "S" && !g.passed) cap = Math.min(cap, Math.sqrt(2 * 1400 * Math.max(0, g.s0 - t)));
         });
-        stops.forEach(function (st) { if (!st.done && st.s >= t - 0.5) cap = Math.min(cap, Math.sqrt(2 * 700 * Math.max(0, st.s - t))); });
+        stops.forEach(function (st) { if (!st.done && st.s >= t - 0.5) cap = Math.min(cap, Math.sqrt(2 * 1400 * Math.max(0, st.s - t))); });
         var cg = at(path, t)[4];
-        if (cg.k === "A") goal = Math.min(goal, 55 * Math.sqrt(spd));
-        var acc = (goal - v) * (3 + 4 * zip);
-        a = Math.max(-900, Math.min(350 + 450 * zip, acc));
+        if (cg.k === "A") goal = Math.min(goal, vc);
+        var acc = (goal - v) * (3 + 5 * zip);
+        a = Math.max(-1800, Math.min(600 + 900 * zip, acc));
         v = Math.min(Math.max(v + a * dt, 10), Math.max(cap, 10));
         t += v * dt;
         // arrived at a stop or a U-turn?
@@ -3997,7 +4001,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       var p = at(path, t), th = p[2], ft = p[3];
       if (spinAt) { var e = spinT * spinT * (3 - 2 * spinT); th = spinAt.th + (spinAt.th2 - spinAt.th) * e; ft = e < 0.5 ? spinAt.f0 : spinAt.f; }
       fv = ft;
-      var tilt = Math.max(-6, Math.min(6, -aS / 900 * 6)), bob = v > 1 ? Math.sin(time * (8 + v / 25)) * 0.6 : 0;
+      var tilt = Math.max(-6, Math.min(6, -aS / 1800 * 6)), bob = v > 1 ? Math.sin(time * (8 + v / 25)) * 0.6 : 0;
       el.style.transform = "translate3d(" + (p[0] - 78.5 * k) + "px," + (p[1] - 17 * k) + "px,0) rotate(" + th + "rad) scale(1," + fv.toFixed(3) + ")";
       bodyG.setAttribute("transform", "translate(0 " + bob.toFixed(2) + ") rotate(" + tilt.toFixed(2) + " 44 28)");
       spin = (spin + v * dt / (5.3 * k) * 57.3) % 360;
@@ -4012,14 +4016,15 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     var F = [
       ["on", "Bus on or off", 0, 1, 1, ""],
       ["speed", "Speed", 20, 300, 5, "%"],
-      ["size", "Size (length on a phone)", 12, 60, 1, " px"],
+      ["size", "Size (length on a phone, 75 = about 2 cm)", 30, 150, 5, " px"],
       ["opacity", "How solid (lower = see-through)", 15, 100, 5, "%"],
       ["run", "How long each drive lasts", 5, 90, 1, " s"],
       ["gapMin", "Shortest wait between drives", 5, 600, 5, " s"],
       ["gapMax", "Longest wait between drives", 5, 600, 5, " s"],
       ["stops", "Bus stops per drive", 0, 10, 1, ""],
       ["people", "Most people at a stop", 1, 6, 1, ""],
-      ["zip", "How zippy", 0, 100, 5, ""]
+      ["zip", "How zippy", 0, 100, 5, ""],
+      ["rmOk", "Show even if this phone is set to reduce motion", 0, 1, 1, ""]
     ];
     var box = document.createElement("div"); box.className = "zb-set"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Little bus settings");
     var h = "<h3>Little bus settings</h3><p>Changes save on this phone only. Tap Copy my settings and paste it to Claude to make them the default for everyone.</p>";
@@ -4027,12 +4032,12 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     h += '<div class="zb-row"><button class="zb-go" data-a="play">Play now</button><button data-a="copy">Copy my settings</button></div>' +
          '<div class="zb-row"><button data-a="reset">Back to defaults</button><button data-a="close">Close</button></div>';
     box.innerHTML = h;
-    function show() { F.forEach(function (f) { var i = box.querySelector('[data-k="' + f[0] + '"]'); i.value = CFG[f[0]]; box.querySelector("#zbv-" + f[0]).textContent = (f[0] === "on" ? (CFG.on ? "On" : "Off") : CFG[f[0]] + f[5]); }); }
+    function show() { F.forEach(function (f) { var i = box.querySelector('[data-k="' + f[0] + '"]'); i.value = CFG[f[0]]; box.querySelector("#zbv-" + f[0]).textContent = (f[0] === "on" || f[0] === "rmOk" ? (CFG[f[0]] ? (f[0] === "on" ? "On" : "Yes") : (f[0] === "on" ? "Off" : "No")) : CFG[f[0]] + f[5]); }); }
     function save() { var o = {}; for (var k in DEFAULTS) if (CFG[k] !== DEFAULTS[k]) o[k] = CFG[k]; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
     box.addEventListener("input", function (e) { var k = e.target.getAttribute("data-k"); if (!k) return; CFG[k] = +e.target.value; save(); show(); });
     box.addEventListener("click", function (e) {
       var a = e.target.getAttribute("data-a");
-      if (a === "play") { if (RM.matches) { e.target.textContent = "Your phone is set to reduce motion"; return; } clearTimeout(timer); start(); force = true; }
+      if (a === "play") { if (rm()) { e.target.textContent = "Phone is set to reduce motion (see last slider)"; return; } clearTimeout(timer); start(); force = true; }
       if (a === "reset") { for (var k in DEFAULTS) CFG[k] = DEFAULTS[k]; try { localStorage.removeItem(KEY); } catch (x) {} show(); }
       if (a === "close") box.remove();
       if (a === "copy") {
@@ -4049,11 +4054,16 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     if (document.hidden) { if (run) run.stop(); }
     else if (due) { due = false; timer = setTimeout(function () { if (ok() && !run) start(); else schedule(); }, rnd(1200, 2500)); }
   });
-  if (RM.addEventListener) RM.addEventListener("change", function () { if (RM.matches && run) run.stop(); });
+  if (RM.addEventListener) RM.addEventListener("change", function () { if (rm() && run) run.stop(); });
   // the tiles move when the site's tab changes or the window is resized, so that drive ends (the countdown carries on)
   document.addEventListener("click", function (e) { if (run && e.target.closest && e.target.closest('[role="tab"]')) run.stop(); }, true);
   addEventListener("resize", function () { if (run && document.documentElement.clientWidth !== run.w) run.stop(); });
   if (SET) panel();
+  if ((SET || Q) && RM.matches && !CFG.rmOk) {   // tell the owner why nothing shows
+    var nt = document.createElement("div"); nt.className = "zb-note"; nt.setAttribute("role", "status");
+    nt.textContent = "The little bus is hidden because this phone is set to reduce motion (Android: Remove animations). Open ?bus=settings and turn on the last slider to see it on this phone.";
+    document.body.appendChild(nt); setTimeout(function () { nt.remove(); }, 12000);
+  }
   schedule(true);
 })();
 </script>

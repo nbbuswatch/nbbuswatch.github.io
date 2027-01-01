@@ -9,6 +9,12 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.79 (2 Jan 2027): Little bus: bigger, easier to see and zippier (trial)
+
+- The little bus is now about 2 cm long on a phone, more solid, with a soft outline so it stands out.
+- It's zippy again as it drives round the tiles, still stopping to pick people up.
+- No figures change.
+
 ## v1.78 (2 Jan 2027): Little bus: slower, drives round the tiles and picks people up (trial)
 
 - The little bus now drives around the page for about 20 to 30 seconds, following the edges of the tiles and cards, at about half its old speed.
