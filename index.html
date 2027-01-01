@@ -3701,9 +3701,9 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
 .zb-man::after{content:"";position:absolute;left:.5px;top:3.5px;width:4px;height:5.5px;border-radius:2px 2px 1px 1px;background:var(--c)}
 @media (prefers-color-scheme:dark){.zb-puff{background:#64748b}}
 @media (prefers-reduced-motion:reduce){.zb-layer{display:none}}
-.zb-set{position:fixed;left:8px;right:8px;bottom:8px;z-index:60;max-width:460px;margin:0 auto;background:var(--surface-1,#fff);color:var(--text-primary,#191919);border:1px solid var(--border,#e2e2e2);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.22);padding:12px 14px;font-size:14px;max-height:70vh;overflow:auto}
+.zb-set{position:fixed;left:8px;right:8px;bottom:8px;z-index:60;max-width:460px;margin:0 auto;background:var(--surface-1,#fff);color:var(--text-primary,#191919);border:1px solid var(--border,#e2e2e2);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.22);padding:10px 12px;font-size:13.5px;max-height:48vh;overflow:auto}
 .zb-set h3{margin:0 0 6px;font-size:16px}.zb-set p{margin:0 0 8px;color:var(--text-secondary,#666);font-size:12.5px}
-.zb-set label{display:block;margin:8px 0 0}.zb-set label span{float:right;font-weight:650}
+.zb-set label{display:block;margin:5px 0 0}.zb-set label span{float:right;font-weight:650}
 .zb-set input[type=range]{width:100%;margin:2px 0 0}
 .zb-set .zb-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.zb-set button{flex:1 1 auto;padding:9px 10px;border-radius:10px;border:1px solid var(--border,#ccc);background:transparent;color:inherit;font:inherit;font-weight:600}
 .zb-set button.zb-go{background:#2f63e0;border-color:#2f63e0;color:#fff}
@@ -3788,25 +3788,34 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     // come in from the nearest side of the screen, in a straight line
     var dl = p[0] - sx, dr = sx + W - p[0], dt = p[1] - sy, db = sy + H - p[1], M = 40, mn = Math.min(dl, dr, dt, db);
     var pts = [mn === dl ? [sx - M, p[1]] : mn === dr ? [sx + W + M, p[1]] : mn === dt ? [p[0], sy - M] : [p[0], sy + H + M], p];
-    var len = md(pts[0], p), last = -1, guard = 0;
-    while (len < target && guard++ < 60) {
-      var dir = pick([1, -1]), n = 1 + Math.floor(Math.random() * 3);
+    var len = md(pts[0], p), last = -1, guard = 0, seen = {};
+    function key(q) { return Math.round(q[0] / 8) + "," + Math.round(q[1] / 8); }
+    function heading() { var a = pts[pts.length - 2], b = pts[pts.length - 1]; return [Math.sign(b[0] - a[0]), Math.sign(b[1] - a[1])]; }
+    function back(q) { var h = heading(), d = [Math.sign(q[0] - p[0]), Math.sign(q[1] - p[1])]; return (h[0] && d[0] === -h[0] && !d[1]) || (h[1] && d[1] === -h[1] && !d[0]); }
+    seen[key(p)] = 1;
+    while (len < target && guard++ < 80) {
+      // go round this tile, starting the way that doesn't turn back on itself
+      var dir = pick([1, -1]), n = 1 + Math.floor(Math.random() * 4);
+      if (back(corner(rects[cur], (ci + dir + 4) % 4))) dir = -dir;
       for (var e = 0; e < n; e++) {
         var nc = (ci + dir + 4) % 4, q = corner(rects[cur], nc);
-        if (!inV(q)) break;
-        len += md(p, q); pts.push(q); p = q; ci = nc;
+        if (!inV(q) || (e > 0 && seen[key(q)])) break;
+        len += md(p, q); pts.push(q); p = q; ci = nc; seen[key(q)] = 1;
       }
       // hop to a nearby tile's corner
       var best = [];
       rects.forEach(function (R, ri) {
         if (ri === cur || ri === last) return;
-        for (var c = 0; c < 4; c++) { var q2 = corner(R, c); if (inV(q2)) best.push([md(p, q2), ri, c, q2]); }
+        for (var c = 0; c < 4; c++) { var q2 = corner(R, c); if (inV(q2) && md(p, q2) > 2) best.push([md(p, q2) + (seen[key(q2)] ? 400 : 0) + (back(q2) ? 150 : 0), ri, c, q2]); }
       });
       if (!best.length) break;
       best.sort(function (a, b) { return a[0] - b[0]; });
       var h = pick(best.slice(0, 3));
-      if (h[3][0] !== p[0] && h[3][1] !== p[1]) pts.push(Math.random() < 0.5 ? [h[3][0], p[1]] : [p[0], h[3][1]]);
-      pts.push(h[3]); len += h[0]; p = h[3]; last = cur; cur = h[1]; ci = h[2];
+      if (h[3][0] !== p[0] && h[3][1] !== p[1]) {   // an L-shaped hop; take the way round that doesn't turn back
+        var m1 = [h[3][0], p[1]], m2 = [p[0], h[3][1]];
+        pts.push(back(m1) ? m2 : back(m2) ? m1 : pick([m1, m2]));
+      }
+      len += md(p, h[3]); pts.push(h[3]); p = h[3]; last = cur; cur = h[1]; ci = h[2]; seen[key(p)] = 1;
     }
     dl = p[0] - sx; dr = sx + W - p[0]; dt = p[1] - sy; db = sy + H - p[1]; mn = Math.min(dl, dr, dt, db);
     pts.push(mn === dl ? [sx - M, p[1]] : mn === dr ? [sx + W + M, p[1]] : mn === dt ? [p[0], sy - M] : [p[0], sy + H + M]);
@@ -3850,12 +3859,12 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
         var d2 = dirOf(P[i + 1], P[i + 2]);
         if (d2[0] === -d[0] && d2[1] === -d[1]) {   // U-turn: spin on the spot
           var t2 = th + Math.PI * pick([1, -1]);
-          segs.push({ k: "S", x: P[i + 1][0], y: P[i + 1][1], len: 0, s0: s, th: th, th2: t2, f: d2[1] === 0 ? d2[0] : flip });
+          segs.push({ k: "S", x: P[i + 1][0], y: P[i + 1][1], len: 0, s0: s, th: th, th2: t2, f: d2[1] === 0 ? d2[0] : flip, f0: flip });
           th = t2;
         } else {
           var r = cut[i + 1], cw = d[0] * d2[1] - d[1] * d2[0], K = P[i + 1];
           var nf = d2[1] === 0 ? d2[0] : flip;
-          segs.push({ k: "A", cx: K[0] - d[0] * r + d2[0] * r, cy: K[1] - d[1] * r + d2[1] * r, r: r, d1: d, d2: d2, len: Math.PI * r / 2, s0: s, th: th, cw: cw, f: nf });
+          segs.push({ k: "A", cx: K[0] - d[0] * r + d2[0] * r, cy: K[1] - d[1] * r + d2[1] * r, r: r, d1: d, d2: d2, len: Math.PI * r / 2, s0: s, th: th, cw: cw, f: nf, f0: flip });
           s += Math.PI * r / 2; th += cw * Math.PI / 2;
         }
       }
@@ -3870,7 +3879,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     var u = t - g.s0;
     if (g.k === "L") return [g.x + g.d[0] * u, g.y + g.d[1] * u, g.th, g.f, g];
     var f = u / g.r;
-    return [g.cx - g.d2[0] * g.r * Math.cos(f) + g.d1[0] * g.r * Math.sin(f), g.cy - g.d2[1] * g.r * Math.cos(f) + g.d1[1] * g.r * Math.sin(f), g.th + g.cw * f, g.f, g];
+    return [g.cx - g.d2[0] * g.r * Math.cos(f) + g.d1[0] * g.r * Math.sin(f), g.cy - g.d2[1] * g.r * Math.cos(f) + g.d1[1] * g.r * Math.sin(f), g.th + g.cw * f, f < Math.PI / 4 ? g.f0 : g.f, g];
   }
 
   function puff(layer, x, y, th) {
@@ -3921,7 +3930,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       for (var j = 0; j < n; j++) {
         var m = document.createElement("i"); m.className = "zb-man";
         m.style.setProperty("--c", pick(["#334155", "#7c3aed", "#0f766e", "#b45309", "#be185d", "#1d4ed8"]));
-        var off = 7 + j * 6;
+        var off = 7 + j * (g.d[0] ? 6 : 10);
         m.style.left = (sx0 - g.d[0] * off + nx * 1) + "px"; m.style.top = (sy0 - g.d[1] * off + ny * 1 + 4) + "px";
         men.push(m); layer.appendChild(m); m.style.opacity = "0";
       }
@@ -3986,8 +3995,8 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       aS += (a - aS) * Math.min(1, dt * 10);
       if (t >= path.total) { run.stop(); schedule(); return; }
       var p = at(path, t), th = p[2], ft = p[3];
-      if (spinAt) { var e = spinT * spinT * (3 - 2 * spinT); th = spinAt.th + (spinAt.th2 - spinAt.th) * e; }
-      fv += (ft - fv) * Math.min(1, dt * 9);
+      if (spinAt) { var e = spinT * spinT * (3 - 2 * spinT); th = spinAt.th + (spinAt.th2 - spinAt.th) * e; ft = e < 0.5 ? spinAt.f0 : spinAt.f; }
+      fv = ft;
       var tilt = Math.max(-6, Math.min(6, -aS / 900 * 6)), bob = v > 1 ? Math.sin(time * (8 + v / 25)) * 0.6 : 0;
       el.style.transform = "translate3d(" + (p[0] - 78.5 * k) + "px," + (p[1] - 17 * k) + "px,0) rotate(" + th + "rad) scale(1," + fv.toFixed(3) + ")";
       bodyG.setAttribute("transform", "translate(0 " + bob.toFixed(2) + ") rotate(" + tilt.toFixed(2) + " 44 28)");
@@ -4001,7 +4010,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
   // ---- Settings panel (?bus=settings), saved on this phone only ----
   function panel() {
     var F = [
-      ["on", "Bus on (1) or off (0)", 0, 1, 1, ""],
+      ["on", "Bus on or off", 0, 1, 1, ""],
       ["speed", "Speed", 20, 300, 5, "%"],
       ["size", "Size (length on a phone)", 12, 60, 1, " px"],
       ["opacity", "How solid (lower = see-through)", 15, 100, 5, "%"],
