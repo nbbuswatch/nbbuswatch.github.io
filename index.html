@@ -3882,7 +3882,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     var u = t - g.s0;
     if (g.k === "L") return [g.x + g.d[0] * u, g.y + g.d[1] * u, g.th, g.f, g];
     var f = u / g.r;
-    return [g.cx - g.d2[0] * g.r * Math.cos(f) + g.d1[0] * g.r * Math.sin(f), g.cy - g.d2[1] * g.r * Math.cos(f) + g.d1[1] * g.r * Math.sin(f), g.th + g.cw * f, f < Math.PI / 4 ? g.f0 : g.f, g];
+    return [g.cx - g.d2[0] * g.r * Math.cos(f) + g.d1[0] * g.r * Math.sin(f), g.cy - g.d2[1] * g.r * Math.cos(f) + g.d1[1] * g.r * Math.sin(f), g.th + g.cw * f, g.f, g];   // any mirror flip happens as the turn starts, while the bus still points up or down
   }
 
   function puff(layer, x, y, th) {
