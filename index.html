@@ -3792,13 +3792,13 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     var dl = p[0] - sx, dr = sx + W - p[0], dt = p[1] - sy, db = sy + H - p[1], M = 40, mn = Math.min(dl, dr, dt, db);
     var pts = [mn === dl ? [sx - M, p[1]] : mn === dr ? [sx + W + M, p[1]] : mn === dt ? [p[0], sy - M] : [p[0], sy + H + M], p];
     var len = md(pts[0], p), last = -1, guard = 0, seen = {};
-    function key(q) { return Math.round(q[0] / 8) + "," + Math.round(q[1] / 8); }
+    function key(q) { return Math.round(q[0] / 40) + "," + Math.round(q[1] / 40); }   // corners close together count as one place
     function heading() { var a = pts[pts.length - 2], b = pts[pts.length - 1]; return [Math.sign(b[0] - a[0]), Math.sign(b[1] - a[1])]; }
     function back(q) { var h = heading(), d = [Math.sign(q[0] - p[0]), Math.sign(q[1] - p[1])]; return (h[0] && d[0] === -h[0] && !d[1]) || (h[1] && d[1] === -h[1] && !d[0]); }
     seen[key(p)] = 1;
     while (len < target && guard++ < 80) {
       // go round this tile, starting the way that doesn't turn back on itself
-      var dir = pick([1, -1]), n = 1 + Math.floor(Math.random() * 4);
+      var dir = pick([1, -1]), n = 2 + Math.floor(Math.random() * 3);
       if (back(corner(rects[cur], (ci + dir + 4) % 4))) dir = -dir;
       for (var e = 0; e < n; e++) {
         var nc = (ci + dir + 4) % 4, q = corner(rects[cur], nc);
@@ -3809,7 +3809,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       var best = [];
       rects.forEach(function (R, ri) {
         if (ri === cur || ri === last) return;
-        for (var c = 0; c < 4; c++) { var q2 = corner(R, c); if (inV(q2) && md(p, q2) > 2) best.push([md(p, q2) + (seen[key(q2)] ? 400 : 0) + (back(q2) ? 150 : 0), ri, c, q2]); }
+        for (var c = 0; c < 4; c++) { var q2 = corner(R, c); if (inV(q2) && md(p, q2) > 2) best.push([md(p, q2) + (seen[key(q2)] ? 600 : 0) + (back(q2) ? 800 : 0), ri, c, q2]); }
       });
       if (!best.length) break;
       best.sort(function (a, b) { return a[0] - b[0]; });
