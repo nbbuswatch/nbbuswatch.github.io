@@ -3726,7 +3726,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     rmOk: 0         // 1 = still show on a phone set to reduce motion (only ever set from the settings panel, on that phone)
   };
   // ===========================================================
-  var KEY = "bwBusCfg", CFG = {}, saved = {};
+  var KEY = "bwBusCfg2", CFG = {}, saved = {};   // new key from v1.79 so sliders saved on older versions (tiny bus) no longer apply
   try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
   for (var k0 in DEFAULTS) CFG[k0] = typeof saved[k0] === "number" ? saved[k0] : DEFAULTS[k0];
 
