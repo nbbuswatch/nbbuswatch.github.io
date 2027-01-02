@@ -9,6 +9,11 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.112 (3 Jan 2027): Our vision page
+
+- New small page /vision/ with the Bus Watch vision, agreed by the owner: "Buses on the Northern Beaches and North Shore that run when they say they will, on timetables that give drivers a fair go. We get there with honest figures that passengers and decision makers can both trust. Facts, never a bash page."
+- A small "Our vision" link at the bottom of the home page, every route page, the route list, How we count, Install and Bus Farts. Display only.
+
 ## v1.111 (3 Jan 2027): Little bus: only on for about a quarter of the day
 
 - Owner asked for it to run less: it now only starts drives inside random on-blocks of 15 to 60 minutes that add up to 25% of each day (6 hours), Sydney time. Outside those blocks it stays off.

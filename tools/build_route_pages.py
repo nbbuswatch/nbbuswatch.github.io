@@ -435,7 +435,7 @@ def route_page(rid, r, since, updated, now, today, t_sched, t_cx):
 *On time = left its first stop no more than 59 seconds early or 5 minutes 59 seconds late (TfNSW definition), out of trips with live tracking.
 Figures are calculated from Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>); our figures <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>, checked about every 5 minutes. Cancellations and lateness are worked out from the live feed, which can contain errors
 (<a href="/how-we-count/">how this is measured</a>). Independent, not affiliated with or endorsed by Keolis Downer or Transport for NSW. Page updated {now.strftime('%-d %b %Y, %-I:%M%p').replace('AM', 'am').replace('PM', 'pm')}.</p>
-<p class="sub" style="font-size:11px">© 2026 <a href="/">Northern Beaches Bus Watch</a></p>
+<p class="sub" style="font-size:11px">© 2026 <a href="/">Northern Beaches Bus Watch</a> · <a href="/vision/">Our vision</a></p>
 </main><script type="application/ld+json">{ld}</script><script src="/assets/bwchart.js?v=20261225a" defer></script>{GC}</body></html>"""
 
 
@@ -457,7 +457,7 @@ def main():
     except Exception as e:   # never stop the route pages over this
         print("share images skipped:", e)
     ids = sorted((k for k in routes if re.match(r"^[A-Z]*\d", k)), key=sort_key)
-    urls = [f"{SITE}/", f"{SITE}/route/", f"{SITE}/how-we-count/"]
+    urls = [f"{SITE}/", f"{SITE}/route/", f"{SITE}/how-we-count/", f"{SITE}/vision/"]
     adj = {}
     for rid in ids:
         p = os.path.join(OUT, slug(rid))
@@ -486,7 +486,7 @@ def main():
 <p class="sub">Keolis Northern Beaches (Region 8), trips due to have left since {since}. School services and charters aren't counted.</p>
 <div class="chips">{chips}</div><p class="sub">The number on each route is how many of its trips were cancelled so far today.</p><h2>Most cancelled routes</h2>
 <table><tr><th>Route</th><th>Cancelled</th><th>Rate</th></tr>{rows}</table>
-<p class="sub">Routes with at least {MIN_TRIPS} trips so far. Today only counts buses due to have left. Figures calculated from Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>); our figures <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Worked out from the live feed, which can contain errors (<a href="/how-we-count/">how this is measured</a>). Independent; not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p><p class="sub" style="font-size:11px">© 2026 <a href="/">Northern Beaches Bus Watch</a></p></main>{GC}</body></html>"""
+<p class="sub">Routes with at least {MIN_TRIPS} trips so far. Today only counts buses due to have left. Figures calculated from Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>); our figures <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Worked out from the live feed, which can contain errors (<a href="/how-we-count/">how this is measured</a>). Independent; not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p><p class="sub" style="font-size:11px">© 2026 <a href="/">Northern Beaches Bus Watch</a> · <a href="/vision/">Our vision</a></p></main>{GC}</body></html>"""
     with open(os.path.join(OUT, "index.html"), "w") as f:
         f.write(idx)
     lastmod = updated[:10] or date.today().isoformat()
@@ -641,7 +641,7 @@ def how_we_count(since):
 <p class="sub">Every figure on Bus Watch is worked out from Keolis's own live data, published by Transport for NSW, checked about every 5 minutes. This page explains what each one means.</p>
 {body}
 <p class="sub"><a href="/route/">Cancellations by route</a> · <a href="/">Live times and today's figures</a></p>
-<p class="sub" style="font-size:11px">© 2026 <a href="/">Northern Beaches Bus Watch</a></p>
+<p class="sub" style="font-size:11px">© 2026 <a href="/">Northern Beaches Bus Watch</a> · <a href="/vision/">Our vision</a></p>
 </main><script type="application/ld+json">{ld}</script>{GC}</body></html>"""
     p = os.path.join(ROOT, "how-we-count")
     os.makedirs(p, exist_ok=True)
