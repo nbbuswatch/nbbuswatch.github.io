@@ -9,6 +9,12 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.99 (2 Jan 2027): Little bus: seven Beaches extras (trial)
+
+- Now and then a drive has one or two little scenes: a surfer boards with a board that pokes out the window; a brush turkey wanders across and the bus waits; a school crossing where the lollipop lady holds up the sign while a line of kids cross; the bus kneels and a ramp slides out for a wheelchair or pram; someone sprints for the bus just as it's pulling out and it waits; a cyclist the bus sits behind and then passes wide; and a light rain shower with the wipers going.
+- The smoke puff when pulling away is gone.
+- Settings: how often extras show up, the most on one drive, and an on/off switch for each.
+
 ## v1.98 (2 Jan 2027): Little bus: smoother emergency vehicles (trial)
 
 - The emergency vehicle now glides into the passing lane and back out on a smooth curve, nosing into the lane change, instead of jumping sideways.

@@ -997,7 +997,7 @@ window.EARLY = {};
   <p class="sub"><a href="route/"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#list"/></svg> Cancellations for every route (B1, 199, 100 and more)</a></p>
   <p class="sub">Updated about every 5 minutes. Source: Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Our figures: <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>. Cancellations and lateness are worked out from the live feed, which can contain errors (<a href="#about">how this is measured</a>). Independent; not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p>
   <p class="sub"><a href="#about" style="font-weight:600">About Bus Watch</a> · <a href="mailto:nbbuswatch@gmail.com?subject=Bus%20Watch" style="font-weight:600"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#mail"/></svg> Contact: nbbuswatch@gmail.com</a></p>
-  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.98<!--/ver--></a></p>
+  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.99<!--/ver--></a></p>
   <p class="sub" id="visits" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> <b id="visitCount"></b> visits to this site</p>
 </div>
 <!-- PREDICTIONS OFF (16 Dec 2026): <script src="assets/tip.js?v=20261214a"></script> -->
@@ -3688,6 +3688,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
      add &bendy=1 to make every preview run a bendy bus.
      add &ev=1 to make an emergency vehicle come past early in every preview run.
      ?preview=evs shows the three emergency vehicles standing still, lights flashing.
+     add &prop=surf,turkey,school,ramp,runner,cyclist,rain (any of them) to force those extras in a preview.
      ?bus=settings opens a settings panel. Changes there are saved on that phone only; "Copy my settings" gives a line to
      paste back so the defaults below can be changed for everyone. -->
 <style>
@@ -3704,6 +3705,24 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
 .zb-man::after{content:"";position:absolute;left:1.5px;top:1.5px;width:3px;height:3px;border-radius:50%;background:#5b3a29;box-shadow:0 0 0 .4px #fff}
 @media (prefers-color-scheme:dark){.zb-puff{background:#64748b}}
 @media (prefers-reduced-motion:reduce){.zb-layer:not(.zb-rmok){display:none}}
+.zb-board{position:absolute;left:4px;top:-5px;width:3.5px;height:13px;border-radius:2px;background:#fde047;box-shadow:0 0 0 .6px #fff;transform:rotate(25deg)}
+.zb-chair::before{border-radius:1.5px;background:#475569;box-shadow:0 0 0 .8px #fff}
+.zb-kneel svg{transform:scale(.97);transition:transform .4s}.zb-bus svg{transition:transform .4s}
+.zb-ramp{position:absolute;height:5px;margin-top:-2.5px;background:#94a3b8;box-shadow:0 0 0 .6px #fff;transform-origin:0 50%;transition:width .45s ease-out;width:0}
+.zb-walk{position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;scale:var(--zs,1)}
+.zb-walk i{position:absolute;inset:0;border-radius:50%;background:var(--c);box-shadow:0 0 0 .6px #fff}
+.zb-kid{scale:calc(var(--zs,1) * .75)}
+.zb-lady i{background:#f97316}.zb-lady b{position:absolute;left:5px;top:-6px;width:7px;height:7px;border-radius:50%;background:#fff;border:1.5px solid #dc2626;box-sizing:border-box}
+.zb-turkey{position:absolute;width:12px;height:8px;margin:-4px 0 0 -6px;scale:var(--zs,1);animation:zbBob .35s ease-in-out infinite alternate}
+.zb-turkey i{position:absolute;left:0;top:0;width:9px;height:8px;border-radius:50% 40% 40% 50%;background:#1f1f1f;box-shadow:0 0 0 .6px #fff}
+.zb-turkey b{position:absolute;left:8px;top:2px;width:4px;height:4px;border-radius:50%;background:#e11d48;box-shadow:1px 1px 0 0 #facc15}
+@keyframes zbBob{from{translate:0 -.6px}to{translate:0 .6px}}
+.zb-zebra{position:absolute;width:0;height:0}
+.zb-zebra i{position:absolute;background:rgba(255,255,255,.95);box-shadow:0 0 0 .5px #cbd5e1}
+.zb-cyc{position:absolute;width:0;height:0}
+.zb-rain{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;overflow:hidden;z-index:44;background:rgba(71,85,105,.06)}
+.zb-rain i{position:absolute;top:-12px;width:1px;height:11px;background:rgba(96,130,180,.55);transform:rotate(12deg);animation:zbRain linear infinite}
+@keyframes zbRain{from{translate:0 -20px}to{translate:-24px 105vh}}
 .zb-note{position:fixed;left:8px;right:8px;top:8px;z-index:61;max-width:460px;margin:0 auto;background:#fff7ed;color:#7c2d12;border:1px solid #fdba74;border-radius:12px;padding:9px 12px;font-size:13px}
 .zb-set{position:fixed;left:8px;right:8px;bottom:8px;z-index:60;max-width:460px;margin:0 auto;background:var(--surface-1,#fff);color:var(--text-primary,#191919);border:1px solid var(--border,#e2e2e2);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.22);padding:10px 12px;font-size:13.5px;max-height:48vh;overflow:auto}
 .zb-set h3{margin:0 0 6px;font-size:16px}.zb-set p{margin:0 0 8px;color:var(--text-secondary,#666);font-size:12.5px}
@@ -3730,6 +3749,8 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     bendy: 50,      // % of drives that are a bendy (articulated) bus
     bendyRunMin: 30, bendyRunMax: 45,   // a bendy drive lasts this many seconds
     bendyPeople: 6, // most people waiting at a stop on a bendy drive
+    propChance: 60, propMax: 2,   // % of drives with one or two of the extras below, and the most on one drive
+    prSurf: 1, prTurkey: 1, prSchool: 1, prRamp: 1, prRunner: 1, prCyclist: 1, prRain: 1,   // the extras: 1 = on, 0 = off
     evMin: 1, evMax: 2,   // a police car, ambulance or fire truck turns up on one drive in every evMin to evMax (evMax 0 = never)
     rmOk: 0         // 1 = still show on a phone set to reduce motion (only ever set from the settings panel, on that phone)
   };
@@ -3781,6 +3802,8 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       '<g class="zb-rw"><path d="M6.5 11.8H13M6.5 13.8H13M6.5 15.8H13M6.5 17.8H13M6.5 19.8H13M6.5 21.8H13" stroke="#a3adbd" stroke-width=".7"/><path d="M2.5 9.5Q3.3 17 2.5 24.5L4.3 24.5Q5 17 4.3 9.5Z" fill="#15244d"/></g>' +
       '<path d="M77 5H80.5Q86 5.5 86.3 11V23Q86 28.5 80.5 29H77Q79 17 77 5Z" fill="#15244d"/>' +
       '<path d="M79.5 7.5L82.5 8.2L81.6 14L79 14Z" fill="#fff" opacity=".28"/><path d="M78.5 17H85.5" stroke="#0b1430" stroke-width=".5"/>' +
+      '<g class="zb-surf" style="display:none"><rect x="28" y="-4" width="22" height="5" rx="2.5" fill="#fde047" stroke="#fff" stroke-width=".7" transform="rotate(-6 39 -1.5)"/><path d="M30 -1.6H48" stroke="#0ea5e9" stroke-width=".8" transform="rotate(-6 39 -1.5)"/></g>' +
+      '<g class="zb-wipers" style="display:none" stroke="#0b1430" stroke-width=".9" stroke-linecap="round"><line x1="78.6" y1="10" x2="85" y2="10"><animateTransform attributeName="transform" type="rotate" values="-35 78.6 10;35 78.6 10;-35 78.6 10" dur="1.3s" repeatCount="indefinite"/></line><line x1="78.6" y1="22" x2="85" y2="22"><animateTransform attributeName="transform" type="rotate" values="-35 78.6 22;35 78.6 22;-35 78.6 22" dur="1.3s" repeatCount="indefinite"/></line></g>' +
       HEAD + BRAKE(1.2) +
       '<g class="zb-il" opacity="0">' + LAMP("", 86.2, 3.6, 1) + LAMP("", 44, 1.4, 0) + LAMP("zb-ri", 2.8, 3.2, 1) + '</g>' +
       '<g class="zb-ir" opacity="0">' + LAMP("", 86.2, 30.4, 1) + LAMP("", 44, 32.6, 0) + LAMP("zb-ri", 2.8, 30.8, 1) + '</g>' +
@@ -4106,7 +4129,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     function layerQ(q) { return Array.prototype.slice.call(el.querySelectorAll(q)).concat(tr ? Array.prototype.slice.call(tr.querySelectorAll(q)) : []); }
 
     // bus stops on straight stretches, spread out along the route and across the screen (made again after a scroll)
-    var stops = [], wantAll = Math.max(0, Math.round(CFG.stops + (bendy ? rnd(1, 2.4) : 0) + rnd(-1, 1))), finalDone = false;
+    var propUsed = {}, stops = [], wantAll = Math.max(0, Math.round(CFG.stops + (bendy ? rnd(1, 2.4) : 0) + rnd(-1, 1))), finalDone = false;
     function addStops(want) {
     var cand = [], W = document.documentElement.clientWidth;
     var vx0 = scrollX + body, vx1 = scrollX + W - body, vy0 = scrollY + body, vy1 = scrollY + innerHeight - body, scx = scrollX + W / 2, scy = scrollY + innerHeight / 2;
@@ -4153,6 +4176,27 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       layer.appendChild(stop);
       stops.push({ s: s, el: stop, men: men, x: x, y: y, nx: nx, ny: ny, d: g.d, lead: rnd(1, 3), final: !!c.final, shown: false, done: false });
     });
+    ["surf", "ramp", "runner"].forEach(function (n) {   // give each stop extra to one stop that still has people waiting
+      if (!props[n] || propUsed[n]) return;
+      var cands = stops.filter(function (st) { return !st.done && !st.final && st.men.length && !st.surf && !st.ramp && !st.runner; });
+      if (!cands.length) return;
+      var st = cands[Math.floor(Math.random() * cands.length)]; st[n] = 1; propUsed[n] = 1;
+      if (n === "surf") { var bd = document.createElement("b"); bd.className = "zb-board"; st.men[0].appendChild(bd); }
+      if (n === "ramp") st.men[st.men.length - 1].classList.add("zb-chair");
+    });
+    }
+    // extras for this drive: now and then one or two little scenes
+    var PN = ["surf", "turkey", "school", "ramp", "runner", "cyclist", "rain"], PK = { surf: "prSurf", turkey: "prTurkey", school: "prSchool", ramp: "prRamp", runner: "prRunner", cyclist: "prCyclist", rain: "prRain" };
+    var props = {}, fp = /[?&]prop=([a-z,]+)/.exec(location.search);
+    if (fp) fp[1].split(",").forEach(function (n) { if (PK[n]) props[n] = 1; });
+    else if (Math.random() * 100 < CFG.propChance) {
+      var on = PN.filter(function (n) { return CFG[PK[n]]; }).sort(function () { return Math.random() - 0.5; });
+      on.slice(0, CFG.propMax > 1 && Math.random() < 0.35 ? 2 : 1).forEach(function (n) { props[n] = 1; });
+    }
+    if (props.rain) {   // a light shower, with the wipers going
+      var rain = document.createElement("div"); rain.className = "zb-rain";
+      for (var rd = 0; rd < 46; rd++) { var dr = document.createElement("i"); dr.style.left = rnd(0, 106) + "%"; dr.style.animationDuration = rnd(0.55, 0.9).toFixed(2) + "s"; dr.style.animationDelay = (-rnd(0, 0.9)).toFixed(2) + "s"; rain.appendChild(dr); }
+      layer.appendChild(rain); el.querySelector(".zb-wipers").style.display = "";
     }
     addStops(wantAll);
 
@@ -4162,6 +4206,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     // now and then an emergency vehicle comes up behind: the bus pulls over to the left and stops, it zooms past, then the bus pulls out again
     var evThis = false;
     if (CFG.evMax > 0) { if (evLeft == null || evLeft > CFG.evMax) evLeft = Math.floor(rnd(Math.min(CFG.evMin, CFG.evMax), CFG.evMax + 0.999)); evLeft--; if (evLeft <= 0) { evThis = true; evLeft = null; } }
+    var cross = null, cyc = null, ovl = 0, xingAt = (props.turkey || props.school) ? rnd(2.5, 6) : -1, cycAt = props.cyclist ? rnd(2, 6) : -1;
     var evAt = /[?&]ev=1\b/.test(location.search) ? rnd(0.5, 1.5) : evThis ? rnd(0.5, 3) : -1, EV = null, po = 0;
     function evPos(d) {   // a point on the road, carried on straight past either end
       if (d >= 0 && d <= path.total) return at(path, d);
@@ -4190,6 +4235,41 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       EV = { el: e, phase: "meet", hl: EV.hl, hw: EV.hw, side: 0, hold: false, head: head, full: true, o: o, s0: sg.s0, d: dv, te: head ? t + edge(1) : t - edge(-1), v: vMax * 1.2, yield: true, wait: 0, free: false, fa: EV.fa, fb: EV.fb };
     }
     function dropEV() { if (EV) { EV.el.remove(); EV = null; } }
+    function roomAhead(need, stopGap) {   // on a straight with this much road ahead, and no stop coming up
+      var sg = at(path, t)[4]; if (sg.k !== "L" || sg.s0 + sg.len - t < need) return false;
+      return stops.every(function (st) { return st.done || st.s < t || st.s - t > stopGap; });
+    }
+    function startCross(kind) {   // a brush turkey, or a school crossing with a lollipop lady and a line of kids, across the road ahead
+      var cs = t + 42.5 * k + 95, q = at(path, cs), d = [Math.cos(q[2]), Math.sin(q[2])], n = [d[1], -d[0]], W = BH * 0.95;
+      var c = { kind: kind, cs: cs, q: q, d: d, n: n, W: W, walkers: [], els: [], clearT: 0 };
+      var dir = Math.random() < 0.5 ? 1 : -1;   // which kerb they start from
+      if (kind === "school") {
+        var z = document.createElement("div"); z.className = "zb-zebra"; z.style.left = q[0] + "px"; z.style.top = q[1] + "px";
+        for (var zi = -3; zi <= 3; zi++) { var bar = document.createElement("i"); var off = zi * 6 * zs; bar.style.cssText = "left:" + (n[0] * off - d[0] * 7 * zs - 2) + "px;top:" + (n[1] * off - d[1] * 7 * zs - 2) + "px;width:" + (Math.abs(d[0]) > 0.5 ? 14 * zs : 3.5 * zs) + "px;height:" + (Math.abs(d[0]) > 0.5 ? 3.5 * zs : 14 * zs) + "px"; z.appendChild(bar); }
+        layer.appendChild(z); c.els.push(z);
+        var lady = document.createElement("div"); lady.className = "zb-walk zb-lady"; lady.innerHTML = "<i></i><b></b>"; lady.style.setProperty("--c", "#f97316"); layer.appendChild(lady); c.els.push(lady);
+        c.lady = { el: lady, u: -dir * 1.05, goal: -dir * 0.25 };   // steps out to the middle-ish and holds up the sign
+        var nk = 4 + Math.floor(Math.random() * 3);
+        for (var ki = 0; ki < nk; ki++) { var kd = document.createElement("div"); kd.className = "zb-walk zb-kid"; kd.innerHTML = "<i></i>"; kd.style.setProperty("--c", pick(SCOLS)); layer.appendChild(kd); c.els.push(kd); c.walkers.push({ el: kd, u: dir * (1.1 + ki * 0.22), v: 0.9, lat: rnd(-3, 3) * zs }); }
+        c.wait = 1.0;   // the lady is out first, then the kids go
+      } else {
+        var tk = document.createElement("div"); tk.className = "zb-turkey"; tk.innerHTML = "<i></i><b></b>"; layer.appendChild(tk); c.els.push(tk);
+        c.walkers.push({ el: tk, u: dir * 1.15, v: 0.45, lat: 0, turkey: 1, pause: rnd(0.3, 0.9) });
+        c.wait = 0;
+      }
+      c.dir = dir; cross = c;
+    }
+    function placeAcross(e, u, lat, face) {   // u = -1..1 across the road (left kerb to right kerb), lat = along the road
+      var x = cross.q[0] + cross.n[0] * u * cross.W + cross.d[0] * lat, y = cross.q[1] + cross.n[1] * u * cross.W + cross.d[1] * lat;
+      e.style.left = x + "px"; e.style.top = y + "px"; if (face != null) e.style.transform = "rotate(" + face + "rad)";
+    }
+    function holdNear() { return cross && cross.cs - 42.5 * k - 30 - t < 60; }
+    function startCyc() {   // a cyclist on the kerb side, a little way ahead
+      var e = document.createElement("div"); e.className = "zb-cyc";
+      e.innerHTML = '<svg width="' + 22 * k + '" height="' + 10 * k + '" viewBox="-11 -5 22 10" style="position:absolute;left:' + (-11 * k) + 'px;top:' + (-5 * k) + 'px;overflow:visible"><rect x="-9" y="-.7" width="18" height="1.4" rx=".7" fill="#1f2937"/><rect x="-10" y="-1.6" width="3.5" height="3.2" rx="1" fill="#111827"/><rect x="6.5" y="-1.6" width="3.5" height="3.2" rx="1" fill="#111827"/><path d="M4 -3.2V3.2" stroke="#374151" stroke-width="1"/><ellipse cx="-1" cy="0" rx="3.6" ry="4.4" fill="' + pick(["#16a34a", "#e11d48", "#f59e0b", "#0ea5e9"]) + '" stroke="#fff" stroke-width=".6"/><circle cx="0.8" cy="0" r="2.2" fill="#f8fafc" stroke="#94a3b8" stroke-width=".5"/></svg>';
+      layer.appendChild(e);
+      cyc = { el: e, cs: t + 42.5 * k + 60, v: vMax * 0.2, follow: 0, phase: "ahead", fade: 1 };
+    }
     // ---- keeping the emergency vehicle and the bus apart: each is a line down its middle plus half its width ----
     var busBody = null, busFwd = null, busHW = 15 * k;   // the bus's middle line(s) this frame: front half, and the back half on a bendy
     function pd(px, py, x1, y1, x2, y2) { var dx = x2 - x1, dy = y2 - y1, l = dx * dx + dy * dy, u = l ? Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / l)) : 0; return Math.hypot(px - x1 - u * dx, py - y1 - u * dy); }
@@ -4213,6 +4293,8 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       var np = route(G, Math.max(900, (T - time) * vMax * 0.45), [p[0], p[1]], hd);
       if (!np) return;
       if (!keepEV) dropEV();
+      if (cross) { cross.els.forEach(function (e2) { e2.remove(); }); cross = null; }
+      if (cyc) { cyc.el.remove(); cyc = null; }
       var left = stops.filter(function (st) { return !st.done; }).length;
       stops.forEach(function (st) { if (!st.done) { st.el.remove(); st.men.forEach(function (m) { m.remove(); }); st.done = true; } });
       path = build(np, Rr); t = 20; stops = []; addStops(Math.max(1, left)); T = Math.max(T, time + 10);
@@ -4312,6 +4394,49 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
         if (EV.yield && (EV.head ? EV.te < t - body * (tr ? 1.7 : 1) : EV.te > t + body * (tr ? 1.6 : 0.9))) { EV.yield = false; EV.wait = EV.full ? 0.7 : 0.01; }
         if (!EV.yield && (EV.head ? t - EV.te : EV.te - t) > 1600) dropEV();   // long gone off the screen
       }
+      // ---- extras on the road: a crossing (turkey or school kids) and a cyclist, one at a time and never with an emergency vehicle about ----
+      var busy = (EV && EV.phase === "meet") || cross || cyc || finalDone || away;
+      if (!busy && xingAt > 0 && time > xingAt && dwell <= 0 && roomAhead(260, 280)) { startCross(props.school && (!props.turkey || Math.random() < 0.5) ? "school" : "turkey"); if (!(props.turkey && props.school)) xingAt = -1; else { props[cross.kind] = 0; xingAt = time + rnd(5, 8); } }
+      else if (!busy && cycAt > 0 && time > cycAt && dwell <= 0 && roomAhead(260, 220)) { startCyc(); cycAt = -1; }
+      if (cross) {
+        var c = cross, allOver = true;
+        if (c.lady) {   // the lollipop lady walks out, stands with the sign up, and walks back once the kids are over
+          var lg = c.walkers.every(function (w) { return w.done; }) ? -c.dir * 1.15 : c.lady.goal;
+          c.lady.u += Math.sign(lg - c.lady.u) * Math.min(Math.abs(lg - c.lady.u), 0.7 * dt);
+          placeAcross(c.lady.el, c.lady.u, 5 * zs);
+          if (Math.abs(c.lady.u) < 1.12) allOver = false;
+        }
+        c.wait -= dt;
+        c.walkers.forEach(function (w) {
+          if (!w.done && c.wait <= 0) {
+            if (w.turkey && w.pause > 0 && Math.abs(w.u) < 0.5) { w.pause -= dt; }   // stops in the middle of the road, as they do
+            else w.u -= c.dir * w.v * dt;
+            if ((c.dir > 0 && w.u < -1.2) || (c.dir < 0 && w.u > 1.2)) w.done = true;
+          }
+          if (!w.done) allOver = false;
+          placeAcross(w.el, w.u, w.lat, w.turkey ? Math.atan2(-c.n[1] * c.dir, -c.n[0] * c.dir) : null);
+          if (w.done) w.el.style.opacity = "0";
+        });
+        if (allOver) { c.clearT += dt; if (c.clearT > 0.4) { c.els.forEach(function (e2) { e2.style.transition = "opacity .4s"; e2.style.opacity = "0"; setTimeout(function () { e2.remove(); }, 450); }); cross = null; } }
+      }
+      if (cyc) {
+        var cyQ = at(path, Math.min(cyc.cs, path.total)), cySg = cyQ[4];
+        cyc.cs += cyc.v * dt;
+        var busFront = t + 42.5 * k, busRear = t - (tr ? 92 * k : 42.5 * k);
+        if (cyc.phase === "ahead") {
+          if (cyc.cs - busFront < 70) cyc.follow += dt;
+          var sgB = at(path, t)[4];
+          if (cyc.follow > 0.5 && sgB === cySg && sgB.k === "L" && sgB.s0 + sgB.len - cyc.cs > 80) cyc.phase = "pass";   // room to go round it
+        }
+        if (cyc.phase === "pass" && busRear > cyc.cs + 25) cyc.phase = "gone";
+        if (cyc.cs >= path.total - 5 || cyc.phase === "gone" || cySg.k !== "L" || cyc.cs > cySg.s0 + cySg.len - 14) cyc.fade -= dt * 2.5;   // turns off at the next corner, or once the bus is past
+        var cpx = cyQ[0] + Math.sin(cyQ[2]) * BH * 0.85, cpy = cyQ[1] - Math.cos(cyQ[2]) * BH * 0.85;
+        if (busBody && busBody.some(function (b) { return pd(cpx, cpy, b[0], b[1], b[2], b[3]) < busHW + 8 * k; })) cyc.fade = Math.min(cyc.fade, 0);   // never let them touch
+        var clat = BH * 0.85;   // well over on the kerb side
+        cyc.el.style.left = (cyQ[0] + Math.sin(cyQ[2]) * clat) + "px"; cyc.el.style.top = (cyQ[1] - Math.cos(cyQ[2]) * clat) + "px";
+        cyc.el.style.transform = "rotate(" + cyQ[2] + "rad)"; cyc.el.style.opacity = Math.max(0, cyc.fade).toFixed(2);
+        if (cyc.fade <= 0) { cyc.el.remove(); cyc = null; }
+      }
       if (EV && EV.phase === "meet" && !EV.free && dwell <= 0) {   // pulled over for it
         if (EV.yield) { var vf = EV.full ? 0 : vMax * 0.18; a = v > vf + 1 ? -1100 : 0; v = Math.max(vf, v - 1100 * dt); t += v * dt; }   // stops, or just slows right down
         else { v = 0; EV.wait -= dt; if (EV.wait <= 0) { EV.free = true; leaveT = 1.6; v = vMax * 0.1; } }
@@ -4319,10 +4444,23 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
         dwell -= dt; v = 0;
         if (spinAt) { spinT = Math.min(1, spinT + dt / 0.45); }
         if (dwell <= 0) {
-          if (stopAt) { stopAt.el.style.opacity = "0"; stopAt.done = true; var p0 = at(path, t); puff(layer, p0[0] - Math.cos(p0[2]) * 44 * k, p0[1] - Math.sin(p0[2]) * 44 * k, p0[2]); }
+          if (stopAt && stopAt.runner && !stopAt.ran) {   // just as it's about to go, someone comes running: the bus waits for them
+            stopAt.ran = true; dwell = 1.7;
+            var rq0 = at(path, t), rx = rq0[0] + stopAt.nx * BH * 0.3 + stopAt.d[0] * body * 0.2, ry = rq0[1] + stopAt.ny * BH * 0.3 + stopAt.d[1] * body * 0.2;
+            var rn = document.createElement("i"); rn.className = "zb-man"; rn.style.setProperty("--c", pick(SCOLS));
+            rn.style.left = rx + "px"; rn.style.top = ry + "px"; rn.style.transition = "none";
+            rn.style.transform = "translate(" + (-stopAt.d[0] * 80 * zs + stopAt.nx * 14 * zs) + "px," + (-stopAt.d[1] * 80 * zs + stopAt.ny * 14 * zs) + "px)";
+            layer.appendChild(rn);
+            requestAnimationFrame(function () { requestAnimationFrame(function () { rn.style.transition = "transform 1.15s linear, opacity .25s"; rn.style.transform = "translate(0px,0px)"; }); });
+            setTimeout(function () { rn.style.opacity = "0"; rn.style.transform = "translate(0px,0px) scale(.5)"; }, 1200);
+            setTimeout(function () { rn.remove(); seatOn(); }, 1400);
+          } else {
+          if (stopAt) { stopAt.el.style.opacity = "0"; stopAt.done = true; }
+          if (stopAt && stopAt.rampEl) { var re = stopAt.rampEl; re.style.width = "0"; setTimeout(function () { re.remove(); }, 500); el.classList.remove("zb-kneel"); }
           if (spinAt) spinAt.passed = true;
           if (stopAt) leaveT = 1.6;   // pulling out from the kerb: right indicator for a moment
           stopAt = null; spinAt = null; t += 0.01; v = vMax * 0.15;
+          }
         }
       } else {
         nextPick -= dt;
@@ -4334,12 +4472,18 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
           if (g.k === "S" && !g.passed) cap = Math.min(cap, Math.sqrt(2 * 1400 * Math.max(0, g.s0 - t)));
         });
         stops.forEach(function (st) { if (!st.done && st.s >= t - 0.5) cap = Math.min(cap, Math.sqrt(2 * 1400 * Math.max(0, st.s - t))); });
+        var holdS = cross ? cross.cs - 42.5 * k - 30 : null;   // stop short of the crossing until everyone is over
+        if (holdS != null) cap = Math.min(cap, Math.sqrt(2 * 1400 * Math.max(0, holdS - t)));
+        if (cyc && (cyc.phase === "ahead" || (cyc.phase === "pass" && ovl < 0.7))) cap = Math.min(cap, Math.max(0, cyc.v + (cyc.cs - t - 42.5 * k - 45) * 3));   // sit behind the bike until swung out wide
+        if (cyc && cyc.phase === "pass") goal = Math.max(goal, vMax * 0.85);
         var cg = at(path, t)[4];
         if (cg.k === "A") goal = Math.min(goal, vc);
         var acc = (goal - v) * (3 + 5 * zip);
         a = Math.max(-2600, Math.min(away ? 3000 : 600 + 900 * zip, acc));
         v = Math.min(Math.max(v + a * dt, 10), Math.max(cap, 10));
         t += v * dt;
+        if (holdS != null && t > holdS) { t = Math.max(holdS, t - v * dt); v = 0; a = -2600; }
+        if (cyc && (cyc.phase === "ahead" || (cyc.phase === "pass" && ovl < 0.7)) && t > cyc.cs - 42.5 * k - 40) { t = Math.max(t - v * dt, cyc.cs - 42.5 * k - 40); v = Math.min(v, cyc.v); }
         // arrived at a stop or a U-turn?
         for (var i = 0; i < stops.length; i++) {
           var st = stops[i];
@@ -4361,9 +4505,16 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
               }, 80 + oi * gapMs);
             })(oi);
             dwell += offN * (gapMs / 1000);
+            if (st.ramp) {   // the bus kneels and the ramp slides out for the wheelchair or pram, which takes a bit longer
+              el.classList.add("zb-kneel"); dwell += 2.2;
+              var rp3 = document.createElement("div"); rp3.className = "zb-ramp"; rp3.style.left = dx + "px"; rp3.style.top = dy + "px";
+              rp3.style.transform = "rotate(" + Math.atan2(st.ny, st.nx) + "rad)"; layer.appendChild(rp3); st.rampEl = rp3;
+              requestAnimationFrame(function () { requestAnimationFrame(function () { rp3.style.width = 11 * zs + "px"; }); });
+            }
             st.men.forEach(function (m, j) {
-              setTimeout(function () { m.style.transition = "transform .32s ease-in, opacity .32s ease-in"; m.style.transform = "translate(" + (dx - parseFloat(m.style.left)) + "px," + (dy - parseFloat(m.style.top)) + "px) scale(.5)"; m.style.opacity = "0"; }, 120 + lag + j * 170);
-              setTimeout(function () { m.remove(); seatOn(); }, 450 + lag + j * 170);
+              var chair = m.classList.contains("zb-chair"), d0 = 120 + lag + j * 170 + (chair ? 900 : 0), sp = chair ? 0.9 : 0.32;
+              setTimeout(function () { m.style.transition = "transform " + sp + "s ease-in, opacity " + sp + "s ease-in"; m.style.transform = "translate(" + (dx - parseFloat(m.style.left)) + "px," + (dy - parseFloat(m.style.top)) + "px) scale(.5)"; m.style.opacity = "0"; }, d0);
+              setTimeout(function () { m.remove(); seatOn(); if (st.surf && j === 0) el.querySelector(".zb-surf").style.display = ""; }, d0 + sp * 1000 + 30);
             });
             break;
           }
@@ -4377,7 +4528,9 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       var p = at(path, t), th = p[2], ft = p[3];
       if (spinAt) { var e = spinT * spinT * (3 - 2 * spinT); th = spinAt.th + (spinAt.th2 - spinAt.th) * e; ft = e < 0.5 ? spinAt.f0 : spinAt.f; }
       po += ((EV && EV.phase === "meet" && !EV.free ? 1 : 0) - po) * Math.min(1, dt * 3.5);   // ease over to the kerb and back out
-      if (po > 0.002) p = [p[0] + Math.sin(th) * po * BH * 0.5, p[1] - Math.cos(th) * po * BH * 0.5, p[2], p[3], p[4]];
+      ovl += ((cyc && cyc.phase === "pass" ? 1 : 0) - ovl) * Math.min(1, dt * 2.5);   // swing wide round the cyclist and back
+      var lat = po * BH * 0.5 - ovl * BH * 0.45;
+      if (Math.abs(lat) > 0.05) p = [p[0] + Math.sin(th) * lat, p[1] - Math.cos(th) * lat, p[2], p[3], p[4]];
       // seen from above, so no mirroring: just turn the bus to face where it's going
       el.style.transform = "translate3d(" + (p[0] - 78.5 * k) + "px," + (p[1] - 17 * k) + "px,0) rotate(" + th + "rad)";
       var bcx = p[0] - Math.sin(th) * 2 * k, bcy = p[1] + Math.cos(th) * 2 * k;   // the body sits a touch right of the road line
@@ -4406,14 +4559,15 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
         fold.setAttribute("d", fd);
       }
       // brake lights when slowing or stopped, indicators flashing for the next corner
-      var brk = dwell > 0 || a < -150 || v < 15 || (EV && EV.phase === "meet" && !EV.free) ? "1" : ".3";
+      var brk = dwell > 0 || a < -150 || v < 15 || (cross && holdNear()) || (EV && EV.phase === "meet" && !EV.free) ? "1" : ".3";
       for (var bi = 0; bi < brakes.length; bi++) brakes[bi].setAttribute("opacity", brk);
       // indicators: about 2 seconds before each corner, left when pulling in to a stop, right when pulling out
       var turn = 0, ahead = Math.max(v, vMax * 0.3) * 2;
       for (var si = 0; si < path.segs.length; si++) { var sg = path.segs[si]; if (sg.k === "A" && sg.s0 + sg.len > t && sg.s0 - t < ahead) { turn = sg.cw; break; } }
       if (EV && EV.phase === "meet" && !EV.free) turn = EV.yield ? -1 : 1;
       else if (leaveT > 0) { leaveT -= dt; turn = 1; }
-      else if (stopAt && dwell > 0) { if (dwell < 0.5 && !stopAt.final) turn = 1; else if (dwell >= 0.5) turn = -1; }
+      else if (stopAt && dwell > 0) { if ((dwell < 0.5 || stopAt.ran) && !stopAt.final) turn = 1; else if (dwell >= 0.5) turn = -1; }
+      else if (cyc && cyc.phase === "pass" && ovl < 0.9) turn = 1;
       else { for (var sj = 0; sj < stops.length; sj++) { var sp = stops[sj]; if (!sp.done && sp.s > t && sp.s - t < ahead) { turn = -1; break; } } }
       var on = (time * 1.5) % 1 < 0.55;
       for (var ii = 0; ii < indL.length; ii++) indL[ii].setAttribute("opacity", turn < 0 && on ? "1" : "0");
@@ -4441,6 +4595,15 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       ["bendyRunMin", "Bendy drive, shortest", 10, 90, 5, " s"],
       ["bendyRunMax", "Bendy drive, longest", 10, 90, 5, " s"],
       ["bendyPeople", "Bendy: most people at a stop", 1, 12, 1, ""],
+      ["propChance", "Extras (% of drives)", 0, 100, 5, "%"],
+      ["propMax", "Most extras on one drive", 1, 2, 1, ""],
+      ["prSurf", "Extra: surfer with a board", 0, 1, 1, ""],
+      ["prTurkey", "Extra: brush turkey crossing", 0, 1, 1, ""],
+      ["prSchool", "Extra: school crossing", 0, 1, 1, ""],
+      ["prRamp", "Extra: wheelchair or pram ramp", 0, 1, 1, ""],
+      ["prRunner", "Extra: someone running for the bus", 0, 1, 1, ""],
+      ["prCyclist", "Extra: cyclist", 0, 1, 1, ""],
+      ["prRain", "Extra: rain shower", 0, 1, 1, ""],
       ["evMin", "Emergency vehicle: at least every", 1, 10, 1, " drives"],
       ["evMax", "Emergency vehicle: at most every (0 = off)", 0, 10, 1, " drives"],
       ["rmOk", "Show even if this phone is set to reduce motion", 0, 1, 1, ""]
