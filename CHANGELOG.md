@@ -9,6 +9,13 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.107 (2 Jan 2027): Little bus: gives way to sirens, emergency vehicles never vanish on screen
+
+- When a police car, ambulance or fire truck is driving about, the bus pulls over to the kerb, indicates and waits until it has gone by and is well away.
+- The emergency vehicle picks roads that keep clear of the parked bus. If the bus ends up in its way, it changes course early, backs up a little, or turns round on the spot and takes another street. It no longer disappears in view.
+- People waiting at a stop step back off the road to let it past. Kids and the lollipop lady carry on past a stopped vehicle but wait for a moving one.
+- The bus never drives into the emergency vehicle.
+
 ## v1.106 (2 Jan 2027): Little bus: on every tab and page (trial)
 
 - The little bus, its passengers and the emergency vehicles now run on every tab and on the route pages and How we count page, following the page as you scroll. On tabs and pages without tiles it drives round whatever blocks are on screen.
