@@ -9,6 +9,10 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.90 (2 Jan 2027): Little bus: headlights and brighter lights (trial)
+
+- Headlights with a soft beam ahead of the bus. Indicators, brake lights and tail lights are all brighter, with a glow.
+
 ## v1.89 (2 Jan 2027): Little bus: more realistic body and bendy joint (trial)
 
 - The bus now looks more like a real bus from above: rounded front, window band along each side with passengers' heads, a shaded roof with air conditioning unit and hatches, engine grille and a soft shadow.

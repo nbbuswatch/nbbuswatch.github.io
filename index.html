@@ -997,7 +997,7 @@ window.EARLY = {};
   <p class="sub"><a href="route/"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#list"/></svg> Cancellations for every route (B1, 199, 100 and more)</a></p>
   <p class="sub">Updated about every 5 minutes. Source: Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Our figures: <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>. Cancellations and lateness are worked out from the live feed, which can contain errors (<a href="#about">how this is measured</a>). Independent; not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p>
   <p class="sub"><a href="#about" style="font-weight:600">About Bus Watch</a> · <a href="mailto:nbbuswatch@gmail.com?subject=Bus%20Watch" style="font-weight:600"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#mail"/></svg> Contact: nbbuswatch@gmail.com</a></p>
-  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.89<!--/ver--></a></p>
+  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.90<!--/ver--></a></p>
   <p class="sub" id="visits" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> <b id="visitCount"></b> visits to this site</p>
 </div>
 <!-- PREDICTIONS OFF (16 Dec 2026): <script src="assets/tip.js?v=20261214a"></script> -->
@@ -3745,9 +3745,17 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
   for (var sc = 0; sc < 9; sc++) SEATS += '<circle class="zb-seat" cx="' + (13 + sc * 7) + '" cy="6.7" r="1.6" fill="#26365a"/><circle class="zb-seat" cx="' + (13 + sc * 7) + '" cy="27.3" r="1.6" fill="#26365a"/>';
   function PILLARS(x0, x1) { var d = ""; for (var px = x0; px <= x1; px += 7) d += "M" + px + " 4.4V9M" + px + " 25V29.6"; return '<path d="' + d + '" stroke="#4a6aa3" stroke-width=".7"/>'; }
   function ROOFGRAD(id) { return '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcc6d4"/><stop offset=".3" stop-color="#eef1f6"/><stop offset=".5" stop-color="#fff"/><stop offset=".7" stop-color="#eef1f6"/><stop offset="1" stop-color="#bcc6d4"/></linearGradient></defs>'; }
-  var LAMP = function (cls, cx, cy, big) { return '<circle' + (cls ? ' class="' + cls + '"' : '') + ' cx="' + cx + '" cy="' + cy + '" r="' + (big ? 6 : 4) + '" fill="#ffb300" opacity=".45"/><circle' + (cls ? ' class="' + cls + '"' : '') + ' cx="' + cx + '" cy="' + cy + '" r="' + (big ? 2.5 : 1.7) + '" fill="#ffc21a"/>'; };
-  var BRAKE = function (x) { return '<g class="zb-br" opacity=".3"><circle cx="' + (x + 1) + '" cy="6" r="5.5" fill="#ff2d2d" opacity=".4"/><circle cx="' + (x + 1) + '" cy="28" r="5.5" fill="#ff2d2d" opacity=".4"/><rect x="' + x + '" y="3.4" width="2.6" height="5" rx="1" fill="#ff2020"/><rect x="' + x + '" y="25.6" width="2.6" height="5" rx="1" fill="#ff2020"/></g>'; };
-  var BUS = '<svg viewBox="-34 -2 124 40" xmlns="' + NS + '" aria-hidden="true" focusable="false">' + ROOFGRAD("zbRfF") +
+  // soft glows for the lights (defined once in the front half's svg, used by both halves)
+  var GLOWS = '<defs>' +
+    '<radialGradient id="zbGY"><stop offset="0" stop-color="#fff6c2"/><stop offset=".3" stop-color="#ffbf00" stop-opacity=".95"/><stop offset="1" stop-color="#ff9d00" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="zbGR"><stop offset="0" stop-color="#ffd0d0"/><stop offset=".3" stop-color="#ff1f1f" stop-opacity=".95"/><stop offset="1" stop-color="#ff0000" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="zbGW"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#fffbe0" stop-opacity=".95"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient>' +
+    '<linearGradient id="zbBeam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fffbe0" stop-opacity=".75"/><stop offset="1" stop-color="#fffbe0" stop-opacity="0"/></linearGradient></defs>';
+  var LAMP = function (cls, cx, cy, big) { var c = cls ? ' class="' + cls + '"' : ''; return '<circle' + c + ' cx="' + cx + '" cy="' + cy + '" r="' + (big ? 9 : 6) + '" fill="url(#zbGY)"/><circle' + c + ' cx="' + cx + '" cy="' + cy + '" r="' + (big ? 2.6 : 1.8) + '" fill="#ffd54d"/><circle' + c + ' cx="' + cx + '" cy="' + cy + '" r="' + (big ? 1.2 : .8) + '" fill="#fffbe6"/>'; };
+  var BRAKE = function (x) { return '<g class="zb-br" opacity=".35"><circle cx="' + (x + 1.3) + '" cy="6" r="8.5" fill="url(#zbGR)"/><circle cx="' + (x + 1.3) + '" cy="28" r="8.5" fill="url(#zbGR)"/><rect x="' + x + '" y="3.4" width="2.8" height="5.2" rx="1" fill="#ff3030"/><rect x="' + x + '" y="25.4" width="2.8" height="5.2" rx="1" fill="#ff3030"/></g>'; };
+  var HEAD = '<g class="zb-hl"><path d="M86 3L114 -7L114 15L86 8.2Z" fill="url(#zbBeam)"/><path d="M86 25.8L114 19L114 41L86 31Z" fill="url(#zbBeam)"/>' +
+    '<circle cx="85.4" cy="5.4" r="7" fill="url(#zbGW)"/><circle cx="85.4" cy="28.6" r="7" fill="url(#zbGW)"/><circle cx="85.4" cy="5.4" r="1.9" fill="#fff"/><circle cx="85.4" cy="28.6" r="1.9" fill="#fff"/></g>';
+  var BUS = '<svg viewBox="-34 -2 124 40" xmlns="' + NS + '" aria-hidden="true" focusable="false">' + ROOFGRAD("zbRfF") + GLOWS +
     '<g class="zb-lines" stroke="#9aa6b8" stroke-width="1.6" stroke-linecap="round" opacity="0">' +
       '<line x1="-4" y1="8" x2="-22" y2="8"/><line x1="-2" y1="17" x2="-30" y2="17"/><line x1="-4" y1="26" x2="-20" y2="26"/></g>' +
     '<g class="zb-body">' +
@@ -3769,8 +3777,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       '<g class="zb-rw"><path d="M6.5 11.8H13M6.5 13.8H13M6.5 15.8H13M6.5 17.8H13M6.5 19.8H13M6.5 21.8H13" stroke="#a3adbd" stroke-width=".7"/><path d="M2.5 9.5Q3.3 17 2.5 24.5L4.3 24.5Q5 17 4.3 9.5Z" fill="#15244d"/></g>' +
       '<path d="M77 5H80.5Q86 5.5 86.3 11V23Q86 28.5 80.5 29H77Q79 17 77 5Z" fill="#15244d"/>' +
       '<path d="M79.5 7.5L82.5 8.2L81.6 14L79 14Z" fill="#fff" opacity=".28"/><path d="M78.5 17H85.5" stroke="#0b1430" stroke-width=".5"/>' +
-      '<circle cx="85.2" cy="5.4" r="1.4" fill="#fff3b0"/><circle cx="85.2" cy="28.6" r="1.4" fill="#fff3b0"/>' +
-      BRAKE(1.2) +
+      HEAD + BRAKE(1.2) +
       '<g class="zb-il" opacity="0">' + LAMP("", 86.2, 3.6, 1) + LAMP("", 44, 1.4, 0) + LAMP("zb-ri", 2.8, 3.2, 1) + '</g>' +
       '<g class="zb-ir" opacity="0">' + LAMP("", 86.2, 30.4, 1) + LAMP("", 44, 32.6, 0) + LAMP("zb-ri", 2.8, 30.8, 1) + '</g>' +
     '</g>' +
