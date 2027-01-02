@@ -4156,8 +4156,15 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       e.innerHTML = evSVG(type); e.firstChild.setAttribute("width", 100 * k); e.firstChild.setAttribute("height", 40 * k);
       e.style.opacity = "0"; e.style.transition = "opacity .3s"; layer.appendChild(e);
       requestAnimationFrame(function () { e.style.opacity = "1"; });
-      var head = path.total - t > 500 && Math.random() < 0.5;   // comes towards the bus, or up from behind
-      EV = { el: e, head: head, full: Math.random() < 0.65, te: head ? t + Math.min(path.total - t + 80, Math.max(700, v * 1.5)) : t - Math.max(650, v * 1.3), v: vMax * 2.3, yield: true, wait: 0, free: false, fa: e.querySelector(".zb-fa"), fb: e.querySelector(".zb-fb") };
+      // it drives straight down the road the bus is on: towards it from ahead, or up from behind, starting off the screen
+      var sg = at(path, t)[4], o = [sg.x, sg.y], dv = sg.d, head = Math.random() < 0.5;
+      var edge = function (sign) {   // how far along the line (from the bus) until it is well off the screen that way
+        var bx = o[0] + dv[0] * (t - sg.s0), by = o[1] + dv[1] * (t - sg.s0), W = document.documentElement.clientWidth, H = innerHeight, far = 0;
+        if (dv[0] * sign > 0) far = scrollX + W - bx; else if (dv[0] * sign < 0) far = bx - scrollX;
+        if (dv[1] * sign > 0) far = scrollY + H - by; else if (dv[1] * sign < 0) far = by - scrollY;
+        return Math.max(far + 80 * k + 60, 450);
+      };
+      EV = { el: e, head: head, full: Math.random() < 0.65, o: o, s0: sg.s0, d: dv, te: head ? t + edge(1) : t - edge(-1), v: vMax * 1.3, yield: true, wait: 0, free: false, fa: e.querySelector(".zb-fa"), fb: e.querySelector(".zb-fb") };
     }
     function dropEV() { if (EV) { EV.el.remove(); EV = null; } }
     // follow the page when it's scrolled: re-plan from where the bus is, and hurry to catch up
@@ -4194,17 +4201,17 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       var a = 0;
       if (evAt > 0 && time > evAt && !EV && !away && dwell <= 0 && !finalDone) {   // room to pull over: a straight bit with no stop just ahead
         var sgc = bpos[4], clear = stops.every(function (st) { return st.done || st.s < t || st.s - t > 70; });
-        if (sgc.k === "L" && sgc.s0 + sgc.len - t > 80 && clear) { startEV(); evAt = -1; }
+        if (sgc.k === "L" && sgc.s0 + sgc.len - t > 200 && clear) { startEV(); evAt = -1; }
       }
       if (EV) {   // the emergency vehicle drives the same road at about 2.5 to 3 times the bus's top speed
         EV.v = Math.min(vMax * 2.8, EV.v + 1500 * dt); EV.te += (EV.head ? -1 : 1) * EV.v * dt;
-        var eq = evPos(EV.te), rth = eq[2], eth = rth + (EV.head ? Math.PI : 0);
+        var eq = [EV.o[0] + EV.d[0] * (EV.te - EV.s0), EV.o[1] + EV.d[1] * (EV.te - EV.s0)], rth = Math.atan2(EV.d[1], EV.d[0]), eth = rth + (EV.head ? Math.PI : 0);
         var gap = Math.abs(EV.te - t), sw = (5 + 9 * Math.max(0, 1 - gap / (body * 1.8))) * k;   // swings out wider as it goes round the bus
         EV.el.style.transform = "translate3d(" + (eq[0] - Math.sin(rth) * sw - 50 * k) + "px," + (eq[1] + Math.cos(rth) * sw - 20 * k) + "px,0) rotate(" + eth + "rad)";
         var fl = Math.floor(time * 4) % 2;   // 2 flashes a second each side
         EV.fa.setAttribute("opacity", fl ? "1" : ".15"); EV.fb.setAttribute("opacity", fl ? ".15" : "1");
         if (EV.yield && (EV.head ? EV.te < t - body * (tr ? 1.7 : 1) : EV.te > t + body * (tr ? 1.6 : 0.9))) { EV.yield = false; EV.wait = EV.full ? 0.7 : 0.01; }
-        if (EV.te > path.total + 150 || EV.te < -250) dropEV();
+        if (!EV.yield && (EV.head ? t - EV.te : EV.te - t) > 1600) dropEV();   // long gone off the screen
       }
       if (EV && !EV.free && dwell <= 0) {   // pulled over for it
         if (EV.yield) { var vf = EV.full ? 0 : vMax * 0.18; a = v > vf + 1 ? -1100 : 0; v = Math.max(vf, v - 1100 * dt); t += v * dt; }   // stops, or just slows right down
@@ -4295,7 +4302,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
         fold.setAttribute("d", fd);
       }
       // brake lights when slowing or stopped, indicators flashing for the next corner
-      var brk = dwell > 0 || a < -150 || v < 15 ? "1" : ".3";
+      var brk = dwell > 0 || a < -150 || v < 15 || (EV && !EV.free) ? "1" : ".3";
       for (var bi = 0; bi < brakes.length; bi++) brakes[bi].setAttribute("opacity", brk);
       // indicators: about 2 seconds before each corner, left when pulling in to a stop, right when pulling out
       var turn = 0, ahead = Math.max(v, vMax * 0.3) * 2;
