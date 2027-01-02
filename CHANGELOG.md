@@ -9,6 +9,11 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.103 (2 Jan 2027): Little bus: bigger people and smoother on phones (trial)
+
+- Waiting and departing people drawn bigger again (about 15 px on a phone); surfboard and cyclist sized to match.
+- Smoother on phones: every moving thing now moves by transform only (no page re-layout each frame), the bus's soft shadow only shows on computers (a blur that phones redraw every frame), and the screen-width read each frame is cached.
+
 ## v1.102 (2 Jan 2027): Little bus: still look at the passengers and extras (trial)
 
 - ?preview=bus&gallery shows every passenger type and extra standing still, at phone size and three times bigger, so they can be checked without chasing the bus.
