@@ -9,6 +9,10 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.115 (3 Jan 2027): Our vision: new wording
+
+- Owner approved new wording for the vision page: it now says we capture and display the live data so anyone can gauge performance independently, and ends "Just the facts, fair to everyone."
+
 ## v1.114 (3 Jan 2027): Bus Farts game taken off the site
 
 - Owner asked for it to be off the website altogether: /bus-farts/ is gone. The video tools stay in tools/manual in case it's ever wanted again (it's also in git history).
