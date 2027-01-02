@@ -9,6 +9,13 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.81 (2 Jan 2027): Little bus: seen from above, filling up with passengers (trial)
+
+- The little bus is now drawn from above, with indicators that flash before it turns a corner and brake lights when it slows or stops.
+- You can see passengers in its seats. At each stop a few people walk up and get on and now and then someone gets off, so it fills up as it goes.
+- Stops stay well in from the edges of the screen, with people waiting on the side facing the middle, so you can always see them.
+- No figures change.
+
 ## v1.80 (2 Jan 2027): Little bus: wanders the whole screen (trial)
 
 - The little bus now picks a new random way at every corner, drives through the gaps all over the screen and never turns back on itself.

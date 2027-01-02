@@ -997,7 +997,7 @@ window.EARLY = {};
   <p class="sub"><a href="route/"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#list"/></svg> Cancellations for every route (B1, 199, 100 and more)</a></p>
   <p class="sub">Updated about every 5 minutes. Source: Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Our figures: <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>. Cancellations and lateness are worked out from the live feed, which can contain errors (<a href="#about">how this is measured</a>). Independent; not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p>
   <p class="sub"><a href="#about" style="font-weight:600">About Bus Watch</a> · <a href="mailto:nbbuswatch@gmail.com?subject=Bus%20Watch" style="font-weight:600"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#mail"/></svg> Contact: nbbuswatch@gmail.com</a></p>
-  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.80<!--/ver--></a></p>
+  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.81<!--/ver--></a></p>
   <p class="sub" id="visits" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> <b id="visitCount"></b> visits to this site</p>
 </div>
 <!-- PREDICTIONS OFF (16 Dec 2026): <script src="assets/tip.js?v=20261214a"></script> -->
@@ -3696,9 +3696,9 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
 .zb-stop{position:absolute;width:0;height:0;transition:opacity .35s}
 .zb-stop b{position:absolute;left:calc(-3px * var(--zs,1));top:calc(-3px * var(--zs,1));width:calc(6px * var(--zs,1));height:calc(6px * var(--zs,1));border-radius:50%;background:#dc2626;box-shadow:0 0 0 0 rgba(220,38,38,.6);animation:zbFlash .9s ease-out infinite}
 @keyframes zbFlash{0%{box-shadow:0 0 0 0 rgba(220,38,38,.65);opacity:1}60%{box-shadow:0 0 0 7px rgba(220,38,38,0);opacity:.55}100%{box-shadow:0 0 0 0 rgba(220,38,38,0);opacity:1}}
-.zb-man{position:absolute;width:5px;height:9px;margin:-9px 0 0 -2.5px;transform-origin:50% 100%;scale:var(--zs,1);transition:transform .28s ease-in,opacity .28s ease-in}
-.zb-man::before{content:"";position:absolute;left:1px;top:0;width:3px;height:3px;border-radius:50%;background:var(--c);box-shadow:0 0 0 .5px #fff}
-.zb-man::after{content:"";position:absolute;left:.5px;top:3.5px;width:4px;height:5.5px;border-radius:2px 2px 1px 1px;background:var(--c);box-shadow:0 0 0 .5px #fff}
+.zb-man{position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;scale:var(--zs,1);transition:transform .32s ease-in,opacity .32s ease-in}
+.zb-man::before{content:"";position:absolute;left:0;top:1px;width:6px;height:4px;border-radius:50%;background:var(--c);box-shadow:0 0 0 .6px #fff}
+.zb-man::after{content:"";position:absolute;left:1.5px;top:1.5px;width:3px;height:3px;border-radius:50%;background:#5b3a29;box-shadow:0 0 0 .4px #fff}
 @media (prefers-color-scheme:dark){.zb-puff{background:#64748b}}
 @media (prefers-reduced-motion:reduce){.zb-layer:not(.zb-rmok){display:none}}
 .zb-note{position:fixed;left:8px;right:8px;top:8px;z-index:61;max-width:460px;margin:0 auto;background:#fff7ed;color:#7c2d12;border:1px solid #fdba74;border-radius:12px;padding:9px 12px;font-size:13px}
@@ -3734,27 +3734,32 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
   var RM = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
   var NS = "http://www.w3.org/2000/svg", run = null, timer = 0, due = false, force = false;
 
+  // 18 seats in two rows, seen through the roof; a seat shows a passenger's head once filled
+  var SEATS = "";
+  for (var sc = 0; sc < 9; sc++) SEATS += '<circle class="zb-seat" cx="' + (13 + sc * 7) + '" cy="11.5" r="2" fill="#d5dcea"/><circle class="zb-seat" cx="' + (13 + sc * 7) + '" cy="22.5" r="2" fill="#d5dcea"/>';
+  // The bus seen from above, facing right, 85 x 30 units (x 2 to 87, y 2 to 32). The door is on its left (the top edge).
   var BUS = '<svg viewBox="-34 -2 124 40" xmlns="' + NS + '" aria-hidden="true" focusable="false">' +
     '<g class="zb-lines" stroke="#9aa6b8" stroke-width="1.6" stroke-linecap="round" opacity="0">' +
-      '<line x1="-6" y1="10" x2="-26" y2="10"/><line x1="-3" y1="17" x2="-32" y2="17"/><line x1="-6" y1="24" x2="-22" y2="24"/></g>' +
+      '<line x1="-4" y1="8" x2="-22" y2="8"/><line x1="-2" y1="17" x2="-30" y2="17"/><line x1="-4" y1="26" x2="-20" y2="26"/></g>' +
     '<g class="zb-body">' +
-      '<path d="M6 3H73Q81 3 83.5 10L86.5 23.5Q87 28 82.5 28H6Q2 28 2 24V7Q2 3 6 3Z" fill="#f5f7fb" stroke="#1e3a8a" stroke-width=".8"/>' +
-      '<path d="M2 17H85.2L86.5 23.5Q87 28 82.5 28H6Q2 28 2 24Z" fill="#2f63e0"/>' +
-      '<rect x="2" y="16.2" width="83" height="1.7" fill="#f5b82e"/>' +
-      '<rect x="3" y="25.4" width="83.5" height="1.5" fill="#dc2626"/>' +
-      '<rect x="7" y="6.5" width="12" height="8" rx="1.5" fill="#15244d"/>' +
-      '<rect x="21" y="6.5" width="12" height="8" rx="1.5" fill="#15244d"/>' +
-      '<rect x="35" y="6.5" width="12" height="8" rx="1.5" fill="#15244d"/>' +
-      '<rect x="49" y="6.5" width="8" height="8" rx="1.5" fill="#15244d"/>' +
-      '<path d="M60 6.5H73.5Q78.5 6.5 80 11L81.2 14.5H60Z" fill="#15244d"/>' +
-      '<rect x="61.5" y="3.6" width="11" height="2.5" rx=".6" fill="#111827"/>' +
-      '<text x="67" y="5.65" font-size="2.3" font-weight="700" fill="#fbbf24" text-anchor="middle" font-family="system-ui,sans-serif">199</text>' +
-      '<rect x="51" y="17.9" width="8" height="7.4" rx=".8" fill="none" stroke="#c7d6fb" stroke-width=".6"/>' +
-      '<text x="27" y="23.2" font-size="4" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif" letter-spacing=".3">BUS WATCH</text>' +
-      '<circle cx="85" cy="20.5" r="1.5" fill="#ffd34d"/><rect x="1.6" y="18.8" width="1.6" height="3.4" rx=".6" fill="#ef4444"/>' +
+      '<rect x="14" y=".6" width="8" height="3" rx="1" fill="#111827"/><rect x="66" y=".6" width="8" height="3" rx="1" fill="#111827"/>' +
+      '<rect x="14" y="30.4" width="8" height="3" rx="1" fill="#111827"/><rect x="66" y="30.4" width="8" height="3" rx="1" fill="#111827"/>' +
+      '<rect x="79" y="-.6" width="3" height="3" rx=".8" fill="#1e3a8a"/><rect x="79" y="31.6" width="3" height="3" rx=".8" fill="#1e3a8a"/>' +
+      '<rect x="2" y="2" width="85" height="30" rx="5" fill="#2f63e0" stroke="#1e3a8a" stroke-width=".9"/>' +
+      '<rect x="3.5" y="4.6" width="70" height="1.4" fill="#f5b82e"/><rect x="3.5" y="28" width="70" height="1.4" fill="#f5b82e"/>' +
+      '<rect x="9" y="7.5" width="62" height="19" rx="3" fill="#f5f7fb"/>' +
+      '<path d="M11 17H69" stroke="#dbe4f3" stroke-width="1.2"/>' +
+      SEATS +
+      '<path d="M75 4.5H81Q86 5 86.2 10V24Q86 29 81 29.5H75Q77 17 75 4.5Z" fill="#15244d"/>' +
+      '<path d="M78 7L81 7.5L80 14L77.5 14Z" fill="#fff" opacity=".3"/>' +
+      '<path d="M2.6 8Q3.6 17 2.6 26L6 26Q6.8 17 6 8Z" fill="#15244d"/>' +
+      '<rect x="58" y="1.7" width="10" height="1.6" rx=".6" fill="#c7d6fb"/>' +
+      '<rect class="zb-br" x="1.4" y="3.6" width="2.6" height="4.4" rx="1" fill="#ef4444" opacity=".35"/>' +
+      '<rect class="zb-br" x="1.4" y="26" width="2.6" height="4.4" rx="1" fill="#ef4444" opacity=".35"/>' +
+      '<circle cx="85" cy="5.6" r="1.5" fill="#fff3b0"/><circle cx="85" cy="28.4" r="1.5" fill="#fff3b0"/>' +
+      '<g class="zb-il" opacity="0"><circle cx="86.4" cy="3.4" r="1.9" fill="#f59e0b"/><circle cx="2.6" cy="3" r="1.7" fill="#f59e0b"/></g>' +
+      '<g class="zb-ir" opacity="0"><circle cx="86.4" cy="30.6" r="1.9" fill="#f59e0b"/><circle cx="2.6" cy="31" r="1.7" fill="#f59e0b"/></g>' +
     '</g>' +
-    '<g class="zb-w" transform="translate(20 28)"><circle r="5.3" fill="#1b1f2a"/><circle r="2.5" fill="#cbd5e1"/><rect x="-.5" y="-4.6" width="1" height="3" fill="#cbd5e1"/></g>' +
-    '<g class="zb-w" transform="translate(70 28)"><circle r="5.3" fill="#1b1f2a"/><circle r="2.5" fill="#cbd5e1"/><rect x="-.5" y="-4.6" width="1" height="3" fill="#cbd5e1"/></g>' +
     '</svg>';
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
@@ -3956,13 +3961,26 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     el.innerHTML = BUS; el.firstChild.setAttribute("width", L); el.firstChild.setAttribute("height", BH);
     el.style.transformOrigin = (78.5 * k) + "px " + (17 * k) + "px";
     layer.appendChild(el); document.body.appendChild(layer);
-    var bodyG = el.querySelector(".zb-body"), lines = el.querySelector(".zb-lines"), wheels = el.querySelectorAll(".zb-w");
+    var seats = el.querySelectorAll(".zb-seat"), full = [];
+    var COLS = ["#334155", "#7c3aed", "#0f766e", "#b45309", "#be185d", "#1d4ed8", "#15803d", "#a16207"];
+    function seatOn() {   // a passenger sits in a random empty seat
+      var empty = []; for (var q = 0; q < seats.length; q++) if (full.indexOf(q) < 0) empty.push(q);
+      if (!empty.length) return; var e = pick(empty); full.push(e);
+      seats[e].setAttribute("r", "2.7"); seats[e].setAttribute("fill", pick(COLS)); seats[e].setAttribute("stroke", "#fff"); seats[e].setAttribute("stroke-width", ".6");
+    }
+    function seatOff() { if (!full.length) return; var e = full.splice(Math.floor(Math.random() * full.length), 1)[0]; seats[e].setAttribute("r", "2"); seats[e].setAttribute("fill", "#d5dcea"); seats[e].removeAttribute("stroke"); }
+    for (var f0 = Math.floor(rnd(3, 7)); f0 > 0; f0--) seatOn();   // a few already on board
+    var lines = el.querySelector(".zb-lines"), brakes = el.querySelectorAll(".zb-br"), indL = el.querySelector(".zb-il"), indR = el.querySelector(".zb-ir");
 
     // bus stops on straight stretches, spread out along the route and across the screen
     var stops = [], want = Math.max(0, Math.round(CFG.stops + rnd(-1, 1))), cand = [];
+    var vx0 = scrollX + body, vx1 = scrollX + W - body, vy0 = scrollY + body, vy1 = scrollY + innerHeight - body, scx = scrollX + W / 2, scy = scrollY + innerHeight / 2;
     path.segs.forEach(function (g, i) {
       if (g.k !== "L" || g.len < 50 || i === 0 || i === path.segs.length - 1) return;
-      for (var u = 25; u < g.len - 25; u += 40) cand.push({ g: g, s: g.s0 + u + rnd(-8, 8) });
+      for (var u = 25; u < g.len - 25; u += 40) {
+        var su = g.s0 + u + rnd(-8, 8), px = g.x + g.d[0] * (su - g.s0), py = g.y + g.d[1] * (su - g.s0);
+        if (px > vx0 && px < vx1 && py > vy0 && py < vy1) cand.push({ g: g, s: su });   // a bus length in from the screen edges
+      }
     });
     cand.sort(function () { return Math.random() - 0.5; });
     var gapS = path.total / (want + 2), picked = [];
@@ -3974,24 +3992,21 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     picked.sort(function (a, b) { return a.s - b.s; }).forEach(function (c) {
       var g = c.g, s = c.s;
       var x = g.x + g.d[0] * (s - g.s0), y = g.y + g.d[1] * (s - g.s0);
-      var free = function (sd) {   // is that side of the road clear of tiles?
-        var px = x - g.d[1] * sd * (G + 6), py = y + g.d[0] * sd * (G + 6);
-        return !pts.rects.some(function (R) { return px > R.l + G && px < R.r - G && py > R.t + G && py < R.b - G; });
-      };
-      var side = free(1) === free(-1) ? pick([1, -1]) : (free(1) ? 1 : -1), nx = -g.d[1] * side, ny = g.d[0] * side;
+      // people wait on the side facing the middle of the screen, so they're never cut off
+      var dot = -g.d[1] * (scx - x) + g.d[0] * (scy - y), side = Math.abs(dot) < 1 ? pick([1, -1]) : (dot > 0 ? 1 : -1), nx = -g.d[1] * side, ny = g.d[0] * side;
       var stop = document.createElement("div"); stop.className = "zb-stop"; stop.style.opacity = "0";
-      var sx0 = x + nx * (BH * 0.45 + 4) + g.d[0] * body * 0.3, sy0 = y + ny * (BH * 0.45 + 4) + g.d[1] * body * 0.3;
+      var sx0 = x + nx * (BH * 0.42 + 4) + g.d[0] * body * 0.3, sy0 = y + ny * (BH * 0.42 + 4) + g.d[1] * body * 0.3;
       stop.style.left = sx0 + "px"; stop.style.top = sy0 + "px"; stop.innerHTML = "<b></b>";
-      var men = [], n = 1 + Math.floor(Math.random() * Math.max(1, CFG.people));
+      var men = [], n = 1 + Math.floor(Math.random() * Math.max(1, CFG.people)) + (Math.random() < 0.5 ? 1 : 0);
       for (var j = 0; j < n; j++) {
         var m = document.createElement("i"); m.className = "zb-man";
         m.style.setProperty("--c", pick(["#334155", "#7c3aed", "#0f766e", "#b45309", "#be185d", "#1d4ed8"]));
-        var off = (7 + j * (g.d[0] ? 6 : 10)) * zs;
-        m.style.left = (sx0 - g.d[0] * off + nx * 1) + "px"; m.style.top = (sy0 - g.d[1] * off + ny * 1 + 4) + "px";
+        var off = (6 + j * 7) * zs;
+        m.style.left = (sx0 - g.d[0] * off + nx * 2 * zs) + "px"; m.style.top = (sy0 - g.d[1] * off + ny * 2 * zs) + "px";
         men.push(m); layer.appendChild(m); m.style.opacity = "0";
       }
       layer.appendChild(stop);
-      stops.push({ s: s, el: stop, men: men, x: x, y: y, shown: false, done: false });
+      stops.push({ s: s, el: stop, men: men, x: x, y: y, nx: nx, ny: ny, d: g.d, shown: false, done: false });
     });
 
     var t = 0, v = vMax * 0.6, vt = vMax * 0.8, nextPick = 0.5, aS = 0, time = 0, last = 0, spin = 0, fv = path.segs[0].f;
@@ -4036,10 +4051,21 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
           var st = stops[i];
           if (!st.done && t >= st.s - 0.8 && t < st.s + 2) {
             t = st.s; stopAt = st; dwell = 0.35 + 0.22 * st.men.length;
-            var bp = at(path, t);
+            var bp = at(path, t), dx = bp[0] + st.nx * BH * 0.3 + st.d[0] * body * 0.2, dy = bp[1] + st.ny * BH * 0.3 + st.d[1] * body * 0.2;   // the door side of the bus
+            var offN = full.length > 4 ? Math.floor(rnd(0, 2.6)) : 0, lag = offN * 200;
+            for (var oi = 0; oi < offN; oi++) (function (oi) {   // someone gets off and walks away
+              setTimeout(function () {
+                seatOff();
+                var w = document.createElement("i"); w.className = "zb-man"; w.style.setProperty("--c", pick(COLS));
+                w.style.left = dx + "px"; w.style.top = dy + "px"; layer.appendChild(w);
+                requestAnimationFrame(function () { requestAnimationFrame(function () { w.style.transform = "translate(" + (st.nx * 22 * zs + st.d[0] * rnd(-14, 14)) + "px," + (st.ny * 22 * zs + st.d[1] * rnd(-14, 14)) + "px)"; w.style.opacity = "0"; }); });
+                setTimeout(function () { w.remove(); }, 700);
+              }, 80 + oi * 200);
+            })(oi);
+            dwell += offN * 0.2;
             st.men.forEach(function (m, j) {
-              setTimeout(function () { m.style.transform = "translate(" + (bp[0] - parseFloat(m.style.left)) + "px," + (bp[1] - parseFloat(m.style.top)) + "px) scale(.3)"; m.style.opacity = "0"; }, 120 + j * 170);
-              setTimeout(function () { m.remove(); }, 600 + j * 170);
+              setTimeout(function () { m.style.transform = "translate(" + (dx - parseFloat(m.style.left)) + "px," + (dy - parseFloat(m.style.top)) + "px) scale(.5)"; m.style.opacity = "0"; }, 120 + lag + j * 170);
+              setTimeout(function () { m.remove(); seatOn(); }, 450 + lag + j * 170);
             });
             break;
           }
@@ -4052,12 +4078,15 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       if (t >= path.total) { run.stop(); schedule(); return; }
       var p = at(path, t), th = p[2], ft = p[3];
       if (spinAt) { var e = spinT * spinT * (3 - 2 * spinT); th = spinAt.th + (spinAt.th2 - spinAt.th) * e; ft = e < 0.5 ? spinAt.f0 : spinAt.f; }
-      fv = ft;
-      var tilt = Math.max(-6, Math.min(6, -aS / 1800 * 6)), bob = v > 1 ? Math.sin(time * (8 + v / 25)) * 0.6 : 0;
-      el.style.transform = "translate3d(" + (p[0] - 78.5 * k) + "px," + (p[1] - 17 * k) + "px,0) rotate(" + th + "rad) scale(1," + fv.toFixed(3) + ")";
-      bodyG.setAttribute("transform", "translate(0 " + bob.toFixed(2) + ") rotate(" + tilt.toFixed(2) + " 44 28)");
-      spin = (spin + v * dt / (5.3 * k) * 57.3) % 360;
-      for (var w = 0; w < wheels.length; w++) wheels[w].setAttribute("transform", "translate(" + (w ? 70 : 20) + " 28) rotate(" + spin.toFixed(1) + ")");
+      // seen from above, so no mirroring: just turn the bus to face where it's going
+      el.style.transform = "translate3d(" + (p[0] - 78.5 * k) + "px," + (p[1] - 17 * k) + "px,0) rotate(" + th + "rad)";
+      // brake lights when slowing or stopped, indicators flashing for the next corner
+      var brk = dwell > 0 || a < -300 || v < 15 ? "1" : ".35";
+      for (var bi = 0; bi < brakes.length; bi++) brakes[bi].setAttribute("opacity", brk);
+      var turn = 0;
+      for (var si = 0; si < path.segs.length; si++) { var sg = path.segs[si]; if (sg.k === "A" && sg.s0 + sg.len > t && sg.s0 - t < 90) { turn = sg.cw; break; } }
+      var on = Math.floor(time * 3) % 2 === 0;
+      indL.setAttribute("opacity", turn < 0 && on ? "1" : "0"); indR.setAttribute("opacity", turn > 0 && on ? "1" : "0");
       lines.setAttribute("opacity", (Math.max(0, Math.min(1, (v - vMax * 0.6) / (vMax * 0.4))) * 0.8).toFixed(2));
       raf = requestAnimationFrame(step);
     });
