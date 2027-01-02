@@ -9,6 +9,11 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.116 (3 Jan 2027): Little bus: waking hours only
+
+- Owner asked for waking hours only: the random on-blocks (15 to 60 minutes, same for everyone that day) now all fall between 6am and 10pm Sydney time, adding up to 25% of those hours (4 hours a day). Nothing overnight.
+- Settings has two new sliders for the start and end hour.
+
 ## v1.115 (3 Jan 2027): Our vision: new wording
 
 - Owner approved new wording for the vision page: it now says we capture and display the live data so anyone can gauge performance independently, and ends "Just the facts, fair to everyone."

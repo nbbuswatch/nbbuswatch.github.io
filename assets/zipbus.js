@@ -69,6 +69,7 @@
     gapMax: 40,     // longest wait between drives, seconds
     dayShare: 25,   // owner asked (3 Jan): only on for about this % of each day, in random blocks
     blockMin: 15, blockMax: 60,   // each on-block lasts this many minutes
+    dayFrom: 6, dayTo: 22,        // owner asked (3 Jan): waking hours only, 6am to 10pm Sydney time
     stops: 4,       // bus stops per drive (give or take one)
     people: 3,      // most people waiting at a stop
     zip: 75,        // how zippy: 0 = smooth and steady, 100 = lots of speed changes
@@ -179,17 +180,19 @@
     } catch (e) { var d = new Date(Date.now()); return [d.toDateString(), d.getHours() * 60 + d.getMinutes()]; }
   }
   function dayBlocks(ds) {   // random blocks for that date: each blockMin to blockMax minutes, adding up to dayShare% of the day
-    if (dayBlocks.c && dayBlocks.c[0] === ds + CFG.dayShare + "/" + CFG.blockMin + "/" + CFG.blockMax) return dayBlocks.c[1];
+    var key = ds + CFG.dayShare + "/" + CFG.blockMin + "/" + CFG.blockMax + "/" + CFG.dayFrom + "/" + CFG.dayTo;
+    if (dayBlocks.c && dayBlocks.c[0] === key) return dayBlocks.c[1];
+    var d0 = Math.max(0, Math.min(23, CFG.dayFrom)) * 60, d1 = Math.max(d0 + 60, Math.min(24, CFG.dayTo) * 60), span = d1 - d0;   // the part of the day it can run in
     var h = 2166136261; for (var i = 0; i < ds.length; i++) { h ^= ds.charCodeAt(i); h = Math.imul(h, 16777619); }
     var sr = function () { h += 0x6D2B79F5; var x = h; x = Math.imul(x ^ x >>> 15, x | 1); x ^= x + Math.imul(x ^ x >>> 7, x | 61); return ((x ^ x >>> 14) >>> 0) / 4294967296; };
-    var lo = Math.max(5, Math.min(CFG.blockMin, CFG.blockMax)), hi = Math.max(lo, CFG.blockMin, CFG.blockMax), want = 1440 * Math.max(0, Math.min(100, CFG.dayShare)) / 100, lens = [], sum = 0;
+    var lo = Math.max(5, Math.min(CFG.blockMin, CFG.blockMax)), hi = Math.max(lo, CFG.blockMin, CFG.blockMax), want = span * Math.max(0, Math.min(100, CFG.dayShare)) / 100, lens = [], sum = 0;
     while (sum < want - 0.5) { var l = Math.round(lo + sr() * (hi - lo)), rest = want - sum; if (l > rest || rest - l < lo) l = Math.max(lo, Math.round(rest - (rest - l < lo && rest > hi ? lo : 0))); if (l > hi) { lens.push(hi); sum += hi; continue; } lens.push(l); sum += l; }
-    var free = 1440 - sum, wts = [], wsum = 0; for (var j = 0; j <= lens.length; j++) { var w = sr() + 0.15; wts.push(w); wsum += w; }
-    var out = [], at0 = 0; for (var k2 = 0; k2 < lens.length; k2++) { at0 += free * wts[k2] / wsum; out.push([Math.round(at0), Math.round(at0 + lens[k2])]); at0 += lens[k2]; }
-    dayBlocks.c = [ds + CFG.dayShare + "/" + CFG.blockMin + "/" + CFG.blockMax, out]; return out;
+    var free = Math.max(0, span - sum), wts = [], wsum = 0; for (var j = 0; j <= lens.length; j++) { var w = sr() + 0.15; wts.push(w); wsum += w; }
+    var out = [], at0 = d0; for (var k2 = 0; k2 < lens.length; k2++) { at0 += free * wts[k2] / wsum; out.push([Math.round(at0), Math.round(at0 + lens[k2])]); at0 += lens[k2]; }
+    dayBlocks.c = [key, out]; return out;
   }
   function onTime() {   // is now inside one of today's on-blocks? (previews, the settings Play button and 100% skip this)
-    if (Q || force || CFG.dayShare >= 100) return true;
+    if (Q || force || (CFG.dayShare >= 100 && CFG.dayFrom <= 0 && CFG.dayTo >= 24)) return true;
     var n = sydNow(); return dayBlocks(n[0]).some(function (b) { return n[1] >= b[0] && n[1] < b[1]; });
   }
   window.__busBlocks = function () { var n = sydNow(); return dayBlocks(n[0]).map(function (b) { return ("0" + Math.floor(b[0] / 60)).slice(-2) + ":" + ("0" + b[0] % 60).slice(-2) + "-" + ("0" + Math.floor(b[1] / 60) % 24).slice(-2) + ":" + ("0" + b[1] % 60).slice(-2); }).join(", "); };
@@ -1154,6 +1157,8 @@
       ["dayShare", "On for this much of the day (100 = always)", 5, 100, 5, "%"],
       ["blockMin", "Shortest on-block", 5, 120, 5, " min"],
       ["blockMax", "Longest on-block", 5, 240, 5, " min"],
+      ["dayFrom", "Runs from (hour, Sydney time)", 0, 23, 1, ":00"],
+      ["dayTo", "Runs until (hour, Sydney time)", 1, 24, 1, ":00"],
       ["stops", "Bus stops per drive", 0, 10, 1, ""],
       ["people", "Most people at a stop", 1, 6, 1, ""],
       ["zip", "How zippy", 0, 100, 5, ""],
