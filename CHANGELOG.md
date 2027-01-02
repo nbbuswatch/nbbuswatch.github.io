@@ -9,6 +9,12 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.106 (2 Jan 2027): Little bus: on every tab and page (trial)
+
+- The little bus, its passengers and the emergency vehicles now run on every tab and on the route pages and How we count page, following the page as you scroll. On tabs and pages without tiles it drives round whatever blocks are on screen.
+- Switching tabs no longer ends a drive: the bus finds its way round the new tab's layout. The countdown to the next drive carries on across tabs and pages instead of starting again.
+- The animation code now lives in assets/zipbus.js, shared by all pages (route pages and How we count get it from the page builder).
+
 ## v1.105 (2 Jan 2027): Little bus: people and extras 50% bigger (trial)
 
 - Passengers, the lollipop lady, crossing kids, the brush turkey, the surfboard, cyclist, wheelchair, pram and ramp are all 50% bigger. Vehicles stay the same size.

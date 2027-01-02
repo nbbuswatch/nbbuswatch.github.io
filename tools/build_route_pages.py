@@ -215,7 +215,8 @@ td,th{padding:8px 10px;border-bottom:1px solid var(--b);text-align:left}th{font-
 .w2{display:block;font-size:12px;color:var(--t2);white-space:nowrap}
 .faq h3{font-size:15px;margin:14px 0 4px}.faq p{margin:0 0 4px;color:var(--t2);font-size:14px;line-height:1.45}"""
 
-GC = ('<script data-goatcounter="https://nbbuswatch.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>')
+GC = ('<script data-goatcounter="https://nbbuswatch.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>'
+      '<script src="/assets/zipbus.js?v=2" defer></script>')   # the little bus drives on these pages too (2 Jan 2027, owner asked)
 
 
 def day_chart(daily, today):
