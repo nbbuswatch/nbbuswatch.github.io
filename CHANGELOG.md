@@ -9,6 +9,11 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.82 (2 Jan 2027): Little bus comes round more often (trial)
+
+- The little bus now turns up every 15 to 30 seconds instead of every 30 seconds to 2 minutes.
+- No figures change.
+
 ## v1.81 (2 Jan 2027): Little bus: seen from above, filling up with passengers (trial)
 
 - The little bus is now drawn from above, with indicators that flash before it turns a corner and brake lights when it slows or stops.
