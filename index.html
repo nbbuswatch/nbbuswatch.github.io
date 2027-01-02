@@ -997,7 +997,7 @@ window.EARLY = {};
   <p class="sub"><a href="route/"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#list"/></svg> Cancellations for every route (B1, 199, 100 and more)</a></p>
   <p class="sub">Updated about every 5 minutes. Source: Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Our figures: <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>. Cancellations and lateness are worked out from the live feed, which can contain errors (<a href="#about">how this is measured</a>). Independent; not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p>
   <p class="sub"><a href="#about" style="font-weight:600">About Bus Watch</a> · <a href="mailto:nbbuswatch@gmail.com?subject=Bus%20Watch" style="font-weight:600"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#mail"/></svg> Contact: nbbuswatch@gmail.com</a></p>
-  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.90<!--/ver--></a></p>
+  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.91<!--/ver--></a></p>
   <p class="sub" id="visits" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> <b id="visitCount"></b> visits to this site</p>
 </div>
 <!-- PREDICTIONS OFF (16 Dec 2026): <script src="assets/tip.js?v=20261214a"></script> -->
@@ -3686,6 +3686,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
      phone asks for reduced motion. Switching the site's tabs doesn't restart the countdown.
      ?preview=bus runs it straight away and again a few seconds after each run.
      add &bendy=1 to make every preview run a bendy bus.
+     add &ev=1 to make an emergency vehicle come past early in every preview run.
      ?bus=settings opens a settings panel. Changes there are saved on that phone only; "Copy my settings" gives a line to
      paste back so the defaults below can be changed for everyone. -->
 <style>
@@ -3728,6 +3729,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     bendy: 30,      // % of drives that are a bendy (articulated) bus
     bendyRunMin: 30, bendyRunMax: 45,   // a bendy drive lasts this many seconds
     bendyPeople: 6, // most people waiting at a stop on a bendy drive
+    emerg: 40,      // % of drives where a police car, ambulance or fire truck comes past and the bus pulls over
     rmOk: 0         // 1 = still show on a phone set to reduce motion (only ever set from the settings panel, on that phone)
   };
   // ===========================================================
@@ -3749,6 +3751,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
   var GLOWS = '<defs>' +
     '<radialGradient id="zbGY"><stop offset="0" stop-color="#fff6c2"/><stop offset=".3" stop-color="#ffbf00" stop-opacity=".95"/><stop offset="1" stop-color="#ff9d00" stop-opacity="0"/></radialGradient>' +
     '<radialGradient id="zbGR"><stop offset="0" stop-color="#ffd0d0"/><stop offset=".3" stop-color="#ff1f1f" stop-opacity=".95"/><stop offset="1" stop-color="#ff0000" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="zbGB"><stop offset="0" stop-color="#dbe8ff"/><stop offset=".3" stop-color="#2f6bff" stop-opacity=".95"/><stop offset="1" stop-color="#1e4fd6" stop-opacity="0"/></radialGradient>' +
     '<radialGradient id="zbGW"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#fffbe0" stop-opacity=".95"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient>' +
     '<linearGradient id="zbBeam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fffbe0" stop-opacity=".75"/><stop offset="1" stop-color="#fffbe0" stop-opacity="0"/></linearGradient></defs>';
   var LAMP = function (cls, cx, cy, big) { var c = cls ? ' class="' + cls + '"' : ''; return '<circle' + c + ' cx="' + cx + '" cy="' + cy + '" r="' + (big ? 9 : 6) + '" fill="url(#zbGY)"/><circle' + c + ' cx="' + cx + '" cy="' + cy + '" r="' + (big ? 2.6 : 1.8) + '" fill="#ffd54d"/><circle' + c + ' cx="' + cx + '" cy="' + cy + '" r="' + (big ? 1.2 : .8) + '" fill="#fffbe6"/>'; };
@@ -3895,42 +3898,58 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     function md(a, b) { return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]); }
     var starts = keys.filter(function (k) { return exits(k).length; });
     if (!starts.length && !from) return null;
-    var cur, pts, len, prev = "in", used = {}, guard = 0;
-    var bx = pick([1, -1]), by = pick([1, -1]);   // the run's general direction, e.g. top left to bottom right
+    // Each drive crosses the screen one way (usually top to bottom or the reverse on a phone), weaving side to side.
+    // It never goes back against that direction and never uses a corner twice, so it can't drive in circles.
+    var ax = H > W * 1.2 ? 1 : W > H * 1.2 ? 0 : pick([0, 1]), dir = pick([1, -1]);
+    if (from) { if (from[1] < V.t + 40) { ax = 1; dir = 1; } else if (from[1] > V.b - 40) { ax = 1; dir = -1; } else if (hd[ax]) dir = hd[ax]; }
+    function prog(a, b) { return (b[ax] - a[ax]) * dir; }
+    var mid = (ax ? (V.l + V.r) : (V.t + V.b)) / 2;
+    function walk(cur0, pts0, len0) {
+      var cur = cur0, pts = pts0.slice(), len = len0, seen = {}, latRun = 0, ldir = nodes[cur0][1 - ax] < mid ? 1 : -1, afterProg = true, g = 0;
+      seen[cur] = 1;
+      while (g++ < 200) {
+        var p = nodes[cur], opts = adj[cur].filter(function (n) { return !seen[n] && prog(p, nodes[n]) > -0.5; });
+        if (!opts.length) break;
+        var w = opts.map(function (n) {
+          var q = nodes[n];
+          if (prog(p, q) > 0.5) return (0.5 + latRun / 160) * (len > target * 0.8 ? 4 : 1);   // move on: likelier once it has crossed
+          var l = Math.sign(q[1 - ax] - p[1 - ax]);
+          return l === ldir ? 2.4 : afterProg ? 0.5 : 0.04;                                     // keep crossing the same way
+        });
+        var sum = w.reduce(function (s, x) { return s + x; }, 0), r = Math.random() * sum, c = 0;
+        for (var j = 0; j < opts.length; j++) { r -= w[j]; if (r <= 0) { c = j; break; } }
+        var nx = opts[c], q = nodes[nx];
+        if (prog(p, q) > 0.5) { afterProg = true; latRun = 0; ldir = q[1 - ax] < mid ? 1 : -1; }
+        else { afterProg = false; latRun += Math.abs(q[1 - ax] - p[1 - ax]); ldir = Math.sign(q[1 - ax] - p[1 - ax]); }
+        len += md(p, q); pts.push(q); seen[nx] = 1; cur = nx;
+      }
+      var pc = nodes[cur], ex = exits(cur), fwd = ex.filter(function (e) { return prog(pc, e) > 0; });
+      var side = ex.filter(function (e) { return Math.abs(prog(pc, e)) < 0.5; });
+      var out = fwd.length ? pick(fwd) : side.length ? pick(side) : null;
+      if (!out) return null;
+      pts.push(out); len += md(pc, out);
+      return { pts: pts, len: len, fwd: fwd.length > 0 };
+    }
+    var tries = [], s0, pre, len0;
     if (from) {   // carry on from where the bus is now (after a scroll): head for the nearest corner on screen
       var bk = null, bd = 1e9;
-      keys.forEach(function (k) { var q = nodes[k], d = md(from, q) + (Math.abs(q[0] - from[0]) < 1 || Math.abs(q[1] - from[1]) < 1 ? 0 : 40); if (d < bd) { bd = d; bk = k; } });
-      cur = bk; var q0 = nodes[cur];
-      pts = [[from[0] - hd[0] * 20, from[1] - hd[1] * 20], from];
-      if (Math.abs(q0[0] - from[0]) > 0.5 && Math.abs(q0[1] - from[1]) > 0.5) pts.push(hd[1] ? [from[0], q0[1]] : [q0[0], from[1]]);
-      pts.push(q0); len = md(from, q0); prev = null;
-    } else {   // come in from the side the run's general direction starts from
-      var back = function (k) { var q = nodes[k]; return exits(k).filter(function (e) { return (bx > 0 && e[0] < q[0]) || (bx < 0 && e[0] > q[0]) || (by > 0 && e[1] < q[1]) || (by < 0 && e[1] > q[1]); }); };
-      var good = starts.filter(function (k) { return back(k).length; });
-      cur = pick(good.length ? good : starts); var ent = pick(good.length ? back(cur) : exits(cur)); pts = [ent, nodes[cur]]; len = md(ent, nodes[cur]);
+      keys.forEach(function (k) { var q = nodes[k], d = md(from, q) + (Math.abs(q[0] - from[0]) < 1 || Math.abs(q[1] - from[1]) < 1 ? 0 : 40) + (prog(from, q) < -1 ? 200 : 0); if (d < bd) { bd = d; bk = k; } });
+      var q0 = nodes[bk]; pre = [[from[0] - hd[0] * 20, from[1] - hd[1] * 20], from];
+      if (Math.abs(q0[0] - from[0]) > 0.5 && Math.abs(q0[1] - from[1]) > 0.5) pre.push(hd[1] ? [from[0], q0[1]] : [q0[0], from[1]]);
+      pre.push(q0);
+      for (var t1 = 0; t1 < 25; t1++) { var r1 = walk(bk, pre, md(from, q0)); if (r1) tries.push(r1); }
+    } else {      // come in from the starting side
+      var entries = [];
+      starts.forEach(function (k) { exits(k).forEach(function (e) { if (prog(e, nodes[k]) > 0) entries.push([k, e]); }); });
+      if (!entries.length) starts.forEach(function (k) { exits(k).forEach(function (e) { entries.push([k, e]); }); });
+      if (!entries.length) return null;
+      for (var t2 = 0; t2 < 40; t2++) { var en = pick(entries), r2 = walk(en[0], [en[1], nodes[en[0]]], md(en[1], nodes[en[0]])); if (r2) tries.push(r2); }
     }
-    while (guard++ < 300) {
-      if (len >= target) {
-        var ex = exits(cur).filter(function (e) { var p = nodes[cur], h = [Math.sign(p[0] - pts[pts.length - 2][0]), Math.sign(p[1] - pts[pts.length - 2][1])], d = [Math.sign(e[0] - p[0]), Math.sign(e[1] - p[1])]; return !(d[0] === -h[0] && d[1] === -h[1]); });
-        if (ex.length) { pts.push(pick(ex)); pts.rects = rects; return pts; }
-      }
-      var pc = nodes[cur];   // at the far side of the screen, sweep back the other way
-      if (bx > 0 && V.r - pc[0] < 80) bx = -1; else if (bx < 0 && pc[0] - V.l < 80) bx = 1;
-      if (by > 0 && V.b - pc[1] < 80) by = -1; else if (by < 0 && pc[1] - V.t < 80) by = 1;
-      var opts = adj[cur].filter(function (n) { return n !== prev; });
-      var w = opts.map(function (n) {
-        var e = cur < n ? cur + "|" + n : n + "|" + cur, v = used[e] ? 0.15 : 1;
-        var q = nodes[n], al = Math.sign(q[0] - pc[0]) * bx + Math.sign(q[1] - pc[1]) * by;   // +1 = with the general direction
-        return v * (al > 0 ? 3 : al < 0 ? 0.3 : 1);
-      });
-      var sum = w.reduce(function (s, x) { return s + x; }, 0), r = Math.random() * sum, c = 0;
-      for (var j = 0; j < opts.length; j++) { r -= w[j]; if (r <= 0) { c = j; break; } }
-      var nx = opts[c];
-      used[cur < nx ? cur + "|" + nx : nx + "|" + cur] = 1;
-      len += md(nodes[cur], nodes[nx]); pts.push(nodes[nx]); prev = cur; cur = nx;
-    }
-    pts.push(pick(exits(cur).length ? exits(cur) : [[sx - M, nodes[cur][1]]]));
-    pts.rects = rects; return pts;
+    if (!tries.length) return null;
+    var fw = tries.filter(function (x) { return x.fwd; }); if (fw.length) tries = fw;
+    var goal = Math.min(target, Math.max.apply(null, tries.map(function (x) { return x.len; })));
+    var ok = tries.filter(function (x) { return x.len >= goal * 0.7 && x.len <= target * 1.3; });   // any good-length route, picked at random so each drive differs
+    var best = pick(ok.length ? ok : tries).pts; best.rects = rects; return best;
   }
 
   // Turn corner points into straight bits, rounded corners and on-the-spot turns (for a U-turn)
@@ -3990,6 +4009,32 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     if (g.k === "L") return [g.x + g.d[0] * u, g.y + g.d[1] * u, g.th, g.f, g];
     var f = u / g.r;
     return [g.cx - g.d2[0] * g.r * Math.cos(f) + g.d1[0] * g.r * Math.sin(f), g.cy - g.d2[1] * g.r * Math.cos(f) + g.d1[1] * g.r * Math.sin(f), g.th + g.cw * f, g.f, g];   // any mirror flip happens as the turn starts, while the bus still points up or down
+  }
+
+  // Police car, ambulance and fire truck, seen from above, facing right, centred on 0,0. Lights flash about twice a second.
+  function evSVG(type) {
+    var L = type === "fire" ? 68 : type === "amb" ? 54 : 46, W = type === "fire" ? 24 : type === "amb" ? 22 : 19, x0 = -L / 2, y0 = -W / 2;
+    var col = type === "fire" ? "#d81e1e" : "#f8fafc", edge = type === "fire" ? "#8f1010" : "#94a3b8";
+    var c2 = type === "police" ? "#1d3a8a" : "#d81e1e";   // the light bar's second colour: blue for police, red otherwise
+    var g = '<svg viewBox="-50 -20 100 40" xmlns="' + NS + '" aria-hidden="true" focusable="false" style="overflow:visible">' +
+      '<rect x="' + (x0 + 1.5) + '" y="' + (y0 + 2.5) + '" width="' + L + '" height="' + W + '" rx="4" fill="#0f172a" opacity=".18"/>' +
+      '<path d="M' + (L / 2 - 1) + ' ' + (y0 + 2) + 'L' + (L / 2 + 22) + ' ' + (y0 - 5) + 'V' + (y0 + 9) + 'Z M' + (L / 2 - 1) + ' ' + (-y0 - 2) + 'L' + (L / 2 + 22) + ' ' + (-y0 + 5) + 'V' + (-y0 - 9) + 'Z" fill="url(#zbBeam)"/>' +
+      '<rect x="' + x0 + '" y="' + y0 + '" width="' + L + '" height="' + W + '" rx="' + (type === "fire" ? 3 : 5) + '" fill="' + col + '" stroke="' + edge + '" stroke-width=".8"/>';
+    if (type === "police") g += '<rect x="' + (x0 + 14) + '" y="' + (y0 + 2) + '" width="20" height="' + (W - 4) + '" rx="3" fill="#1d3a8a"/><rect x="' + (x0 + 30) + '" y="' + (y0 + 3) + '" width="6" height="' + (W - 6) + '" rx="2" fill="#15244d"/><rect x="' + (x0 + 8) + '" y="' + (y0 + 3) + '" width="5" height="' + (W - 6) + '" rx="1.5" fill="#15244d"/>' +
+      '<path d="M' + (x0 + 2) + ' ' + (y0 + 1) + 'H' + (L / 2 - 2) + 'M' + (x0 + 2) + ' ' + (-y0 - 1) + 'H' + (L / 2 - 2) + '" stroke="#1d3a8a" stroke-width="1.6" stroke-dasharray="3 3"/>';
+    if (type === "amb") g += '<rect x="' + (x0 + 2) + '" y="' + (y0 + 3) + '" width="' + (L - 14) + '" height="' + (W - 6) + '" rx="2" fill="#eef2f6" stroke="#cbd5e1" stroke-width=".5"/><rect x="' + (L / 2 - 12) + '" y="' + (y0 + 3) + '" width="6" height="' + (W - 6) + '" rx="2" fill="#15244d"/>' +
+      '<path d="M' + (x0 + 1) + ' ' + (y0 + 1.2) + 'H' + (L / 2 - 2) + 'M' + (x0 + 1) + ' ' + (-y0 - 1.2) + 'H' + (L / 2 - 2) + '" stroke="#d81e1e" stroke-width="2"/><path d="M' + (x0 + 14) + ' 0H' + (x0 + 24) + 'M' + (x0 + 19) + ' -5V5" stroke="#d81e1e" stroke-width="2.4"/>';
+    if (type === "fire") g += '<rect x="' + (x0 + 4) + '" y="-4" width="' + (L - 22) + '" height="8" rx="1" fill="#cbd5e1" stroke="#94a3b8" stroke-width=".5"/><path d="M' + (x0 + 8) + ' -4V4M' + (x0 + 14) + ' -4V4M' + (x0 + 20) + ' -4V4M' + (x0 + 26) + ' -4V4M' + (x0 + 32) + ' -4V4M' + (x0 + 38) + ' -4V4M' + (x0 + 44) + ' -4V4" stroke="#94a3b8" stroke-width=".7"/>' +
+      '<rect x="' + (L / 2 - 13) + '" y="' + (y0 + 2) + '" width="11" height="' + (W - 4) + '" rx="2" fill="#b71515"/><rect x="' + (L / 2 - 5) + '" y="' + (y0 + 3) + '" width="4" height="' + (W - 6) + '" rx="1.5" fill="#15244d"/>' +
+      '<path d="M' + (x0 + 1) + ' ' + (y0 + 1.2) + 'H' + (L / 2 - 2) + 'M' + (x0 + 1) + ' ' + (-y0 - 1.2) + 'H' + (L / 2 - 2) + '" stroke="#facc15" stroke-width="1.4"/>';
+    var bx = type === "police" ? x0 + 21 : type === "amb" ? L / 2 - 16 : L / 2 - 9;   // light bar position
+    g += '<rect x="' + (bx - 2) + '" y="' + (y0 + 1.5) + '" width="4" height="' + (W - 3) + '" rx="1.5" fill="#1f2937"/>' +
+      '<g class="zb-fa"><circle cx="' + bx + '" cy="' + (y0 + 4) + '" r="8" fill="url(#zbGR)"/><circle cx="' + bx + '" cy="' + (y0 + 4) + '" r="2" fill="#ff6b6b"/></g>' +
+      '<g class="zb-fb">' + (type === "police" ? '<circle cx="' + bx + '" cy="' + (-y0 - 4) + '" r="8" fill="url(#zbGB)"/><circle cx="' + bx + '" cy="' + (-y0 - 4) + '" r="2" fill="#7fb2ff"/>' : '<circle cx="' + bx + '" cy="' + (-y0 - 4) + '" r="8" fill="url(#zbGW)"/><circle cx="' + bx + '" cy="' + (-y0 - 4) + '" r="2" fill="#fff"/>') + '</g>' +
+      '<circle cx="' + (L / 2 - 1.5) + '" cy="' + (y0 + 3) + '" r="1.4" fill="#fff"/><circle cx="' + (L / 2 - 1.5) + '" cy="' + (-y0 - 3) + '" r="1.4" fill="#fff"/>' +
+      '<rect x="' + (x0 - .4) + '" y="' + (y0 + 2) + '" width="2" height="3.5" rx=".8" fill="#ff3030"/><rect x="' + (x0 - .4) + '" y="' + (-y0 - 5.5) + '" width="2" height="3.5" rx=".8" fill="#ff3030"/>';
+    void c2;
+    return g + '</svg>';
   }
 
   function puff(layer, x, y, th) {
@@ -4096,6 +4141,18 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     var t = 0, v = vMax * 0.6, vt = vMax * 0.8, nextPick = 0.5, aS = 0, time = 0, last = 0, spin = 0, fv = path.segs[0].f;
     var dwell = 0, stopAt = null, spinAt = null, spinT = 0;
     var raf;
+    // now and then an emergency vehicle comes up behind: the bus pulls over to the left and stops, it zooms past, then the bus pulls out again
+    var evAt = /[?&]ev=1\b/.test(location.search) ? rnd(2, 3.5) : Math.random() * 100 < CFG.emerg ? rnd(T * 0.2, T * 0.6) : -1, EV = null, po = 0;
+    function evPos(d) { if (d >= 0) return at(path, Math.min(d, path.total)); var q = at(path, 0); return [q[0] + Math.cos(q[2]) * d, q[1] + Math.sin(q[2]) * d, q[2]]; }
+    function startEV() {
+      var type = pick(["police", "amb", "fire"]), e = document.createElement("div");
+      e.className = "zb-bus zb-ev"; e.style.width = 100 * k + "px"; e.style.height = 40 * k + "px"; e.style.transformOrigin = 50 * k + "px " + 20 * k + "px";
+      e.innerHTML = evSVG(type); e.firstChild.setAttribute("width", 100 * k); e.firstChild.setAttribute("height", 40 * k);
+      e.style.opacity = "0"; e.style.transition = "opacity .3s"; layer.appendChild(e);
+      requestAnimationFrame(function () { e.style.opacity = "1"; });
+      EV = { el: e, te: t - Math.max(650, v * 1.3), v: vMax * 2.3, yield: true, wait: 0, free: false, fa: e.querySelector(".zb-fa"), fb: e.querySelector(".zb-fb") };
+    }
+    function dropEV() { if (EV) { EV.el.remove(); EV = null; } }
     // follow the page when it's scrolled: re-plan from where the bus is, and hurry to catch up
     var lastScroll = 0, needRe = false, syRun = scrollY, Rr = Math.max(9, body * 0.22);
     function onScroll() { lastScroll = performance.now(); if (Math.abs(scrollY - syRun) > 40) needRe = true; }
@@ -4106,6 +4163,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       var p = at(path, t), hd = [Math.round(Math.cos(p[2])), Math.round(Math.sin(p[2]))];
       var np = route(G, Math.max(900, (T - time) * vMax * 0.45), [p[0], p[1]], hd);
       if (!np) return;
+      dropEV();
       var left = stops.filter(function (st) { return !st.done; }).length;
       stops.forEach(function (st) { if (!st.done) { st.el.remove(); st.men.forEach(function (m) { m.remove(); }); st.done = true; } });
       path = build(np, Rr); t = 20; stops = []; addStops(Math.max(1, left)); T = Math.max(T, time + 10);
@@ -4127,7 +4185,23 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       if (needRe && dwell <= 0 && performance.now() - lastScroll > 150 && at(path, t)[4].k === "L") reroute();
       var bpos = at(path, t), away = bpos[1] < scrollY - 10 || bpos[1] > scrollY + innerHeight + 10 || bpos[0] < scrollX - 10 || bpos[0] > scrollX + document.documentElement.clientWidth + 10;
       var a = 0;
-      if (dwell > 0) {          // stopped: people hop on, or the bus spins round
+      if (evAt > 0 && time > evAt && !EV && !away && dwell <= 0 && !finalDone) {   // room to pull over: a straight bit with no stop just ahead
+        var sgc = bpos[4], clear = stops.every(function (st) { return st.done || st.s < t || st.s - t > 260; });
+        if (sgc.k === "L" && sgc.s0 + sgc.len - t > 110 && clear) { startEV(); evAt = -1; }
+      }
+      if (EV) {   // the emergency vehicle drives the same road at about 2.5 to 3 times the bus's top speed
+        EV.v = Math.min(vMax * 2.8, EV.v + 1500 * dt); EV.te += EV.v * dt;
+        var eq = evPos(EV.te), eth = eq[2];
+        EV.el.style.transform = "translate3d(" + (eq[0] - Math.sin(eth) * 5 * k - 50 * k) + "px," + (eq[1] + Math.cos(eth) * 5 * k - 20 * k) + "px,0) rotate(" + eth + "rad)";
+        var fl = Math.floor(time * 4) % 2;   // 2 flashes a second each side
+        EV.fa.setAttribute("opacity", fl ? "1" : ".15"); EV.fb.setAttribute("opacity", fl ? ".15" : "1");
+        if (EV.yield && EV.te > t + body * (tr ? 1.6 : 0.9)) { EV.yield = false; EV.wait = 0.7; }
+        if (EV.te >= path.total) dropEV();
+      }
+      if (EV && !EV.free && dwell <= 0) {   // pulled over for it
+        if (EV.yield) { a = v > 1 ? -1100 : 0; v = Math.max(0, v - 1100 * dt); t += v * dt; }
+        else { v = 0; EV.wait -= dt; if (EV.wait <= 0) { EV.free = true; leaveT = 1.6; v = vMax * 0.1; } }
+      } else if (dwell > 0) {          // stopped: people hop on, or the bus spins round
         dwell -= dt; v = 0;
         if (spinAt) { spinT = Math.min(1, spinT + dt / 0.45); }
         if (dwell <= 0) {
@@ -4188,6 +4262,8 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       if (t >= path.total) { run.stop(); schedule(); return; }
       var p = at(path, t), th = p[2], ft = p[3];
       if (spinAt) { var e = spinT * spinT * (3 - 2 * spinT); th = spinAt.th + (spinAt.th2 - spinAt.th) * e; ft = e < 0.5 ? spinAt.f0 : spinAt.f; }
+      po += ((EV && !EV.free ? 1 : 0) - po) * Math.min(1, dt * 3.5);   // ease over to the kerb and back out
+      if (po > 0.002) p = [p[0] + Math.sin(th) * po * BH * 0.5, p[1] - Math.cos(th) * po * BH * 0.5, p[2], p[3], p[4]];
       // seen from above, so no mirroring: just turn the bus to face where it's going
       el.style.transform = "translate3d(" + (p[0] - 78.5 * k) + "px," + (p[1] - 17 * k) + "px,0) rotate(" + th + "rad)";
       if (tr) {   // bendy bus: the back half is towed like a trailer. Its front turns on the joint and its axle follows, so it cuts the corner and swings in
@@ -4216,7 +4292,8 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       // indicators: about 2 seconds before each corner, left when pulling in to a stop, right when pulling out
       var turn = 0, ahead = Math.max(v, vMax * 0.3) * 2;
       for (var si = 0; si < path.segs.length; si++) { var sg = path.segs[si]; if (sg.k === "A" && sg.s0 + sg.len > t && sg.s0 - t < ahead) { turn = sg.cw; break; } }
-      if (leaveT > 0) { leaveT -= dt; turn = 1; }
+      if (EV && !EV.free) turn = EV.yield ? -1 : 1;
+      else if (leaveT > 0) { leaveT -= dt; turn = 1; }
       else if (stopAt && dwell > 0) { if (dwell < 0.5 && !stopAt.final) turn = 1; else if (dwell >= 0.5) turn = -1; }
       else { for (var sj = 0; sj < stops.length; sj++) { var sp = stops[sj]; if (!sp.done && sp.s > t && sp.s - t < ahead) { turn = -1; break; } } }
       var on = (time * 1.5) % 1 < 0.55;
@@ -4245,6 +4322,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       ["bendyRunMin", "Bendy drive, shortest", 10, 90, 5, " s"],
       ["bendyRunMax", "Bendy drive, longest", 10, 90, 5, " s"],
       ["bendyPeople", "Bendy: most people at a stop", 1, 12, 1, ""],
+      ["emerg", "Emergency vehicles (% of drives)", 0, 100, 5, "%"],
       ["rmOk", "Show even if this phone is set to reduce motion", 0, 1, 1, ""]
     ];
     var box = document.createElement("div"); box.className = "zb-set"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Little bus settings");

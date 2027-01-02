@@ -9,6 +9,12 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.91 (2 Jan 2027): Little bus: no more circling, emergency vehicles (trial)
+
+- Each drive now crosses the screen one way (top to bottom or the reverse on a phone), weaving from side to side. It never doubles back and never passes the same corner twice.
+- On about 4 in 10 drives a police car, ambulance or fire truck comes up behind with its lights flashing. The bus indicates, pulls over to the kerb and stops, the emergency vehicle races past at nearly three times the bus's speed, then the bus indicates and pulls out again. Lights flash twice a second.
+- New setting for how often emergency vehicles show up. Add &ev=1 to a preview link to see one every time.
+
 ## v1.90 (2 Jan 2027): Little bus: headlights and brighter lights (trial)
 
 - Headlights with a soft beam ahead of the bus. Indicators, brake lights and tail lights are all brighter, with a glow.
