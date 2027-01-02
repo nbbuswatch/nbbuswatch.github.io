@@ -9,6 +9,10 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.114 (3 Jan 2027): Bus Farts game taken off the site
+
+- Owner asked for it to be off the website altogether: /bus-farts/ is gone. The video tools stay in tools/manual in case it's ever wanted again (it's also in git history).
+
 ## v1.113 (3 Jan 2027): Our vision link off the Install and Bus Farts pages
 
 - Owner didn't want it there: the "Our vision" link now only shows on the home page, route pages, route list and How we count.
