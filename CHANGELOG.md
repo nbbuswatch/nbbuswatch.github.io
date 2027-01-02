@@ -9,6 +9,10 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.102 (2 Jan 2027): Little bus: still look at the passengers and extras (trial)
+
+- ?preview=bus&gallery shows every passenger type and extra standing still, at phone size and three times bigger, so they can be checked without chasing the bus.
+
 ## v1.101 (2 Jan 2027): Little bus: people and extras you can tell apart (trial)
 
 - Waiting and departing passengers are bigger (about 15 px on a phone) and a mix of commuters: men and women, older people with grey hair and a walking stick, young people with headphones, school kids with hats and backpacks, and now and then someone with a guide dog. Skin tones, hair and clothes vary. They shrink as they step on and grow again as they step off.

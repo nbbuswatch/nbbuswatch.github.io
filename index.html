@@ -997,7 +997,7 @@ window.EARLY = {};
   <p class="sub"><a href="route/"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#list"/></svg> Cancellations for every route (B1, 199, 100 and more)</a></p>
   <p class="sub">Updated about every 5 minutes. Source: Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Our figures: <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>. Cancellations and lateness are worked out from the live feed, which can contain errors (<a href="#about">how this is measured</a>). Independent; not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p>
   <p class="sub"><a href="#about" style="font-weight:600">About Bus Watch</a> · <a href="mailto:nbbuswatch@gmail.com?subject=Bus%20Watch" style="font-weight:600"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#mail"/></svg> Contact: nbbuswatch@gmail.com</a></p>
-  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.101<!--/ver--></a></p>
+  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.102<!--/ver--></a></p>
   <p class="sub" id="visits" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> <b id="visitCount"></b> visits to this site</p>
 </div>
 <!-- PREDICTIONS OFF (16 Dec 2026): <script src="assets/tip.js?v=20261214a"></script> -->
@@ -3688,6 +3688,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
      add &bendy=1 to make every preview run a bendy bus.
      add &ev=1 to make an emergency vehicle come past early in every preview run.
      ?preview=evs shows the three emergency vehicles standing still, lights flashing.
+     ?preview=bus&gallery shows the passengers and extras standing still, at phone size and three times bigger.
      add &prop=surf,turkey,school,ramp,runner,cyclist,rain (any of them) to force those extras in a preview.
      ?bus=settings opens a settings panel. Changes there are saved on that phone only; "Copy my settings" gives a line to
      paste back so the defaults below can be changed for everyone. -->
@@ -4147,6 +4148,17 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
           '<path d="M1.9 .8L4.6 1.8" stroke="#facc15" stroke-width=".7"/>'; }   // a guide dog in its yellow harness
       return '<svg width="' + wd + '" height="' + wd + '" viewBox="' + (type === "dog" ? "-7.5 -7.5 15 15" : "-6 -6 12 12") + '" style="position:absolute;left:' + (3 - wd / 2) + 'px;top:' + (3 - wd / 2) + 'px;overflow:visible">' + o + '</svg>';
     }
+    function chairHTML() { return '<svg width="12" height="12" viewBox="-6 -6 12 12" style="left:-3px;top:-3px"><rect x="-5.6" y="-5.2" width="2.4" height="10.4" rx="1.1" fill="#111827" stroke="#fff" stroke-width=".6"/><rect x="3.2" y="-5.2" width="2.4" height="10.4" rx="1.1" fill="#111827" stroke="#fff" stroke-width=".6"/><rect x="-3.4" y="-3.6" width="6.8" height="7.6" rx="1.2" fill="#2563eb" stroke="#fff" stroke-width=".6"/><circle cx="0" cy="-.6" r="2.3" fill="' + pick(SKIN) + '" stroke="#fff" stroke-width=".6"/></svg>'; }
+    var PRAM = '<svg width="12" height="12" viewBox="-6 -6 12 12" style="left:-3px;top:-3px"><rect x="-4" y="-4.8" width="8" height="9.6" rx="3.4" fill="#db2777" stroke="#fff" stroke-width=".7"/><path d="M-4 -1.4A4 4 0 0 1 4 -1.4" fill="#9d174d"/><circle cx="-4.2" cy="4.4" r="1.3" fill="#111827"/><circle cx="4.2" cy="4.4" r="1.3" fill="#111827"/><circle cx="-4.2" cy="-4.2" r="1.1" fill="#111827"/><circle cx="4.2" cy="-4.2" r="1.1" fill="#111827"/></svg>';
+    function cycHTML() {
+      var ck = k * 1.55, jer = pick(["#16a34a", "#e11d48", "#f59e0b", "#0ea5e9"]);   // a bike from above: wheels, frame, rider in a bright jersey and helmet
+      return '<svg width="' + 24 * ck + '" height="' + 12 * ck + '" viewBox="-12 -6 24 12" style="position:absolute;left:' + (-12 * ck) + 'px;top:' + (-6 * ck) + 'px;overflow:visible">' +
+        '<rect x="-11" y="-1" width="7" height="2" rx="1" fill="#111827" stroke="#fff" stroke-width=".5"/><rect x="4" y="-1" width="7" height="2" rx="1" fill="#111827" stroke="#fff" stroke-width=".5"/>' +
+        '<path d="M-6 0H6" stroke="#475569" stroke-width="1.1"/><path d="M5 -3.6V3.6" stroke="#334155" stroke-width="1.1" stroke-linecap="round"/>' +
+        '<path d="M-1 -2.6L4.6 -3.2M-1 2.6L4.6 3.2" stroke="#f1c27d" stroke-width="1" stroke-linecap="round"/>' +
+        '<ellipse cx="-2" cy="0" rx="3.4" ry="3.6" fill="' + jer + '" stroke="#fff" stroke-width=".7"/>' +
+        '<ellipse cx=".6" cy="0" rx="2.4" ry="2.1" fill="#facc15" stroke="#111827" stroke-width=".6"/><path d="M-.9 -.9H2M-.9 .9H2" stroke="#111827" stroke-width=".45"/></svg>';
+    }
     function randPerson() { var r = Math.random() * 100; return r < 25 ? "man" : r < 50 ? "woman" : r < 64 ? "older" : r < 78 ? "young" : r < 94 ? "kid" : "dog"; }
     function personEl(type) { var m = document.createElement("i"); m.className = "zb-man zb-p"; m.innerHTML = personHTML(type || randPerson()); return m; }
     var SCOLS = ["#ffd166", "#ff8fa3", "#7cc4ff", "#7ee2a8", "#ffb26b", "#d6b4ff", "#ffe8c2", "#ff6b6b"];   // bright heads so passengers stand out on the dark glass
@@ -4215,8 +4227,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       var st = cands[Math.floor(Math.random() * cands.length)]; st[n] = 1; propUsed[n] = 1;
       if (n === "surf") { var bd = document.createElement("b"); bd.className = "zb-board"; st.men[0].appendChild(bd); }
       if (n === "ramp") { var cm = st.men[st.men.length - 1]; cm.classList.add("zb-chair");   // a wheelchair from above: two big wheels, blue seat, the person's head
-        cm.innerHTML = Math.random() < 0.6 ? '<svg width="12" height="12" viewBox="-6 -6 12 12" style="left:-3px;top:-3px"><rect x="-5.6" y="-5.2" width="2.4" height="10.4" rx="1.1" fill="#111827" stroke="#fff" stroke-width=".6"/><rect x="3.2" y="-5.2" width="2.4" height="10.4" rx="1.1" fill="#111827" stroke="#fff" stroke-width=".6"/><rect x="-3.4" y="-3.6" width="6.8" height="7.6" rx="1.2" fill="#2563eb" stroke="#fff" stroke-width=".6"/><circle cx="0" cy="-.6" r="2.3" fill="' + pick(SCOLS) + '" stroke="#fff" stroke-width=".6"/></svg>'
-          : '<svg width="12" height="12" viewBox="-6 -6 12 12" style="left:-3px;top:-3px"><rect x="-4" y="-4.8" width="8" height="9.6" rx="3.4" fill="#db2777" stroke="#fff" stroke-width=".7"/><path d="M-4 -1.4A4 4 0 0 1 4 -1.4" fill="#9d174d"/><circle cx="-4.2" cy="4.4" r="1.3" fill="#111827"/><circle cx="4.2" cy="4.4" r="1.3" fill="#111827"/><circle cx="-4.2" cy="-4.2" r="1.1" fill="#111827"/><circle cx="4.2" cy="-4.2" r="1.1" fill="#111827"/></svg>'; }
+        cm.innerHTML = Math.random() < 0.6 ? chairHTML() : PRAM; }
     });
     }
     if (props.rain) {   // a light shower, with the wipers going
@@ -4283,6 +4294,18 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     function kidSvg(hat, bag) { return svgAt(9, 9, "-4.5 -4.5 9 9",   // school bag under a wide-brimmed school hat
       '<rect x="-3.4" y="-2" width="2.6" height="4" rx=".8" fill="' + bag + '" stroke="#fff" stroke-width=".5"/>' +
       '<circle cx=".6" cy="0" r="3.3" fill="' + hat + '" stroke="#fff" stroke-width=".7"/><circle cx=".6" cy="0" r="1.9" fill="' + hat + '" stroke="rgba(255,255,255,.55)" stroke-width=".5"/>'); }
+    if (/[?&]gallery\b/.test(location.search) && !document.querySelector(".zb-gal")) {   // ?preview=bus&gallery: everyone standing still, at phone size and three times bigger
+      var gl = document.createElement("div"); gl.className = "zb-note zb-gal"; gl.style.cssText = "position:fixed;left:8px;right:8px;top:100px;z-index:60;background:#f3f4f6;border-radius:12px;padding:10px 6px;pointer-events:none;font:12px/1.3 system-ui;color:#334155";
+      var cast = [["man", "Commuter"], ["woman", "Commuter"], ["older", "Walking stick"], ["young", "Headphones"], ["kid", "School kid"], ["dog", "Guide dog"]];
+      var cell = function (html, lab, big) { return '<div style="display:inline-block;width:' + (big ? 31 : 15) + '%;text-align:center;vertical-align:top;margin:4px 0"><div style="position:relative;height:' + (big ? 64 : 34) + 'px"><div style="position:absolute;left:50%;top:50%;' + (big ? "transform:scale(3);" : "") + '">' + html + '</div></div>' + (lab ? '<div>' + lab + '</div>' : '') + '</div>'; };
+      var man = function (t) { return '<i class="zb-man zb-p" style="position:absolute;--zs:' + zs + '">' + personHTML(t) + '</i>'; };
+      var chairM = '<i class="zb-man zb-p zb-chair" style="position:absolute;--zs:' + zs + '">' + chairHTML() + '</i>', pramM = '<i class="zb-man zb-p zb-chair" style="position:absolute;--zs:' + zs + '">' + PRAM + '</i>';
+      var surfM = '<i class="zb-man zb-p" style="position:absolute;--zs:' + zs + '">' + personHTML("young") + '<b class="zb-board"></b></i>';
+      var tk = '<div class="zb-turkey" style="position:absolute;animation:none">' + TURKEY + '</div>', ly = '<div class="zb-lady" style="position:absolute">' + LADY + '</div>', kd = '<div class="zb-kid" style="position:absolute">' + kidSvg("#1e3a8a", "#f97316") + '</div>', cy = '<div style="position:absolute">' + cycHTML() + '</div>';
+      gl.innerHTML = '<b>Phone size</b><br>' + cast.map(function (c2) { return cell(man(c2[0]), ""); }).join("") + cell(chairM, "") + cell(pramM, "") + cell(surfM, "") + cell(tk, "") + cell(ly, "") + cell(kd, "") + cell(cy, "") +
+        '<br><b>Three times bigger</b><br>' + cast.map(function (c2) { return cell(man(c2[0]), c2[1], 1); }).join("") + cell(chairM, "Wheelchair", 1) + cell(pramM, "Pram", 1) + cell(surfM, "Surfer", 1) + cell(tk, "Brush turkey", 1) + cell(ly, "Lollipop lady", 1) + cell(kd, "Crossing kid", 1) + cell(cy, "Cyclist", 1);
+      document.body.appendChild(gl);
+    }
     function startCross(kind) {   // a brush turkey, or a school crossing with a lollipop lady and a line of kids, across the road ahead
       var cs = t + 42.5 * k + 95, q = at(path, cs), d = [Math.cos(q[2]), Math.sin(q[2])], n = [d[1], -d[0]], W = BH * 0.95;
       var c = { kind: kind, cs: cs, q: q, d: d, n: n, W: W, walkers: [], els: [], clearT: 0 };
@@ -4310,13 +4333,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     function holdNear() { return cross && cross.cs - 42.5 * k - 30 - t < 60; }
     function startCyc() {   // a cyclist on the kerb side, a little way ahead
       var e = document.createElement("div"); e.className = "zb-cyc";
-      var ck = k * 1.55, jer = pick(["#16a34a", "#e11d48", "#f59e0b", "#0ea5e9"]);   // a bike from above: wheels, frame, rider in a bright jersey and helmet
-      e.innerHTML = '<svg width="' + 24 * ck + '" height="' + 12 * ck + '" viewBox="-12 -6 24 12" style="position:absolute;left:' + (-12 * ck) + 'px;top:' + (-6 * ck) + 'px;overflow:visible">' +
-        '<rect x="-11" y="-1" width="7" height="2" rx="1" fill="#111827" stroke="#fff" stroke-width=".5"/><rect x="4" y="-1" width="7" height="2" rx="1" fill="#111827" stroke="#fff" stroke-width=".5"/>' +
-        '<path d="M-6 0H6" stroke="#475569" stroke-width="1.1"/><path d="M5 -3.6V3.6" stroke="#334155" stroke-width="1.1" stroke-linecap="round"/>' +
-        '<path d="M-1 -2.6L4.6 -3.2M-1 2.6L4.6 3.2" stroke="#f1c27d" stroke-width="1" stroke-linecap="round"/>' +
-        '<ellipse cx="-2" cy="0" rx="3.4" ry="3.6" fill="' + jer + '" stroke="#fff" stroke-width=".7"/>' +
-        '<ellipse cx=".6" cy="0" rx="2.4" ry="2.1" fill="#facc15" stroke="#111827" stroke-width=".6"/><path d="M-.9 -.9H2M-.9 .9H2" stroke="#111827" stroke-width=".45"/></svg>';
+      e.innerHTML = cycHTML();
       layer.appendChild(e);
       cyc = { el: e, cs: t + 42.5 * k + 60, v: vMax * 0.2, follow: 0, phase: "ahead", fade: 1 };
     }
