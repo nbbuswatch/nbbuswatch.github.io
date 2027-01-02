@@ -9,6 +9,11 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.83 (2 Jan 2027): Little bus timing (trial)
+
+- The little bus now first turns up within 30 seconds of opening the page, drives for about 20 to 30 seconds, then comes back after a 20 to 40 second break.
+- No figures change.
+
 ## v1.82 (2 Jan 2027): Little bus comes round more often (trial)
 
 - The little bus now turns up every 15 to 30 seconds instead of every 30 seconds to 2 minutes.

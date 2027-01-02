@@ -997,7 +997,7 @@ window.EARLY = {};
   <p class="sub"><a href="route/"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#list"/></svg> Cancellations for every route (B1, 199, 100 and more)</a></p>
   <p class="sub">Updated about every 5 minutes. Source: Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Our figures: <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>. Cancellations and lateness are worked out from the live feed, which can contain errors (<a href="#about">how this is measured</a>). Independent; not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p>
   <p class="sub"><a href="#about" style="font-weight:600">About Bus Watch</a> · <a href="mailto:nbbuswatch@gmail.com?subject=Bus%20Watch" style="font-weight:600"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#mail"/></svg> Contact: nbbuswatch@gmail.com</a></p>
-  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.82<!--/ver--></a></p>
+  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.83<!--/ver--></a></p>
   <p class="sub" id="visits" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> <b id="visitCount"></b> visits to this site</p>
 </div>
 <!-- PREDICTIONS OFF (16 Dec 2026): <script src="assets/tip.js?v=20261214a"></script> -->
@@ -3718,8 +3718,9 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     size: 75,       // bus length in px on a phone, 75 is about 2 cm (a bit bigger on a computer)
     opacity: 90,    // % solid; lower lets more text show through
     run: 25,        // about how many seconds each drive lasts
-    gapMin: 15,     // shortest wait between drives, seconds
-    gapMax: 30,     // longest wait between drives, seconds
+    first: 30,      // first drive starts within this many seconds of opening the page
+    gapMin: 20,     // shortest wait between drives, seconds
+    gapMax: 40,     // longest wait between drives, seconds
     stops: 4,       // bus stops per drive (give or take one)
     people: 3,      // most people waiting at a stop
     zip: 75,        // how zippy: 0 = smooth and steady, 100 = lots of speed changes
@@ -3770,7 +3771,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
   function schedule(first) {
     clearTimeout(timer);
     var lo = Math.min(CFG.gapMin, CFG.gapMax), hi = Math.max(CFG.gapMin, CFG.gapMax);
-    var ms = Q ? (first ? 800 : rnd(2500, 4000)) : rnd(lo, hi) * 1000;
+    var ms = Q ? (first ? 800 : rnd(2500, 4000)) : first ? rnd(2, Math.max(3, CFG.first)) * 1000 : rnd(lo, hi) * 1000;
     timer = setTimeout(function () { if (rm() || run || !CFG.on) schedule(); else if (document.hidden) due = true; else start(); }, ms);
   }
 
@@ -4016,7 +4017,10 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     raf = requestAnimationFrame(function step(now) {
       if (!ok()) { run.stop(); schedule(); return; }
       var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now; time += dt;
-      if (time > T + 40) { run.stop(); schedule(); return; }
+      if (time > T + 3) {   // keep each drive to about the set length: fade away if it runs over
+        var fo = Math.max(0, 1 - (time - T - 3) / 0.8); el.style.opacity = (fo * Math.max(0.15, Math.min(1, CFG.opacity / 100))).toFixed(2);
+        if (fo <= 0) { run.stop(); schedule(); return; }
+      }
       // show stops a little before the bus gets there
       stops.forEach(function (st) {
         if (!st.shown && st.s - t < vMax * 2.5) { st.shown = true; st.el.style.opacity = "1"; st.men.forEach(function (m) { m.style.opacity = "1"; }); }
@@ -4100,6 +4104,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       ["size", "Size (length on a phone, 75 = about 2 cm)", 30, 150, 5, " px"],
       ["opacity", "How solid (lower = see-through)", 15, 100, 5, "%"],
       ["run", "How long each drive lasts", 5, 90, 1, " s"],
+      ["first", "First drive starts within", 5, 120, 5, " s"],
       ["gapMin", "Shortest wait between drives", 5, 600, 5, " s"],
       ["gapMax", "Longest wait between drives", 5, 600, 5, " s"],
       ["stops", "Bus stops per drive", 0, 10, 1, ""],
