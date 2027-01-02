@@ -166,7 +166,8 @@
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   function rm() { return RM.matches && !CFG.rmOk; }
-  function ok() { return !rm() && !document.hidden && (CFG.on || force); }
+  function offPage() { return document.body && document.body.dataset.tab === "report"; }   // owner asked: every page except the Report tab
+  function ok() { return !rm() && !document.hidden && !offPage() && (CFG.on || force); }
 
   function schedule(first) {
     clearTimeout(timer);
@@ -179,15 +180,21 @@
       else if (first && nx && nx <= now && now - nx < 10 * 60 * 1000) ms = rnd(1.5, 4) * 1000;   // it was due while changing pages: soon
       try { localStorage.setItem("bwBusNext", String(now + ms)); } catch (e) {}
     }
-    timer = setTimeout(function () { if (rm() || run || !CFG.on) schedule(); else if (document.hidden) due = true; else start(); }, ms);
+    timer = setTimeout(function () { if (rm() || run || !CFG.on || offPage()) schedule(); else if (document.hidden) due = true; else start(); }, ms);
   }
 
   // ---- The route: around the edges of tiles and cards on screen, in page coordinates so it scrolls with the page ----
-  function route(G, target, from, hd) {
+  // Any page: if the page hasn't enough boxes on screen to make roads from, it drives a made-up grid of streets over the screen instead
+  function route(G, target, from, hd) { return routeOn(G, target, from, hd, false) || routeOn(G, target, from, hd, true); }
+  function routeOn(G, target, from, hd, virt) {
     var sx = scrollX, sy = scrollY, W = document.documentElement.clientWidth, H = innerHeight, m = 10, M = 60;
     var V = { l: sx + m, t: sy + m, r: sx + W - m, b: sy + H - m };
     var rects = [], ckey = [sx, sy, W, H, G].join(","), nowC = performance.now();
-    if (route.c && route.c.key === ckey && nowC - route.c.at < 3000) rects = route.c.rects.slice();   // the same screen a moment ago: don't measure the page again (it's slow on phones)
+    if (virt) {   // 2 or 3 blocks across and 3 or 4 down, with streets between them
+      var nc = W > 700 ? 3 : 2, nr = H > 700 ? 4 : 3, gx = 34, bw = (W - gx * (nc + 1)) / nc, bh = (H - gx * (nr + 1)) / nr;
+      for (var ci = 0; ci < nc; ci++) for (var ri = 0; ri < nr; ri++) { var l0 = sx + gx + ci * (bw + gx), t0 = sy + gx + ri * (bh + gx); rects.push({ l: l0 - G, t: t0 - G, r: l0 + bw + G, b: t0 + bh + G }); }
+    }
+    else if (route.c && route.c.key === ckey && nowC - route.c.at < 3000) rects = route.c.rects.slice();   // the same screen a moment ago: don't measure the page again (it's slow on phones)
     else {
     var els = document.querySelectorAll(".tile, .card"), vis = 0;
     for (var j0 = 0; j0 < els.length; j0++) { var b0 = els[j0].getBoundingClientRect(); if (b0.width >= 60 && b0.height >= 24 && b0.bottom > 0 && b0.top < H) vis++; }
