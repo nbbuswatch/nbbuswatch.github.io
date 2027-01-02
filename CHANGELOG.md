@@ -9,6 +9,10 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.96 (2 Jan 2027): Little bus: more bendy buses (trial)
+
+- About half of all drives are now a bendy bus (was 3 in 10). The settings slider still changes it.
+
 ## v1.95 (2 Jan 2027): Little bus: emergency vehicles more often (trial)
 
 - An emergency vehicle now turns up on every first or second drive (about 2 in 3) by default. The settings sliders still change it.
