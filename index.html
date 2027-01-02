@@ -997,7 +997,7 @@ window.EARLY = {};
   <p class="sub"><a href="route/"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#list"/></svg> Cancellations for every route (B1, 199, 100 and more)</a></p>
   <p class="sub">Updated about every 5 minutes. Source: Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Our figures: <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>. Cancellations and lateness are worked out from the live feed, which can contain errors (<a href="#about">how this is measured</a>). Independent; not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p>
   <p class="sub"><a href="#about" style="font-weight:600">About Bus Watch</a> · <a href="mailto:nbbuswatch@gmail.com?subject=Bus%20Watch" style="font-weight:600"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#mail"/></svg> Contact: nbbuswatch@gmail.com</a></p>
-  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.91<!--/ver--></a></p>
+  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.92<!--/ver--></a></p>
   <p class="sub" id="visits" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> <b id="visitCount"></b> visits to this site</p>
 </div>
 <!-- PREDICTIONS OFF (16 Dec 2026): <script src="assets/tip.js?v=20261214a"></script> -->
@@ -3729,7 +3729,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     bendy: 30,      // % of drives that are a bendy (articulated) bus
     bendyRunMin: 30, bendyRunMax: 45,   // a bendy drive lasts this many seconds
     bendyPeople: 6, // most people waiting at a stop on a bendy drive
-    emerg: 40,      // % of drives where a police car, ambulance or fire truck comes past and the bus pulls over
+    evMin: 2, evMax: 4,   // a police car, ambulance or fire truck turns up on one drive in every evMin to evMax (evMax 0 = never)
     rmOk: 0         // 1 = still show on a phone set to reduce motion (only ever set from the settings panel, on that phone)
   };
   // ===========================================================
@@ -3739,12 +3739,12 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
 
   var Q = /[?&]preview=bus\b/.test(location.search), SET = /[?&]bus=settings\b/.test(location.search);
   var RM = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
-  var NS = "http://www.w3.org/2000/svg", run = null, timer = 0, due = false, force = false;
+  var NS = "http://www.w3.org/2000/svg", run = null, timer = 0, due = false, force = false, evLeft = null;
 
   // 18 seats in two rows, seen through the roof; a seat shows a passenger's head once filled
   // Seen from above. People show as heads in the window band along each side.
   var SEATS = "";
-  for (var sc = 0; sc < 9; sc++) SEATS += '<circle class="zb-seat" cx="' + (13 + sc * 7) + '" cy="6.7" r="1.6" fill="#26365a"/><circle class="zb-seat" cx="' + (13 + sc * 7) + '" cy="27.3" r="1.6" fill="#26365a"/>';
+  for (var sc = 0; sc < 9; sc++) SEATS += '<circle class="zb-seat" cx="' + (13 + sc * 7) + '" cy="6.7" r="1.3" fill="#3a4d75"/><circle class="zb-seat" cx="' + (13 + sc * 7) + '" cy="27.3" r="1.3" fill="#3a4d75"/>';
   function PILLARS(x0, x1) { var d = ""; for (var px = x0; px <= x1; px += 7) d += "M" + px + " 4.4V9M" + px + " 25V29.6"; return '<path d="' + d + '" stroke="#4a6aa3" stroke-width=".7"/>'; }
   function ROOFGRAD(id) { return '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcc6d4"/><stop offset=".3" stop-color="#eef1f6"/><stop offset=".5" stop-color="#fff"/><stop offset=".7" stop-color="#eef1f6"/><stop offset="1" stop-color="#bcc6d4"/></linearGradient></defs>'; }
   // soft glows for the lights (defined once in the front half's svg, used by both halves)
@@ -3789,7 +3789,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
   // Back half of a bendy bus, seen from above, facing right: body x 0 to 44, then the bellows to the joint at x 47.
   // The bellows (zb-bel) and its folds are redrawn every frame so they stretch on the outside of a bend and squash on the inside.
   var TSEATS = "";
-  for (var tc = 0; tc < 5; tc++) TSEATS += '<circle class="zb-seat" cx="' + (8 + tc * 7) + '" cy="6.7" r="1.6" fill="#26365a"/><circle class="zb-seat" cx="' + (8 + tc * 7) + '" cy="27.3" r="1.6" fill="#26365a"/>';
+  for (var tc = 0; tc < 5; tc++) TSEATS += '<circle class="zb-seat" cx="' + (8 + tc * 7) + '" cy="6.7" r="1.3" fill="#3a4d75"/><circle class="zb-seat" cx="' + (8 + tc * 7) + '" cy="27.3" r="1.3" fill="#3a4d75"/>';
   var TRAILER = '<svg viewBox="-2 -2 58 40" xmlns="' + NS + '" aria-hidden="true" focusable="false" style="overflow:visible">' + ROOFGRAD("zbRfT") +
     '<path class="zb-bsh" d="" fill="#0f172a" opacity=".18"/>' +
     '<path class="zb-bel" d="" fill="#3b4555" stroke="#1f2937" stroke-width=".6"/><path class="zb-fold" d="" stroke="#8592a6" stroke-width=".7" fill="none"/>' +
@@ -4076,13 +4076,14 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     }
     layer.appendChild(el); document.body.appendChild(layer);
     var seats = Array.prototype.slice.call(el.querySelectorAll(".zb-seat")).concat(tr ? Array.prototype.slice.call(tr.querySelectorAll(".zb-seat")) : []), full = [];
+    var SCOLS = ["#ffd166", "#ff8fa3", "#7cc4ff", "#7ee2a8", "#ffb26b", "#d6b4ff", "#ffe8c2", "#ff6b6b"];   // bright heads so passengers stand out on the dark glass
     var COLS = ["#334155", "#7c3aed", "#0f766e", "#b45309", "#be185d", "#1d4ed8", "#15803d", "#a16207"];
     function seatOn() {   // a passenger sits in a random empty seat
       var empty = []; for (var q = 0; q < seats.length; q++) if (full.indexOf(q) < 0) empty.push(q);
       if (!empty.length) return; var e = pick(empty); full.push(e);
-      seats[e].setAttribute("r", "2.2"); seats[e].setAttribute("fill", pick(COLS)); seats[e].setAttribute("stroke", "#fff"); seats[e].setAttribute("stroke-width", ".6");
+      seats[e].setAttribute("r", "2.9"); seats[e].setAttribute("fill", pick(SCOLS)); seats[e].setAttribute("stroke", "#fff"); seats[e].setAttribute("stroke-width", ".9");
     }
-    function seatOff() { if (!full.length) return; var e = full.splice(Math.floor(Math.random() * full.length), 1)[0]; seats[e].setAttribute("r", "1.6"); seats[e].setAttribute("fill", "#26365a"); seats[e].removeAttribute("stroke"); }
+    function seatOff() { if (!full.length) return; var e = full.splice(Math.floor(Math.random() * full.length), 1)[0]; seats[e].setAttribute("r", "1.3"); seats[e].setAttribute("fill", "#3a4d75"); seats[e].removeAttribute("stroke"); }
     for (var f0 = Math.floor(rnd(3, 7)); f0 > 0; f0--) seatOn();   // a few already on board
     var lines = el.querySelector(".zb-lines"), brakes = tr ? tr.querySelectorAll(".zb-br") : el.querySelectorAll(".zb-br"), indL = layerQ(".zb-il"), indR = layerQ(".zb-ir"), leaveT = 0;
     function layerQ(q) { return Array.prototype.slice.call(el.querySelectorAll(q)).concat(tr ? Array.prototype.slice.call(tr.querySelectorAll(q)) : []); }
@@ -4142,15 +4143,21 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     var dwell = 0, stopAt = null, spinAt = null, spinT = 0;
     var raf;
     // now and then an emergency vehicle comes up behind: the bus pulls over to the left and stops, it zooms past, then the bus pulls out again
-    var evAt = /[?&]ev=1\b/.test(location.search) ? rnd(2, 3.5) : Math.random() * 100 < CFG.emerg ? rnd(T * 0.2, T * 0.6) : -1, EV = null, po = 0;
-    function evPos(d) { if (d >= 0) return at(path, Math.min(d, path.total)); var q = at(path, 0); return [q[0] + Math.cos(q[2]) * d, q[1] + Math.sin(q[2]) * d, q[2]]; }
+    var evThis = false;
+    if (CFG.evMax > 0) { if (evLeft == null || evLeft > CFG.evMax) evLeft = Math.floor(rnd(Math.min(CFG.evMin, CFG.evMax), CFG.evMax + 0.999)); evLeft--; if (evLeft <= 0) { evThis = true; evLeft = null; } }
+    var evAt = /[?&]ev=1\b/.test(location.search) ? rnd(2, 3.5) : evThis ? rnd(Math.min(4, T * 0.2), T * 0.55) : -1, EV = null, po = 0;
+    function evPos(d) {   // a point on the road, carried on straight past either end
+      if (d >= 0 && d <= path.total) return at(path, d);
+      var e = d < 0 ? 0 : path.total, q = at(path, e), x = d - e; return [q[0] + Math.cos(q[2]) * x, q[1] + Math.sin(q[2]) * x, q[2]];
+    }
     function startEV() {
       var type = pick(["police", "amb", "fire"]), e = document.createElement("div");
       e.className = "zb-bus zb-ev"; e.style.width = 100 * k + "px"; e.style.height = 40 * k + "px"; e.style.transformOrigin = 50 * k + "px " + 20 * k + "px";
       e.innerHTML = evSVG(type); e.firstChild.setAttribute("width", 100 * k); e.firstChild.setAttribute("height", 40 * k);
       e.style.opacity = "0"; e.style.transition = "opacity .3s"; layer.appendChild(e);
       requestAnimationFrame(function () { e.style.opacity = "1"; });
-      EV = { el: e, te: t - Math.max(650, v * 1.3), v: vMax * 2.3, yield: true, wait: 0, free: false, fa: e.querySelector(".zb-fa"), fb: e.querySelector(".zb-fb") };
+      var head = path.total - t > 500 && Math.random() < 0.5;   // comes towards the bus, or up from behind
+      EV = { el: e, head: head, full: Math.random() < 0.65, te: head ? t + Math.min(path.total - t + 80, Math.max(700, v * 1.5)) : t - Math.max(650, v * 1.3), v: vMax * 2.3, yield: true, wait: 0, free: false, fa: e.querySelector(".zb-fa"), fb: e.querySelector(".zb-fb") };
     }
     function dropEV() { if (EV) { EV.el.remove(); EV = null; } }
     // follow the page when it's scrolled: re-plan from where the bus is, and hurry to catch up
@@ -4190,16 +4197,17 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
         if (sgc.k === "L" && sgc.s0 + sgc.len - t > 80 && clear) { startEV(); evAt = -1; }
       }
       if (EV) {   // the emergency vehicle drives the same road at about 2.5 to 3 times the bus's top speed
-        EV.v = Math.min(vMax * 2.8, EV.v + 1500 * dt); EV.te += EV.v * dt;
-        var eq = evPos(EV.te), eth = eq[2];
-        EV.el.style.transform = "translate3d(" + (eq[0] - Math.sin(eth) * 5 * k - 50 * k) + "px," + (eq[1] + Math.cos(eth) * 5 * k - 20 * k) + "px,0) rotate(" + eth + "rad)";
+        EV.v = Math.min(vMax * 2.8, EV.v + 1500 * dt); EV.te += (EV.head ? -1 : 1) * EV.v * dt;
+        var eq = evPos(EV.te), rth = eq[2], eth = rth + (EV.head ? Math.PI : 0);
+        var gap = Math.abs(EV.te - t), sw = (5 + 9 * Math.max(0, 1 - gap / (body * 1.8))) * k;   // swings out wider as it goes round the bus
+        EV.el.style.transform = "translate3d(" + (eq[0] - Math.sin(rth) * sw - 50 * k) + "px," + (eq[1] + Math.cos(rth) * sw - 20 * k) + "px,0) rotate(" + eth + "rad)";
         var fl = Math.floor(time * 4) % 2;   // 2 flashes a second each side
         EV.fa.setAttribute("opacity", fl ? "1" : ".15"); EV.fb.setAttribute("opacity", fl ? ".15" : "1");
-        if (EV.yield && EV.te > t + body * (tr ? 1.6 : 0.9)) { EV.yield = false; EV.wait = 0.7; }
-        if (EV.te >= path.total) dropEV();
+        if (EV.yield && (EV.head ? EV.te < t - body * (tr ? 1.7 : 1) : EV.te > t + body * (tr ? 1.6 : 0.9))) { EV.yield = false; EV.wait = EV.full ? 0.7 : 0.01; }
+        if (EV.te > path.total + 150 || EV.te < -250) dropEV();
       }
       if (EV && !EV.free && dwell <= 0) {   // pulled over for it
-        if (EV.yield) { a = v > 1 ? -1100 : 0; v = Math.max(0, v - 1100 * dt); t += v * dt; }
+        if (EV.yield) { var vf = EV.full ? 0 : vMax * 0.18; a = v > vf + 1 ? -1100 : 0; v = Math.max(vf, v - 1100 * dt); t += v * dt; }   // stops, or just slows right down
         else { v = 0; EV.wait -= dt; if (EV.wait <= 0) { EV.free = true; leaveT = 1.6; v = vMax * 0.1; } }
       } else if (dwell > 0) {          // stopped: people hop on, or the bus spins round
         dwell -= dt; v = 0;
@@ -4322,7 +4330,8 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       ["bendyRunMin", "Bendy drive, shortest", 10, 90, 5, " s"],
       ["bendyRunMax", "Bendy drive, longest", 10, 90, 5, " s"],
       ["bendyPeople", "Bendy: most people at a stop", 1, 12, 1, ""],
-      ["emerg", "Emergency vehicles (% of drives)", 0, 100, 5, "%"],
+      ["evMin", "Emergency vehicle: at least every", 1, 10, 1, " drives"],
+      ["evMax", "Emergency vehicle: at most every (0 = off)", 0, 10, 1, " drives"],
       ["rmOk", "Show even if this phone is set to reduce motion", 0, 1, 1, ""]
     ];
     var box = document.createElement("div"); box.className = "zb-set"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Little bus settings");

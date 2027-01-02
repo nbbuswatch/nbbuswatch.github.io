@@ -9,6 +9,12 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.92 (2 Jan 2027): Little bus: emergency vehicles from either way, easier to see passengers (trial)
+
+- An emergency vehicle now turns up on one drive in every 2 to 4. Half the time it comes up from behind, half the time it comes towards the bus. The bus indicates, pulls over to the kerb and stops or slows right down, and the vehicle swings out around it and races off.
+- Passengers on board are bigger, brightly coloured heads with a white outline, so you can see the seats fill and empty.
+- Settings: emergency vehicle frequency is now "at least every" and "at most every" so many drives (0 turns it off).
+
 ## v1.91 (2 Jan 2027): Little bus: no more circling, emergency vehicles (trial)
 
 - Each drive now crosses the screen one way (top to bottom or the reverse on a phone), weaving from side to side. It never doubles back and never passes the same corner twice.
