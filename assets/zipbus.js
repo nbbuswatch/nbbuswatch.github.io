@@ -159,6 +159,10 @@
     '<g class="zb-ir" opacity="0">' + LAMP("", 1.8, 30.8, 1) + LAMP("", 22, 32.6, 0) + '</g>' +
     '</svg>';
 
+  // the screen size, read once per resize rather than every frame (reading it every frame makes phones redo the page layout)
+  var VW = document.documentElement.clientWidth, VH = innerHeight;
+  addEventListener("resize", function () { VW = document.documentElement.clientWidth; VH = innerHeight; }, { passive: true });
+  function setA(e, n, val) { var key = "_a_" + n; if (e[key] !== val) { e[key] = val; e.setAttribute(n, val); } }   // only touch the drawing when something actually changes
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   function rm() { return RM.matches && !CFG.rmOk; }
@@ -182,7 +186,10 @@
   function route(G, target, from, hd) {
     var sx = scrollX, sy = scrollY, W = document.documentElement.clientWidth, H = innerHeight, m = 10, M = 60;
     var V = { l: sx + m, t: sy + m, r: sx + W - m, b: sy + H - m };
-    var rects = [], els = document.querySelectorAll(".tile, .card"), vis = 0;
+    var rects = [], ckey = [sx, sy, W, H, G].join(","), nowC = performance.now();
+    if (route.c && route.c.key === ckey && nowC - route.c.at < 3000) rects = route.c.rects.slice();   // the same screen a moment ago: don't measure the page again (it's slow on phones)
+    else {
+    var els = document.querySelectorAll(".tile, .card"), vis = 0;
     for (var j0 = 0; j0 < els.length; j0++) { var b0 = els[j0].getBoundingClientRect(); if (b0.width >= 60 && b0.height >= 24 && b0.bottom > 0 && b0.top < H) vis++; }
     if (vis < 3) els = document.querySelectorAll("main > *, .tab-panel > *, [role=tabpanel] > *, .box, table, details, section, article, form, header, nav, .card, .tile");   // other tabs and pages: drive round whatever blocks are on screen
     for (var i = 0; i < els.length; i++) {
@@ -190,6 +197,8 @@
       var b = els[i].getBoundingClientRect();
       if (b.width < 60 || b.height < 24 || b.bottom < 0 || b.top > H) continue;
       rects.push({ l: b.left + sx - G, t: b.top + sy - G, r: b.right + sx + G, b: b.bottom + sy + G });
+    }
+    route.c = { key: ckey, at: nowC, rects: rects.slice() };
     }
     if (!rects.length) return null;
     // Edges that nearly line up become one street, so the gaps between tiles join up into a road map
@@ -611,7 +620,7 @@
       // then it comes along the road the bus is on: towards it from ahead, or up from behind, starting off the screen
       var e = EV.el, sg = at(path, t)[4], o = [sg.x, sg.y], dv = sg.d, head = Math.random() < 0.5;
       var edge = function (sign) {   // how far along the line (from the bus) until it is well off the screen that way
-        var bx = o[0] + dv[0] * (t - sg.s0), by = o[1] + dv[1] * (t - sg.s0), W = document.documentElement.clientWidth, H = innerHeight, far = 0;
+        var bx = o[0] + dv[0] * (t - sg.s0), by = o[1] + dv[1] * (t - sg.s0), W = VW, H = VH, far = 0;
         if (dv[0] * sign > 0) far = scrollX + W - bx; else if (dv[0] * sign < 0) far = bx - scrollX;
         if (dv[1] * sign > 0) far = scrollY + H - by; else if (dv[1] * sign < 0) far = by - scrollY;
         return Math.max(far + 80 * k + 60, 450);
@@ -694,9 +703,9 @@
       void d1; void d2;
       return Math.min(pd(a[0], a[1], b[0], b[1], b[2], b[3]), pd(a[2], a[3], b[0], b[1], b[2], b[3]), pd(b[0], b[1], a[0], a[1], a[2], a[3]), pd(b[2], b[3], a[0], a[1], a[2], a[3]));
     }
-    function evOnScreen() { if (!EV || !EV.seg) return false; var sx0 = scrollX - 30, sy0 = scrollY - 30, sx1 = scrollX + document.documentElement.clientWidth + 30, sy1 = scrollY + innerHeight + 30, g = EV.seg;   // any part of it in view
+    function evOnScreen() { if (!EV || !EV.seg) return false; var sx0 = scrollX - 30, sy0 = scrollY - 30, sx1 = scrollX + VW + 30, sy1 = scrollY + VH + 30, g = EV.seg;   // any part of it in view
       return Math.max(g[0], g[2]) > sx0 && Math.min(g[0], g[2]) < sx1 && Math.max(g[1], g[3]) > sy0 && Math.min(g[1], g[3]) < sy1; }
-    function evMostlyOut() { if (!EV || !EV.seg) return true; var cx = (EV.seg[0] + EV.seg[2]) / 2, cy = (EV.seg[1] + EV.seg[3]) / 2; return cx < scrollX || cx > scrollX + document.documentElement.clientWidth || cy < scrollY || cy > scrollY + innerHeight; }   // more than half of it past the edge of the screen
+    function evMostlyOut() { if (!EV || !EV.seg) return true; var cx = (EV.seg[0] + EV.seg[2]) / 2, cy = (EV.seg[1] + EV.seg[3]) / 2; return cx < scrollX || cx > scrollX + VW || cy < scrollY || cy > scrollY + VH; }   // more than half of it past the edge of the screen
     var busPark = null;   // where the bus will be once it has pulled over for the siren: pieces down its middle
     function parkSpot() {
       var tS = Math.min(path.total, t + v * v / 3600 + 4), tail = tr ? 96 * k : 42.5 * k, out = [], cg0 = at(path, t)[4];
@@ -750,7 +759,9 @@
       path = build(np, Rr); t = 20; stops = []; addStops(Math.max(1, left)); T = Math.max(T, time + 10);
     }
     run = { w: W, reflow: function () { needRe = true; lastScroll = 0; }, stop: function () { cancelAnimationFrame(raf); layer.remove(); removeEventListener("scroll", onScroll); run = null; force = false; } };
+    var wdT = -1, wdTime = 0;   // watchdog: notices if the bus hasn't moved for a long time
     raf = requestAnimationFrame(function step(now) {
+      try {
       if (!ok()) { run.stop(); schedule(); return; }
       var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now; time += dt;
       if (time > T + 3) {   // keep each drive to about the set length: fade away if it runs over
@@ -766,7 +777,7 @@
       if (needRe && dwell <= 0 && performance.now() - lastScroll > 150 && at(path, t)[4].k === "L") reroute();
       // an emergency vehicle is on its way: keep the bus on screen a bit longer so they meet
       else if (EV && EV.phase !== "meet" && dwell <= 0 && !cross && !cyc && path.total - t < 420 && at(path, t)[4].k === "L") reroute(true);   // never while kids, the turkey or a cyclist are out
-      var bpos = at(path, t), away = bpos[1] < scrollY - 10 || bpos[1] > scrollY + innerHeight + 10 || bpos[0] < scrollX - 10 || bpos[0] > scrollX + W + 10;
+      var bpos = at(path, t), away = bpos[1] < scrollY - 10 || bpos[1] > scrollY + VH + 10 || bpos[0] < scrollX - 10 || bpos[0] > scrollX + W + 10;
       var a = 0, parkEV = !!(EV && EV.phase === "roam" && dwell > 0);
       if (evAt > 0 && time > evAt && !EV && !finalDone) { startEV(); evAt = -1; }
       var efl = Math.floor(time * 4) % 2;   // lights: 2 flashes a second each side
@@ -779,7 +790,8 @@
         var lpf = function (u) { var q = at(EV.rp, u); return [q[0] - Math.sin(q[2]) * (5 * k + EV.side), q[1] + Math.cos(q[2]) * (5 * k + EV.side)]; }, pf0 = lpf(EV.rt + EV.hl * 0.6);
         for (var la = 15; la <= 100 && !ahead; la += 15) { var pf1 = lpf(EV.rt + EV.hl + la); ahead = hits([pf0[0], pf0[1], pf1[0], pf1[1]], 10 * k); pf0 = pf1; }   // only what is in front of its nose, not something alongside
         var pplAhead = false;   // kids on a crossing, the turkey, a cyclist or people at a stop: it stops and waits till they're clear
-        for (var lp = 0; lp <= 60 + EV.rv * EV.rv / 5000 && !pplAhead; lp += 15) { var rp4 = at(EV.rp, Math.min(EV.rp.total, EV.rt + lp)); pplAhead = hitsPpl(evSeg(rp4[0] - Math.sin(rp4[2]) * (5 * k + EV.side), rp4[1] + Math.cos(rp4[2]) * (5 * k + EV.side), rp4[2], 4)); }
+        var lpMax = 60 + EV.rv * EV.rv / 5000 + (EV.pplHold > 0 || EV.rv < 80 ? 45 : 0);   // from a stop it looks further ahead before going, so it doesn't stop-start
+        for (var lp = 0; lp <= lpMax && !pplAhead; lp += 15) { var rp4 = at(EV.rp, Math.min(EV.rp.total, EV.rt + lp)); pplAhead = hitsPpl(evSeg(rp4[0] - Math.sin(rp4[2]) * (5 * k + EV.side), rp4[1] + Math.cos(rp4[2]) * (5 * k + EV.side), rp4[2], 4)); }
         if (pplAhead && pplHit && pplHit[5] && lp - 15 >= 30 && Math.abs(EV.side) < 58 * k) {   // people waiting at a stop, on the footpath: ease out wider and go past them, don't wait for them
           var awayP = ((-Math.sin(r0[2])) * (pplHit[0] - rcx) + Math.cos(r0[2]) * (pplHit[1] - rcy)) > 0 ? -1 : 1, nsP = Math.max(-60 * k, Math.min(60 * k, EV.side + awayP * 90 * k * dt));
           if (!hits(evSeg(r0[0] - Math.sin(r0[2]) * (5 * k + nsP), r0[1] + Math.cos(r0[2]) * (5 * k + nsP), r0[2], 10), 8 * k)) EV.side = nsP;
@@ -790,7 +802,7 @@
           var tm0 = /translate\(([-\d.]+)px,\s*([-\d.]+)px/.exec(sm.style.transform || ""), tx0 = tm0 ? +tm0[1] : 0, ty0 = tm0 ? +tm0[2] : 0;
           sm.style.transition = "opacity .3s"; sm.style.transform = "translate(" + (tx0 + ddx / dl * 45 * zs * dt).toFixed(1) + "px," + (ty0 + ddy / dl * 45 * zs * dt).toFixed(1) + "px)";
         }
-        if (pplAhead) { EV.pplHold = 0.5; } else EV.pplHold = Math.max(0, (EV.pplHold || 0) - dt);
+        if (pplAhead) { EV.pplHold = 0.8; } else EV.pplHold = Math.max(0, (EV.pplHold || 0) - dt);
         if (inPath || ahead) EV.holdMin = 0.35; else EV.holdMin = Math.max(0, (EV.holdMin || 0) - dt);
         if (EV.holdMin > 0 && EV.holdT > 1.5 && busBody) busPark = busBody.slice();   // go by where the bus really is
         EV.look = (EV.look || 0) - dt;
@@ -828,7 +840,7 @@
           EV.rhS += Math.max(-9 * dt, Math.min(9 * dt, dH)); var rhD = EV.rhS;   // the drawn heading eases round; its place on the road doesn't jump
           EV.seg = evSeg(rq[0] - Math.sin(rh) * (5 * k + EV.side), rq[1] + Math.cos(rh) * (5 * k + EV.side), rhD, 0);
           EV.el.style.transform = "translate3d(" + (rq[0] - Math.sin(rh) * (5 * k + EV.side) - 50 * k) + "px," + (rq[1] + Math.cos(rh) * (5 * k + EV.side) - 20 * k) + "px,0) rotate(" + rhD + "rad)";
-          EV.fa.setAttribute("opacity", efl ? "1" : ".15"); EV.fb.setAttribute("opacity", efl ? ".15" : "1");
+          setA(EV.fa, "opacity", efl ? "1" : ".15"); setA(EV.fb, "opacity", efl ? ".15" : "1");
         }
       }
       if (EV && EV.phase === "wait") {   // off the screen: comes back along the bus's road once there's room to pull over
@@ -872,7 +884,7 @@
         var ehd = eth + EV.hS;   // noses into the lane change
         EV.seg = evSeg(eq[0] - Math.sin(rth) * sw, eq[1] + Math.cos(rth) * sw, ehd, 0);
         EV.el.style.transform = "translate3d(" + (eq[0] - Math.sin(rth) * sw - 50 * k) + "px," + (eq[1] + Math.cos(rth) * sw - 20 * k) + "px,0) rotate(" + ehd + "rad)";
-        EV.fa.setAttribute("opacity", efl ? "1" : ".15"); EV.fb.setAttribute("opacity", efl ? ".15" : "1");
+        setA(EV.fa, "opacity", efl ? "1" : ".15"); setA(EV.fb, "opacity", efl ? ".15" : "1");
         if (EV.yield && (EV.head ? EV.te < t - body * (tr ? 1.7 : 1) : EV.te > t + body * (tr ? 1.6 : 0.9))) { EV.yield = false; EV.wait = EV.full ? 0.7 : 0.01; }
         if (!EV.yield && (EV.head ? t - EV.te : EV.te - t) > 1600) dropEV();   // long gone off the screen
       }
@@ -1050,16 +1062,16 @@
           var lx = (u - 44.5) * k, ly = (w - 15) * k, wx = p[0] + c0 * lx - s0 * ly - jx, wy = p[1] + s0 * lx + c0 * ly - jy;
           return [47 + (ct * wx - st2 * wy) / k, 15 + (st2 * wx + ct * wy) / k];
         };
-        var F1 = toT(2.2, 4), F2 = toT(2.2, 30), T1 = [43.6, 4], T2 = [43.6, 30], f = function (q) { return q[0].toFixed(2) + " " + q[1].toFixed(2); };
-        bel.setAttribute("d", "M" + f(T1) + "L" + f(F1) + "L" + f(F2) + "L" + f(T2) + "Z");
-        bsh.setAttribute("d", "M" + f([T1[0] + 1.5, T1[1] + 2.5]) + "L" + f([F1[0] + 1.5, F1[1] + 2.5]) + "L" + f([F2[0] + 1.5, F2[1] + 2.5]) + "L" + f([T2[0] + 1.5, T2[1] + 2.5]) + "Z");
+        var F1 = toT(2.2, 4), F2 = toT(2.2, 30), T1 = [43.6, 4], T2 = [43.6, 30], f = function (q) { return q[0].toFixed(1) + " " + q[1].toFixed(1); };
+        setA(bel, "d", "M" + f(T1) + "L" + f(F1) + "L" + f(F2) + "L" + f(T2) + "Z");
+        setA(bsh, "d", "M" + f([T1[0] + 1.5, T1[1] + 2.5]) + "L" + f([F1[0] + 1.5, F1[1] + 2.5]) + "L" + f([F2[0] + 1.5, F2[1] + 2.5]) + "L" + f([T2[0] + 1.5, T2[1] + 2.5]) + "Z");
         var fd = "";
         for (var fi = 1; fi < 6; fi++) { var fr = fi / 6; fd += "M" + f([T1[0] + (F1[0] - T1[0]) * fr, T1[1] + (F1[1] - T1[1]) * fr]) + "L" + f([T2[0] + (F2[0] - T2[0]) * fr, T2[1] + (F2[1] - T2[1]) * fr]); }
-        fold.setAttribute("d", fd);
+        setA(fold, "d", fd);
       }
       // brake lights when slowing or stopped, indicators flashing for the next corner
       var brk = dwell > 0 || a < -150 || v < 15 || (cross && holdNear()) || (EV && EV.phase === "meet" && !EV.free) ? "1" : ".3";
-      for (var bi = 0; bi < brakes.length; bi++) brakes[bi].setAttribute("opacity", brk);
+      for (var bi = 0; bi < brakes.length; bi++) setA(brakes[bi], "opacity", brk);
       // indicators: about 2 seconds before each corner, left when pulling in to a stop, right when pulling out
       var turn = 0, ahead = Math.max(v, vMax * 0.3) * 2;
       for (var si = 0; si < path.segs.length; si++) { var sg = path.segs[si]; if (sg.k === "A" && sg.s0 + sg.len > t && sg.s0 - t < ahead) { turn = sg.cw; break; } }
@@ -1069,10 +1081,16 @@
       else if (cyc && cyc.phase === "pass" && ovl < 0.9) turn = 1;
       else { for (var sj = 0; sj < stops.length; sj++) { var sp = stops[sj]; if (!sp.done && sp.s > t && sp.s - t < ahead) { turn = -1; break; } } }
       var on = (time * 1.5) % 1 < 0.55;
-      for (var ii = 0; ii < indL.length; ii++) indL[ii].setAttribute("opacity", turn < 0 && on ? "1" : "0");
-      for (var ij = 0; ij < indR.length; ij++) indR[ij].setAttribute("opacity", turn > 0 && on ? "1" : "0");
-      lines.setAttribute("opacity", (Math.max(0, Math.min(1, (v - vMax * 0.6) / (vMax * 0.4))) * 0.8).toFixed(2));
+      for (var ii = 0; ii < indL.length; ii++) setA(indL[ii], "opacity", turn < 0 && on ? "1" : "0");
+      for (var ij = 0; ij < indR.length; ij++) setA(indR[ij], "opacity", turn > 0 && on ? "1" : "0");
+      setA(lines, "opacity", (Math.round(Math.max(0, Math.min(1, (v - vMax * 0.6) / (vMax * 0.4))) * 4) * 0.2).toFixed(1));
+      if (Math.abs(t - wdT) > 1 || dwell > 0) { wdT = t; wdTime = time; }
+      else if (time - wdTime > 14 && time < T) T = time - 3;   // stuck for 14 seconds (something waiting on something): fade this drive out and start fresh next time
       raf = requestAnimationFrame(step);
+      } catch (err) {   // something went wrong: never leave a frozen bus on the page, clear it and try again next time
+        try { if (window.console) console.warn("little bus:", err); if (run) run.stop(); } catch (e2) {}
+        schedule();
+      }
     });
   }
 
@@ -1142,7 +1160,7 @@
   function reflowSoon() { setTimeout(function () { if (run) run.reflow(); }, 150); }
   document.addEventListener("click", function (e) { if (run && e.target.closest && e.target.closest('[role="tab"]')) reflowSoon(); }, true);
   addEventListener("hashchange", reflowSoon);
-  addEventListener("resize", function () { if (run && document.documentElement.clientWidth !== run.w) run.stop(); });
+  addEventListener("resize", function () { if (run && document.documentElement.clientWidth !== run.w) { run.stop(); schedule(); } });
   if (SET) panel();
   if (/[?&]preview=evs\b/.test(location.search)) {   // a still look at the three emergency vehicles, lights on
     var gal = document.createElement("div"); gal.className = "zb-note"; gal.style.cssText = "position:fixed;left:8px;right:8px;top:120px;z-index:60;background:#f3f4f6;border-radius:12px;padding:10px;pointer-events:none";

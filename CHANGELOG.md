@@ -9,6 +9,14 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.108 (2 Jan 2027): Little bus: smoother on phones, never freezes
+
+- Much less redrawing each frame: lights, indicators and the bendy bellows only redraw when they change (about 9 drawing updates a frame down to about 1).
+- The screen size is read once per resize, not every frame, and the page is measured at most once every few seconds when the emergency vehicle looks for another street, so phones don't redo the page layout while the bus moves.
+- If anything ever goes wrong mid-drive, the bus is cleared and comes back next time instead of freezing on the page. If the bus hasn't moved for 14 seconds, that drive fades out and a fresh one comes later.
+- Turning the phone round no longer stops the bus for good.
+- The emergency vehicle looks further ahead before moving off near people, so it stops and starts less.
+
 ## v1.107 (2 Jan 2027): Little bus: gives way to sirens, emergency vehicles never vanish on screen
 
 - When a police car, ambulance or fire truck is driving about, the bus pulls over to the kerb, indicates and waits until it has gone by and is well away.
