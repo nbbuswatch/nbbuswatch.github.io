@@ -4186,8 +4186,8 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       var bpos = at(path, t), away = bpos[1] < scrollY - 10 || bpos[1] > scrollY + innerHeight + 10 || bpos[0] < scrollX - 10 || bpos[0] > scrollX + document.documentElement.clientWidth + 10;
       var a = 0;
       if (evAt > 0 && time > evAt && !EV && !away && dwell <= 0 && !finalDone) {   // room to pull over: a straight bit with no stop just ahead
-        var sgc = bpos[4], clear = stops.every(function (st) { return st.done || st.s < t || st.s - t > 260; });
-        if (sgc.k === "L" && sgc.s0 + sgc.len - t > 110 && clear) { startEV(); evAt = -1; }
+        var sgc = bpos[4], clear = stops.every(function (st) { return st.done || st.s < t || st.s - t > 70; });
+        if (sgc.k === "L" && sgc.s0 + sgc.len - t > 80 && clear) { startEV(); evAt = -1; }
       }
       if (EV) {   // the emergency vehicle drives the same road at about 2.5 to 3 times the bus's top speed
         EV.v = Math.min(vMax * 2.8, EV.v + 1500 * dt); EV.te += EV.v * dt;
