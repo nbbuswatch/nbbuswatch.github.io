@@ -9,6 +9,11 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.104 (2 Jan 2027): Little bus: emergency vehicles stop for people (trial)
+
+- Emergency vehicles now treat kids on a crossing, the lollipop lady, the brush turkey, cyclists and people waiting at stops as things to stop for. At a crossing they pull up and wait until everyone is across, then go. People and the turkey wait for a vehicle that's already there, and a cyclist pulls off the road for it.
+- Tested over 30 minutes of drives with all three vehicles, normal and bendy buses, with crossings, turkeys and cyclists forced on: no vehicle touched a person, the turkey, a cyclist or the bus.
+
 ## v1.103 (2 Jan 2027): Little bus: bigger people and smoother on phones (trial)
 
 - Waiting and departing people drawn bigger again (about 15 px on a phone); surfboard and cyclist sized to match.

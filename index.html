@@ -997,7 +997,7 @@ window.EARLY = {};
   <p class="sub"><a href="route/"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#list"/></svg> Cancellations for every route (B1, 199, 100 and more)</a></p>
   <p class="sub">Updated about every 5 minutes. Source: Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Our figures: <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>. Cancellations and lateness are worked out from the live feed, which can contain errors (<a href="#about">how this is measured</a>). Independent; not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p>
   <p class="sub"><a href="#about" style="font-weight:600">About Bus Watch</a> · <a href="mailto:nbbuswatch@gmail.com?subject=Bus%20Watch" style="font-weight:600"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#mail"/></svg> Contact: nbbuswatch@gmail.com</a></p>
-  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.103<!--/ver--></a></p>
+  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.104<!--/ver--></a></p>
   <p class="sub" id="visits" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> <b id="visitCount"></b> visits to this site</p>
 </div>
 <!-- PREDICTIONS OFF (16 Dec 2026): <script src="assets/tip.js?v=20261214a"></script> -->
@@ -4329,6 +4329,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     }
     function placeAcross(e, u, lat, face) {   // u = -1..1 across the road (left kerb to right kerb), lat = along the road
       var x = cross.q[0] + cross.n[0] * u * cross.W + cross.d[0] * lat, y = cross.q[1] + cross.n[1] * u * cross.W + cross.d[1] * lat;
+      e._x = x; e._y = y;
       e.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)" + (face != null ? " rotate(" + face.toFixed(3) + "rad)" : "");   // moved with transform only, so phones don't re-lay the page each frame
     }
     function holdNear() { return cross && cross.cs - 42.5 * k - 30 - t < 60; }
@@ -4349,6 +4350,20 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       return Math.min(pd(a[0], a[1], b[0], b[1], b[2], b[3]), pd(a[2], a[3], b[0], b[1], b[2], b[3]), pd(b[0], b[1], a[0], a[1], a[2], a[3]), pd(b[2], b[3], a[0], a[1], a[2], a[3]));
     }
     function evSeg(x, y, h, ahead) { var c = Math.cos(h), s2 = Math.sin(h); return [x - c * EV.hl, y - s2 * EV.hl, x + c * (EV.hl + (ahead || 0)), y + s2 * (EV.hl + (ahead || 0))]; }
+    // people, the turkey and the cyclist, as things every vehicle must stop for: a crossing in use blocks its whole strip until it's clear
+    var ppl = [];
+    function manXY(m) { var tm = /translate\(([-\d.]+)px,\s*([-\d.]+)px/.exec(m.style.transform || ""); return [parseFloat(m.style.left) + (tm ? +tm[1] : 0), parseFloat(m.style.top) + (tm ? +tm[2] : 0)]; }
+    function gatherPpl() {
+      ppl.length = 0;
+      if (cross) { var c3 = cross, m3 = 11 * zs, strip = [c3.q[0] + c3.n[0] * 1.45 * c3.W, c3.q[1] + c3.n[1] * 1.45 * c3.W, c3.q[0] - c3.n[0] * 1.45 * c3.W, c3.q[1] - c3.n[1] * 1.45 * c3.W];
+        if (c3.evOn == null) c3.evOn = !!(EV.seg && segD(EV.seg, strip) < EV.hw + m3);   // decided once, when the crossing starts
+        if (c3.evOn && EV.seg && segD(EV.seg, strip) > EV.hw + m3 + 20 * k) c3.evOn = false;   // once it has driven off, the crossing counts again
+        if (!c3.evOn) ppl.push(strip.concat([m3])); }   // already on it when the crossing starts: it drives off and the people wait for it
+      if (cyc && cyc.el._x != null) ppl.push([cyc.el._x, cyc.el._y, cyc.el._x, cyc.el._y, 22 * k]);
+      stops.forEach(function (st) { if (!st.shown || st.done) return; st.men.forEach(function (m) { if (m.style.opacity === "0") return; var mp = manXY(m); ppl.push([mp[0], mp[1], mp[0], mp[1], 7 * zs]); }); });
+    }
+    function evNear(x, y, r) { return !!(EV && EV.seg && EV.el.style.visibility !== "hidden" && (EV.phase === "roam" || EV.phase === "meet") && segD(EV.seg, [x, y, x, y]) < EV.hw + r); }   // people wait for a vehicle too
+    function hitsPpl(sg, extra) { for (var i = 0; i < ppl.length; i++) { var o = ppl[i], lim = EV.hw + o[4] + (extra || 8 * k); if (segD(sg, [o[0], o[1], o[2], o[3]]) < lim) return true; } return false; }
     function hits(sg, extra) { if (!busBody) return false; var lim = busHW + EV.hw + (extra || 3 * k); for (var i = 0; i < busBody.length; i++) if (segD(sg, busBody[i]) < lim) return true; return false; }
     // follow the page when it's scrolled: re-plan from where the bus is, and hurry to catch up
     var lastScroll = 0, needRe = false, syRun = scrollY, Rr = Math.max(9, body * 0.22);
@@ -4378,8 +4393,8 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       // show stops a little before the bus gets there
       stops.forEach(function (st) {
         // people turn up 1 to 3 seconds before the bus gets there, standing about, then line up at the kerb as it comes in
-        if (!st.shown && st.s - t < Math.max(v, vMax * 0.45) * st.lead) { st.shown = true; st.el.style.opacity = "1"; st.men.forEach(function (m) { m.style.opacity = "1"; }); }
-        if (st.shown && !st.lined && st.s - t < Math.max(v, vMax * 0.45) * 0.9) { st.lined = true; st.men.forEach(function (m, j) { setTimeout(function () { m.style.transition = "transform .5s ease-out, opacity .3s"; m.style.transform = "translate(0px,0px)"; }, j * 90); }); }
+        if (!st.shown && st.s - t < Math.max(v, vMax * 0.45) * st.lead && !evNear(st.x, st.y, 60 * zs) && !st.men.some(function (m) { var mp = manXY(m); return evNear(mp[0], mp[1], 30 * zs); })) { st.shown = true; st.el.style.opacity = "1"; st.men.forEach(function (m) { m.style.opacity = "1"; }); }
+        if (st.shown && !st.lined && st.s - t < Math.max(v, vMax * 0.45) * 0.9 && !evNear(st.x, st.y, 50 * zs)) { st.lined = true; st.men.forEach(function (m, j) { setTimeout(function () { m.style.transition = "transform .5s ease-out, opacity .3s"; m.style.transform = "translate(0px,0px)"; }, j * 90); }); }
       });
       if (needRe && dwell <= 0 && performance.now() - lastScroll > 150 && at(path, t)[4].k === "L") reroute();
       // an emergency vehicle is on its way: keep the bus on screen a bit longer so they meet
@@ -4388,29 +4403,35 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       var a = 0;
       if (evAt > 0 && time > evAt && !EV && !finalDone) { startEV(); evAt = -1; }
       var efl = Math.floor(time * 4) % 2;   // lights: 2 flashes a second each side
+      if (EV) gatherPpl();
       if (EV && EV.phase === "roam") {   // driving about on its own, a bit quicker than the bus, easing off for corners
         var rg = at(EV.rp, EV.rt)[4], r0 = at(EV.rp, EV.rt), rcx = r0[0] - Math.sin(r0[2]) * (5 * k + EV.side), rcy = r0[1] + Math.cos(r0[2]) * (5 * k + EV.side);
         // the bus has right of way: the emergency vehicle waits if the bus is just ahead, and moves aside if the bus is coming its way
         var inPath = busFwd && segD(busFwd, evSeg(rcx, rcy, r0[2], 0)) < busHW + EV.hw + 16 * k;
         var ahead = false;   // look along its own road (round the corner too), not just straight ahead
         for (var la = 0; la <= 100 && !ahead; la += 25) { var rp2 = at(EV.rp, Math.min(EV.rp.total, EV.rt + la)); ahead = hits(evSeg(rp2[0] - Math.sin(rp2[2]) * (5 * k + EV.side), rp2[1] + Math.cos(rp2[2]) * (5 * k + EV.side), rp2[2], 10), 8 * k); }
+        var pplAhead = false;   // kids on a crossing, the turkey, a cyclist or people at a stop: it stops and waits till they're clear
+        for (var lp = 0; lp <= 60 + EV.rv * EV.rv / 5000 && !pplAhead; lp += 15) { var rp4 = at(EV.rp, Math.min(EV.rp.total, EV.rt + lp)); pplAhead = hitsPpl(evSeg(rp4[0] - Math.sin(rp4[2]) * (5 * k + EV.side), rp4[1] + Math.cos(rp4[2]) * (5 * k + EV.side), rp4[2], 4)); }
+        if (pplAhead) { EV.pplHold = 0.5; } else EV.pplHold = Math.max(0, (EV.pplHold || 0) - dt);
         if (inPath || ahead) EV.holdMin = 0.35; else EV.holdMin = Math.max(0, (EV.holdMin || 0) - dt);
-        EV.hold = EV.holdMin > 0;
-        EV.holdT = EV.hold ? (EV.holdT || 0) + dt : 0;
+        EV.hold = EV.holdMin > 0 || EV.pplHold > 0;
+        EV.holdT = EV.holdMin > 0 ? (EV.holdT || 0) + dt : 0;   // waiting for people doesn't count towards giving up
         if (EV.hold) {
           EV.rv = Math.max(0, EV.rv - 2600 * dt);
-          if (!inPath && EV.holdT > 1.2) EV.side = Math.min(60 * k, EV.side + 60 * k * dt);   // stuck behind a stopped bus: pull out to go around it
+          if (!inPath && EV.holdT > 1.2) { var nsd2 = Math.min(60 * k, EV.side + 60 * k * dt); if (!hitsPpl(evSeg(r0[0] - Math.sin(r0[2]) * (5 * k + nsd2), r0[1] + Math.cos(r0[2]) * (5 * k + nsd2), r0[2], 0))) EV.side = nsd2; }   // stuck behind a stopped bus: pull out to go around it
           if (inPath) {   // step sideways, away from the bus's line
             var bl = busBody[0], mx = (bl[0] + bl[2]) / 2, my = (bl[1] + bl[3]) / 2, bdx = bl[2] - bl[0], bdy = bl[3] - bl[1], bn = Math.hypot(bdx, bdy) || 1;
             var sideOfLine = ((rcx - mx) * -bdy + (rcy - my) * bdx) / bn, nxr = -Math.sin(r0[2]), nyr = Math.cos(r0[2]);
             var sg2 = Math.sign((nxr * -bdy + nyr * bdx) * (sideOfLine || 1)) || 1;
-            EV.side = Math.max(-60 * k, Math.min(60 * k, EV.side + sg2 * 260 * k * dt));
+            var nsd = Math.max(-60 * k, Math.min(60 * k, EV.side + sg2 * 260 * k * dt));
+            if (!hitsPpl(evSeg(r0[0] - Math.sin(r0[2]) * (5 * k + nsd), r0[1] + Math.cos(r0[2]) * (5 * k + nsd), r0[2], 0))) EV.side = nsd;
           }
         } else {
           var cornerNear = EV.rp.segs.some(function (g3) { return g3.k === "A" && g3.s0 + g3.len > EV.rt && g3.s0 - EV.rt < 60; });
           EV.rv += ((rg.k === "L" && !cornerNear ? vMax * 0.95 : vMax * 0.38) - EV.rv) * Math.min(1, dt * 2.5);   // brakes ahead of corners and takes them steadily
           var back = EV.side - Math.sign(EV.side) * Math.min(Math.abs(EV.side), 30 * k * dt);   // drift back into its lane when clear
-          if (!hits(evSeg(r0[0] - Math.sin(r0[2]) * (5 * k + back), r0[1] + Math.cos(r0[2]) * (5 * k + back), r0[2], 40), 8 * k)) EV.side = back;
+          var bsg = evSeg(r0[0] - Math.sin(r0[2]) * (5 * k + back), r0[1] + Math.cos(r0[2]) * (5 * k + back), r0[2], 40);
+          if (!hits(bsg, 8 * k) && !hitsPpl(bsg)) EV.side = back;
         }
         EV.rt += EV.rv * dt;
         if (EV.holdT > 4 || hits(evSeg(rcx, rcy, r0[2], 6), 6 * k + v * 0.04)) { EV.phase = "wait"; EV.el.style.visibility = "hidden"; }   // boxed in: it turns off out of sight and comes back later
@@ -4445,10 +4466,13 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
           var fte = nte + (EV.head ? -lk : lk), fl2 = laneAt(fte);
           blocked = hits(evSeg(EV.o[0] + EV.d[0] * (fte - EV.s0) - Math.sin(rth) * fl2, EV.o[1] + EV.d[1] * (fte - EV.s0) + Math.cos(rth) * fl2, eth, 8));
         }
+        var pplB = hitsPpl(evSeg(nq[0], nq[1], eth, 4));
+        for (var lk2 = 15; lk2 <= 20 + look && !pplB; lk2 += 15) { var fte2 = nte + (EV.head ? -lk2 : lk2), fl3 = laneAt(fte2); pplB = hitsPpl(evSeg(EV.o[0] + EV.d[0] * (fte2 - EV.s0) - Math.sin(rth) * fl3, EV.o[1] + EV.d[1] * (fte2 - EV.s0) + Math.cos(rth) * fl3, eth, 4)); }
+        if (pplB) EV.blockT = Math.max(EV.blockT || 0, 0.5);   // people on the road: stop and wait, don't try to go round them
         if (blocked) EV.blockT = 0.35;   // no room on that line yet
-        EV.stuck = blocked && EV.v < 20 ? (EV.stuck || 0) + dt : 0;
+        EV.stuck = blocked && !pplB && EV.v < 20 ? (EV.stuck || 0) + dt : 0;
         if (EV.stuck > 2.5) { EV.phase = "wait"; EV.el.style.visibility = "hidden"; EV.stuck = 0; }   // still boxed in: it takes another street and tries again later   // no room yet: hold back a moment and pull out wider
-        if ((EV.blockT || 0) > 0) { EV.blockT -= dt; EV.v = Math.max(0, EV.v - 3000 * dt); EV.side = Math.min(40 * k, EV.side + 40 * k * dt); }
+        if ((EV.blockT || 0) > 0) { EV.blockT -= dt; EV.v = Math.max(0, EV.v - 3000 * dt); if (!pplB) EV.side = Math.min(40 * k, EV.side + 40 * k * dt); }
         else EV.v = Math.min(vMax * 1.9, EV.v + 1200 * dt);
         EV.te += (EV.head ? -1 : 1) * EV.v * dt;
         var swT = laneAt(EV.te); if (EV.latS == null) EV.latS = swT;
@@ -4470,13 +4494,13 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
         var c = cross, allOver = true;
         if (c.lady) {   // the lollipop lady walks out, stands with the sign up, and walks back once the kids are over
           var lg = c.walkers.every(function (w) { return w.done; }) ? -c.dir * 1.15 : c.lady.goal;
-          c.lady.u += Math.sign(lg - c.lady.u) * Math.min(Math.abs(lg - c.lady.u), 0.7 * dt);
+          if (!(c.lady.el._x != null && evNear(c.lady.el._x, c.lady.el._y, 9 * zs))) c.lady.u += Math.sign(lg - c.lady.u) * Math.min(Math.abs(lg - c.lady.u), 0.7 * dt);
           placeAcross(c.lady.el, c.lady.u, 5 * zs);
           if (Math.abs(c.lady.u) < 1.12) allOver = false;
         }
         c.wait -= dt;
         c.walkers.forEach(function (w) {
-          if (!w.done && c.wait <= 0) {
+          if (!w.done && c.wait <= 0 && !(w.el._x != null && (evNear(w.el._x - c.n[0] * c.dir * 8 * zs, w.el._y - c.n[1] * c.dir * 8 * zs, (w.turkey ? 14 : 10) * zs) || evNear(w.el._x, w.el._y, (w.turkey ? 11 : 7) * zs)))) {
             if (w.turkey && w.pause > 0 && Math.abs(w.u) < 0.5) { w.pause -= dt; }   // stops in the middle of the road, as they do
             else w.u -= c.dir * w.v * dt;
             if ((c.dir > 0 && w.u < -1.2) || (c.dir < 0 && w.u > 1.2)) w.done = true;
@@ -4500,7 +4524,9 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
         if (cyc.cs >= path.total - 5 || cyc.phase === "gone" || cySg.k !== "L" || cyc.cs > cySg.s0 + cySg.len - 14) cyc.fade -= dt * 2.5;   // turns off at the next corner, or once the bus is past
         var cpx = cyQ[0] + Math.sin(cyQ[2]) * BH * 0.85, cpy = cyQ[1] - Math.cos(cyQ[2]) * BH * 0.85;
         if (busBody && busBody.some(function (b) { return pd(cpx, cpy, b[0], b[1], b[2], b[3]) < busHW + 11 * k; })) cyc.fade = Math.min(cyc.fade, 0);   // never let them touch
+        if (evNear(cpx, cpy, 30 * k)) cyc.fade = Math.min(cyc.fade, 0); else if (evNear(cpx, cpy, 90 * k)) cyc.fade -= dt * 4;   // pulls in and gets off the road for the emergency vehicle
         var clat = BH * 0.85;   // well over on the kerb side
+        cyc.el._x = cyQ[0] + Math.sin(cyQ[2]) * clat; cyc.el._y = cyQ[1] - Math.cos(cyQ[2]) * clat;
         cyc.el.style.transform = "translate3d(" + (cyQ[0] + Math.sin(cyQ[2]) * clat).toFixed(1) + "px," + (cyQ[1] - Math.cos(cyQ[2]) * clat).toFixed(1) + "px,0) rotate(" + cyQ[2].toFixed(3) + "rad)"; cyc.el.style.opacity = Math.max(0, cyc.fade).toFixed(2);
         if (cyc.fade <= 0) { cyc.el.remove(); cyc = null; quietT = time + rnd(2, 3.5); }
       }
