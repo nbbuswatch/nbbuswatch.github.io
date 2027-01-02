@@ -9,6 +9,11 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.89 (2 Jan 2027): Little bus: more realistic body and bendy joint (trial)
+
+- The bus now looks more like a real bus from above: rounded front, window band along each side with passengers' heads, a shaded roof with air conditioning unit and hatches, engine grille and a soft shadow.
+- The bendy bus's back half is towed like a real one: it turns on the joint and its wheels follow behind, so it cuts the corner and swings in. The bellows stretch on the outside of a bend and squash on the inside, with the turntable ring showing.
+
 ## v1.88 (2 Jan 2027): Little bus: brighter indicators and brake lights (trial)
 
 - Indicators flash bright amber about 2 seconds before each turn, on the left when pulling in to a stop and on the right when pulling out.
