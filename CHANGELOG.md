@@ -9,6 +9,12 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.101 (2 Jan 2027): Little bus: people and extras you can tell apart (trial)
+
+- Waiting and departing passengers are bigger (about 15 px on a phone) and a mix of commuters: men and women, older people with grey hair and a walking stick, young people with headphones, school kids with hats and backpacks, and now and then someone with a guide dog. Skin tones, hair and clothes vary. They shrink as they step on and grow again as they step off.
+- The extras are redrawn bigger and clearer: brush turkey with a fanned tail, red head and yellow wattle; lollipop lady in hi-vis with a round STOP sign; kids in school hats; surfer with a bright striped board; cyclist with a bike and yellow helmet; wheelchair or pram with a striped ramp; heavier rain and white wipers.
+- Extras sliders saved on a phone before this version are ignored, so everyone gets 1 to 4 extras a drive.
+
 ## v1.100 (2 Jan 2027): Little bus: 1 to 4 extras every drive (trial)
 
 - Every drive now gets a random 1 to 4 of the extras. Road scenes come one after another with a short break between, and the drive runs a few seconds longer to fit them in.
