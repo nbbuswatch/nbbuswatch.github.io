@@ -67,6 +67,8 @@
     first: 30,      // first drive starts within this many seconds of opening the page
     gapMin: 20,     // shortest wait between drives, seconds
     gapMax: 40,     // longest wait between drives, seconds
+    dayShare: 25,   // owner asked (3 Jan): only on for about this % of each day, in random blocks
+    blockMin: 15, blockMax: 60,   // each on-block lasts this many minutes
     stops: 4,       // bus stops per drive (give or take one)
     people: 3,      // most people waiting at a stop
     zip: 75,        // how zippy: 0 = smooth and steady, 100 = lots of speed changes
@@ -168,6 +170,29 @@
   function rm() { return RM.matches && !CFG.rmOk; }
   function offPage() { return document.body && document.body.dataset.tab === "report"; }   // owner asked: every page except the Report tab
   function ok() { return !rm() && !document.hidden && !offPage() && (CFG.on || force); }
+  // ---- On-times: the bus only runs in random blocks through the day (Sydney time), the same blocks for everyone that day ----
+  function sydNow() {   // [date string, minutes since Sydney midnight]
+    try {
+      var f = new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Sydney", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(Date.now())), o = {};
+      f.forEach(function (x) { o[x.type] = x.value; });
+      return [o.year + "-" + o.month + "-" + o.day, (+o.hour % 24) * 60 + +o.minute];
+    } catch (e) { var d = new Date(Date.now()); return [d.toDateString(), d.getHours() * 60 + d.getMinutes()]; }
+  }
+  function dayBlocks(ds) {   // random blocks for that date: each blockMin to blockMax minutes, adding up to dayShare% of the day
+    if (dayBlocks.c && dayBlocks.c[0] === ds + CFG.dayShare + "/" + CFG.blockMin + "/" + CFG.blockMax) return dayBlocks.c[1];
+    var h = 2166136261; for (var i = 0; i < ds.length; i++) { h ^= ds.charCodeAt(i); h = Math.imul(h, 16777619); }
+    var sr = function () { h += 0x6D2B79F5; var x = h; x = Math.imul(x ^ x >>> 15, x | 1); x ^= x + Math.imul(x ^ x >>> 7, x | 61); return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+    var lo = Math.max(5, Math.min(CFG.blockMin, CFG.blockMax)), hi = Math.max(lo, CFG.blockMin, CFG.blockMax), want = 1440 * Math.max(0, Math.min(100, CFG.dayShare)) / 100, lens = [], sum = 0;
+    while (sum < want - 0.5) { var l = Math.round(lo + sr() * (hi - lo)), rest = want - sum; if (l > rest || rest - l < lo) l = Math.max(lo, Math.round(rest - (rest - l < lo && rest > hi ? lo : 0))); if (l > hi) { lens.push(hi); sum += hi; continue; } lens.push(l); sum += l; }
+    var free = 1440 - sum, wts = [], wsum = 0; for (var j = 0; j <= lens.length; j++) { var w = sr() + 0.15; wts.push(w); wsum += w; }
+    var out = [], at0 = 0; for (var k2 = 0; k2 < lens.length; k2++) { at0 += free * wts[k2] / wsum; out.push([Math.round(at0), Math.round(at0 + lens[k2])]); at0 += lens[k2]; }
+    dayBlocks.c = [ds + CFG.dayShare + "/" + CFG.blockMin + "/" + CFG.blockMax, out]; return out;
+  }
+  function onTime() {   // is now inside one of today's on-blocks? (previews, the settings Play button and 100% skip this)
+    if (Q || force || CFG.dayShare >= 100) return true;
+    var n = sydNow(); return dayBlocks(n[0]).some(function (b) { return n[1] >= b[0] && n[1] < b[1]; });
+  }
+  window.__busBlocks = function () { var n = sydNow(); return dayBlocks(n[0]).map(function (b) { return ("0" + Math.floor(b[0] / 60)).slice(-2) + ":" + ("0" + b[0] % 60).slice(-2) + "-" + ("0" + Math.floor(b[1] / 60) % 24).slice(-2) + ":" + ("0" + b[1] % 60).slice(-2); }).join(", "); };
 
   function schedule(first) {
     clearTimeout(timer);
@@ -182,7 +207,7 @@
       try { localStorage.setItem("bwBusNext", String(now + ms)); } catch (e) {}
     }
     nextAt = Date.now() + ms;
-    timer = setTimeout(function () { if (rm() || run || !CFG.on || offPage()) schedule(); else if (document.hidden) due = true; else start(); }, ms);
+    timer = setTimeout(function () { if (rm() || run || !CFG.on || offPage() || !onTime()) schedule(); else if (document.hidden) due = true; else start(); }, ms);
   }
 
   // ---- The route: around the edges of tiles and cards on screen, in page coordinates so it scrolls with the page ----
@@ -1126,6 +1151,9 @@
       ["first", "First drive starts within", 5, 120, 5, " s"],
       ["gapMin", "Shortest wait between drives", 5, 600, 5, " s"],
       ["gapMax", "Longest wait between drives", 5, 600, 5, " s"],
+      ["dayShare", "On for this much of the day (100 = always)", 5, 100, 5, "%"],
+      ["blockMin", "Shortest on-block", 5, 120, 5, " min"],
+      ["blockMax", "Longest on-block", 5, 240, 5, " min"],
       ["stops", "Bus stops per drive", 0, 10, 1, ""],
       ["people", "Most people at a stop", 1, 6, 1, ""],
       ["zip", "How zippy", 0, 100, 5, ""],
@@ -1173,14 +1201,14 @@
 
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) { if (run) { run.stop(); due = true; } }   // the phone switched apps mid-drive: a new drive comes when you're back
-    else if (due) { due = false; timer = setTimeout(function () { if (ok() && !run) start(); else schedule(); }, rnd(1200, 2500)); }
+    else if (due) { due = false; timer = setTimeout(function () { if (ok() && onTime() && !run) start(); else schedule(); }, rnd(1200, 2500)); }
   });
   if (RM.addEventListener) RM.addEventListener("change", function () { if (rm() && run) run.stop(); schedule(); });
   // safety net: if a drive ever stops drawing, or the next one never turns up, sort it out
   setInterval(function () {
     if (document.hidden) return;
     if (run && performance.now() - (run.lf || 0) > 4000) { try { run.stop(); } catch (e) {} run = null; soonNext = true; schedule(); return; }
-    if (!run && ok() && nextAt && Date.now() > nextAt + 8000) start();
+    if (!run && ok() && onTime() && nextAt && Date.now() > nextAt + 8000) start();
   }, 4000);
   // the tiles move when the site's tab changes or the window is resized, so that drive ends (the countdown carries on)
   // switching the site's tabs: the bus stays and finds its way round the new tab's tiles (like after a scroll)

@@ -9,6 +9,12 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.111 (3 Jan 2027): Little bus: only on for about a quarter of the day
+
+- Owner asked for it to run less: it now only starts drives inside random on-blocks of 15 to 60 minutes that add up to 25% of each day (6 hours), Sydney time. Outside those blocks it stays off.
+- The blocks are worked out from the date, so everyone gets the same on-times that day and they change every day. A drive already going when a block ends finishes normally.
+- Previews (?preview=bus) and the settings page's Play button ignore the blocks. Settings has sliders for the share of the day and the block lengths.
+
 ## v1.110 (2 Jan 2027): Little bus: no more freezing with siren vehicles, always comes back
 
 - The bus no longer stops for the whole time a police car, ambulance or fire truck drives around. It only pulls over for a few seconds when one comes close, then carries on.
