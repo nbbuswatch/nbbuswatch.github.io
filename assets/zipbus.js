@@ -86,7 +86,7 @@
 
   var Q = /[?&]preview=bus\b/.test(location.search), SET = /[?&]bus=settings\b/.test(location.search);
   var RM = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
-  var NS = "http://www.w3.org/2000/svg", run = null, timer = 0, due = false, force = false, evLeft = null;
+  var NS = "http://www.w3.org/2000/svg", run = null, timer = 0, due = false, force = false, evLeft = null, soonNext = false, nextAt = 0;
 
   // 18 seats in two rows, seen through the roof; a seat shows a passenger's head once filled
   // Seen from above. People show as heads in the window band along each side.
@@ -173,6 +173,7 @@
     clearTimeout(timer);
     var lo = Math.min(CFG.gapMin, CFG.gapMax), hi = Math.max(CFG.gapMin, CFG.gapMax);
     var ms = Q ? (first ? 800 : rnd(2500, 4000)) : first ? rnd(2, Math.max(3, CFG.first)) * 1000 : rnd(lo, hi) * 1000;
+    if (soonNext && !first) { ms = Q ? 2000 : rnd(4, 7) * 1000; soonNext = false; }   // the last drive got stuck and was cut short: the next one comes soon
     if (!Q) {   // the countdown carries on across the site's pages: pick up where the last page left off
       var nx = 0; try { nx = +localStorage.getItem("bwBusNext") || 0; } catch (e) {}
       var now = Date.now();
@@ -180,6 +181,7 @@
       else if (first && nx && nx <= now && now - nx < 10 * 60 * 1000) ms = rnd(1.5, 4) * 1000;   // it was due while changing pages: soon
       try { localStorage.setItem("bwBusNext", String(now + ms)); } catch (e) {}
     }
+    nextAt = Date.now() + ms;
     timer = setTimeout(function () { if (rm() || run || !CFG.on || offPage()) schedule(); else if (document.hidden) due = true; else start(); }, ms);
   }
 
@@ -608,7 +610,7 @@
       layer.appendChild(e);
       // first it drives around the screen on its own for about 10 seconds, lights going, so you can watch it
       var dims = { fire: [34, 12], amb: [27, 11], police: [23, 9.5] }[type];
-      EV = { el: e, phase: "roam", rp: null, rt: 0, rv: vMax * 0.8, roamEnd: time + rnd(8, 11), hl: dims[0] * k, hw: dims[1] * k, side: 0, hold: false, fa: e.querySelector(".zb-fa"), fb: e.querySelector(".zb-fb") };
+      EV = { el: e, phase: "roam", rp: null, rt: 0, rv: vMax * 0.8, roamEnd: time + rnd(8, 11), born: time, hl: dims[0] * k, hw: dims[1] * k, side: 0, hold: false, fa: e.querySelector(".zb-fa"), fb: e.querySelector(".zb-fb") };
       busPark = parkSpot();
       if (!evLap()) { EV.phase = "wait"; EV.el.style.visibility = "hidden"; }   // no clear way round: it comes straight along the bus's road instead
     }
@@ -765,11 +767,15 @@
       stops.forEach(function (st) { if (!st.done) { st.el.remove(); st.men.forEach(function (m) { m.remove(); }); st.done = true; } });
       path = build(np, Rr); t = 20; stops = []; addStops(Math.max(1, left)); T = Math.max(T, time + 10);
     }
-    run = { w: W, reflow: function () { needRe = true; lastScroll = 0; }, stop: function () { cancelAnimationFrame(raf); layer.remove(); removeEventListener("scroll", onScroll); run = null; force = false; } };
+    var evBlk = 0, lastPark = false, lastEvStop = false, parkUsed = 0;   // how long the bus has been held up by the siren vehicle
+    run = { w: W, lf: performance.now(), reflow: function () { needRe = true; lastScroll = 0; }, stop: function () { cancelAnimationFrame(raf); layer.remove(); removeEventListener("scroll", onScroll); run = null; force = false; } };
     var wdT = -1, wdTime = 0;   // watchdog: notices if the bus hasn't moved for a long time
+    var me = run;
     raf = requestAnimationFrame(function step(now) {
+      if (run !== me) return;   // a frame left over from a drive that has already ended
       try {
       if (!ok()) { run.stop(); schedule(); return; }
+      run.lf = now;
       var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now; time += dt;
       if (time > T + 3) {   // keep each drive to about the set length: fade away if it runs over
         var fo = Math.max(0, 1 - (time - T - 3) / 0.8); el.style.opacity = (fo * Math.max(0.15, Math.min(1, CFG.opacity / 100))).toFixed(2); if (tr) tr.style.opacity = el.style.opacity; if (EV) EV.el.style.opacity = fo.toFixed(2);
@@ -785,7 +791,7 @@
       // an emergency vehicle is on its way: keep the bus on screen a bit longer so they meet
       else if (EV && EV.phase !== "meet" && dwell <= 0 && !cross && !cyc && path.total - t < 420 && at(path, t)[4].k === "L") reroute(true);   // never while kids, the turkey or a cyclist are out
       var bpos = at(path, t), away = bpos[1] < scrollY - 10 || bpos[1] > scrollY + VH + 10 || bpos[0] < scrollX - 10 || bpos[0] > scrollX + W + 10;
-      var a = 0, parkEV = !!(EV && EV.phase === "roam" && dwell > 0);
+      var a = 0, parkEV = !!(EV && EV.phase === "roam" && dwell > 0 && !EV.fading);
       if (evAt > 0 && time > evAt && !EV && !finalDone) { startEV(); evAt = -1; }
       var efl = Math.floor(time * 4) % 2;   // lights: 2 flashes a second each side
       if (EV) gatherPpl();
@@ -896,6 +902,12 @@
         if (!EV.yield && (EV.head ? t - EV.te : EV.te - t) > 1600) dropEV();   // long gone off the screen
       }
       // ---- extras on the road: a crossing (turkey or school kids) and a cyclist, one at a time and never with an emergency vehicle about ----
+      if (EV) {   // never a stand-off: if the siren vehicle holds the bus up for more than a few seconds, or hangs about too long, it turns off down a side street (fades away) and the bus carries on
+        var held = v < 8 && dwell <= 0 && (lastPark || lastEvStop || (EV.phase === "meet" && !EV.free));
+        evBlk = held ? evBlk + dt : Math.max(0, evBlk - dt * 0.5);
+        if (!EV.fading && (evBlk > 4 || time - EV.born > 24 || (EV.holdT || 0) > 7)) EV.fading = time;
+        if (EV.fading) { var efo = 1 - (time - EV.fading) / 0.8; EV.el.style.opacity = Math.max(0, efo).toFixed(2); if (efo <= 0) { dropEV(); evBlk = 0; } }
+      }
       var busy = (EV && (EV.phase === "meet" || EV.phase === "roam")) || cross || cyc || finalDone || away || time < quietT;
       if (!busy && xingAt > 0 && time > xingAt && dwell <= 0 && roomAhead(260, 280)) { startCross(props.school && (!props.turkey || Math.random() < 0.5) ? "school" : "turkey"); if (!(props.turkey && props.school)) xingAt = -1; else { props[cross.kind] = 0; xingAt = time + rnd(5, 8); } }
       else if (!busy && cycAt > 0 && time > cycAt && dwell <= 0 && roomAhead(260, 220)) { startCyc(); cycAt = -1; }
@@ -939,7 +951,7 @@
         cyc.el.style.transform = "translate3d(" + (cyQ[0] + Math.sin(cyQ[2]) * clat).toFixed(1) + "px," + (cyQ[1] - Math.cos(cyQ[2]) * clat).toFixed(1) + "px,0) rotate(" + cyQ[2].toFixed(3) + "rad)"; cyc.el.style.opacity = Math.max(0, cyc.fade).toFixed(2);
         if (cyc.fade <= 0) { cyc.el.remove(); cyc = null; quietT = time + rnd(2, 3.5); }
       }
-      if (EV && EV.phase === "meet" && !EV.free && dwell <= 0) {   // pulled over for it
+      if (EV && EV.phase === "meet" && !EV.free && !EV.fading && dwell <= 0) {   // pulled over for it
         if (EV.yield) { var vf = EV.full ? 0 : vMax * 0.18; a = v > vf + 1 ? -1100 : 0; v = Math.max(vf, v - 1100 * dt); t += v * dt; }   // stops, or just slows right down
         else { v = 0; EV.wait -= dt; if (EV.wait <= 0) { EV.free = true; leaveT = 1.6; v = vMax * 0.1; } }
       } else if (dwell > 0) {          // stopped: people hop on, or the bus spins round
@@ -984,9 +996,10 @@
         if (cyc && (cyc.phase === "ahead" || (cyc.phase === "pass" && ovl < 0.7))) cap = Math.min(cap, Math.max(0, cyc.v + (cyc.cs - t - 42.5 * k - 45) * 3));   // sit behind the bike until swung out wide
         if (cyc && cyc.phase === "pass") goal = Math.max(goal, vMax * 0.85);
         var evD = EV && EV.seg && busBody ? Math.hypot((EV.seg[0] + EV.seg[2]) / 2 - (busBody[0][0] + busBody[0][2]) / 2, (EV.seg[1] + EV.seg[3]) / 2 - (busBody[0][1] + busBody[0][3]) / 2) : 1e9;
-        var parkEV = !!(EV && EV.phase === "roam" && EV.el.style.visibility !== "hidden" && (time < EV.roamEnd + 1.5 || (evD < 260 && time < EV.roamEnd + 6)));   // siren about: pull over and wait till it has gone by and is well away   // siren about: pull over to the kerb and wait till it has gone by (unless it's waiting on the bus to move)
+        var parkEV = !!(EV && EV.phase === "roam" && !EV.fading && EV.el.style.visibility !== "hidden" && evD < 190 && parkUsed < 3.5);   // siren close by: pull over for a few seconds while it goes by, then carry on
+        if (parkEV) parkUsed += dt;   // siren about: pull over and wait till it has gone by and is well away   // siren about: pull over to the kerb and wait till it has gone by (unless it's waiting on the bus to move)
         var evStop = false;
-        if (EV && EV.phase === "roam" && EV.seg && EV.el.style.visibility !== "hidden") {   // and never drive into it
+        if (EV && EV.phase === "roam" && EV.seg && EV.el.style.visibility !== "hidden") {   // and never drive into it (even while it turns off)
           for (var hl = 6; hl <= 36 + v * v / 2800; hl += 6) { var hq = at(path, Math.min(path.total, t + hl)), hb = [hq[0] - Math.cos(hq[2]) * 42.5 * k, hq[1] - Math.sin(hq[2]) * 42.5 * k, hq[0] + Math.cos(hq[2]) * 42.5 * k, hq[1] + Math.sin(hq[2]) * 42.5 * k];
             if (segD(hb, EV.seg) < busHW + EV.hw + 12 * k) { cap = Math.min(cap, Math.sqrt(2 * 1400 * Math.max(0, hl - 8))); if (hl <= 12) evStop = true; break; } }
         }
@@ -995,6 +1008,7 @@
         if (parkEV) { if (cg.k === "A") goal = Math.min(goal, vc * 0.6); else { goal = 0; cap = Math.min(cap, Math.max(0, v - 1800 * dt)); } }
         var acc = (goal - v) * (3 + 5 * zip);
         a = Math.max(-2600, Math.min(away ? 3000 : 600 + 900 * zip, acc));
+        lastPark = parkEV; lastEvStop = evStop;
         var vFl = crossStop || parkEV || evStop ? 0 : 10;   // can come right to a stop when something is in the way
         v = Math.min(Math.max(v + a * dt, vFl), Math.max(cap, vFl));
         t += v * dt;
@@ -1043,7 +1057,7 @@
       if (t >= path.total) { if (EV && EV.el.style.visibility !== "hidden" && evOnScreen() && time < T + 3.7) { t = path.total - 0.01; el.style.visibility = "hidden"; if (tr) tr.style.visibility = "hidden"; } else { run.stop(); schedule(); return; } }   // the bus has gone: let the vehicle finish driving off
       var p = at(path, t), th = p[2], ft = p[3];
       if (spinAt) { var e = spinT * spinT * (3 - 2 * spinT); th = spinAt.th + (spinAt.th2 - spinAt.th) * e; ft = e < 0.5 ? spinAt.f0 : spinAt.f; }
-      var poT = EV && ((EV.phase === "meet" && !EV.free) || (EV.phase === "roam" && parkEV)) ? 1 : 0;
+      var poT = EV && !EV.fading && ((EV.phase === "meet" && !EV.free) || (EV.phase === "roam" && parkEV)) ? 1 : 0;
       if (poT > po && EV && EV.phase === "roam" && EV.seg && busBody && busBody.some(function (b) { return segD(b, EV.seg) < busHW + EV.hw + BH * 0.6; })) poT = po;   // it's right by the bus: stay put rather than slide over into it
       po += (poT - po) * Math.min(1, dt * 3.5);   // ease over to the kerb and back out
       ovl += ((cyc && cyc.phase === "pass" ? 1 : 0) - ovl) * Math.min(1, dt * 2.5);   // swing wide round the cyclist and back
@@ -1092,7 +1106,7 @@
       for (var ij = 0; ij < indR.length; ij++) setA(indR[ij], "opacity", turn > 0 && on ? "1" : "0");
       setA(lines, "opacity", (Math.round(Math.max(0, Math.min(1, (v - vMax * 0.6) / (vMax * 0.4))) * 4) * 0.2).toFixed(1));
       if (Math.abs(t - wdT) > 1 || dwell > 0) { wdT = t; wdTime = time; }
-      else if (time - wdTime > 14 && time < T) T = time - 3;   // stuck for 14 seconds (something waiting on something): fade this drive out and start fresh next time
+      else if (time - wdTime > 8 && time < T) { T = time - 3; soonNext = true; }   // stuck for 14 seconds (something waiting on something): fade this drive out and start fresh next time
       raf = requestAnimationFrame(step);
       } catch (err) {   // something went wrong: never leave a frozen bus on the page, clear it and try again next time
         try { if (window.console) console.warn("little bus:", err); if (run) run.stop(); } catch (e2) {}
@@ -1158,10 +1172,16 @@
   }
 
   document.addEventListener("visibilitychange", function () {
-    if (document.hidden) { if (run) run.stop(); }
+    if (document.hidden) { if (run) { run.stop(); due = true; } }   // the phone switched apps mid-drive: a new drive comes when you're back
     else if (due) { due = false; timer = setTimeout(function () { if (ok() && !run) start(); else schedule(); }, rnd(1200, 2500)); }
   });
-  if (RM.addEventListener) RM.addEventListener("change", function () { if (rm() && run) run.stop(); });
+  if (RM.addEventListener) RM.addEventListener("change", function () { if (rm() && run) run.stop(); schedule(); });
+  // safety net: if a drive ever stops drawing, or the next one never turns up, sort it out
+  setInterval(function () {
+    if (document.hidden) return;
+    if (run && performance.now() - (run.lf || 0) > 4000) { try { run.stop(); } catch (e) {} run = null; soonNext = true; schedule(); return; }
+    if (!run && ok() && nextAt && Date.now() > nextAt + 8000) start();
+  }, 4000);
   // the tiles move when the site's tab changes or the window is resized, so that drive ends (the countdown carries on)
   // switching the site's tabs: the bus stays and finds its way round the new tab's tiles (like after a scroll)
   function reflowSoon() { setTimeout(function () { if (run) run.reflow(); }, 150); }

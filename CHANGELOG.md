@@ -9,6 +9,13 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.110 (2 Jan 2027): Little bus: no more freezing with siren vehicles, always comes back
+
+- The bus no longer stops for the whole time a police car, ambulance or fire truck drives around. It only pulls over for a few seconds when one comes close, then carries on.
+- No stand-offs: if a siren vehicle holds the bus up for more than about 4 seconds, or hangs about for more than about 24 seconds, it turns off (fades away) and the bus keeps going.
+- The next drive always comes: switching apps mid-drive used to stop it for good, and a drive cut short now brings the next one sooner. A safety check every few seconds restarts it if a drive ever stops drawing or the next one doesn't turn up.
+- Tested: 110+ drives with a siren vehicle on nearly every one, at phone frame rates with app switches: no errors, nothing vanishing on screen, longest hold-up by a siren vehicle under 5 seconds, next drive always within 45 seconds.
+
 ## v1.109 (2 Jan 2027): Little bus: on every page except the Report tab
 
 - Added to the last two pages that didn't have it (the Bus Farts game page and the owner page).
