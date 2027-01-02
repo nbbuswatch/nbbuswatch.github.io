@@ -9,6 +9,12 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.109 (2 Jan 2027): Little bus: on every page except the Report tab
+
+- Added to the last two pages that didn't have it (the Bus Farts game page and the owner page).
+- On any page or tab with too few boxes on screen to make roads from, it now drives a grid of streets over the screen instead of not turning up at all.
+- Owner asked for it to stay off the Report tab: it doesn't start there, and leaves if you switch to Report mid-drive. The countdown carries on and it comes back on the next tab.
+
 ## v1.108 (2 Jan 2027): Little bus: smoother on phones, never freezes
 
 - Much less redrawing each frame: lights, indicators and the bendy bellows only redraw when they change (about 9 drawing updates a frame down to about 1).
