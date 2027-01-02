@@ -9,6 +9,10 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.113 (3 Jan 2027): Our vision link off the Install and Bus Farts pages
+
+- Owner didn't want it there: the "Our vision" link now only shows on the home page, route pages, route list and How we count.
+
 ## v1.112 (3 Jan 2027): Our vision page
 
 - New small page /vision/ with the Bus Watch vision, agreed by the owner: "Buses on the Northern Beaches and North Shore that run when they say they will, on timetables that give drivers a fair go. We get there with honest figures that passengers and decision makers can both trust. Facts, never a bash page."
