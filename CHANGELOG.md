@@ -9,6 +9,12 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.98 (2 Jan 2027): Little bus: smoother emergency vehicles (trial)
+
+- The emergency vehicle now glides into the passing lane and back out on a smooth curve, nosing into the lane change, instead of jumping sideways.
+- It looks far enough ahead to stop in time, waits a moment when there's no room rather than flicking between stop and go, and takes corners wider and slower while driving around.
+- It only comes past once the whole bus, bendy included, is straight on the road, and the bus always stops fully for it.
+
 ## v1.97 (2 Jan 2027): Little bus: emergency vehicles never drive through the bus (trial)
 
 - When it passes or overtakes, the emergency vehicle swings out into a lane clear of the whole bus (bendy included) and its own width, then eases back in.

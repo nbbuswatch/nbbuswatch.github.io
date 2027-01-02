@@ -997,7 +997,7 @@ window.EARLY = {};
   <p class="sub"><a href="route/"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#list"/></svg> Cancellations for every route (B1, 199, 100 and more)</a></p>
   <p class="sub">Updated about every 5 minutes. Source: Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Our figures: <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>. Cancellations and lateness are worked out from the live feed, which can contain errors (<a href="#about">how this is measured</a>). Independent; not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p>
   <p class="sub"><a href="#about" style="font-weight:600">About Bus Watch</a> · <a href="mailto:nbbuswatch@gmail.com?subject=Bus%20Watch" style="font-weight:600"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#mail"/></svg> Contact: nbbuswatch@gmail.com</a></p>
-  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.97<!--/ver--></a></p>
+  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.98<!--/ver--></a></p>
   <p class="sub" id="visits" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> <b id="visitCount"></b> visits to this site</p>
 </div>
 <!-- PREDICTIONS OFF (16 Dec 2026): <script src="assets/tip.js?v=20261214a"></script> -->
@@ -4177,7 +4177,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       EV = { el: e, phase: "roam", rp: null, rt: 0, rv: vMax * 0.8, roamEnd: time + rnd(8, 11), hl: dims[0] * k, hw: dims[1] * k, side: 0, hold: false, fa: e.querySelector(".zb-fa"), fb: e.querySelector(".zb-fb") };
       if (!evLap()) dropEV();
     }
-    function evLap() { var np = route(G, 2600); if (!np) return false; EV.rp = build(np, Rr); EV.rt = 0; return true; }
+    function evLap() { var np = route(G, 2600); if (!np) return false; EV.rp = build(np, Math.max(Rr * 1.8, 26)); EV.rt = 0; return true; }
     function evMeet() {
       // then it comes along the road the bus is on: towards it from ahead, or up from behind, starting off the screen
       var e = EV.el, sg = at(path, t)[4], o = [sg.x, sg.y], dv = sg.d, head = Math.random() < 0.5;
@@ -4187,7 +4187,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
         if (dv[1] * sign > 0) far = scrollY + H - by; else if (dv[1] * sign < 0) far = by - scrollY;
         return Math.max(far + 80 * k + 60, 450);
       };
-      EV = { el: e, phase: "meet", hl: EV.hl, hw: EV.hw, side: 0, hold: false, head: head, full: Math.random() < 0.65 || sg.s0 + sg.len - t < 340, o: o, s0: sg.s0, d: dv, te: head ? t + edge(1) : t - edge(-1), v: vMax * 1.2, yield: true, wait: 0, free: false, fa: EV.fa, fb: EV.fb };
+      EV = { el: e, phase: "meet", hl: EV.hl, hw: EV.hw, side: 0, hold: false, head: head, full: true, o: o, s0: sg.s0, d: dv, te: head ? t + edge(1) : t - edge(-1), v: vMax * 1.2, yield: true, wait: 0, free: false, fa: EV.fa, fb: EV.fb };
     }
     function dropEV() { if (EV) { EV.el.remove(); EV = null; } }
     // ---- keeping the emergency vehicle and the bus apart: each is a line down its middle plus half its width ----
@@ -4244,7 +4244,8 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
         var inPath = busFwd && segD(busFwd, evSeg(rcx, rcy, r0[2], 0)) < busHW + EV.hw + 16 * k;
         var ahead = false;   // look along its own road (round the corner too), not just straight ahead
         for (var la = 0; la <= 100 && !ahead; la += 25) { var rp2 = at(EV.rp, Math.min(EV.rp.total, EV.rt + la)); ahead = hits(evSeg(rp2[0] - Math.sin(rp2[2]) * (5 * k + EV.side), rp2[1] + Math.cos(rp2[2]) * (5 * k + EV.side), rp2[2], 10), 8 * k); }
-        EV.hold = inPath || ahead;
+        if (inPath || ahead) EV.holdMin = 0.35; else EV.holdMin = Math.max(0, (EV.holdMin || 0) - dt);
+        EV.hold = EV.holdMin > 0;
         EV.holdT = EV.hold ? (EV.holdT || 0) + dt : 0;
         if (EV.hold) {
           EV.rv = Math.max(0, EV.rv - 2600 * dt);
@@ -4256,7 +4257,8 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
             EV.side = Math.max(-60 * k, Math.min(60 * k, EV.side + sg2 * 260 * k * dt));
           }
         } else {
-          EV.rv += ((rg.k === "L" ? vMax * 0.95 : vMax * 0.5) - EV.rv) * Math.min(1, dt * 3);
+          var cornerNear = EV.rp.segs.some(function (g3) { return g3.k === "A" && g3.s0 + g3.len > EV.rt && g3.s0 - EV.rt < 60; });
+          EV.rv += ((rg.k === "L" && !cornerNear ? vMax * 0.95 : vMax * 0.38) - EV.rv) * Math.min(1, dt * 2.5);   // brakes ahead of corners and takes them steadily
           var back = EV.side - Math.sign(EV.side) * Math.min(Math.abs(EV.side), 30 * k * dt);   // drift back into its lane when clear
           if (!hits(evSeg(r0[0] - Math.sin(r0[2]) * (5 * k + back), r0[1] + Math.cos(r0[2]) * (5 * k + back), r0[2], 40), 8 * k)) EV.side = back;
         }
@@ -4274,7 +4276,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
         if (finalDone) dropEV();
         else if (!away && dwell <= 0) {
           var sgc = bpos[4], clear = stops.every(function (st) { return st.done || st.s < t || st.s - t > 70; });
-          if (sgc.k === "L" && sgc.s0 + sgc.len - t > 200 && clear) { evMeet(); EV.el.style.visibility = ""; }
+          if (sgc.k === "L" && sgc.s0 + sgc.len - t > 200 && t - sgc.s0 > (tr ? 96 * k : 46 * k) && clear) { evMeet(); EV.el.style.visibility = ""; }   // whole bus (bendy too) straight on the road first
         }
       }
       if (EV && EV.phase === "meet") {   // up to about twice the bus's top speed as it goes past
@@ -4282,17 +4284,30 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
         // a passing lane to the bus's right: clear of its whole length (bendy too) and the vehicle's own width, eased in and out
         var laneAt = function (te) {
           var bF = t + 42.5 * k, bR = t - (tr ? 92 * k : 42.5 * k), eF = te + EV.hl, eR = te - EV.hl, gI = Math.max(eR - bF, bR - eF, 0);
-          var need = (17 - 20 * po) * k + EV.hw + 5 * k, f = gI < 30 ? 1 : gI < 150 ? 1 - (gI - 30) / 120 : 0;
+          var need = (17 - 20 * po) * k + EV.hw + 6 * k, f = gI < 40 ? 1 : gI < 230 ? 1 - (gI - 40) / 190 : 0;
           f = f * f * (3 - 2 * f);
           return 5 * k + (need - 5 * k) * f + EV.side;
         };
-        var stp = (EV.head ? -1 : 1) * Math.min(vMax * 1.9, EV.v + 1200 * dt) * dt, nte = EV.te + stp, nsw = laneAt(nte);
+        var stp = (EV.head ? -1 : 1) * Math.min(vMax * 1.9, EV.v + 1200 * dt) * dt, nte = EV.te + stp, nsw0 = laneAt(nte), nsw = EV.latS == null ? nsw0 : EV.latS + (nsw0 - EV.latS) * Math.min(1, dt * 7);
         var nq = [EV.o[0] + EV.d[0] * (nte - EV.s0) - Math.sin(rth) * nsw, EV.o[1] + EV.d[1] * (nte - EV.s0) + Math.cos(rth) * nsw];
-        if (hits(evSeg(nq[0], nq[1], eth, 12))) { EV.v = Math.max(0, EV.v - 2600 * dt); EV.side = Math.min(40 * k, EV.side + 60 * k * dt); }   // no room yet: slow down and pull out wider
-        else { EV.v = Math.min(vMax * 1.9, EV.v + 1200 * dt); EV.te = nte; }
-        var sw = laneAt(EV.te), eq = [EV.o[0] + EV.d[0] * (EV.te - EV.s0), EV.o[1] + EV.d[1] * (EV.te - EV.s0)];
-        EV.seg = evSeg(eq[0] - Math.sin(rth) * sw, eq[1] + Math.cos(rth) * sw, eth, 0);
-        EV.el.style.transform = "translate3d(" + (eq[0] - Math.sin(rth) * sw - 50 * k) + "px," + (eq[1] + Math.cos(rth) * sw - 20 * k) + "px,0) rotate(" + eth + "rad)";
+        var look = 12 + EV.v * EV.v / 6000, blocked = hits(evSeg(nq[0], nq[1], eth, 8));
+        for (var lk = 20; lk <= look && !blocked; lk += 20) {   // check the road ahead along the line it will actually take, swing-out included
+          var fte = nte + (EV.head ? -lk : lk), fl2 = laneAt(fte);
+          blocked = hits(evSeg(EV.o[0] + EV.d[0] * (fte - EV.s0) - Math.sin(rth) * fl2, EV.o[1] + EV.d[1] * (fte - EV.s0) + Math.cos(rth) * fl2, eth, 8));
+        }
+        if (blocked) EV.blockT = 0.35;   // no room on that line yet
+        EV.stuck = blocked && EV.v < 20 ? (EV.stuck || 0) + dt : 0;
+        if (EV.stuck > 2.5) { EV.phase = "wait"; EV.el.style.visibility = "hidden"; EV.stuck = 0; }   // still boxed in: it takes another street and tries again later   // no room yet: hold back a moment and pull out wider
+        if ((EV.blockT || 0) > 0) { EV.blockT -= dt; EV.v = Math.max(0, EV.v - 3000 * dt); EV.side = Math.min(40 * k, EV.side + 40 * k * dt); }
+        else EV.v = Math.min(vMax * 1.9, EV.v + 1200 * dt);
+        EV.te += (EV.head ? -1 : 1) * EV.v * dt;
+        var swT = laneAt(EV.te); if (EV.latS == null) EV.latS = swT;
+        var dLat = (swT - EV.latS) * Math.min(1, dt * 7); EV.latS += dLat;   // glides into the passing lane and back out on a smooth curve
+        var sw = EV.latS, eq = [EV.o[0] + EV.d[0] * (EV.te - EV.s0), EV.o[1] + EV.d[1] * (EV.te - EV.s0)];
+        var steer = Math.atan2(dLat, Math.max(1, EV.v * dt)) * (EV.head ? -1 : 1); EV.hS = (EV.hS || 0) + (Math.max(-0.5, Math.min(0.5, steer)) - (EV.hS || 0)) * Math.min(1, dt * 8);
+        var ehd = eth + EV.hS;   // noses into the lane change
+        EV.seg = evSeg(eq[0] - Math.sin(rth) * sw, eq[1] + Math.cos(rth) * sw, ehd, 0);
+        EV.el.style.transform = "translate3d(" + (eq[0] - Math.sin(rth) * sw - 50 * k) + "px," + (eq[1] + Math.cos(rth) * sw - 20 * k) + "px,0) rotate(" + ehd + "rad)";
         EV.fa.setAttribute("opacity", efl ? "1" : ".15"); EV.fb.setAttribute("opacity", efl ? ".15" : "1");
         if (EV.yield && (EV.head ? EV.te < t - body * (tr ? 1.7 : 1) : EV.te > t + body * (tr ? 1.6 : 0.9))) { EV.yield = false; EV.wait = EV.full ? 0.7 : 0.01; }
         if (!EV.yield && (EV.head ? t - EV.te : EV.te - t) > 1600) dropEV();   // long gone off the screen
