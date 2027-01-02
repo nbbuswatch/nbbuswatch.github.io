@@ -9,6 +9,12 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.94 (2 Jan 2027): Little bus: emergency vehicle drives around first (trial)
+
+- The emergency vehicle now drives around the screen on its own for about 10 seconds with its lights going, a bit quicker than the bus and easing off for corners.
+- Then it comes along the bus's road, from behind or head-on, at up to about twice the bus's top speed. The bus only pulls over once it gets close.
+- While one is on its way the bus keeps driving so they meet, and the last stop waits until it has gone past.
+
 ## v1.93 (2 Jan 2027): Little bus: Sydney-style emergency vehicles (trial)
 
 - Police car is white with blue and white checks and a red and blue lightbar. Ambulance is white with a yellow roof, red and yellow checks and a red and blue lightbar. Fire truck is red with a ladder on the roof and red and white lights.
