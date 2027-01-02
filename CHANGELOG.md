@@ -9,6 +9,11 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.100 (2 Jan 2027): Little bus: 1 to 4 extras every drive (trial)
+
+- Every drive now gets a random 1 to 4 of the extras. Road scenes come one after another with a short break between, and the drive runs a few seconds longer to fit them in.
+- Settings: new "Fewest extras" slider next to "Most extras" (now up to 4).
+
 ## v1.99 (2 Jan 2027): Little bus: seven Beaches extras (trial)
 
 - Now and then a drive has one or two little scenes: a surfer boards with a board that pokes out the window; a brush turkey wanders across and the bus waits; a school crossing where the lollipop lady holds up the sign while a line of kids cross; the bus kneels and a ramp slides out for a wheelchair or pram; someone sprints for the bus just as it's pulling out and it waits; a cyclist the bus sits behind and then passes wide; and a light rain shower with the wipers going.

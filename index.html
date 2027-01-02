@@ -997,7 +997,7 @@ window.EARLY = {};
   <p class="sub"><a href="route/"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#list"/></svg> Cancellations for every route (B1, 199, 100 and more)</a></p>
   <p class="sub">Updated about every 5 minutes. Source: Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Our figures: <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>. Cancellations and lateness are worked out from the live feed, which can contain errors (<a href="#about">how this is measured</a>). Independent; not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p>
   <p class="sub"><a href="#about" style="font-weight:600">About Bus Watch</a> · <a href="mailto:nbbuswatch@gmail.com?subject=Bus%20Watch" style="font-weight:600"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#mail"/></svg> Contact: nbbuswatch@gmail.com</a></p>
-  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.99<!--/ver--></a></p>
+  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.100<!--/ver--></a></p>
   <p class="sub" id="visits" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> <b id="visitCount"></b> visits to this site</p>
 </div>
 <!-- PREDICTIONS OFF (16 Dec 2026): <script src="assets/tip.js?v=20261214a"></script> -->
@@ -3749,7 +3749,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     bendy: 50,      // % of drives that are a bendy (articulated) bus
     bendyRunMin: 30, bendyRunMax: 45,   // a bendy drive lasts this many seconds
     bendyPeople: 6, // most people waiting at a stop on a bendy drive
-    propChance: 60, propMax: 2,   // % of drives with one or two of the extras below, and the most on one drive
+    propChance: 100, propMin: 1, propMax: 4,   // % of drives with extras, and the fewest and most on one drive (picked at random in between)
     prSurf: 1, prTurkey: 1, prSchool: 1, prRamp: 1, prRunner: 1, prCyclist: 1, prRain: 1,   // the extras: 1 = on, 0 = off
     evMin: 1, evMax: 2,   // a police car, ambulance or fire truck turns up on one drive in every evMin to evMax (evMax 0 = never)
     rmOk: 0         // 1 = still show on a phone set to reduce motion (only ever set from the settings panel, on that phone)
@@ -4093,7 +4093,17 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     var G = 5;                                               // drives down the middle of the gap between tiles
     var spd = Math.max(0.2, CFG.speed / 100), vMax = (phone ? 460 : 560) * spd, zip = CFG.zip / 100, vc = 90 * Math.sqrt(spd);
     var bendy = /[?&]bendy=1\b/.test(location.search) ? true : Math.random() * 100 < CFG.bendy;            // some drives are a bendy bus: longer drive, more stops, bigger groups
-    var T = bendy ? rnd(CFG.bendyRunMin, Math.max(CFG.bendyRunMin, CFG.bendyRunMax)) : CFG.run * rnd(0.8, 1.2);
+    // extras for this drive: a random 1 to 4 little scenes (settings can change the range)
+    var PN = ["surf", "turkey", "school", "ramp", "runner", "cyclist", "rain"], PK = { surf: "prSurf", turkey: "prTurkey", school: "prSchool", ramp: "prRamp", runner: "prRunner", cyclist: "prCyclist", rain: "prRain" };
+    var props = {}, fp = /[?&]prop=([a-z,]+)/.exec(location.search);
+    if (fp) fp[1].split(",").forEach(function (n) { if (PK[n]) props[n] = 1; });
+    else if (Math.random() * 100 < CFG.propChance) {
+      var on = PN.filter(function (n) { return CFG[PK[n]]; }).sort(function () { return Math.random() - 0.5; });
+      var pLo = Math.min(CFG.propMin, CFG.propMax), pHi = Math.max(CFG.propMin, CFG.propMax);
+      on.slice(0, pLo + Math.floor(Math.random() * (pHi - pLo + 1))).forEach(function (n) { props[n] = 1; });
+    }
+    var roadX = (props.turkey ? 1 : 0) + (props.school ? 1 : 0) + (props.cyclist ? 1 : 0);
+    var T = (bendy ? rnd(CFG.bendyRunMin, Math.max(CFG.bendyRunMin, CFG.bendyRunMax)) : CFG.run * rnd(0.8, 1.2)) + roadX * 3;   // a little longer drive when there are road scenes to fit in
     var pts = route(G, T * vMax * 0.45);
     if (!pts) { schedule(); return; }
     var path = build(pts, Math.max(9, body * 0.22));
@@ -4185,14 +4195,6 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       if (n === "ramp") st.men[st.men.length - 1].classList.add("zb-chair");
     });
     }
-    // extras for this drive: now and then one or two little scenes
-    var PN = ["surf", "turkey", "school", "ramp", "runner", "cyclist", "rain"], PK = { surf: "prSurf", turkey: "prTurkey", school: "prSchool", ramp: "prRamp", runner: "prRunner", cyclist: "prCyclist", rain: "prRain" };
-    var props = {}, fp = /[?&]prop=([a-z,]+)/.exec(location.search);
-    if (fp) fp[1].split(",").forEach(function (n) { if (PK[n]) props[n] = 1; });
-    else if (Math.random() * 100 < CFG.propChance) {
-      var on = PN.filter(function (n) { return CFG[PK[n]]; }).sort(function () { return Math.random() - 0.5; });
-      on.slice(0, CFG.propMax > 1 && Math.random() < 0.35 ? 2 : 1).forEach(function (n) { props[n] = 1; });
-    }
     if (props.rain) {   // a light shower, with the wipers going
       var rain = document.createElement("div"); rain.className = "zb-rain";
       for (var rd = 0; rd < 46; rd++) { var dr = document.createElement("i"); dr.style.left = rnd(0, 106) + "%"; dr.style.animationDuration = rnd(0.55, 0.9).toFixed(2) + "s"; dr.style.animationDelay = (-rnd(0, 0.9)).toFixed(2) + "s"; rain.appendChild(dr); }
@@ -4206,7 +4208,8 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     // now and then an emergency vehicle comes up behind: the bus pulls over to the left and stops, it zooms past, then the bus pulls out again
     var evThis = false;
     if (CFG.evMax > 0) { if (evLeft == null || evLeft > CFG.evMax) evLeft = Math.floor(rnd(Math.min(CFG.evMin, CFG.evMax), CFG.evMax + 0.999)); evLeft--; if (evLeft <= 0) { evThis = true; evLeft = null; } }
-    var cross = null, cyc = null, ovl = 0, xingAt = (props.turkey || props.school) ? rnd(2.5, 6) : -1, cycAt = props.cyclist ? rnd(2, 6) : -1;
+    var cross = null, cyc = null, ovl = 0, xingAt = (props.turkey || props.school) ? rnd(2.5, 6) : -1, cycAt = props.cyclist ? rnd(2, 6) : -1, quietT = 0;
+    if (xingAt > 0 && cycAt > 0) { if (Math.random() < 0.5) cycAt = xingAt + rnd(7, 10); else xingAt = cycAt + rnd(8, 11); }   // one after the other, not bunched
     var evAt = /[?&]ev=1\b/.test(location.search) ? rnd(0.5, 1.5) : evThis ? rnd(0.5, 3) : -1, EV = null, po = 0;
     function evPos(d) {   // a point on the road, carried on straight past either end
       if (d >= 0 && d <= path.total) return at(path, d);
@@ -4395,7 +4398,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
         if (!EV.yield && (EV.head ? t - EV.te : EV.te - t) > 1600) dropEV();   // long gone off the screen
       }
       // ---- extras on the road: a crossing (turkey or school kids) and a cyclist, one at a time and never with an emergency vehicle about ----
-      var busy = (EV && EV.phase === "meet") || cross || cyc || finalDone || away;
+      var busy = (EV && EV.phase === "meet") || cross || cyc || finalDone || away || time < quietT;
       if (!busy && xingAt > 0 && time > xingAt && dwell <= 0 && roomAhead(260, 280)) { startCross(props.school && (!props.turkey || Math.random() < 0.5) ? "school" : "turkey"); if (!(props.turkey && props.school)) xingAt = -1; else { props[cross.kind] = 0; xingAt = time + rnd(5, 8); } }
       else if (!busy && cycAt > 0 && time > cycAt && dwell <= 0 && roomAhead(260, 220)) { startCyc(); cycAt = -1; }
       if (cross) {
@@ -4417,7 +4420,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
           placeAcross(w.el, w.u, w.lat, w.turkey ? Math.atan2(-c.n[1] * c.dir, -c.n[0] * c.dir) : null);
           if (w.done) w.el.style.opacity = "0";
         });
-        if (allOver) { c.clearT += dt; if (c.clearT > 0.4) { c.els.forEach(function (e2) { e2.style.transition = "opacity .4s"; e2.style.opacity = "0"; setTimeout(function () { e2.remove(); }, 450); }); cross = null; } }
+        if (allOver) { c.clearT += dt; if (c.clearT > 0.4) { c.els.forEach(function (e2) { e2.style.transition = "opacity .4s"; e2.style.opacity = "0"; setTimeout(function () { e2.remove(); }, 450); }); cross = null; quietT = time + rnd(2, 3.5); } }
       }
       if (cyc) {
         var cyQ = at(path, Math.min(cyc.cs, path.total)), cySg = cyQ[4];
@@ -4435,7 +4438,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
         var clat = BH * 0.85;   // well over on the kerb side
         cyc.el.style.left = (cyQ[0] + Math.sin(cyQ[2]) * clat) + "px"; cyc.el.style.top = (cyQ[1] - Math.cos(cyQ[2]) * clat) + "px";
         cyc.el.style.transform = "rotate(" + cyQ[2] + "rad)"; cyc.el.style.opacity = Math.max(0, cyc.fade).toFixed(2);
-        if (cyc.fade <= 0) { cyc.el.remove(); cyc = null; }
+        if (cyc.fade <= 0) { cyc.el.remove(); cyc = null; quietT = time + rnd(2, 3.5); }
       }
       if (EV && EV.phase === "meet" && !EV.free && dwell <= 0) {   // pulled over for it
         if (EV.yield) { var vf = EV.full ? 0 : vMax * 0.18; a = v > vf + 1 ? -1100 : 0; v = Math.max(vf, v - 1100 * dt); t += v * dt; }   // stops, or just slows right down
@@ -4596,7 +4599,8 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       ["bendyRunMax", "Bendy drive, longest", 10, 90, 5, " s"],
       ["bendyPeople", "Bendy: most people at a stop", 1, 12, 1, ""],
       ["propChance", "Extras (% of drives)", 0, 100, 5, "%"],
-      ["propMax", "Most extras on one drive", 1, 2, 1, ""],
+      ["propMin", "Fewest extras on one drive", 0, 4, 1, ""],
+      ["propMax", "Most extras on one drive", 1, 4, 1, ""],
       ["prSurf", "Extra: surfer with a board", 0, 1, 1, ""],
       ["prTurkey", "Extra: brush turkey crossing", 0, 1, 1, ""],
       ["prSchool", "Extra: school crossing", 0, 1, 1, ""],
