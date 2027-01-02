@@ -9,6 +9,11 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.93 (2 Jan 2027): Little bus: Sydney-style emergency vehicles (trial)
+
+- Police car is white with blue and white checks and a red and blue lightbar. Ambulance is white with a yellow roof, red and yellow checks and a red and blue lightbar. Fire truck is red with a ladder on the roof and red and white lights.
+- Bigger lightbars plus flashing corner lights, still about two flashes a second. Colours and checks only, no badges or words.
+
 ## v1.92 (2 Jan 2027): Little bus: emergency vehicles from either way, easier to see passengers (trial)
 
 - An emergency vehicle now turns up on one drive in every 2 to 4. Half the time it comes up from behind, half the time it comes towards the bus. The bus indicates, pulls over to the kerb and stops or slows right down, and the vehicle swings out around it and races off.

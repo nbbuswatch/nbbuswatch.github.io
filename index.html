@@ -997,7 +997,7 @@ window.EARLY = {};
   <p class="sub"><a href="route/"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#list"/></svg> Cancellations for every route (B1, 199, 100 and more)</a></p>
   <p class="sub">Updated about every 5 minutes. Source: Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Our figures: <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>. Cancellations and lateness are worked out from the live feed, which can contain errors (<a href="#about">how this is measured</a>). Independent; not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p>
   <p class="sub"><a href="#about" style="font-weight:600">About Bus Watch</a> · <a href="mailto:nbbuswatch@gmail.com?subject=Bus%20Watch" style="font-weight:600"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#mail"/></svg> Contact: nbbuswatch@gmail.com</a></p>
-  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.92<!--/ver--></a></p>
+  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.93<!--/ver--></a></p>
   <p class="sub" id="visits" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> <b id="visitCount"></b> visits to this site</p>
 </div>
 <!-- PREDICTIONS OFF (16 Dec 2026): <script src="assets/tip.js?v=20261214a"></script> -->
@@ -4011,29 +4011,45 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     return [g.cx - g.d2[0] * g.r * Math.cos(f) + g.d1[0] * g.r * Math.sin(f), g.cy - g.d2[1] * g.r * Math.cos(f) + g.d1[1] * g.r * Math.sin(f), g.th + g.cw * f, g.f, g];   // any mirror flip happens as the turn starts, while the bus still points up or down
   }
 
-  // Police car, ambulance and fire truck, seen from above, facing right, centred on 0,0. Lights flash about twice a second.
+  // Police car, ambulance and fire truck, seen from above, facing right, centred on 0,0, in the general look of Sydney's
+  // (colours and check patterns only, no badges or words). Lightbars and corner lights flash about twice a second.
   function evSVG(type) {
-    var L = type === "fire" ? 68 : type === "amb" ? 54 : 46, W = type === "fire" ? 24 : type === "amb" ? 22 : 19, x0 = -L / 2, y0 = -W / 2;
-    var col = type === "fire" ? "#d81e1e" : "#f8fafc", edge = type === "fire" ? "#8f1010" : "#94a3b8";
-    var c2 = type === "police" ? "#1d3a8a" : "#d81e1e";   // the light bar's second colour: blue for police, red otherwise
+    var fire = type === "fire", amb = type === "amb", pol = type === "police";
+    var L = fire ? 68 : amb ? 54 : 46, W = fire ? 24 : amb ? 22 : 19, x0 = -L / 2, y0 = -W / 2, xf = L / 2;
+    var body = fire ? "#d2191f" : amb ? "#fbfbf2" : "#ffffff", edge = fire ? "#8c0f12" : "#9aa5b5";
+    var ca = pol ? "#1f3f9e" : amb ? "#d81e1e" : "#ffffff", cb = pol ? "#ffffff" : amb ? "#ffd21f" : "#d2191f";
+    function checks(y, x1, x2) {   // two rows of squares along a side, like the check bands on the real thing
+      var o = "", sq = 2.6, i = 0;
+      for (var x = x1; x < x2 - 0.1; x += sq, i++) o += '<rect x="' + x.toFixed(1) + '" y="' + y + '" width="' + sq + '" height="' + sq + '" fill="' + (i % 2 ? cb : ca) + '"/><rect x="' + x.toFixed(1) + '" y="' + (y + sq) + '" width="' + sq + '" height="' + sq + '" fill="' + (i % 2 ? ca : cb) + '"/>';
+      return o;
+    }
     var g = '<svg viewBox="-50 -20 100 40" xmlns="' + NS + '" aria-hidden="true" focusable="false" style="overflow:visible">' +
-      '<rect x="' + (x0 + 1.5) + '" y="' + (y0 + 2.5) + '" width="' + L + '" height="' + W + '" rx="4" fill="#0f172a" opacity=".18"/>' +
-      '<path d="M' + (L / 2 - 1) + ' ' + (y0 + 2) + 'L' + (L / 2 + 22) + ' ' + (y0 - 5) + 'V' + (y0 + 9) + 'Z M' + (L / 2 - 1) + ' ' + (-y0 - 2) + 'L' + (L / 2 + 22) + ' ' + (-y0 + 5) + 'V' + (-y0 - 9) + 'Z" fill="url(#zbBeam)"/>' +
-      '<rect x="' + x0 + '" y="' + y0 + '" width="' + L + '" height="' + W + '" rx="' + (type === "fire" ? 3 : 5) + '" fill="' + col + '" stroke="' + edge + '" stroke-width=".8"/>';
-    if (type === "police") g += '<rect x="' + (x0 + 14) + '" y="' + (y0 + 2) + '" width="20" height="' + (W - 4) + '" rx="3" fill="#1d3a8a"/><rect x="' + (x0 + 30) + '" y="' + (y0 + 3) + '" width="6" height="' + (W - 6) + '" rx="2" fill="#15244d"/><rect x="' + (x0 + 8) + '" y="' + (y0 + 3) + '" width="5" height="' + (W - 6) + '" rx="1.5" fill="#15244d"/>' +
-      '<path d="M' + (x0 + 2) + ' ' + (y0 + 1) + 'H' + (L / 2 - 2) + 'M' + (x0 + 2) + ' ' + (-y0 - 1) + 'H' + (L / 2 - 2) + '" stroke="#1d3a8a" stroke-width="1.6" stroke-dasharray="3 3"/>';
-    if (type === "amb") g += '<rect x="' + (x0 + 2) + '" y="' + (y0 + 3) + '" width="' + (L - 14) + '" height="' + (W - 6) + '" rx="2" fill="#eef2f6" stroke="#cbd5e1" stroke-width=".5"/><rect x="' + (L / 2 - 12) + '" y="' + (y0 + 3) + '" width="6" height="' + (W - 6) + '" rx="2" fill="#15244d"/>' +
-      '<path d="M' + (x0 + 1) + ' ' + (y0 + 1.2) + 'H' + (L / 2 - 2) + 'M' + (x0 + 1) + ' ' + (-y0 - 1.2) + 'H' + (L / 2 - 2) + '" stroke="#d81e1e" stroke-width="2"/><path d="M' + (x0 + 14) + ' 0H' + (x0 + 24) + 'M' + (x0 + 19) + ' -5V5" stroke="#d81e1e" stroke-width="2.4"/>';
-    if (type === "fire") g += '<rect x="' + (x0 + 4) + '" y="-4" width="' + (L - 22) + '" height="8" rx="1" fill="#cbd5e1" stroke="#94a3b8" stroke-width=".5"/><path d="M' + (x0 + 8) + ' -4V4M' + (x0 + 14) + ' -4V4M' + (x0 + 20) + ' -4V4M' + (x0 + 26) + ' -4V4M' + (x0 + 32) + ' -4V4M' + (x0 + 38) + ' -4V4M' + (x0 + 44) + ' -4V4" stroke="#94a3b8" stroke-width=".7"/>' +
-      '<rect x="' + (L / 2 - 13) + '" y="' + (y0 + 2) + '" width="11" height="' + (W - 4) + '" rx="2" fill="#b71515"/><rect x="' + (L / 2 - 5) + '" y="' + (y0 + 3) + '" width="4" height="' + (W - 6) + '" rx="1.5" fill="#15244d"/>' +
-      '<path d="M' + (x0 + 1) + ' ' + (y0 + 1.2) + 'H' + (L / 2 - 2) + 'M' + (x0 + 1) + ' ' + (-y0 - 1.2) + 'H' + (L / 2 - 2) + '" stroke="#facc15" stroke-width="1.4"/>';
-    var bx = type === "police" ? x0 + 21 : type === "amb" ? L / 2 - 16 : L / 2 - 9;   // light bar position
-    g += '<rect x="' + (bx - 2) + '" y="' + (y0 + 1.5) + '" width="4" height="' + (W - 3) + '" rx="1.5" fill="#1f2937"/>' +
-      '<g class="zb-fa"><circle cx="' + bx + '" cy="' + (y0 + 4) + '" r="8" fill="url(#zbGR)"/><circle cx="' + bx + '" cy="' + (y0 + 4) + '" r="2" fill="#ff6b6b"/></g>' +
-      '<g class="zb-fb">' + (type === "police" ? '<circle cx="' + bx + '" cy="' + (-y0 - 4) + '" r="8" fill="url(#zbGB)"/><circle cx="' + bx + '" cy="' + (-y0 - 4) + '" r="2" fill="#7fb2ff"/>' : '<circle cx="' + bx + '" cy="' + (-y0 - 4) + '" r="8" fill="url(#zbGW)"/><circle cx="' + bx + '" cy="' + (-y0 - 4) + '" r="2" fill="#fff"/>') + '</g>' +
-      '<circle cx="' + (L / 2 - 1.5) + '" cy="' + (y0 + 3) + '" r="1.4" fill="#fff"/><circle cx="' + (L / 2 - 1.5) + '" cy="' + (-y0 - 3) + '" r="1.4" fill="#fff"/>' +
+      '<rect x="' + (x0 + 1.5) + '" y="' + (y0 + 2.5) + '" width="' + L + '" height="' + W + '" rx="4" fill="#0f172a" opacity=".2"/>' +
+      '<path d="M' + (xf - 1) + ' ' + (y0 + 2) + 'L' + (xf + 24) + ' ' + (y0 - 6) + 'V' + (y0 + 10) + 'Z M' + (xf - 1) + ' ' + (-y0 - 2) + 'L' + (xf + 24) + ' ' + (-y0 + 6) + 'V' + (-y0 - 10) + 'Z" fill="url(#zbBeam)"/>' +
+      '<rect x="' + x0 + '" y="' + y0 + '" width="' + L + '" height="' + W + '" rx="' + (fire ? 3 : 5) + '" fill="' + body + '" stroke="' + edge + '" stroke-width=".8"/>';
+    if (!fire) g += checks(y0 + .5, x0 + 3, xf - 7) + checks(-y0 - 5.7, x0 + 3, xf - 7);
+    if (pol) g += '<rect x="' + (x0 + 11) + '" y="' + (y0 + 6) + '" width="22" height="' + (W - 12) + '" rx="2.5" fill="#f1f4f8" stroke="#cfd6e0" stroke-width=".5"/>' +   // white roof
+      '<rect x="' + (x0 + 31) + '" y="' + (y0 + 5.6) + '" width="6" height="' + (W - 11.2) + '" rx="2" fill="#15244d"/><rect x="' + (x0 + 6) + '" y="' + (y0 + 5.6) + '" width="5" height="' + (W - 11.2) + '" rx="1.5" fill="#15244d"/>';
+    if (amb) g += '<rect x="' + (x0 + 2) + '" y="' + (y0 + 6.2) + '" width="' + (L - 15) + '" height="' + (W - 12.4) + '" rx="2" fill="#ffe14d" stroke="#e5c22a" stroke-width=".5"/>' +   // yellow roof panel
+      '<rect x="' + (xf - 13) + '" y="' + (y0 + 5.6) + '" width="6" height="' + (W - 11.2) + '" rx="2" fill="#15244d"/>';
+    if (fire) g += '<path d="M' + (x0 + 1) + ' ' + (y0 + 1.4) + 'H' + (xf - 2) + 'M' + (x0 + 1) + ' ' + (-y0 - 1.4) + 'H' + (xf - 2) + '" stroke="#ffffff" stroke-width="1.5"/>' +
+      '<path d="M' + (x0 + 1) + ' ' + (y0 + 3.2) + 'H' + (xf - 2) + 'M' + (x0 + 1) + ' ' + (-y0 - 3.2) + 'H' + (xf - 2) + '" stroke="#ffd21f" stroke-width="1"/>' +
+      '<rect x="' + (x0 + 4) + '" y="-4.2" width="' + (L - 22) + '" height="8.4" rx="1" fill="#d7dde5" stroke="#9aa5b5" stroke-width=".5"/>' +
+      (function () { var d = ""; for (var lx = x0 + 7; lx < xf - 19; lx += 5) d += "M" + lx + " -4.2V4.2"; return '<path d="' + d + '" stroke="#9aa5b5" stroke-width=".7"/>'; })() +
+      '<rect x="' + (xf - 14) + '" y="' + (y0 + 2.5) + '" width="12" height="' + (W - 5) + '" rx="2" fill="#b3141a"/><rect x="' + (xf - 5.5) + '" y="' + (y0 + 3.5) + '" width="4" height="' + (W - 7) + '" rx="1.5" fill="#15244d"/>';
+    var bx = pol ? x0 + 22 : amb ? xf - 17 : xf - 10;          // where the lightbar sits
+    var c1 = "url(#zbGR)", c2 = fire ? "url(#zbGW)" : "url(#zbGB)", k1 = "#ff5a5a", k2 = fire ? "#ffffff" : "#6aa6ff";
+    g += '<rect x="' + (bx - 2.2) + '" y="' + (y0 + 2) + '" width="4.4" height="' + (W - 4) + '" rx="1.6" fill="#1f2937"/>' +
+      '<g class="zb-fa">' +
+        '<circle cx="' + bx + '" cy="' + (y0 + 4.5) + '" r="9" fill="' + c1 + '"/><rect x="' + (bx - 1.8) + '" y="' + (y0 + 2.6) + '" width="3.6" height="' + (W / 2 - 3) + '" rx="1" fill="' + k1 + '"/>' +
+        '<circle cx="' + (xf - 1) + '" cy="' + (-y0 - 4) + '" r="4.5" fill="' + c1 + '"/><circle cx="' + (x0 + 1) + '" cy="' + (y0 + 4) + '" r="4.5" fill="' + c1 + '"/>' +
+      '</g>' +
+      '<g class="zb-fb">' +
+        '<circle cx="' + bx + '" cy="' + (-y0 - 4.5) + '" r="9" fill="' + c2 + '"/><rect x="' + (bx - 1.8) + '" y="' + 0.4 + '" width="3.6" height="' + (W / 2 - 3) + '" rx="1" fill="' + k2 + '"/>' +
+        '<circle cx="' + (xf - 1) + '" cy="' + (y0 + 4) + '" r="4.5" fill="' + c2 + '"/><circle cx="' + (x0 + 1) + '" cy="' + (-y0 - 4) + '" r="4.5" fill="' + c2 + '"/>' +
+      '</g>' +
+      '<circle cx="' + (xf - 1.5) + '" cy="' + (y0 + 3) + '" r="1.4" fill="#fff"/><circle cx="' + (xf - 1.5) + '" cy="' + (-y0 - 3) + '" r="1.4" fill="#fff"/>' +
       '<rect x="' + (x0 - .4) + '" y="' + (y0 + 2) + '" width="2" height="3.5" rx=".8" fill="#ff3030"/><rect x="' + (x0 - .4) + '" y="' + (-y0 - 5.5) + '" width="2" height="3.5" rx=".8" fill="#ff3030"/>';
-    void c2;
     return g + '</svg>';
   }
 
