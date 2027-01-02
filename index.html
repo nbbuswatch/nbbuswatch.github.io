@@ -4173,7 +4173,8 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       e.innerHTML = evSVG(type); e.firstChild.setAttribute("width", 100 * k); e.firstChild.setAttribute("height", 40 * k);
       layer.appendChild(e);
       // first it drives around the screen on its own for about 10 seconds, lights going, so you can watch it
-      EV = { el: e, phase: "roam", rp: null, rt: 0, rv: vMax * 0.8, roamEnd: time + rnd(8, 11), fa: e.querySelector(".zb-fa"), fb: e.querySelector(".zb-fb") };
+      var dims = { fire: [34, 12], amb: [27, 11], police: [23, 9.5] }[type];
+      EV = { el: e, phase: "roam", rp: null, rt: 0, rv: vMax * 0.8, roamEnd: time + rnd(8, 11), hl: dims[0] * k, hw: dims[1] * k, side: 0, hold: false, fa: e.querySelector(".zb-fa"), fb: e.querySelector(".zb-fb") };
       if (!evLap()) dropEV();
     }
     function evLap() { var np = route(G, 2600); if (!np) return false; EV.rp = build(np, Rr); EV.rt = 0; return true; }
@@ -4186,9 +4187,21 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
         if (dv[1] * sign > 0) far = scrollY + H - by; else if (dv[1] * sign < 0) far = by - scrollY;
         return Math.max(far + 80 * k + 60, 450);
       };
-      EV = { el: e, phase: "meet", head: head, full: Math.random() < 0.65, o: o, s0: sg.s0, d: dv, te: head ? t + edge(1) : t - edge(-1), v: vMax * 1.2, yield: true, wait: 0, free: false, fa: EV.fa, fb: EV.fb };
+      EV = { el: e, phase: "meet", hl: EV.hl, hw: EV.hw, side: 0, hold: false, head: head, full: Math.random() < 0.65 || sg.s0 + sg.len - t < 340, o: o, s0: sg.s0, d: dv, te: head ? t + edge(1) : t - edge(-1), v: vMax * 1.2, yield: true, wait: 0, free: false, fa: EV.fa, fb: EV.fb };
     }
     function dropEV() { if (EV) { EV.el.remove(); EV = null; } }
+    // ---- keeping the emergency vehicle and the bus apart: each is a line down its middle plus half its width ----
+    var busBody = null, busFwd = null, busHW = 15 * k;   // the bus's middle line(s) this frame: front half, and the back half on a bendy
+    function pd(px, py, x1, y1, x2, y2) { var dx = x2 - x1, dy = y2 - y1, l = dx * dx + dy * dy, u = l ? Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / l)) : 0; return Math.hypot(px - x1 - u * dx, py - y1 - u * dy); }
+    function segD(a, b) {   // shortest gap between two line segments [x1, y1, x2, y2]
+      var d1 = [a[2] - a[0], a[3] - a[1]], d2 = [b[2] - b[0], b[3] - b[1]], cr = function (o, p, q) { return (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]); };
+      var A = [a[0], a[1]], B = [a[2], a[3]], C = [b[0], b[1]], D = [b[2], b[3]];
+      if (cr(A, B, C) * cr(A, B, D) < 0 && cr(C, D, A) * cr(C, D, B) < 0) return 0;
+      void d1; void d2;
+      return Math.min(pd(a[0], a[1], b[0], b[1], b[2], b[3]), pd(a[2], a[3], b[0], b[1], b[2], b[3]), pd(b[0], b[1], a[0], a[1], a[2], a[3]), pd(b[2], b[3], a[0], a[1], a[2], a[3]));
+    }
+    function evSeg(x, y, h, ahead) { var c = Math.cos(h), s2 = Math.sin(h); return [x - c * EV.hl, y - s2 * EV.hl, x + c * (EV.hl + (ahead || 0)), y + s2 * (EV.hl + (ahead || 0))]; }
+    function hits(sg, extra) { if (!busBody) return false; var lim = busHW + EV.hw + (extra || 3 * k); for (var i = 0; i < busBody.length; i++) if (segD(sg, busBody[i]) < lim) return true; return false; }
     // follow the page when it's scrolled: re-plan from where the bus is, and hurry to catch up
     var lastScroll = 0, needRe = false, syRun = scrollY, Rr = Math.max(9, body * 0.22);
     function onScroll() { lastScroll = performance.now(); if (Math.abs(scrollY - syRun) > 40) needRe = true; }
@@ -4226,11 +4239,34 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       if (evAt > 0 && time > evAt && !EV && !finalDone) { startEV(); evAt = -1; }
       var efl = Math.floor(time * 4) % 2;   // lights: 2 flashes a second each side
       if (EV && EV.phase === "roam") {   // driving about on its own, a bit quicker than the bus, easing off for corners
-        var rg = at(EV.rp, EV.rt)[4]; EV.rv += ((rg.k === "L" ? vMax * 0.95 : vMax * 0.5) - EV.rv) * Math.min(1, dt * 3); EV.rt += EV.rv * dt;
+        var rg = at(EV.rp, EV.rt)[4], r0 = at(EV.rp, EV.rt), rcx = r0[0] - Math.sin(r0[2]) * (5 * k + EV.side), rcy = r0[1] + Math.cos(r0[2]) * (5 * k + EV.side);
+        // the bus has right of way: the emergency vehicle waits if the bus is just ahead, and moves aside if the bus is coming its way
+        var inPath = busFwd && segD(busFwd, evSeg(rcx, rcy, r0[2], 0)) < busHW + EV.hw + 16 * k;
+        var ahead = false;   // look along its own road (round the corner too), not just straight ahead
+        for (var la = 0; la <= 100 && !ahead; la += 25) { var rp2 = at(EV.rp, Math.min(EV.rp.total, EV.rt + la)); ahead = hits(evSeg(rp2[0] - Math.sin(rp2[2]) * (5 * k + EV.side), rp2[1] + Math.cos(rp2[2]) * (5 * k + EV.side), rp2[2], 10), 8 * k); }
+        EV.hold = inPath || ahead;
+        EV.holdT = EV.hold ? (EV.holdT || 0) + dt : 0;
+        if (EV.hold) {
+          EV.rv = Math.max(0, EV.rv - 2600 * dt);
+          if (!inPath && EV.holdT > 1.2) EV.side = Math.min(60 * k, EV.side + 60 * k * dt);   // stuck behind a stopped bus: pull out to go around it
+          if (inPath) {   // step sideways, away from the bus's line
+            var bl = busBody[0], mx = (bl[0] + bl[2]) / 2, my = (bl[1] + bl[3]) / 2, bdx = bl[2] - bl[0], bdy = bl[3] - bl[1], bn = Math.hypot(bdx, bdy) || 1;
+            var sideOfLine = ((rcx - mx) * -bdy + (rcy - my) * bdx) / bn, nxr = -Math.sin(r0[2]), nyr = Math.cos(r0[2]);
+            var sg2 = Math.sign((nxr * -bdy + nyr * bdx) * (sideOfLine || 1)) || 1;
+            EV.side = Math.max(-60 * k, Math.min(60 * k, EV.side + sg2 * 260 * k * dt));
+          }
+        } else {
+          EV.rv += ((rg.k === "L" ? vMax * 0.95 : vMax * 0.5) - EV.rv) * Math.min(1, dt * 3);
+          var back = EV.side - Math.sign(EV.side) * Math.min(Math.abs(EV.side), 30 * k * dt);   // drift back into its lane when clear
+          if (!hits(evSeg(r0[0] - Math.sin(r0[2]) * (5 * k + back), r0[1] + Math.cos(r0[2]) * (5 * k + back), r0[2], 40), 8 * k)) EV.side = back;
+        }
+        EV.rt += EV.rv * dt;
+        if (EV.holdT > 4 || hits(evSeg(rcx, rcy, r0[2], 6), 6 * k + v * 0.04)) { EV.phase = "wait"; EV.el.style.visibility = "hidden"; }   // boxed in: it turns off out of sight and comes back later
         if (EV.rt >= EV.rp.total) { if (time < EV.roamEnd) { if (!evLap()) dropEV(); } else { EV.phase = "wait"; EV.el.style.visibility = "hidden"; } }
         if (EV && EV.phase === "roam") {
           var rq = at(EV.rp, EV.rt), rh = rq[2];
-          EV.el.style.transform = "translate3d(" + (rq[0] - Math.sin(rh) * 5 * k - 50 * k) + "px," + (rq[1] + Math.cos(rh) * 5 * k - 20 * k) + "px,0) rotate(" + rh + "rad)";
+          EV.seg = evSeg(rq[0] - Math.sin(rh) * (5 * k + EV.side), rq[1] + Math.cos(rh) * (5 * k + EV.side), rh, 0);
+          EV.el.style.transform = "translate3d(" + (rq[0] - Math.sin(rh) * (5 * k + EV.side) - 50 * k) + "px," + (rq[1] + Math.cos(rh) * (5 * k + EV.side) - 20 * k) + "px,0) rotate(" + rh + "rad)";
           EV.fa.setAttribute("opacity", efl ? "1" : ".15"); EV.fb.setAttribute("opacity", efl ? ".15" : "1");
         }
       }
@@ -4242,9 +4278,20 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
         }
       }
       if (EV && EV.phase === "meet") {   // up to about twice the bus's top speed as it goes past
-        EV.v = Math.min(vMax * 1.9, EV.v + 1200 * dt); EV.te += (EV.head ? -1 : 1) * EV.v * dt;
-        var eq = [EV.o[0] + EV.d[0] * (EV.te - EV.s0), EV.o[1] + EV.d[1] * (EV.te - EV.s0)], rth = Math.atan2(EV.d[1], EV.d[0]), eth = rth + (EV.head ? Math.PI : 0);
-        var gap = Math.abs(EV.te - t), sw = (5 + 9 * Math.max(0, 1 - gap / (body * 1.8))) * k;   // swings out wider as it goes round the bus
+        var rth = Math.atan2(EV.d[1], EV.d[0]), eth = rth + (EV.head ? Math.PI : 0);
+        // a passing lane to the bus's right: clear of its whole length (bendy too) and the vehicle's own width, eased in and out
+        var laneAt = function (te) {
+          var bF = t + 42.5 * k, bR = t - (tr ? 92 * k : 42.5 * k), eF = te + EV.hl, eR = te - EV.hl, gI = Math.max(eR - bF, bR - eF, 0);
+          var need = (17 - 20 * po) * k + EV.hw + 5 * k, f = gI < 30 ? 1 : gI < 150 ? 1 - (gI - 30) / 120 : 0;
+          f = f * f * (3 - 2 * f);
+          return 5 * k + (need - 5 * k) * f + EV.side;
+        };
+        var stp = (EV.head ? -1 : 1) * Math.min(vMax * 1.9, EV.v + 1200 * dt) * dt, nte = EV.te + stp, nsw = laneAt(nte);
+        var nq = [EV.o[0] + EV.d[0] * (nte - EV.s0) - Math.sin(rth) * nsw, EV.o[1] + EV.d[1] * (nte - EV.s0) + Math.cos(rth) * nsw];
+        if (hits(evSeg(nq[0], nq[1], eth, 12))) { EV.v = Math.max(0, EV.v - 2600 * dt); EV.side = Math.min(40 * k, EV.side + 60 * k * dt); }   // no room yet: slow down and pull out wider
+        else { EV.v = Math.min(vMax * 1.9, EV.v + 1200 * dt); EV.te = nte; }
+        var sw = laneAt(EV.te), eq = [EV.o[0] + EV.d[0] * (EV.te - EV.s0), EV.o[1] + EV.d[1] * (EV.te - EV.s0)];
+        EV.seg = evSeg(eq[0] - Math.sin(rth) * sw, eq[1] + Math.cos(rth) * sw, eth, 0);
         EV.el.style.transform = "translate3d(" + (eq[0] - Math.sin(rth) * sw - 50 * k) + "px," + (eq[1] + Math.cos(rth) * sw - 20 * k) + "px,0) rotate(" + eth + "rad)";
         EV.fa.setAttribute("opacity", efl ? "1" : ".15"); EV.fb.setAttribute("opacity", efl ? ".15" : "1");
         if (EV.yield && (EV.head ? EV.te < t - body * (tr ? 1.7 : 1) : EV.te > t + body * (tr ? 1.6 : 0.9))) { EV.yield = false; EV.wait = EV.full ? 0.7 : 0.01; }
@@ -4318,6 +4365,9 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       if (po > 0.002) p = [p[0] + Math.sin(th) * po * BH * 0.5, p[1] - Math.cos(th) * po * BH * 0.5, p[2], p[3], p[4]];
       // seen from above, so no mirroring: just turn the bus to face where it's going
       el.style.transform = "translate3d(" + (p[0] - 78.5 * k) + "px," + (p[1] - 17 * k) + "px,0) rotate(" + th + "rad)";
+      var bcx = p[0] - Math.sin(th) * 2 * k, bcy = p[1] + Math.cos(th) * 2 * k;   // the body sits a touch right of the road line
+      busBody = [[bcx - Math.cos(th) * 42.5 * k, bcy - Math.sin(th) * 42.5 * k, bcx + Math.cos(th) * 42.5 * k, bcy + Math.sin(th) * 42.5 * k]];
+      busFwd = [bcx - Math.cos(th) * 42.5 * k, bcy - Math.sin(th) * 42.5 * k, bcx + Math.cos(th) * (42.5 * k + 40 + v * 0.3), bcy + Math.sin(th) * (42.5 * k + 40 + v * 0.3)];   // where the bus will be in the next moment
       if (tr) {   // bendy bus: the back half is towed like a trailer. Its front turns on the joint and its axle follows, so it cuts the corner and swings in
         var c0 = Math.cos(th), s0 = Math.sin(th), jx = p[0] - c0 * 45.5 * k, jy = p[1] - s0 * 45.5 * k, Lt = 33 * k;
         if (!axle) axle = [jx - c0 * Lt, jy - s0 * Lt];
@@ -4325,6 +4375,8 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
         axle = [jx - ax / al * Lt, jy - ay / al * Lt];
         var tth = Math.atan2(jy - axle[1], jx - axle[0]);
         tr.style.transform = "translate3d(" + (jx - 49 * k) + "px," + (jy - 17 * k) + "px,0) rotate(" + tth + "rad)";
+        var tcx = jx - Math.sin(tth) * 2 * k, tcy = jy + Math.cos(tth) * 2 * k;
+        busBody.push([tcx - Math.cos(tth) * 3 * k, tcy - Math.sin(tth) * 3 * k, tcx - Math.cos(tth) * 46 * k, tcy - Math.sin(tth) * 46 * k]);
         // bellows: from the back half's front edge to the front half's back edge, worked out in the back half's own units
         var ct = Math.cos(-tth), st2 = Math.sin(-tth);
         var toT = function (u, w) {   // a point on the front half (its own svg units) -> the back half's svg units
