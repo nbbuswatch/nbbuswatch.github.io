@@ -9,6 +9,12 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.97 (2 Jan 2027): Little bus: emergency vehicles never drive through the bus (trial)
+
+- When it passes or overtakes, the emergency vehicle swings out into a lane clear of the whole bus (bendy included) and its own width, then eases back in.
+- If there's no room yet it slows down and pulls out wider first.
+- While driving around it gives way to the bus: it waits if the bus is ahead, steps aside if the bus is coming its way, goes around a bus stopped at a stop, and turns off out of sight if it gets boxed in.
+
 ## v1.96 (2 Jan 2027): Little bus: more bendy buses (trial)
 
 - About half of all drives are now a bendy bus (was 3 in 10). The settings slider still changes it.
