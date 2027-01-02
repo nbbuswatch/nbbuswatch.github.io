@@ -9,6 +9,11 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.88 (2 Jan 2027): Little bus: brighter indicators and brake lights (trial)
+
+- Indicators flash bright amber about 2 seconds before each turn, on the left when pulling in to a stop and on the right when pulling out.
+- Brake lights glow red whenever the bus slows or stops. Both halves of a bendy bus have them.
+
 ## v1.87 (2 Jan 2027): Little bus: last stop, both doors and bendy buses (trial)
 
 - Near the end of each drive the bus makes a last stop where everyone gets off quickly, then the empty bus drives off the screen.

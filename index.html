@@ -997,7 +997,7 @@ window.EARLY = {};
   <p class="sub"><a href="route/"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#list"/></svg> Cancellations for every route (B1, 199, 100 and more)</a></p>
   <p class="sub">Updated about every 5 minutes. Source: Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Our figures: <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>. Cancellations and lateness are worked out from the live feed, which can contain errors (<a href="#about">how this is measured</a>). Independent; not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p>
   <p class="sub"><a href="#about" style="font-weight:600">About Bus Watch</a> · <a href="mailto:nbbuswatch@gmail.com?subject=Bus%20Watch" style="font-weight:600"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#mail"/></svg> Contact: nbbuswatch@gmail.com</a></p>
-  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.87<!--/ver--></a></p>
+  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.88<!--/ver--></a></p>
   <p class="sub" id="visits" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> <b id="visitCount"></b> visits to this site</p>
 </div>
 <!-- PREDICTIONS OFF (16 Dec 2026): <script src="assets/tip.js?v=20261214a"></script> -->
@@ -3759,11 +3759,10 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       '<path d="M78 7L81 7.5L80 14L77.5 14Z" fill="#fff" opacity=".3"/>' +
       '<path class="zb-rw" d="M2.6 8Q3.6 17 2.6 26L6 26Q6.8 17 6 8Z" fill="#15244d"/>' +
       '<rect x="58" y="1.7" width="10" height="1.6" rx=".6" fill="#c7d6fb"/><rect x="24" y="1.7" width="9" height="1.6" rx=".6" fill="#c7d6fb"/>' +
-      '<rect class="zb-br" x="1.4" y="3.6" width="2.6" height="4.4" rx="1" fill="#ef4444" opacity=".35"/>' +
-      '<rect class="zb-br" x="1.4" y="26" width="2.6" height="4.4" rx="1" fill="#ef4444" opacity=".35"/>' +
+      '<g class="zb-br" opacity=".3"><circle cx="1.6" cy="5.8" r="5.5" fill="#ff2d2d" opacity=".4"/><circle cx="1.6" cy="28.2" r="5.5" fill="#ff2d2d" opacity=".4"/><rect x=".6" y="3.2" width="3.2" height="5.2" rx="1" fill="#ff2020"/><rect x=".6" y="25.6" width="3.2" height="5.2" rx="1" fill="#ff2020"/></g>' +
       '<circle cx="85" cy="5.6" r="1.5" fill="#fff3b0"/><circle cx="85" cy="28.4" r="1.5" fill="#fff3b0"/>' +
-      '<g class="zb-il" opacity="0"><circle cx="86.4" cy="3.4" r="1.9" fill="#f59e0b"/><circle cx="2.6" cy="3" r="1.7" fill="#f59e0b"/></g>' +
-      '<g class="zb-ir" opacity="0"><circle cx="86.4" cy="30.6" r="1.9" fill="#f59e0b"/><circle cx="2.6" cy="31" r="1.7" fill="#f59e0b"/></g>' +
+      '<g class="zb-il" opacity="0"><circle cx="86.4" cy="3.4" r="6" fill="#ffb300" opacity=".45"/><circle cx="44" cy="1.2" r="4" fill="#ffb300" opacity=".4"/><circle cx="2.6" cy="3" r="5.5" fill="#ffb300" opacity=".45"/><circle cx="86.4" cy="3.4" r="2.6" fill="#ffc21a"/><circle cx="44" cy="1.6" r="1.7" fill="#ffc21a"/><circle cx="2.6" cy="3" r="2.4" fill="#ffc21a"/></g>' +
+      '<g class="zb-ir" opacity="0"><circle cx="86.4" cy="30.6" r="6" fill="#ffb300" opacity=".45"/><circle cx="44" cy="32.8" r="4" fill="#ffb300" opacity=".4"/><circle cx="2.6" cy="31" r="5.5" fill="#ffb300" opacity=".45"/><circle cx="86.4" cy="30.6" r="2.6" fill="#ffc21a"/><circle cx="44" cy="32.4" r="1.7" fill="#ffc21a"/><circle cx="2.6" cy="31" r="2.4" fill="#ffc21a"/></g>' +
     '</g>' +
     '</svg>';
 
@@ -3778,8 +3777,9 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     '<rect x="5" y="7.5" width="38" height="19" rx="3" fill="#f5f7fb"/><path d="M7 17H43" stroke="#dbe4f3" stroke-width="1.2"/>' + TSEATS +
     '<path d="M.6 8Q1.6 17 .6 26L4 26Q4.8 17 4 8Z" fill="#15244d"/>' +
     '<rect x="24" y="1.7" width="9" height="1.6" rx=".6" fill="#c7d6fb"/>' +
-    '<rect class="zb-br" x="-.6" y="3.6" width="2.6" height="4.4" rx="1" fill="#ef4444" opacity=".35"/>' +
-    '<rect class="zb-br" x="-.6" y="26" width="2.6" height="4.4" rx="1" fill="#ef4444" opacity=".35"/>' +
+    '<g class="zb-br" opacity=".3"><circle cx="-.4" cy="5.8" r="5.5" fill="#ff2d2d" opacity=".4"/><circle cx="-.4" cy="28.2" r="5.5" fill="#ff2d2d" opacity=".4"/><rect x="-1.4" y="3.2" width="3.2" height="5.2" rx="1" fill="#ff2020"/><rect x="-1.4" y="25.6" width="3.2" height="5.2" rx="1" fill="#ff2020"/></g>' +
+    '<g class="zb-il" opacity="0"><circle cx=".6" cy="3" r="5.5" fill="#ffb300" opacity=".45"/><circle cx="22" cy="1.2" r="4" fill="#ffb300" opacity=".4"/><circle cx=".6" cy="3" r="2.4" fill="#ffc21a"/><circle cx="22" cy="1.6" r="1.7" fill="#ffc21a"/></g>' +
+    '<g class="zb-ir" opacity="0"><circle cx=".6" cy="31" r="5.5" fill="#ffb300" opacity=".45"/><circle cx="22" cy="32.8" r="4" fill="#ffb300" opacity=".4"/><circle cx=".6" cy="31" r="2.4" fill="#ffc21a"/><circle cx="22" cy="32.4" r="1.7" fill="#ffc21a"/></g>' +
     '</svg>';
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
@@ -4013,7 +4013,8 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     }
     function seatOff() { if (!full.length) return; var e = full.splice(Math.floor(Math.random() * full.length), 1)[0]; seats[e].setAttribute("r", "2"); seats[e].setAttribute("fill", "#d5dcea"); seats[e].removeAttribute("stroke"); }
     for (var f0 = Math.floor(rnd(3, 7)); f0 > 0; f0--) seatOn();   // a few already on board
-    var lines = el.querySelector(".zb-lines"), brakes = tr ? tr.querySelectorAll(".zb-br") : el.querySelectorAll(".zb-br"), indL = el.querySelector(".zb-il"), indR = el.querySelector(".zb-ir");
+    var lines = el.querySelector(".zb-lines"), brakes = tr ? tr.querySelectorAll(".zb-br") : el.querySelectorAll(".zb-br"), indL = layerQ(".zb-il"), indR = layerQ(".zb-ir"), leaveT = 0;
+    function layerQ(q) { return Array.prototype.slice.call(el.querySelectorAll(q)).concat(tr ? Array.prototype.slice.call(tr.querySelectorAll(q)) : []); }
 
     // bus stops on straight stretches, spread out along the route and across the screen (made again after a scroll)
     var stops = [], wantAll = Math.max(0, Math.round(CFG.stops + (bendy ? rnd(1, 2.4) : 0) + rnd(-1, 1))), finalDone = false;
@@ -4106,6 +4107,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
         if (dwell <= 0) {
           if (stopAt) { stopAt.el.style.opacity = "0"; stopAt.done = true; var p0 = at(path, t); puff(layer, p0[0] - Math.cos(p0[2]) * 44 * k, p0[1] - Math.sin(p0[2]) * 44 * k, p0[2]); }
           if (spinAt) spinAt.passed = true;
+          if (stopAt) leaveT = 1.6;   // pulling out from the kerb: right indicator for a moment
           stopAt = null; spinAt = null; t += 0.01; v = vMax * 0.15;
         }
       } else {
@@ -4128,7 +4130,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
         for (var i = 0; i < stops.length; i++) {
           var st = stops[i];
           if (!st.done && t >= st.s - 0.8 && t < st.s + 2) {
-            t = st.s; stopAt = st; dwell = 0.35 + 0.22 * st.men.length;
+            t = st.s; stopAt = st; dwell = 0.65 + 0.22 * st.men.length;
             var bp = at(path, t), dx = bp[0] + st.nx * BH * 0.3 + st.d[0] * body * 0.2, dy = bp[1] + st.ny * BH * 0.3 + st.d[1] * body * 0.2;   // the door side of the bus
             var fin = st.final, gapMs = fin ? 90 : 200;
             if (fin) { finalDone = true; T = 1e9; }   // no fade now: let the empty bus drive off the screen
@@ -4169,12 +4171,17 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
         tr.style.transform = "translate3d(" + (tq[0] - 24 * k) + "px," + (tq[1] - 17 * k) + "px,0) rotate(" + tq[2] + "rad)";
       }
       // brake lights when slowing or stopped, indicators flashing for the next corner
-      var brk = dwell > 0 || a < -300 || v < 15 ? "1" : ".35";
+      var brk = dwell > 0 || a < -150 || v < 15 ? "1" : ".3";
       for (var bi = 0; bi < brakes.length; bi++) brakes[bi].setAttribute("opacity", brk);
-      var turn = 0;
-      for (var si = 0; si < path.segs.length; si++) { var sg = path.segs[si]; if (sg.k === "A" && sg.s0 + sg.len > t && sg.s0 - t < 90) { turn = sg.cw; break; } }
-      var on = Math.floor(time * 3) % 2 === 0;
-      indL.setAttribute("opacity", turn < 0 && on ? "1" : "0"); indR.setAttribute("opacity", turn > 0 && on ? "1" : "0");
+      // indicators: about 2 seconds before each corner, left when pulling in to a stop, right when pulling out
+      var turn = 0, ahead = Math.max(v, vMax * 0.3) * 2;
+      for (var si = 0; si < path.segs.length; si++) { var sg = path.segs[si]; if (sg.k === "A" && sg.s0 + sg.len > t && sg.s0 - t < ahead) { turn = sg.cw; break; } }
+      if (leaveT > 0) { leaveT -= dt; turn = 1; }
+      else if (stopAt && dwell > 0) { if (dwell < 0.5 && !stopAt.final) turn = 1; else if (dwell >= 0.5) turn = -1; }
+      else { for (var sj = 0; sj < stops.length; sj++) { var sp = stops[sj]; if (!sp.done && sp.s > t && sp.s - t < ahead) { turn = -1; break; } } }
+      var on = (time * 1.5) % 1 < 0.55;
+      for (var ii = 0; ii < indL.length; ii++) indL[ii].setAttribute("opacity", turn < 0 && on ? "1" : "0");
+      for (var ij = 0; ij < indR.length; ij++) indR[ij].setAttribute("opacity", turn > 0 && on ? "1" : "0");
       lines.setAttribute("opacity", (Math.max(0, Math.min(1, (v - vMax * 0.6) / (vMax * 0.4))) * 0.8).toFixed(2));
       raf = requestAnimationFrame(step);
     });
