@@ -9,6 +9,13 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.87 (2 Jan 2027): Little bus: last stop, both doors and bendy buses (trial)
+
+- Near the end of each drive the bus makes a last stop where everyone gets off quickly, then the empty bus drives off the screen.
+- People getting off use the front and back doors (and the third door on a bendy bus), all on the kerb side.
+- About 3 in 10 drives are a bendy bus that bends round corners. Bendy drives last 30 to 45 seconds, have an extra stop or two and bigger groups waiting.
+- New settings: share of bendy buses, bendy drive length and most people at a bendy stop. Add &bendy=1 to a preview link to see one every time.
+
 ## v1.86 (2 Jan 2027): Little bus: flowing route, people turn up just ahead (trial)
 
 - Each drive now has a general direction, like top left to bottom right, and wanders off it at random before sweeping back the other way.
