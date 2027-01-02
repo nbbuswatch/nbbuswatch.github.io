@@ -997,7 +997,7 @@ window.EARLY = {};
   <p class="sub"><a href="route/"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#list"/></svg> Cancellations for every route (B1, 199, 100 and more)</a></p>
   <p class="sub">Updated about every 5 minutes. Source: Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Our figures: <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>. Cancellations and lateness are worked out from the live feed, which can contain errors (<a href="#about">how this is measured</a>). Independent; not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p>
   <p class="sub"><a href="#about" style="font-weight:600">About Bus Watch</a> · <a href="mailto:nbbuswatch@gmail.com?subject=Bus%20Watch" style="font-weight:600"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#mail"/></svg> Contact: nbbuswatch@gmail.com</a></p>
-  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.104<!--/ver--></a></p>
+  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.105<!--/ver--></a></p>
   <p class="sub" id="visits" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> <b id="visitCount"></b> visits to this site</p>
 </div>
 <!-- PREDICTIONS OFF (16 Dec 2026): <script src="assets/tip.js?v=20261214a"></script> -->
@@ -3708,10 +3708,10 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
 .zb-man::after{content:"";position:absolute;left:1.5px;top:1.5px;width:3px;height:3px;border-radius:50%;background:#5b3a29;box-shadow:0 0 0 .4px #fff}
 @media (prefers-color-scheme:dark){.zb-puff{background:#64748b}}
 @media (prefers-reduced-motion:reduce){.zb-layer:not(.zb-rmok){display:none}}
-.zb-board{position:absolute;left:4px;top:-6px;width:4px;height:14px;border-radius:50% 50% 45% 45%;background:linear-gradient(90deg,#fde047 0 40%,#ef4444 40% 60%,#fde047 60%);box-shadow:0 0 0 .8px #fff,0 0 0 1.4px #92400e;transform:rotate(28deg)}
+.zb-board{position:absolute;left:6px;top:-9px;width:6px;height:21px;border-radius:50% 50% 45% 45%;background:linear-gradient(90deg,#fde047 0 40%,#ef4444 40% 60%,#fde047 60%);box-shadow:0 0 0 .8px #fff,0 0 0 1.4px #92400e;transform:rotate(28deg)}
 .zb-chair::before,.zb-chair::after{display:none}.zb-chair svg{position:absolute;left:-3px;top:-3px;overflow:visible}
 .zb-kneel svg{transform:scale(.97);transition:transform .4s}.zb-bus svg{transition:transform .4s}
-.zb-ramp{position:absolute;height:calc(8px * var(--zs,1));margin-top:calc(-4px * var(--zs,1));background:repeating-linear-gradient(90deg,#64748b 0 3px,#94a3b8 3px 6px);border-top:2px solid #facc15;border-bottom:2px solid #facc15;box-shadow:0 0 0 1px #fff;transform-origin:0 50%;transition:width .45s ease-out;width:0}
+.zb-ramp{position:absolute;height:calc(12px * var(--zs,1));margin-top:calc(-6px * var(--zs,1));background:repeating-linear-gradient(90deg,#64748b 0 3px,#94a3b8 3px 6px);border-top:2px solid #facc15;border-bottom:2px solid #facc15;box-shadow:0 0 0 1px #fff;transform-origin:0 50%;transition:width .45s ease-out;width:0}
 .zb-walk{position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;scale:var(--zs,1)}
 .zb-walk i{position:absolute;inset:0;border-radius:50%;background:var(--c);box-shadow:0 0 0 .6px #fff}
 .zb-kid i{display:none}.zb-kid svg,.zb-lady svg{position:absolute;overflow:visible}
@@ -4132,7 +4132,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     var SKIN = ["#ffdbac", "#f1c27d", "#e0ac69", "#c68642", "#a0662f", "#8d5524", "#5c3a1e"], HAIR = ["#1c1917", "#1c1917", "#3b2314", "#6b4423", "#d6b370", "#a0522d"];
     var SHIRT = ["#2563eb", "#dc2626", "#16a34a", "#9333ea", "#ea580c", "#0891b2", "#db2777", "#475569", "#ca8a04", "#f8fafc"];
     function personHTML(type) {
-      var sk = pick(SKIN), hr = pick(HAIR), sh = pick(SHIRT), o = "", wd = 11;
+      var sk = pick(SKIN), hr = pick(HAIR), sh = pick(SHIRT), o = "", wd = 16.5;
       var head = '<circle cx="0" cy="-.4" r="2.3" fill="' + sk + '" stroke="#fff" stroke-width=".5"/>', body = '<ellipse cx="0" cy=".7" rx="4.3" ry="2.6" fill="' + sh + '" stroke="#fff" stroke-width=".6"/>';
       var shortHair = '<path d="M-2.3 -.6A2.3 2.3 0 0 1 2.3 -.6Q0 -1.3 -2.3 -.6Z" fill="' + hr + '"/>';
       if (type === "woman") o = '<ellipse cx="0" cy="-2" rx="2.7" ry="2.9" fill="' + hr + '"/>' + body + head + '<path d="M-2.3 -.5A2.3 2.3 0 0 1 2.3 -.5Q0 -1.6 -2.3 -.5Z" fill="' + hr + '"/>';
@@ -4141,18 +4141,18 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       else if (type === "older") { var g = pick(["#e5e7eb", "#d1d5db", "#f8fafc"]);
         o = '<ellipse cx="0" cy=".7" rx="4.3" ry="2.6" fill="' + pick(["#78716c", "#57534e", "#7c2d12", "#365314", "#1e3a8a"]) + '" stroke="#fff" stroke-width=".6"/>' + head + '<path d="M-2.3 -.5A2.3 2.3 0 0 1 2.3 -.5Q0 -1.2 -2.3 -.5Z" fill="' + g + '" stroke="#9ca3af" stroke-width=".25"/>' +
           '<path d="M4.6 -1.6L5.4 4.6" stroke="#7c4a1e" stroke-width=".9" stroke-linecap="round"/><path d="M4.6 -1.6Q3.8 -2.4 3.4 -1.4" stroke="#7c4a1e" stroke-width=".9" fill="none" stroke-linecap="round"/>'; }   // grey hair and a walking stick
-      else if (type === "kid") { var ht = pick(["#1e3a8a", "#7f1d1d", "#166534", "#0c4a6e"]); wd = 9;
+      else if (type === "kid") { var ht = pick(["#1e3a8a", "#7f1d1d", "#166534", "#0c4a6e"]); wd = 13.5;
         o = '<rect x="-2.6" y="-4.6" width="5.2" height="3.8" rx="1" fill="' + pick(["#f97316", "#ec4899", "#22c55e", "#eab308", "#a855f7"]) + '" stroke="#fff" stroke-width=".5"/>' + body + head + '<circle cx="0" cy="-.4" r="3.1" fill="' + ht + '" stroke="#fff" stroke-width=".55"/><circle cx="0" cy="-.4" r="1.8" fill="' + ht + '" stroke="rgba(255,255,255,.6)" stroke-width=".4"/>'; }   // school hat and backpack
-      else if (type === "dog") { wd = 15;
+      else if (type === "dog") { wd = 22.5;
         o = '<g transform="translate(-2 0)">' + body + head + (Math.random() < 0.5 ? shortHair : '<path d="M-2.3 -.5A2.3 2.3 0 0 1 2.3 -.5Q0 -1.6 -2.3 -.5Z" fill="' + hr + '"/>') + '</g>' +
           '<g transform="translate(4.6 1.6)"><ellipse cx="0" cy="-.6" rx="1.7" ry="3.2" fill="' + pick(["#e0b062", "#111827", "#d6a35c"]) + '" stroke="#fff" stroke-width=".5"/><circle cx="0" cy="3" r="1.45" fill="' + pick(["#e0b062", "#d6a35c"]) + '" stroke="#fff" stroke-width=".4"/><path d="M-1.7 .2H1.7" stroke="#facc15" stroke-width=".9"/></g>' +
           '<path d="M1.9 .8L4.6 1.8" stroke="#facc15" stroke-width=".7"/>'; }   // a guide dog in its yellow harness
       return '<svg width="' + wd + '" height="' + wd + '" viewBox="' + (type === "dog" ? "-7.5 -7.5 15 15" : "-6 -6 12 12") + '" style="position:absolute;left:' + (3 - wd / 2) + 'px;top:' + (3 - wd / 2) + 'px;overflow:visible">' + o + '</svg>';
     }
-    function chairHTML() { return '<svg width="12" height="12" viewBox="-6 -6 12 12" style="left:-3px;top:-3px"><rect x="-5.6" y="-5.2" width="2.4" height="10.4" rx="1.1" fill="#111827" stroke="#fff" stroke-width=".6"/><rect x="3.2" y="-5.2" width="2.4" height="10.4" rx="1.1" fill="#111827" stroke="#fff" stroke-width=".6"/><rect x="-3.4" y="-3.6" width="6.8" height="7.6" rx="1.2" fill="#2563eb" stroke="#fff" stroke-width=".6"/><circle cx="0" cy="-.6" r="2.3" fill="' + pick(SKIN) + '" stroke="#fff" stroke-width=".6"/></svg>'; }
-    var PRAM = '<svg width="12" height="12" viewBox="-6 -6 12 12" style="left:-3px;top:-3px"><rect x="-4" y="-4.8" width="8" height="9.6" rx="3.4" fill="#db2777" stroke="#fff" stroke-width=".7"/><path d="M-4 -1.4A4 4 0 0 1 4 -1.4" fill="#9d174d"/><circle cx="-4.2" cy="4.4" r="1.3" fill="#111827"/><circle cx="4.2" cy="4.4" r="1.3" fill="#111827"/><circle cx="-4.2" cy="-4.2" r="1.1" fill="#111827"/><circle cx="4.2" cy="-4.2" r="1.1" fill="#111827"/></svg>';
+    function chairHTML() { return '<svg width="18" height="18" viewBox="-6 -6 12 12" style="left:-6px;top:-6px"><rect x="-5.6" y="-5.2" width="2.4" height="10.4" rx="1.1" fill="#111827" stroke="#fff" stroke-width=".6"/><rect x="3.2" y="-5.2" width="2.4" height="10.4" rx="1.1" fill="#111827" stroke="#fff" stroke-width=".6"/><rect x="-3.4" y="-3.6" width="6.8" height="7.6" rx="1.2" fill="#2563eb" stroke="#fff" stroke-width=".6"/><circle cx="0" cy="-.6" r="2.3" fill="' + pick(SKIN) + '" stroke="#fff" stroke-width=".6"/></svg>'; }
+    var PRAM = '<svg width="18" height="18" viewBox="-6 -6 12 12" style="left:-6px;top:-6px"><rect x="-4" y="-4.8" width="8" height="9.6" rx="3.4" fill="#db2777" stroke="#fff" stroke-width=".7"/><path d="M-4 -1.4A4 4 0 0 1 4 -1.4" fill="#9d174d"/><circle cx="-4.2" cy="4.4" r="1.3" fill="#111827"/><circle cx="4.2" cy="4.4" r="1.3" fill="#111827"/><circle cx="-4.2" cy="-4.2" r="1.1" fill="#111827"/><circle cx="4.2" cy="-4.2" r="1.1" fill="#111827"/></svg>';
     function cycHTML() {
-      var ck = k * 1.9, jer = pick(["#16a34a", "#e11d48", "#f59e0b", "#0ea5e9"]);   // a bike from above: wheels, frame, rider in a bright jersey and helmet
+      var ck = k * 2.85, jer = pick(["#16a34a", "#e11d48", "#f59e0b", "#0ea5e9"]);   // a bike from above: wheels, frame, rider in a bright jersey and helmet
       return '<svg width="' + 24 * ck + '" height="' + 12 * ck + '" viewBox="-12 -6 24 12" style="position:absolute;left:' + (-12 * ck) + 'px;top:' + (-6 * ck) + 'px;overflow:visible">' +
         '<rect x="-11" y="-1" width="7" height="2" rx="1" fill="#111827" stroke="#fff" stroke-width=".5"/><rect x="4" y="-1" width="7" height="2" rx="1" fill="#111827" stroke="#fff" stroke-width=".5"/>' +
         '<path d="M-6 0H6" stroke="#475569" stroke-width="1.1"/><path d="M5 -3.6V3.6" stroke="#334155" stroke-width="1.1" stroke-linecap="round"/>' +
@@ -4180,8 +4180,8 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     var cand = [], W = document.documentElement.clientWidth;
     var vx0 = scrollX + body, vx1 = scrollX + W - body, vy0 = scrollY + body, vy1 = scrollY + innerHeight - body, scx = scrollX + W / 2, scy = scrollY + innerHeight / 2;
     path.segs.forEach(function (g, i) {
-      if (g.k !== "L" || g.len < 50 || i === 0 || i === path.segs.length - 1) return;
-      for (var u = 25; u < g.len - 25; u += 40) {
+      if (g.k !== "L" || g.len < 100 || i === 0 || i === path.segs.length - 1) return;
+      for (var u = 70; u < g.len - 25; u += 40) {   // well clear of the corner behind, where the queue stands
         var su = g.s0 + u + rnd(-8, 8), px = g.x + g.d[0] * (su - g.s0), py = g.y + g.d[1] * (su - g.s0);
         var kx = px + g.d[1] * (BH * 0.5 + 22), ky = py - g.d[0] * (BH * 0.5 + 22);   // where people wait, on the bus's left (kerb) side
         if (px > vx0 && px < vx1 && py > vy0 && py < vy1 && kx > scrollX + 12 && kx < scrollX + W - 12 && ky > scrollY + 12 && ky < scrollY + innerHeight - 12) cand.push({ g: g, s: su });
@@ -4206,15 +4206,15 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       // Australia drives on the left, so people always wait and get on on the bus's left side (stops are only placed where that side is on screen)
       var nx = g.d[1], ny = -g.d[0];
       var stop = document.createElement("div"); stop.className = "zb-stop"; stop.style.opacity = "0";
-      var sx0 = x + nx * (BH * 0.42 + 4) + g.d[0] * body * 0.3, sy0 = y + ny * (BH * 0.42 + 4) + g.d[1] * body * 0.3;
+      var sx0 = x + nx * (BH * 0.42 + 4 + 8 * zs) + g.d[0] * body * 0.3, sy0 = y + ny * (BH * 0.42 + 4 + 8 * zs) + g.d[1] * body * 0.3;   // a little further back on the footpath now the people are bigger
       stop.style.left = sx0 + "px"; stop.style.top = sy0 + "px"; stop.innerHTML = "<b></b>";
       var men = [], n = c.final ? 0 : 1 + Math.floor(Math.random() * Math.max(1, bendy ? CFG.bendyPeople : CFG.people)) + (Math.random() < 0.5 ? 1 : 0);
       for (var j = 0; j < n; j++) {
         var m = personEl();
-        var off = (7 + j * 11) * zs;
-        m.style.left = (sx0 - g.d[0] * off + nx * 2 * zs) + "px"; m.style.top = (sy0 - g.d[1] * off + ny * 2 * zs) + "px";
+        var off = (9 + Math.floor(j / 2) * 15) * zs, lat2 = (2 + (j % 2) * 13) * zs;   // a short queue two abreast, so it never reaches back to a corner
+        m.style.left = (sx0 - g.d[0] * off + nx * lat2) + "px"; m.style.top = (sy0 - g.d[1] * off + ny * lat2) + "px";
         // start scattered around the stop (kerb side); they shuffle into the queue when the bus comes
-        var sc = rnd(-18, 18) * zs, so = rnd(2, 16) * zs;
+        var sc = rnd(-10, 10) * zs, so = rnd(2, 12) * zs;
         m.style.transform = "translate(" + (g.d[0] * sc + nx * so).toFixed(1) + "px," + (g.d[1] * sc + ny * so).toFixed(1) + "px)";
         men.push(m); layer.appendChild(m); m.style.opacity = "0";
       }
@@ -4280,25 +4280,25 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     }
     // the extras' little drawings, seen from above, sized so you can tell what they are on a phone (1 unit = zs px)
     function svgAt(w, h, vb, inner) { var W2 = w * zs, H2 = h * zs; return '<svg width="' + W2 + '" height="' + H2 + '" viewBox="' + vb + '" style="left:' + (-W2 / 2) + 'px;top:' + (-H2 / 2) + 'px">' + inner + '</svg>'; }
-    var TURKEY = svgAt(19, 13.2, "-14 -9 26 18",   // facing right: fanned tail, black body, red head, yellow wattle
+    var TURKEY = svgAt(28.5, 19.8, "-14 -9 26 18",   // facing right: fanned tail, black body, red head, yellow wattle
       '<path d="M-3 0L-12.5 -7.5A10 10 0 0 0 -12.5 7.5Z" fill="#292524" stroke="#fff" stroke-width=".9"/>' +
       '<path d="M-4 0L-12 -5M-4 0L-12.8 -1.6M-4 0L-12.8 1.6M-4 0L-12 5" stroke="#78716c" stroke-width=".6"/>' +
       '<ellipse cx="0" cy="0" rx="5.6" ry="4.2" fill="#111" stroke="#fff" stroke-width=".9"/><path d="M-3 -2.5Q0 -3.6 3 -2.5" stroke="#44403c" stroke-width=".6" fill="none"/>' +
       '<ellipse cx="5.2" cy="0" rx="1.5" ry="2.6" fill="#facc15" stroke="#fff" stroke-width=".5"/>' +
       '<circle cx="7.6" cy="0" r="2.5" fill="#dc2626" stroke="#fff" stroke-width=".7"/><circle cx="8.3" cy="-1" r=".45" fill="#111"/><circle cx="8.3" cy="1" r=".45" fill="#111"/>' +
       '<path d="M9.8 -.8L11.6 0L9.8 .8Z" fill="#a8a29e"/>');
-    var LADY = svgAt(15, 19.5, "-8 -17 20 26",   // hi-vis vest, white hat, round stop sign up on a pole
+    var LADY = svgAt(22.5, 29.25, "-8 -17 20 26",   // hi-vis vest, white hat, round stop sign up on a pole
       '<ellipse cx="0" cy="1.5" rx="4.6" ry="3.6" fill="#d9f84a" stroke="#fff" stroke-width=".8"/><path d="M-4.4 .4H4.4M-4.4 2.8H4.4" stroke="#f97316" stroke-width="1"/>' +
       '<circle cx="0" cy="-.6" r="2.3" fill="#fff" stroke="#334155" stroke-width=".7"/>' +
       '<path d="M3.4 0L6 -9" stroke="#475569" stroke-width="1.1" stroke-linecap="round"/>' +
       '<circle cx="6.2" cy="-11.6" r="5" fill="#fff" stroke="#dc2626" stroke-width="1.7"/><text x="6.2" y="-10.5" text-anchor="middle" font-size="3.1" font-weight="800" fill="#dc2626" font-family="Arial,sans-serif">STOP</text>');
-    function kidSvg(hat, bag) { return svgAt(9, 9, "-4.5 -4.5 9 9",   // school bag under a wide-brimmed school hat
+    function kidSvg(hat, bag) { return svgAt(13.5, 13.5, "-4.5 -4.5 9 9",   // school bag under a wide-brimmed school hat
       '<rect x="-3.4" y="-2" width="2.6" height="4" rx=".8" fill="' + bag + '" stroke="#fff" stroke-width=".5"/>' +
       '<circle cx=".6" cy="0" r="3.3" fill="' + hat + '" stroke="#fff" stroke-width=".7"/><circle cx=".6" cy="0" r="1.9" fill="' + hat + '" stroke="rgba(255,255,255,.55)" stroke-width=".5"/>'); }
     if (/[?&]gallery\b/.test(location.search) && !document.querySelector(".zb-gal")) {   // ?preview=bus&gallery: everyone standing still, at phone size and three times bigger
       var gl = document.createElement("div"); gl.className = "zb-note zb-gal"; gl.style.cssText = "position:fixed;left:8px;right:8px;top:100px;z-index:60;background:#f3f4f6;border-radius:12px;padding:10px 6px;pointer-events:none;font:12px/1.3 system-ui;color:#334155";
       var cast = [["man", "Commuter"], ["woman", "Commuter"], ["older", "Walking stick"], ["young", "Headphones"], ["kid", "School kid"], ["dog", "Guide dog"]];
-      var cell = function (html, lab, big) { return '<div style="display:inline-block;width:' + (big ? 31 : 15) + '%;text-align:center;vertical-align:top;margin:4px 0"><div style="position:relative;height:' + (big ? 78 : 40) + 'px"><div style="position:absolute;left:50%;top:50%;' + (big ? "transform:scale(3);" : "") + '">' + html + '</div></div>' + (lab ? '<div>' + lab + '</div>' : '') + '</div>'; };
+      var cell = function (html, lab, big) { return '<div style="display:inline-block;width:' + (big ? 31 : 15) + '%;text-align:center;vertical-align:top;margin:4px 0"><div style="position:relative;height:' + (big ? 100 : 56) + 'px"><div style="position:absolute;left:50%;top:50%;' + (big ? "transform:scale(3);" : "") + '">' + html + '</div></div>' + (lab ? '<div>' + lab + '</div>' : '') + '</div>'; };
       var man = function (t) { return '<i class="zb-man zb-p" style="position:absolute;--zs:' + zs + '">' + personHTML(t) + '</i>'; };
       var chairM = '<i class="zb-man zb-p zb-chair" style="position:absolute;--zs:' + zs + '">' + chairHTML() + '</i>', pramM = '<i class="zb-man zb-p zb-chair" style="position:absolute;--zs:' + zs + '">' + PRAM + '</i>';
       var surfM = '<i class="zb-man zb-p" style="position:absolute;--zs:' + zs + '">' + personHTML("young") + '<b class="zb-board"></b></i>';
@@ -4332,7 +4332,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       e._x = x; e._y = y;
       e.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)" + (face != null ? " rotate(" + face.toFixed(3) + "rad)" : "");   // moved with transform only, so phones don't re-lay the page each frame
     }
-    function holdNear() { return cross && cross.cs - 42.5 * k - 30 - t < 60; }
+    function holdNear() { return cross && cross.cs - 42.5 * k - 45 - t < 60; }
     function startCyc() {   // a cyclist on the kerb side, a little way ahead
       var e = document.createElement("div"); e.className = "zb-cyc";
       e.innerHTML = cycHTML();
@@ -4355,12 +4355,12 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     function manXY(m) { var tm = /translate\(([-\d.]+)px,\s*([-\d.]+)px/.exec(m.style.transform || ""); return [parseFloat(m.style.left) + (tm ? +tm[1] : 0), parseFloat(m.style.top) + (tm ? +tm[2] : 0)]; }
     function gatherPpl() {
       ppl.length = 0;
-      if (cross) { var c3 = cross, m3 = 11 * zs, strip = [c3.q[0] + c3.n[0] * 1.45 * c3.W, c3.q[1] + c3.n[1] * 1.45 * c3.W, c3.q[0] - c3.n[0] * 1.45 * c3.W, c3.q[1] - c3.n[1] * 1.45 * c3.W];
+      if (cross) { var c3 = cross, m3 = 16 * zs, strip = [c3.q[0] + c3.n[0] * 1.45 * c3.W, c3.q[1] + c3.n[1] * 1.45 * c3.W, c3.q[0] - c3.n[0] * 1.45 * c3.W, c3.q[1] - c3.n[1] * 1.45 * c3.W];
         if (c3.evOn == null) c3.evOn = !!(EV.seg && segD(EV.seg, strip) < EV.hw + m3);   // decided once, when the crossing starts
         if (c3.evOn && EV.seg && segD(EV.seg, strip) > EV.hw + m3 + 20 * k) c3.evOn = false;   // once it has driven off, the crossing counts again
         if (!c3.evOn) ppl.push(strip.concat([m3])); }   // already on it when the crossing starts: it drives off and the people wait for it
-      if (cyc && cyc.el._x != null) ppl.push([cyc.el._x, cyc.el._y, cyc.el._x, cyc.el._y, 22 * k]);
-      stops.forEach(function (st) { if (!st.shown || st.done) return; st.men.forEach(function (m) { if (m.style.opacity === "0") return; var mp = manXY(m); ppl.push([mp[0], mp[1], mp[0], mp[1], 7 * zs]); }); });
+      if (cyc && cyc.el._x != null) ppl.push([cyc.el._x, cyc.el._y, cyc.el._x, cyc.el._y, 33 * k]);
+      stops.forEach(function (st) { if (!st.shown || st.done) return; st.men.forEach(function (m) { if (m.style.opacity === "0") return; var mp = manXY(m); ppl.push([mp[0], mp[1], mp[0], mp[1], 9 * zs]); }); });
     }
     function evNear(x, y, r) { return !!(EV && EV.seg && EV.el.style.visibility !== "hidden" && (EV.phase === "roam" || EV.phase === "meet") && segD(EV.seg, [x, y, x, y]) < EV.hw + r); }   // people wait for a vehicle too
     function hitsPpl(sg, extra) { for (var i = 0; i < ppl.length; i++) { var o = ppl[i], lim = EV.hw + o[4] + (extra || 8 * k); if (segD(sg, [o[0], o[1], o[2], o[3]]) < lim) return true; } return false; }
@@ -4398,7 +4398,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       });
       if (needRe && dwell <= 0 && performance.now() - lastScroll > 150 && at(path, t)[4].k === "L") reroute();
       // an emergency vehicle is on its way: keep the bus on screen a bit longer so they meet
-      else if (EV && EV.phase !== "meet" && dwell <= 0 && path.total - t < 420 && at(path, t)[4].k === "L") reroute(true);
+      else if (EV && EV.phase !== "meet" && dwell <= 0 && !cross && !cyc && path.total - t < 420 && at(path, t)[4].k === "L") reroute(true);   // never while kids, the turkey or a cyclist are out
       var bpos = at(path, t), away = bpos[1] < scrollY - 10 || bpos[1] > scrollY + innerHeight + 10 || bpos[0] < scrollX - 10 || bpos[0] > scrollX + W + 10;
       var a = 0;
       if (evAt > 0 && time > evAt && !EV && !finalDone) { startEV(); evAt = -1; }
@@ -4494,13 +4494,13 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
         var c = cross, allOver = true;
         if (c.lady) {   // the lollipop lady walks out, stands with the sign up, and walks back once the kids are over
           var lg = c.walkers.every(function (w) { return w.done; }) ? -c.dir * 1.15 : c.lady.goal;
-          if (!(c.lady.el._x != null && evNear(c.lady.el._x, c.lady.el._y, 9 * zs))) c.lady.u += Math.sign(lg - c.lady.u) * Math.min(Math.abs(lg - c.lady.u), 0.7 * dt);
+          if (!(c.lady.el._x != null && evNear(c.lady.el._x, c.lady.el._y, 13 * zs))) c.lady.u += Math.sign(lg - c.lady.u) * Math.min(Math.abs(lg - c.lady.u), 0.7 * dt);
           placeAcross(c.lady.el, c.lady.u, 5 * zs);
           if (Math.abs(c.lady.u) < 1.12) allOver = false;
         }
         c.wait -= dt;
         c.walkers.forEach(function (w) {
-          if (!w.done && c.wait <= 0 && !(w.el._x != null && (evNear(w.el._x - c.n[0] * c.dir * 8 * zs, w.el._y - c.n[1] * c.dir * 8 * zs, (w.turkey ? 14 : 10) * zs) || evNear(w.el._x, w.el._y, (w.turkey ? 11 : 7) * zs)))) {
+          if (!w.done && c.wait <= 0 && !(w.el._x != null && (evNear(w.el._x - c.n[0] * c.dir * 8 * zs, w.el._y - c.n[1] * c.dir * 8 * zs, (w.turkey ? 21 : 15) * zs) || evNear(w.el._x, w.el._y, (w.turkey ? 16 : 10) * zs)))) {
             if (w.turkey && w.pause > 0 && Math.abs(w.u) < 0.5) { w.pause -= dt; }   // stops in the middle of the road, as they do
             else w.u -= c.dir * w.v * dt;
             if ((c.dir > 0 && w.u < -1.2) || (c.dir < 0 && w.u > 1.2)) w.done = true;
@@ -4523,8 +4523,8 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
         if (cyc.phase === "pass" && busRear > cyc.cs + 25) cyc.phase = "gone";
         if (cyc.cs >= path.total - 5 || cyc.phase === "gone" || cySg.k !== "L" || cyc.cs > cySg.s0 + cySg.len - 14) cyc.fade -= dt * 2.5;   // turns off at the next corner, or once the bus is past
         var cpx = cyQ[0] + Math.sin(cyQ[2]) * BH * 0.85, cpy = cyQ[1] - Math.cos(cyQ[2]) * BH * 0.85;
-        if (busBody && busBody.some(function (b) { return pd(cpx, cpy, b[0], b[1], b[2], b[3]) < busHW + 11 * k; })) cyc.fade = Math.min(cyc.fade, 0);   // never let them touch
-        if (evNear(cpx, cpy, 30 * k)) cyc.fade = Math.min(cyc.fade, 0); else if (evNear(cpx, cpy, 90 * k)) cyc.fade -= dt * 4;   // pulls in and gets off the road for the emergency vehicle
+        if (busBody && busBody.some(function (b) { return pd(cpx, cpy, b[0], b[1], b[2], b[3]) < busHW + 16 * k; })) cyc.fade = Math.min(cyc.fade, 0);   // never let them touch
+        if (evNear(cpx, cpy, 45 * k)) cyc.fade = Math.min(cyc.fade, 0); else if (evNear(cpx, cpy, 120 * k)) cyc.fade -= dt * 4;   // pulls in and gets off the road for the emergency vehicle
         var clat = BH * 0.85;   // well over on the kerb side
         cyc.el._x = cyQ[0] + Math.sin(cyQ[2]) * clat; cyc.el._y = cyQ[1] - Math.cos(cyQ[2]) * clat;
         cyc.el.style.transform = "translate3d(" + (cyQ[0] + Math.sin(cyQ[2]) * clat).toFixed(1) + "px," + (cyQ[1] - Math.cos(cyQ[2]) * clat).toFixed(1) + "px,0) rotate(" + cyQ[2].toFixed(3) + "rad)"; cyc.el.style.opacity = Math.max(0, cyc.fade).toFixed(2);
@@ -4565,7 +4565,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
           if (g.k === "S" && !g.passed) cap = Math.min(cap, Math.sqrt(2 * 1400 * Math.max(0, g.s0 - t)));
         });
         stops.forEach(function (st) { if (!st.done && st.s >= t - 0.5) cap = Math.min(cap, Math.sqrt(2 * 1400 * Math.max(0, st.s - t))); });
-        var holdS = cross ? cross.cs - 42.5 * k - 30 : null;   // stop short of the crossing until everyone is over
+        var holdS = cross ? cross.cs - 42.5 * k - 45 : null;   // stop short of the crossing until everyone is over
         if (holdS != null) cap = Math.min(cap, Math.sqrt(2 * 1400 * Math.max(0, holdS - t)));
         if (cyc && (cyc.phase === "ahead" || (cyc.phase === "pass" && ovl < 0.7))) cap = Math.min(cap, Math.max(0, cyc.v + (cyc.cs - t - 42.5 * k - 45) * 3));   // sit behind the bike until swung out wide
         if (cyc && cyc.phase === "pass") goal = Math.max(goal, vMax * 0.85);
@@ -4602,7 +4602,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
               el.classList.add("zb-kneel"); dwell += 2.2;
               var rp3 = document.createElement("div"); rp3.className = "zb-ramp"; rp3.style.left = dx + "px"; rp3.style.top = dy + "px";
               rp3.style.transform = "rotate(" + Math.atan2(st.ny, st.nx) + "rad)"; layer.appendChild(rp3); st.rampEl = rp3;
-              requestAnimationFrame(function () { requestAnimationFrame(function () { rp3.style.width = 15 * zs + "px"; }); });
+              requestAnimationFrame(function () { requestAnimationFrame(function () { rp3.style.width = 22.5 * zs + "px"; }); });
             }
             st.men.forEach(function (m, j) {
               var chair = m.classList.contains("zb-chair"), d0 = 120 + lag + j * 170 + (chair ? 900 : 0), sp = chair ? 0.9 : 0.32;

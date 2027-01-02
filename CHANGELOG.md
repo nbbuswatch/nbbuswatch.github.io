@@ -9,6 +9,12 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.105 (2 Jan 2027): Little bus: people and extras 50% bigger (trial)
+
+- Passengers, the lollipop lady, crossing kids, the brush turkey, the surfboard, cyclist, wheelchair, pram and ramp are all 50% bigger. Vehicles stay the same size.
+- Waiting people stand a little further back on the footpath in a short queue two abreast, and stops are kept well clear of corners so a queue never reaches back into a side street.
+- Kids, the turkey or a cyclist no longer vanish when the route is extended for a coming emergency vehicle.
+
 ## v1.104 (2 Jan 2027): Little bus: emergency vehicles stop for people (trial)
 
 - Emergency vehicles now treat kids on a crossing, the lollipop lady, the brush turkey, cyclists and people waiting at stops as things to stop for. At a crossing they pull up and wait until everyone is across, then go. People and the turkey wait for a vehicle that's already there, and a cyclist pulls off the road for it.
