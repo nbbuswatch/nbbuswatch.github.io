@@ -9,6 +9,11 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.84 (2 Jan 2027): Little bus follows you down the page (trial)
+
+- When you scroll, the little bus now drives after you through the gaps. If it falls behind it speeds up to catch up, then slows back to its normal pace once it's on screen again.
+- No figures change.
+
 ## v1.83 (2 Jan 2027): Little bus timing (trial)
 
 - The little bus now first turns up within 30 seconds of opening the page, drives for about 20 to 30 seconds, then comes back after a 20 to 40 second break.

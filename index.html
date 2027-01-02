@@ -997,7 +997,7 @@ window.EARLY = {};
   <p class="sub"><a href="route/"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#list"/></svg> Cancellations for every route (B1, 199, 100 and more)</a></p>
   <p class="sub">Updated about every 5 minutes. Source: Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Our figures: <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>. Cancellations and lateness are worked out from the live feed, which can contain errors (<a href="#about">how this is measured</a>). Independent; not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p>
   <p class="sub"><a href="#about" style="font-weight:600">About Bus Watch</a> · <a href="mailto:nbbuswatch@gmail.com?subject=Bus%20Watch" style="font-weight:600"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#mail"/></svg> Contact: nbbuswatch@gmail.com</a></p>
-  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.83<!--/ver--></a></p>
+  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.84<!--/ver--></a></p>
   <p class="sub" id="visits" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> <b id="visitCount"></b> visits to this site</p>
 </div>
 <!-- PREDICTIONS OFF (16 Dec 2026): <script src="assets/tip.js?v=20261214a"></script> -->
@@ -3776,7 +3776,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
   }
 
   // ---- The route: around the edges of tiles and cards on screen, in page coordinates so it scrolls with the page ----
-  function route(G, target) {
+  function route(G, target, from, hd) {
     var sx = scrollX, sy = scrollY, W = document.documentElement.clientWidth, H = innerHeight, m = 10, M = 60;
     var V = { l: sx + m, t: sy + m, r: sx + W - m, b: sy + H - m };
     var rects = [], els = document.querySelectorAll(".tile, .card");
@@ -3850,10 +3850,18 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     }
     function md(a, b) { return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]); }
     var starts = keys.filter(function (k) { return exits(k).length; });
-    if (!starts.length) return null;
-    var cur = pick(starts), ent = pick(exits(cur)), pts = [ent, nodes[cur]], len = md(ent, nodes[cur]), prev = null, used = {}, guard = 0;
-    // which way the bus came in from, so it doesn't drive straight back out
-    prev = "in";
+    if (!starts.length && !from) return null;
+    var cur, pts, len, prev = "in", used = {}, guard = 0;
+    if (from) {   // carry on from where the bus is now (after a scroll): head for the nearest corner on screen
+      var bk = null, bd = 1e9;
+      keys.forEach(function (k) { var q = nodes[k], d = md(from, q) + (Math.abs(q[0] - from[0]) < 1 || Math.abs(q[1] - from[1]) < 1 ? 0 : 40); if (d < bd) { bd = d; bk = k; } });
+      cur = bk; var q0 = nodes[cur];
+      pts = [[from[0] - hd[0] * 20, from[1] - hd[1] * 20], from];
+      if (Math.abs(q0[0] - from[0]) > 0.5 && Math.abs(q0[1] - from[1]) > 0.5) pts.push(hd[1] ? [from[0], q0[1]] : [q0[0], from[1]]);
+      pts.push(q0); len = md(from, q0); prev = null;
+    } else {
+      cur = pick(starts); var ent = pick(exits(cur)); pts = [ent, nodes[cur]]; len = md(ent, nodes[cur]);
+    }
     while (guard++ < 300) {
       if (len >= target) {
         var ex = exits(cur).filter(function (e) { var p = nodes[cur], h = [Math.sign(p[0] - pts[pts.length - 2][0]), Math.sign(p[1] - pts[pts.length - 2][1])], d = [Math.sign(e[0] - p[0]), Math.sign(e[1] - p[1])]; return !(d[0] === -h[0] && d[1] === -h[1]); });
@@ -3973,8 +3981,10 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     for (var f0 = Math.floor(rnd(3, 7)); f0 > 0; f0--) seatOn();   // a few already on board
     var lines = el.querySelector(".zb-lines"), brakes = el.querySelectorAll(".zb-br"), indL = el.querySelector(".zb-il"), indR = el.querySelector(".zb-ir");
 
-    // bus stops on straight stretches, spread out along the route and across the screen
-    var stops = [], want = Math.max(0, Math.round(CFG.stops + rnd(-1, 1))), cand = [];
+    // bus stops on straight stretches, spread out along the route and across the screen (made again after a scroll)
+    var stops = [], wantAll = Math.max(0, Math.round(CFG.stops + rnd(-1, 1)));
+    function addStops(want) {
+    var cand = [], W = document.documentElement.clientWidth;
     var vx0 = scrollX + body, vx1 = scrollX + W - body, vy0 = scrollY + body, vy1 = scrollY + innerHeight - body, scx = scrollX + W / 2, scy = scrollY + innerHeight / 2;
     path.segs.forEach(function (g, i) {
       if (g.k !== "L" || g.len < 50 || i === 0 || i === path.segs.length - 1) return;
@@ -4009,11 +4019,26 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       layer.appendChild(stop);
       stops.push({ s: s, el: stop, men: men, x: x, y: y, nx: nx, ny: ny, d: g.d, shown: false, done: false });
     });
+    }
+    addStops(wantAll);
 
     var t = 0, v = vMax * 0.6, vt = vMax * 0.8, nextPick = 0.5, aS = 0, time = 0, last = 0, spin = 0, fv = path.segs[0].f;
     var dwell = 0, stopAt = null, spinAt = null, spinT = 0;
     var raf;
-    run = { w: W, stop: function () { cancelAnimationFrame(raf); layer.remove(); run = null; force = false; } };
+    // follow the page when it's scrolled: re-plan from where the bus is, and hurry to catch up
+    var lastScroll = 0, needRe = false, syRun = scrollY, Rr = Math.max(9, body * 0.22);
+    function onScroll() { lastScroll = performance.now(); if (Math.abs(scrollY - syRun) > 40) needRe = true; }
+    addEventListener("scroll", onScroll, { passive: true });
+    function reroute() {
+      needRe = false; syRun = scrollY;
+      var p = at(path, t), hd = [Math.round(Math.cos(p[2])), Math.round(Math.sin(p[2]))];
+      var np = route(G, Math.max(900, (T - time) * vMax * 0.45), [p[0], p[1]], hd);
+      if (!np) return;
+      var left = stops.filter(function (st) { return !st.done; }).length;
+      stops.forEach(function (st) { if (!st.done) { st.el.remove(); st.men.forEach(function (m) { m.remove(); }); st.done = true; } });
+      path = build(np, Rr); t = 20; stops = []; addStops(Math.max(1, left)); T = Math.max(T, time + 10);
+    }
+    run = { w: W, stop: function () { cancelAnimationFrame(raf); layer.remove(); removeEventListener("scroll", onScroll); run = null; force = false; } };
     raf = requestAnimationFrame(function step(now) {
       if (!ok()) { run.stop(); schedule(); return; }
       var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now; time += dt;
@@ -4025,6 +4050,8 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       stops.forEach(function (st) {
         if (!st.shown && st.s - t < vMax * 2.5) { st.shown = true; st.el.style.opacity = "1"; st.men.forEach(function (m) { m.style.opacity = "1"; }); }
       });
+      if (needRe && dwell <= 0 && performance.now() - lastScroll > 150 && at(path, t)[4].k === "L") reroute();
+      var bpos = at(path, t), away = bpos[1] < scrollY - 10 || bpos[1] > scrollY + innerHeight + 10 || bpos[0] < scrollX - 10 || bpos[0] > scrollX + document.documentElement.clientWidth + 10;
       var a = 0;
       if (dwell > 0) {          // stopped: people hop on, or the bus spins round
         dwell -= dt; v = 0;
@@ -4037,7 +4064,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       } else {
         nextPick -= dt;
         if (nextPick <= 0) { vt = (Math.random() < 0.25 * zip + 0.05 ? 1 : rnd(0.35 + 0.4 * (1 - zip), 1)) * vMax; nextPick = rnd(0.35, 0.9) * (1.6 - zip); }
-        var goal = vt, cap = Infinity;
+        var goal = away ? vMax * 2.6 : vt, cap = Infinity;   // off screen after a scroll: put the foot down to catch up
         path.segs.forEach(function (g) {   // slow for corners, stop for U-turns
           if (g.s0 < t - 0.001 || g.s0 - t > 400) return;
           if (g.k === "A") cap = Math.min(cap, Math.sqrt(vc * vc + 2 * 1400 * (g.s0 - t)));
@@ -4047,7 +4074,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
         var cg = at(path, t)[4];
         if (cg.k === "A") goal = Math.min(goal, vc);
         var acc = (goal - v) * (3 + 5 * zip);
-        a = Math.max(-1800, Math.min(600 + 900 * zip, acc));
+        a = Math.max(-2600, Math.min(away ? 3000 : 600 + 900 * zip, acc));
         v = Math.min(Math.max(v + a * dt, 10), Math.max(cap, 10));
         t += v * dt;
         // arrived at a stop or a U-turn?
