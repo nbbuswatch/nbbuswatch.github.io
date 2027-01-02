@@ -9,6 +9,12 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.86 (2 Jan 2027): Little bus: flowing route, people turn up just ahead (trial)
+
+- Each drive now has a general direction, like top left to bottom right, and wanders off it at random before sweeping back the other way.
+- Passengers now turn up at the kerb 1 to 3 seconds before the bus gets there, standing about, then line up neatly at the front door as it pulls in.
+- No figures change.
+
 ## v1.85 (2 Jan 2027): Little bus: people get on at the kerb side (trial)
 
 - Passengers now always wait and get on at the bus's front door on its left side, like a real Aussie bus, and get off at the back door on the same side.
