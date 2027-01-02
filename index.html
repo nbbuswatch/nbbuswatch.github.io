@@ -997,7 +997,7 @@ window.EARLY = {};
   <p class="sub"><a href="route/"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#list"/></svg> Cancellations for every route (B1, 199, 100 and more)</a></p>
   <p class="sub">Updated about every 5 minutes. Source: Transport for NSW open data (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Our figures: <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>. Cancellations and lateness are worked out from the live feed, which can contain errors (<a href="#about">how this is measured</a>). Independent; not affiliated with or endorsed by Keolis Downer or Transport for NSW.</p>
   <p class="sub"><a href="#about" style="font-weight:600">About Bus Watch</a> · <a href="mailto:nbbuswatch@gmail.com?subject=Bus%20Watch" style="font-weight:600"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#mail"/></svg> Contact: nbbuswatch@gmail.com</a></p>
-  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.84<!--/ver--></a></p>
+  <p class="sub" style="font-size:11px">© 2026 Northern Beaches Bus Watch · <a href="https://github.com/nbbuswatch/nbbuswatch.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What's changed in each version">Version <!--ver-->1.85<!--/ver--></a></p>
   <p class="sub" id="visits" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> <b id="visitCount"></b> visits to this site</p>
 </div>
 <!-- PREDICTIONS OFF (16 Dec 2026): <script src="assets/tip.js?v=20261214a"></script> -->
@@ -3754,7 +3754,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       '<path d="M75 4.5H81Q86 5 86.2 10V24Q86 29 81 29.5H75Q77 17 75 4.5Z" fill="#15244d"/>' +
       '<path d="M78 7L81 7.5L80 14L77.5 14Z" fill="#fff" opacity=".3"/>' +
       '<path d="M2.6 8Q3.6 17 2.6 26L6 26Q6.8 17 6 8Z" fill="#15244d"/>' +
-      '<rect x="58" y="1.7" width="10" height="1.6" rx=".6" fill="#c7d6fb"/>' +
+      '<rect x="58" y="1.7" width="10" height="1.6" rx=".6" fill="#c7d6fb"/><rect x="24" y="1.7" width="9" height="1.6" rx=".6" fill="#c7d6fb"/>' +
       '<rect class="zb-br" x="1.4" y="3.6" width="2.6" height="4.4" rx="1" fill="#ef4444" opacity=".35"/>' +
       '<rect class="zb-br" x="1.4" y="26" width="2.6" height="4.4" rx="1" fill="#ef4444" opacity=".35"/>' +
       '<circle cx="85" cy="5.6" r="1.5" fill="#fff3b0"/><circle cx="85" cy="28.4" r="1.5" fill="#fff3b0"/>' +
@@ -3990,7 +3990,8 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
       if (g.k !== "L" || g.len < 50 || i === 0 || i === path.segs.length - 1) return;
       for (var u = 25; u < g.len - 25; u += 40) {
         var su = g.s0 + u + rnd(-8, 8), px = g.x + g.d[0] * (su - g.s0), py = g.y + g.d[1] * (su - g.s0);
-        if (px > vx0 && px < vx1 && py > vy0 && py < vy1) cand.push({ g: g, s: su });   // a bus length in from the screen edges
+        var kx = px + g.d[1] * (BH * 0.5 + 22), ky = py - g.d[0] * (BH * 0.5 + 22);   // where people wait, on the bus's left (kerb) side
+        if (px > vx0 && px < vx1 && py > vy0 && py < vy1 && kx > scrollX + 12 && kx < scrollX + W - 12 && ky > scrollY + 12 && ky < scrollY + innerHeight - 12) cand.push({ g: g, s: su });
       }
     });
     cand.sort(function () { return Math.random() - 0.5; });
@@ -4003,8 +4004,8 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
     picked.sort(function (a, b) { return a.s - b.s; }).forEach(function (c) {
       var g = c.g, s = c.s;
       var x = g.x + g.d[0] * (s - g.s0), y = g.y + g.d[1] * (s - g.s0);
-      // people wait on the side facing the middle of the screen, so they're never cut off
-      var dot = -g.d[1] * (scx - x) + g.d[0] * (scy - y), side = Math.abs(dot) < 1 ? pick([1, -1]) : (dot > 0 ? 1 : -1), nx = -g.d[1] * side, ny = g.d[0] * side;
+      // Australia drives on the left, so people always wait and get on on the bus's left side (stops are only placed where that side is on screen)
+      var nx = g.d[1], ny = -g.d[0];
       var stop = document.createElement("div"); stop.className = "zb-stop"; stop.style.opacity = "0";
       var sx0 = x + nx * (BH * 0.42 + 4) + g.d[0] * body * 0.3, sy0 = y + ny * (BH * 0.42 + 4) + g.d[1] * body * 0.3;
       stop.style.left = sx0 + "px"; stop.style.top = sy0 + "px"; stop.innerHTML = "<b></b>";
@@ -4088,7 +4089,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
               setTimeout(function () {
                 seatOff();
                 var w = document.createElement("i"); w.className = "zb-man"; w.style.setProperty("--c", pick(COLS));
-                w.style.left = dx + "px"; w.style.top = dy + "px"; layer.appendChild(w);
+                w.style.left = (dx - st.d[0] * body * 0.45) + "px"; w.style.top = (dy - st.d[1] * body * 0.45) + "px"; layer.appendChild(w);   // off by the back door
                 requestAnimationFrame(function () { requestAnimationFrame(function () { w.style.transform = "translate(" + (st.nx * 22 * zs + st.d[0] * rnd(-14, 14)) + "px," + (st.ny * 22 * zs + st.d[1] * rnd(-14, 14)) + "px)"; w.style.opacity = "0"; }); });
                 setTimeout(function () { w.remove(); }, 700);
               }, 80 + oi * 200);
