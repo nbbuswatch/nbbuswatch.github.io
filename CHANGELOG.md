@@ -9,6 +9,10 @@ Changes marked **Counting change** alter how a figure is worked out, so numbers 
 after that date may not be directly comparable. Those are also noted on the site under
 "How this is measured".
 
+## v1.95 (2 Jan 2027): Little bus: emergency vehicles more often (trial)
+
+- An emergency vehicle now turns up on every first or second drive (about 2 in 3) by default. The settings sliders still change it.
+
 ## v1.94 (2 Jan 2027): Little bus: emergency vehicle drives around first (trial)
 
 - The emergency vehicle now drives around the screen on its own for about 10 seconds with its lights going, a bit quicker than the bus and easing off for corners.
