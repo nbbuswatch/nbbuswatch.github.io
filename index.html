@@ -3687,6 +3687,7 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
      ?preview=bus runs it straight away and again a few seconds after each run.
      add &bendy=1 to make every preview run a bendy bus.
      add &ev=1 to make an emergency vehicle come past early in every preview run.
+     ?preview=evs shows the three emergency vehicles standing still, lights flashing.
      ?bus=settings opens a settings panel. Changes there are saved on that phone only; "Copy my settings" gives a line to
      paste back so the defaults below can be changed for everyone. -->
 <style>
@@ -4390,6 +4391,12 @@ window.goatcounter = { path: (matchMedia("(display-mode: standalone)").matches |
   document.addEventListener("click", function (e) { if (run && e.target.closest && e.target.closest('[role="tab"]')) run.stop(); }, true);
   addEventListener("resize", function () { if (run && document.documentElement.clientWidth !== run.w) run.stop(); });
   if (SET) panel();
+  if (/[?&]preview=evs\b/.test(location.search)) {   // a still look at the three emergency vehicles, lights on
+    var gal = document.createElement("div"); gal.className = "zb-note"; gal.style.cssText = "position:fixed;left:8px;right:8px;top:120px;z-index:60;background:#f3f4f6;border-radius:12px;padding:10px;pointer-events:none";
+    gal.innerHTML = '<svg width="0" height="0" style="position:absolute">' + GLOWS + '</svg>' + ["police", "amb", "fire"].map(function (t) { return '<div style="width:100%;max-width:420px;margin:4px auto">' + evSVG(t).replace('style="overflow:visible"', 'style="overflow:visible;width:100%;height:auto"') + '</div>'; }).join("");
+    document.body.appendChild(gal);
+    var gf = 0; setInterval(function () { gf ^= 1; gal.querySelectorAll(".zb-fa").forEach(function (x) { x.setAttribute("opacity", gf ? "1" : ".15"); }); gal.querySelectorAll(".zb-fb").forEach(function (x) { x.setAttribute("opacity", gf ? ".15" : "1"); }); }, 250);
+  }
   if ((SET || Q) && RM.matches && !CFG.rmOk) {   // tell the owner why nothing shows
     var nt = document.createElement("div"); nt.className = "zb-note"; nt.setAttribute("role", "status");
     nt.textContent = "The little bus is hidden because this phone is set to reduce motion (Android: Remove animations). Open ?bus=settings and turn on the last slider to see it on this phone.";
